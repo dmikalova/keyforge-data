@@ -142,10 +142,14 @@ order. The vocabulary is in [../CONTEXT.md](../CONTEXT.md).
   - The feed had 3,623,320 decks on 2026-11-30.
   - Check the house slices of each split set: the sum of their counts must
     be the set count. A house that no stored deck had gets no slice.
-  - Build a container image for kfdata. Now den runs the binary from
-    `/srv/cache/keyforge-data/bin`, which a reinstall does not make again.
-  - Copy the raw store on den to `gs://mklv-keyforge-cards/raw/mv` on a
-    schedule.
+  - Done 2026-11-30: den runs the `ghcr.io/dmikalova/keyforge-data` image.
+    The crawl copies the raw store to `gs://mklv-keyforge-cards/raw/mv`
+    every hour (`-push`). The den cleanup items are in the den backlog in
+    Notion.
+  - The raw store has no index of deck IDs. Record the crawl, shard, and
+    line of each deck in Postgres when the decks load, so that the database
+    is the index.
+  - The Notify job of CI fails: it cannot read its Discord secret.
   - Load the decks into Postgres as the crawl stores them, for
     decks.keyforge.cards.
 - Find the Master Vault limit before the deck crawl. On 2026-11-26 a 10 s
