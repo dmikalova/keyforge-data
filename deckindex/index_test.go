@@ -1,0 +1,306 @@
+package deckindex
+
+import (
+	"bytes"
+	"context"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/sets"
+)
+
+// The Master Vault card object IDs of the fixture.
+const (
+	mvAccess   = "11111111-0000-0000-0000-000000000001" // Library Access, Logos
+	mvAccessE  = "11111111-0000-0000-0000-000000000002" // Library Access, enhanced
+	mvTroll    = "11111111-0000-0000-0000-000000000003" // Troll, Brobnar
+	mvTrollMav = "11111111-0000-0000-0000-000000000004" // Troll, a maverick in Dis
+	mvPit      = "11111111-0000-0000-0000-000000000005" // Pitlord, Dis
+	mvNew      = "11111111-0000-0000-0000-000000000006" // a card of a new set
+)
+
+// The deck IDs of the fixture.
+const (
+	deckA = "aaaaaaaa-0000-0000-0000-000000000001"
+	deckB = "aaaaaaaa-0000-0000-0000-000000000002"
+	deckC = "aaaaaaaa-0000-0000-0000-000000000003"
+)
+
+func power(n int) *card.Power { return &card.Power{N: n} }
+
+func fixtureDataset() *card.Dataset {
+	aoa, _ := sets.BySlug("ageofascension")
+	return &card.Dataset{
+		Version: "test",
+		Sets:    []sets.Set{aoa},
+		Labels: map[string]map[string]string{
+			"houses": {"logos": "Logos", "brobnar": "Brobnar", "dis": "Dis"},
+		},
+		Cards: []card.Card{
+			{
+				ID: "library-access", Title: "Library Access", House: "logos", Type: "action",
+				Aember: 1, Printings: []card.Printing{{
+					Set: "ageofascension", Number: "113", Rarity: "Uncommon",
+					MVIDs: []string{mvAccess, mvAccessE},
+				}},
+			},
+			{
+				ID: "troll", Title: "Troll", House: "brobnar", Type: "creature",
+				Power: power(8), Traits: []string{"giant"},
+				Printings: []card.Printing{{
+					Set: "ageofascension", Number: "50", Rarity: "Rare",
+					MVIDs: []string{mvTroll, mvTrollMav},
+				}},
+			},
+			{
+				ID: "pitlord", Title: "Pitlord", House: "dis", Type: "creature",
+				Power: power(9), Armor: 1, Keywords: map[string]int{"taunt": 0},
+				Traits: []string{"demon"},
+				Printings: []card.Printing{{
+					Set: "ageofascension", Number: "80", Rarity: "Rare",
+					MVIDs: []string{mvPit},
+				}},
+			},
+		},
+	}
+}
+
+func fixtureMVCards() map[string]MVCard {
+	return map[string]MVCard{
+		mvAccess:   {ID: mvAccess, House: "Logos"},
+		mvAccessE:  {ID: mvAccessE, House: "Logos", IsEnhanced: true},
+		mvTroll:    {ID: mvTroll, House: "Brobnar"},
+		mvTrollMav: {ID: mvTrollMav, House: "Dis", IsMaverick: true},
+		mvPit:      {ID: mvPit, House: "Dis"},
+	}
+}
+
+func fixture(t *testing.T) *Index {
+	t.Helper()
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	b := NewBuilder(fixtureDataset(), fixtureMVCards(), map[string]Accolade{
+		"worlds": {ID: "worlds", Name: "World Champion 2025", Image: "w.png"},
+	})
+	b.Add(Deck{
+		ID: deckA, Name: "Alpha the Bold", Expansion: 341,
+		Houses:  []string{"Brobnar", "Dis", "Logos"},
+		Cards:   []string{mvTroll, mvTroll, mvPit, mvAccess, mvAccessE},
+		Bonus:   []Bonus{{CardID: mvAccessE, Icons: []string{"capture", "capture"}}},
+		Fetched: day,
+	})
+	b.Add(Deck{
+		ID: deckB, Name: "Beta of the Vault", Expansion: 341,
+		Houses:    []string{"Brobnar", "Dis", "Logos"},
+		Cards:     []string{mvTrollMav, mvPit, mvPit, mvAccess},
+		Legacy:    []string{mvPit},
+		Accolades: []string{"worlds"},
+		Fetched:   day.Add(time.Hour),
+	})
+	// An older fetch of deck A: it sets the first-seen time only.
+	b.Add(Deck{ID: deckA, Name: "Old name", Expansion: 341, Fetched: day.Add(-time.Hour)})
+	x, err := b.Build(7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return x
+}
+
+func ids(t *testing.T, x *Index, q string) []string {
+	t.Helper()
+	r, err := x.Search(context.Background(), q, 0, 100)
+	if err != nil {
+		t.Fatalf("Search(%q): %v", q, err)
+	}
+	var out []string
+	for _, d := range r.Decks {
+		out = append(out, d.ID)
+	}
+	if r.Total != len(out) {
+		t.Fatalf("Search(%q): total %d, but %d decks", q, r.Total, len(out))
+	}
+	return out
+}
+
+func TestSearch(t *testing.T) {
+	x := fixture(t)
+	cases := []struct {
+		q    string
+		want []string
+	}{
+		// The default order is the newest deck first.
+		{``, []string{deckB, deckA}},
+		{`sort:seen order:asc`, []string{deckA, deckB}},
+		{`alpha`, []string{deckA}},
+		{`name:vault`, []string{deckB}},
+		{`card("library access")`, []string{deckB, deckA}},
+		{`card(n:troll)>=2`, []string{deckA}},
+		{`-card(n:troll is:maverick)`, []string{deckA}},
+		// The same copy: the maverick Troll is in Dis.
+		{`card(n:troll deckhouse:dis)`, []string{deckB}},
+		{`card(n:troll house:dis)`, nil},
+		{`card(is:enhanced bonus:capture>=2)`, []string{deckA}},
+		{`card(is:enhanced n:troll)`, nil},
+		{`card(is:legacy n:pitlord)`, []string{deckB}},
+		{`card(is:legacy n:troll)`, nil},
+		{`card(t:creature p>=8)>=3`, []string{deckB, deckA}},
+		{`card(t:creature p>=9)>=2`, []string{deckB}},
+		{`type:creature>=3`, []string{deckB, deckA}},
+		{`rarity:rare=3`, []string{deckB, deckA}},
+		{`power>=26`, []string{deckB}},
+		{`bonus:capture=2`, []string{deckA}},
+		{`icons>=1`, []string{deckA}},
+		{`keyword:taunt>=2`, []string{deckB}},
+		{`trait:giant>=2`, []string{deckA}},
+		{`is:maverick`, []string{deckB}},
+		{`is:legacy`, []string{deckB}},
+		{`is:enhanced`, []string{deckA}},
+		{`is:accoladed`, []string{deckB}},
+		{`accolade:world`, []string{deckB}},
+		{`set:cota h:dis`, []string{deckB, deckA}},
+		{`h:brobnar -h:logos`, nil},
+		{`sort:name`, []string{deckA, deckB}},
+		{`sort:power order:asc`, []string{deckA, deckB}},
+	}
+	for _, c := range cases {
+		if got := ids(t, x, c.q); !slices.Equal(got, c.want) {
+			t.Errorf("Search(%q) = %v, want %v", c.q, got, c.want)
+		}
+	}
+}
+
+func TestSearchError(t *testing.T) {
+	x := fixture(t)
+	for _, q := range []string{`card(set:nope)`, `card(h:dis`, `unknown:1`} {
+		if _, err := x.Search(context.Background(), q, 0, 10); err == nil {
+			t.Errorf("Search(%q) has no error", q)
+		}
+	}
+}
+
+func TestRoundTrip(t *testing.T) {
+	x := fixture(t)
+	var buf bytes.Buffer
+	if err := x.Write(&buf); err != nil {
+		t.Fatal(err)
+	}
+	y, err := Load(&buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := y.Header(), x.Header(); got != want {
+		t.Fatalf("header %+v, want %+v", got, want)
+	}
+	for _, q := range []string{`card(n:troll deckhouse:dis)`, `card(is:enhanced bonus:capture>=2)`} {
+		if got, want := ids(t, y, q), ids(t, x, q); !slices.Equal(got, want) {
+			t.Errorf("loaded Search(%q) = %v, want %v", q, got, want)
+		}
+	}
+}
+
+func TestDeck(t *testing.T) {
+	x := fixture(t)
+	v, ok := x.Deck(deckA)
+	if !ok {
+		t.Fatal("no deck A")
+	}
+	if v.Name != "Alpha the Bold" || len(v.Cards) != 5 {
+		t.Fatalf("deck A = %q with %d cards", v.Name, len(v.Cards))
+	}
+	if v.Seen.After(v.Fetched) || v.Seen.Equal(v.Fetched) {
+		t.Errorf("seen %v must be before fetched %v", v.Seen, v.Fetched)
+	}
+	// The cards are in the order of the deck's houses: Brobnar, Dis, Logos.
+	var titles []string
+	for _, c := range v.Cards {
+		titles = append(titles, c.Card.Title)
+	}
+	want := []string{"Troll", "Troll", "Pitlord", "Library Access", "Library Access"}
+	if !slices.Equal(titles, want) {
+		t.Errorf("cards %v, want %v", titles, want)
+	}
+	enhanced := v.Cards[4]
+	if !slices.Equal(enhanced.Bonus, []string{"capture", "capture"}) {
+		t.Errorf("bonus %v", enhanced.Bonus)
+	}
+	b, _ := x.Deck(deckB)
+	if len(b.Accolades) != 1 || b.Accolades[0].Name != "World Champion 2025" {
+		t.Errorf("accolades %v", b.Accolades)
+	}
+	if _, ok := x.Deck(deckC); ok {
+		t.Error("deck C is not in the index")
+	}
+}
+
+func TestApply(t *testing.T) {
+	x := fixture(t)
+	later := time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC)
+	n := x.Apply([]DeltaRow{
+		// A row that the snapshot has.
+		{Seq: 7, Deck: Deck{ID: deckC, Name: "Old", Expansion: 341, Fetched: later}},
+		{Seq: 8, Deck: Deck{
+			ID: deckC, Name: "Gamma", Expansion: 341, Houses: []string{"Dis", "Logos", "Brobnar"},
+			Cards: []string{mvPit, mvNew}, Fetched: later,
+		}},
+		{Seq: 9, Deck: Deck{
+			ID:        deckA,
+			Name:      "Alpha Renamed",
+			Expansion: 341,
+			Houses:    []string{"Brobnar", "Dis", "Logos"},
+			Cards:     []string{mvAccess},
+			Accolades: []string{"vt"},
+			Fetched:   later,
+		}, Accolades: []Accolade{{ID: "vt", Name: "Vault Tour Winner"}}},
+	})
+	if n != 2 || x.DeltaSeq() != 9 {
+		t.Fatalf("applied %d, cursor %d", n, x.DeltaSeq())
+	}
+	if got := ids(t, x, ``); !slices.Equal(got, []string{deckC, deckB, deckA}) {
+		t.Errorf("all = %v", got)
+	}
+	if got := ids(t, x, `card(n:troll)`); !slices.Equal(got, []string{deckB}) {
+		t.Errorf("troll = %v", got)
+	}
+	if got := ids(t, x, `accolade:"vault tour"`); !slices.Equal(got, []string{deckA}) {
+		t.Errorf("accolade = %v", got)
+	}
+	if got := ids(t, x, `card(n:unknown)`); !slices.Equal(got, []string{deckC}) {
+		t.Errorf("new card = %v", got)
+	}
+	if f, ok := x.Fetched(deckA); !ok || !f.Equal(later) {
+		t.Errorf("fetched %v", f)
+	}
+	if v, _ := x.Deck(deckA); v.Name != "Alpha Renamed" || len(v.Cards) != 1 {
+		t.Errorf("deck A = %q with %d cards", v.Name, len(v.Cards))
+	}
+}
+
+func TestParseID(t *testing.T) {
+	id, ok := ParseID("AAAAAAAA000000000000000000000001")
+	if !ok || FormatID(id) != deckA {
+		t.Fatalf("ParseID = %v %v", FormatID(id), ok)
+	}
+	if _, ok := ParseID("nope"); ok {
+		t.Error("ParseID(nope) is ok")
+	}
+}
+
+func TestParseDeck(t *testing.T) {
+	raw := []byte(`{"id":"` + deckA + `","name":"N","expansion":341,
+		"set_era_cards":{"Legacy":["x"]},"bonus_icons":[{"card_id":"y","bonus_icons":[]},
+		{"card_id":"z","bonus_icons":["draw"]}],
+		"_links":{"houses":["Dis"],"cards":["x","y","z"],"accolades":["a"]}}`)
+	d, err := ParseDeck(raw, time.Unix(10, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Name != "N" || len(d.Cards) != 3 || len(d.Bonus) != 1 || d.Legacy[0] != "x" ||
+		d.Accolades[0] != "a" {
+		t.Errorf("deck %+v", d)
+	}
+	c, err := ParseMVCard([]byte(`{"id":"c","power":"5","armor":null,"card_type":"Creature"}`))
+	if err != nil || c.Power == nil || *c.Power != 5 || c.Armor != nil {
+		t.Errorf("card %+v %v", c, err)
+	}
+}

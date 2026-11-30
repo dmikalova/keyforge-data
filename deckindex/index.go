@@ -1,0 +1,406 @@
+// Package deckindex is the deck catalog of decks.keyforge.cards: an
+// in-memory index of every deck, with roaring bitmaps at the slot level
+// (ADR 0009).
+//
+// A slot is one card copy in one deck. The slot ID is deck*Stride + i, so
+// the deck of a slot is slot/Stride. Each Master Vault card object (a
+// Print) has a bitmap of its slots. A card subquery evaluates to a slot
+// bitmap, so all of its terms apply to one copy.
+//
+// kfdata build-index makes a snapshot from the raw store (Builder) and
+// writes it with Write. The service reads it with Load at boot, and then
+// applies the newer deck_delta rows with Apply.
+package deckindex
+
+import (
+	"encoding/gob"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/RoaringBitmap/roaring/v2"
+	"github.com/klauspost/compress/zstd"
+
+	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/cardquery"
+	"github.com/dmikalova/keyforge-data/query"
+	"github.com/dmikalova/keyforge-data/sets"
+)
+
+// Stride is the number of slots of one deck. A deck has 36 cards, and the
+// other slots are for the token creature and later extras.
+const Stride = 40
+
+// format is the version of the snapshot format. Load rejects another
+// version.
+const format = 1
+
+// Header describes a snapshot.
+type Header struct {
+	Format int `json:"format"`
+	// Version changes when the content changes.
+	Version string `json:"version"`
+	// Built is the time of the build.
+	Built time.Time `json:"built"`
+	// DeltaSeq is the highest deck_delta sequence number that the raw store
+	// had when the build started. The service applies the rows after it.
+	DeltaSeq int64 `json:"deltaSeq"`
+	// Dataset is the version of the card dataset that the build used.
+	Dataset string `json:"dataset"`
+	// Decks is the number of decks.
+	Decks int `json:"decks"`
+}
+
+// Print is one Master Vault card object: one card in one printing, with
+// the facts of the object.
+type Print struct {
+	// MVID is the Master Vault card object ID.
+	MVID string
+	// Card is the index of the card in Cards.
+	Card int32
+	// Printing is the index of the printing in the card's printings, or -1.
+	Printing int16
+	// DeckHouse is the house slug that the copy is in.
+	DeckHouse string
+	Maverick  bool
+	Anomaly   bool
+	Enhanced  bool
+	// NonDeck is true for an object that is not one of the 36 cards, for
+	// example the token creature of the deck.
+	NonDeck bool
+}
+
+// Accolade is a Master Vault accolade, for example a tournament win.
+type Accolade struct {
+	ID    string
+	Name  string
+	Image string
+}
+
+// snapshot is the part of the index that a snapshot file holds.
+type snapshot struct {
+	Header Header
+	// Cards are the cards of the prints.
+	Cards  []card.Card
+	Sets   []sets.Set
+	Labels map[string]map[string]string
+	Prints []Print
+	// Houses are the house slugs of the decks.
+	Houses    []string
+	Accolades []Accolade
+
+	// The deck columns, one value per deck.
+	DeckIDs   [][16]byte
+	Names     []string
+	Expansion []uint16
+	// DeckHouses has 3 house indexes per deck.
+	DeckHouses []uint8
+	// Seen is the first fetch of each deck, in Unix seconds.
+	Seen []uint32
+	// Fetched is the newest fetch of each deck, in Unix seconds.
+	Fetched []uint32
+	// Stats are the counts and totals per deck (statKeys).
+	Stats map[string][]uint16
+
+	// SlotPrint is the print of each slot, plus 1. 0 is an empty slot.
+	SlotPrint []uint16
+	// PrintSlots is the slot bitmap of each print.
+	PrintSlots []*roaring.Bitmap
+	// Legacy is the slot bitmap of the legacy copies.
+	Legacy *roaring.Bitmap
+	// Bonus is the slot bitmaps of the bonus icons by icon: Bonus[icon][k]
+	// has the slots with more than k icons of the kind.
+	Bonus map[string][]*roaring.Bitmap
+	// AccoladeDecks is the deck bitmap of each accolade.
+	AccoladeDecks []*roaring.Bitmap
+}
+
+// Index is a loaded deck catalog. It is safe for concurrent use.
+type Index struct {
+	mu sync.RWMutex
+	s  snapshot
+
+	byID      map[[16]byte]uint32
+	byMVID    map[string]uint16
+	folded    []string
+	items     []*cardquery.Item
+	cards     *query.Registry[*cardquery.Item]
+	schema    *deckSchema
+	all       *roaring.Bitmap
+	allSlots  *roaring.Bitmap
+	houseBM   []*roaring.Bitmap
+	setBM     map[uint16]*roaring.Bitmap
+	houseIdx  map[string]uint8
+	accIdx    map[string]int
+	delta     int64
+	cache     *lru
+	sortCache *lru
+}
+
+// ErrFormat is the error of a snapshot in another format version.
+var ErrFormat = errors.New("deckindex: unknown snapshot format")
+
+// Write writes the snapshot of the index, compressed with zstd.
+func (x *Index) Write(w io.Writer) error {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	enc, err := zstd.NewWriter(w, zstd.WithEncoderLevel(zstd.SpeedDefault))
+	if err != nil {
+		return err
+	}
+	if err := gob.NewEncoder(enc).Encode(&x.s); err != nil {
+		_ = enc.Close()
+		return fmt.Errorf("deckindex: encode: %w", err)
+	}
+	return enc.Close()
+}
+
+// Load reads a snapshot that Write wrote.
+func Load(r io.Reader) (*Index, error) {
+	dec, err := zstd.NewReader(r)
+	if err != nil {
+		return nil, err
+	}
+	defer dec.Close()
+	var s snapshot
+	if err := gob.NewDecoder(dec).Decode(&s); err != nil {
+		return nil, fmt.Errorf("deckindex: decode: %w", err)
+	}
+	if s.Header.Format != format {
+		return nil, fmt.Errorf("%w %d", ErrFormat, s.Header.Format)
+	}
+	return newIndex(s)
+}
+
+// newIndex makes the derived maps and bitmaps of a snapshot.
+func newIndex(s snapshot) (*Index, error) {
+	if s.Stats == nil {
+		s.Stats = map[string][]uint16{}
+	}
+	if s.Bonus == nil {
+		s.Bonus = map[string][]*roaring.Bitmap{}
+	}
+	if s.Legacy == nil {
+		s.Legacy = roaring.New()
+	}
+	x := &Index{
+		s:         s,
+		byID:      make(map[[16]byte]uint32, len(s.DeckIDs)),
+		byMVID:    make(map[string]uint16, len(s.Prints)),
+		setBM:     map[uint16]*roaring.Bitmap{},
+		houseIdx:  map[string]uint8{},
+		accIdx:    map[string]int{},
+		delta:     s.Header.DeltaSeq,
+		cache:     newLRU(256),
+		sortCache: newLRU(16),
+	}
+	for i, id := range s.DeckIDs {
+		x.byID[id] = uint32(i)
+	}
+	for i, p := range s.Prints {
+		x.byMVID[p.MVID] = uint16(i)
+	}
+	for i, h := range s.Houses {
+		x.houseIdx[h] = uint8(i)
+	}
+	for i, a := range s.Accolades {
+		x.accIdx[a.ID] = i
+	}
+	x.folded = make([]string, len(s.Names))
+	for i, n := range s.Names {
+		x.folded[i] = query.Fold(n)
+	}
+	if err := x.rebuildCards(); err != nil {
+		return nil, err
+	}
+	x.rebuildDeckBitmaps()
+	return x, nil
+}
+
+// rebuildCards makes the card query items and registry from the prints.
+func (x *Index) rebuildCards() error {
+	first := make([]string, len(x.s.Cards))
+	for i := range x.s.Cards {
+		if ps := x.s.Cards[i].Printings; len(ps) > 0 {
+			first[i] = ps[0].Set
+		}
+	}
+	x.items = make([]*cardquery.Item, len(x.s.Prints))
+	for i, p := range x.s.Prints {
+		c := &x.s.Cards[p.Card]
+		it := &cardquery.Item{
+			Card:      c,
+			FirstSet:  first[p.Card],
+			DeckHouse: p.DeckHouse,
+			Maverick:  p.Maverick,
+			Anomaly:   p.Anomaly,
+			Enhanced:  p.Enhanced,
+			NonDeck:   p.NonDeck,
+		}
+		if p.Printing >= 0 && int(p.Printing) < len(c.Printings) {
+			it.Printing = &c.Printings[p.Printing]
+		}
+		x.items[i] = it
+	}
+	reg, err := cardquery.New(x.items, x.setValues(), x.setNames)
+	if err != nil {
+		return err
+	}
+	x.cards = reg
+	x.schema = newDeckSchema(x)
+	return nil
+}
+
+// rebuildDeckBitmaps makes the deck bitmaps of the houses and the sets.
+func (x *Index) rebuildDeckBitmaps() {
+	n := len(x.s.DeckIDs)
+	x.all = roaring.New()
+	x.all.AddRange(0, uint64(n))
+	x.houseBM = make([]*roaring.Bitmap, len(x.s.Houses))
+	for i := range x.houseBM {
+		x.houseBM[i] = roaring.New()
+	}
+	x.setBM = map[uint16]*roaring.Bitmap{}
+	for d := range n {
+		x.indexDeckColumns(uint32(d))
+	}
+	x.allSlots = roaring.New()
+	for _, bm := range x.s.PrintSlots {
+		x.allSlots.Or(bm)
+	}
+}
+
+func (x *Index) indexDeckColumns(d uint32) {
+	for _, h := range x.s.DeckHouses[d*3 : d*3+3] {
+		if int(h) < len(x.houseBM) {
+			x.houseBM[h].Add(d)
+		}
+	}
+	exp := x.s.Expansion[d]
+	bm := x.setBM[exp]
+	if bm == nil {
+		bm = roaring.New()
+		x.setBM[exp] = bm
+	}
+	bm.Add(d)
+}
+
+// Header returns the snapshot header, with the deck count and the delta
+// cursor of now.
+func (x *Index) Header() Header {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	h := x.s.Header
+	h.Decks = len(x.s.DeckIDs)
+	h.DeltaSeq = x.delta
+	return h
+}
+
+// Labels returns the dataset labels by kind and value.
+func (x *Index) Labels() map[string]map[string]string { return x.s.Labels }
+
+// Sets returns the sets that the decks use, oldest first.
+func (x *Index) Sets() []sets.Set { return x.s.Sets }
+
+// HouseName returns the name of a house slug for people.
+func (x *Index) HouseName(slug string) string {
+	if n := x.s.Labels["houses"][slug]; n != "" {
+		return n
+	}
+	return slug
+}
+
+// SetOfExpansion returns the set of a Master Vault expansion ID.
+func (x *Index) SetOfExpansion(exp int) (sets.Set, bool) {
+	for _, s := range x.s.Sets {
+		if s.Expansion == exp {
+			return s, true
+		}
+	}
+	return sets.ByExpansion(exp)
+}
+
+func (x *Index) setValues() []string {
+	var out []string
+	for _, s := range x.s.Sets {
+		out = append(out, s.Code, s.Slug, s.Name)
+	}
+	return out
+}
+
+func (x *Index) setNames(slug string) []string {
+	for _, s := range x.s.Sets {
+		if s.Slug == slug {
+			return []string{s.Code, s.Slug, s.Name}
+		}
+	}
+	return []string{slug}
+}
+
+// ParseID reads a Master Vault deck ID, a UUID, in any case and with or
+// without hyphens.
+func ParseID(s string) ([16]byte, bool) {
+	var id [16]byte
+	s = strings.ReplaceAll(strings.TrimSpace(s), "-", "")
+	if len(s) != 32 {
+		return id, false
+	}
+	b, err := hex.DecodeString(s)
+	if err != nil {
+		return id, false
+	}
+	copy(id[:], b)
+	return id, true
+}
+
+// FormatID writes a deck ID in the Master Vault form.
+func FormatID(id [16]byte) string {
+	h := hex.EncodeToString(id[:])
+	return h[0:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:]
+}
+
+// lru is a small cache of bitmaps and sorted results by key.
+type lru struct {
+	mu    sync.Mutex
+	max   int
+	keys  []string
+	items map[string]any
+}
+
+func newLRU(n int) *lru { return &lru{max: n, items: map[string]any{}} }
+
+func (c *lru) get(k string) (any, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	v, ok := c.items[k]
+	if ok {
+		i := slices.Index(c.keys, k)
+		c.keys = append(slices.Delete(c.keys, i, i+1), k)
+	}
+	return v, ok
+}
+
+func (c *lru) put(k string, v any) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, ok := c.items[k]; !ok {
+		c.keys = append(c.keys, k)
+	}
+	c.items[k] = v
+	for len(c.keys) > c.max {
+		delete(c.items, c.keys[0])
+		c.keys = c.keys[1:]
+	}
+}
+
+func (c *lru) clear() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.keys = nil
+	c.items = map[string]any{}
+}

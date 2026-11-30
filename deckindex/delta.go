@@ -1,0 +1,135 @@
+package deckindex
+
+import (
+	"time"
+
+	"github.com/dmikalova/keyforge-data/query"
+)
+
+// DeltaRow is one deck_delta row: a deck that a writer fetched after the
+// snapshot.
+type DeltaRow struct {
+	Seq  int64
+	Deck Deck
+	// Accolades are the accolades of the deck, with their names.
+	Accolades []Accolade
+}
+
+// DeltaSeq returns the highest deck_delta sequence number in the index.
+func (x *Index) DeltaSeq() int64 {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	return x.delta
+}
+
+// Fetched returns the newest fetch of a deck, and whether the index has the
+// deck.
+func (x *Index) Fetched(id string) (time.Time, bool) {
+	key, ok := ParseID(id)
+	if !ok {
+		return time.Time{}, false
+	}
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	d, ok := x.byID[key]
+	if !ok {
+		return time.Time{}, false
+	}
+	return time.Unix(int64(x.s.Fetched[d]), 0).UTC(), true
+}
+
+// Apply adds the rows after the index's delta cursor: a new deck goes at
+// the next index, and a known deck takes the new fetch in its slots. It
+// returns the number of rows that it applied.
+func (x *Index) Apply(rows []DeltaRow) int {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	pb := &printBuilder{
+		mvCards:  map[string]MVCard{},
+		byMVID:   map[string]printRef{},
+		cardIdx:  map[string]int32{},
+		cards:    x.s.Cards,
+		prints:   x.s.Prints,
+		printIdx: x.byMVID,
+	}
+	for i, c := range x.s.Cards {
+		pb.cardIdx[c.ID] = int32(i)
+	}
+	nPrints := len(x.s.Prints)
+	applied := 0
+	for _, r := range rows {
+		if r.Seq <= x.delta {
+			continue
+		}
+		x.delta = r.Seq
+		id, ok := ParseID(r.Deck.ID)
+		if !ok {
+			continue
+		}
+		acc := map[string]Accolade{}
+		for _, a := range r.Accolades {
+			acc[a.ID] = a
+		}
+		if d, ok := x.byID[id]; ok {
+			x.clearDeck(d)
+			x.fillDeck(d, r.Deck, pb, acc)
+			x.indexDeckColumns(d)
+		} else {
+			d := uint32(len(x.s.DeckIDs))
+			x.appendDeck(id, r.Deck, r.Deck.Fetched, pb, acc)
+			x.byID[id] = d
+			x.folded = append(x.folded, "")
+			x.all.Add(d)
+			x.indexDeckColumns(d)
+		}
+		d := x.byID[id]
+		x.folded[d] = query.Fold(x.s.Names[d])
+		for i := range uint32(Stride) {
+			if x.s.SlotPrint[d*Stride+i] > 0 {
+				x.allSlots.Add(d*Stride + i)
+			}
+		}
+		applied++
+	}
+	x.s.Cards, x.s.Prints = pb.cards, pb.prints
+	if applied > 0 {
+		x.cache.clear()
+		x.sortCache.clear()
+	}
+	if len(x.s.Prints) != nPrints {
+		// A new card object: the card query language needs its item.
+		_ = x.rebuildCards()
+	}
+	return applied
+}
+
+// clearDeck removes a deck from every slot bitmap, column, and deck
+// bitmap.
+func (x *Index) clearDeck(d uint32) {
+	for i := range uint32(Stride) {
+		slot := d*Stride + i
+		if p := x.s.SlotPrint[slot]; p > 0 {
+			x.printSlots(p - 1).Remove(slot)
+		}
+		x.s.SlotPrint[slot] = 0
+		x.allSlots.Remove(slot)
+		x.s.Legacy.Remove(slot)
+		for _, bms := range x.s.Bonus {
+			for _, bm := range bms {
+				bm.Remove(slot)
+			}
+		}
+	}
+	for _, col := range x.s.Stats {
+		col[d] = 0
+	}
+	for _, bm := range x.s.AccoladeDecks {
+		bm.Remove(d)
+	}
+	for _, bm := range x.houseBM {
+		bm.Remove(d)
+	}
+	for _, bm := range x.setBM {
+		bm.Remove(d)
+	}
+}

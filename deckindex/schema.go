@@ -1,0 +1,194 @@
+package deckindex
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/dmikalova/keyforge-data/derive"
+	"github.com/dmikalova/keyforge-data/query"
+)
+
+// The deck fields that are not keyed or numbers.
+const (
+	FieldName     = "name"
+	FieldSet      = "set"
+	FieldHouse    = "house"
+	FieldAccolade = "accolade"
+	FieldCard     = "card"
+	FieldType     = "type"
+	FieldRarity   = "rarity"
+	FieldBonus    = "bonus"
+	FieldKeyword  = "keyword"
+	FieldTrait    = "trait"
+)
+
+// The deck flags (is:).
+const (
+	FlagMaverick  = "maverick"
+	FlagLegacy    = "legacy"
+	FlagAnomaly   = "anomaly"
+	FlagEnhanced  = "enhanced"
+	FlagAccoladed = "accoladed"
+	FlagToken     = "token"
+)
+
+// The directives.
+const (
+	DirSort  = "sort"
+	DirOrder = "order"
+	DirSeed  = "seed"
+)
+
+// numberFields are the deck number fields and their stat keys.
+var numberFields = []struct {
+	name, alias, stat string
+}{
+	{"mavericks", "mav", statMavericks},
+	{"legacies", "leg", statLegacies},
+	{"anomalies", "", statAnomalies},
+	{"enhanced", "enh", statEnhanced},
+	{"accolades", "", statAccolades},
+	{"aember", "a", statAember},
+	{"power", "p", statPower},
+	{"armor", "ar", statArmor},
+	{"icons", "", statBonus},
+}
+
+// SortKeys are the values of the sort directive.
+func (x *Index) SortKeys() []string {
+	keys := []string{"seen", "name", "set", "random"}
+	for _, f := range numberFields {
+		keys = append(keys, f.name)
+	}
+	return keys
+}
+
+// deckSchema is the deck query language.
+type deckSchema struct {
+	fields []query.FieldInfo
+}
+
+func newDeckSchema(x *Index) *deckSchema {
+	var houses []string
+	for _, h := range x.s.Houses {
+		houses = append(houses, h)
+		if n := x.s.Labels["houses"][h]; n != "" {
+			houses = append(houses, n)
+		}
+	}
+	var types, rarities []string
+	for k := range x.s.Stats {
+		if t, ok := strings.CutPrefix(k, statType); ok {
+			types = append(types, t)
+		}
+		if r, ok := strings.CutPrefix(k, statRarity); ok {
+			rarities = append(rarities, r)
+		}
+	}
+	slices.Sort(types)
+	slices.Sort(rarities)
+	var icons []string
+	for k := range x.s.Bonus {
+		icons = append(icons, k)
+	}
+	slices.Sort(icons)
+	fields := []query.FieldInfo{
+		{Name: FieldName, Alias: "n", Kind: query.KindName, Bare: true},
+		{Name: FieldSet, Alias: "s", Kind: query.KindEnum, Values: x.setValues()},
+		{Name: FieldHouse, Alias: "h", Kind: query.KindEnum, Values: houses},
+		{Name: FieldAccolade, Alias: "acc", Kind: query.KindText},
+		{Name: FieldCard, Alias: "cards", Kind: query.KindSub, Sub: newSubSchema(x, icons)},
+		{Name: FieldType, Alias: "t", Kind: query.KindKeyed, Values: types},
+		{Name: FieldRarity, Alias: "r", Kind: query.KindKeyed, Values: rarities},
+		{Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons},
+		{Name: FieldKeyword, Alias: "k", Kind: query.KindKeyed, Values: derive.KeywordNames()},
+		{Name: FieldTrait, Alias: "tr", Kind: query.KindKeyed},
+		{
+			Name: query.FlagField, Kind: query.KindFlag,
+			Values: []string{
+				FlagMaverick, FlagLegacy, FlagAnomaly, FlagEnhanced, FlagAccoladed, FlagToken,
+			},
+		},
+		{Name: DirSort, Kind: query.KindDirective, Values: x.SortKeys()},
+		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}},
+		{Name: DirSeed, Kind: query.KindDirective},
+	}
+	for _, f := range numberFields {
+		fields = append(
+			fields,
+			query.FieldInfo{Name: f.name, Alias: f.alias, Kind: query.KindNumber},
+		)
+	}
+	return &deckSchema{fields: fields}
+}
+
+func (s *deckSchema) Field(name string) (query.FieldInfo, bool) {
+	for _, f := range s.fields {
+		if f.Name == name || f.Alias != "" && f.Alias == name {
+			return f, true
+		}
+	}
+	return query.FieldInfo{}, false
+}
+
+func (s *deckSchema) Fields() []query.FieldInfo { return slices.Clone(s.fields) }
+
+// subSchema is the language inside a card subquery: the card fields of
+// one Master Vault card object, and the fields of one copy in one deck
+// (is:legacy, bonus:).
+type subSchema struct {
+	cards query.Schema
+	is    query.FieldInfo
+	bonus query.FieldInfo
+}
+
+func newSubSchema(x *Index, icons []string) *subSchema {
+	is, _ := x.cards.Field(query.FlagField)
+	is.Values = append(slices.Clone(is.Values), FlagLegacy)
+	return &subSchema{
+		cards: x.cards,
+		is:    is,
+		bonus: query.FieldInfo{Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons},
+	}
+}
+
+func (s *subSchema) Field(name string) (query.FieldInfo, bool) {
+	switch name {
+	case query.FlagField:
+		return s.is, true
+	case s.bonus.Name, s.bonus.Alias:
+		return s.bonus, true
+	}
+	return s.cards.Field(name)
+}
+
+func (s *subSchema) Fields() []query.FieldInfo {
+	var out []query.FieldInfo
+	for _, f := range s.cards.Fields() {
+		if f.Name != query.FlagField {
+			out = append(out, f)
+		}
+	}
+	return append(out, s.is, s.bonus)
+}
+
+// slotTerm reports whether a term of a card subquery tests the copy in the
+// deck and not the card object: is:legacy and bonus:.
+func slotTerm(t *query.Term) bool {
+	return t.Field == FieldBonus ||
+		t.Field == query.FlagField && query.Normalize(t.Value.Text) == FlagLegacy
+}
+
+// Parse parses a deck query.
+func (x *Index) Parse(src string) (*query.Query, error) {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	return query.Parse(src, x.schema)
+}
+
+// Schema returns the deck query language, for completions.
+func (x *Index) Schema() query.Schema {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	return x.schema
+}

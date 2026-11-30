@@ -1,0 +1,489 @@
+package deckindex
+
+import (
+	"cmp"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"io"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/RoaringBitmap/roaring/v2"
+
+	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/derive"
+	"github.com/dmikalova/keyforge-data/sets"
+)
+
+// The stat keys of the deck columns.
+const (
+	statType      = "type:"
+	statRarity    = "rarity:"
+	statMavericks = "mavericks"
+	statLegacies  = "legacies"
+	statAnomalies = "anomalies"
+	statEnhanced  = "enhanced"
+	statAccolades = "accolades"
+	statAember    = "aember"
+	statPower     = "power"
+	statArmor     = "armor"
+	statBonus     = "icons"
+)
+
+// Builder makes an index from decks. Add keeps one copy of each deck: the
+// newest fetch. The first fetch is the time the deck was first seen.
+type Builder struct {
+	ds        *card.Dataset
+	mvCards   map[string]MVCard
+	accolades map[string]Accolade
+	decks     map[[16]byte]*buildDeck
+}
+
+type buildDeck struct {
+	Deck
+	seen time.Time
+}
+
+// NewBuilder returns a builder. mvCards are the Master Vault card objects
+// by ID, and accolades are the Master Vault accolades by ID.
+func NewBuilder(
+	ds *card.Dataset,
+	mvCards map[string]MVCard,
+	accolades map[string]Accolade,
+) *Builder {
+	return &Builder{
+		ds:        ds,
+		mvCards:   mvCards,
+		accolades: accolades,
+		decks:     map[[16]byte]*buildDeck{},
+	}
+}
+
+// Add adds one fetch of a deck.
+func (b *Builder) Add(d Deck) {
+	id, ok := ParseID(d.ID)
+	if !ok {
+		return
+	}
+	cur := b.decks[id]
+	if cur == nil {
+		b.decks[id] = &buildDeck{Deck: d, seen: d.Fetched}
+		return
+	}
+	if d.Fetched.Before(cur.seen) {
+		cur.seen = d.Fetched
+	}
+	if !d.Fetched.Before(cur.Fetched) {
+		seen := cur.seen
+		cur.Deck = d
+		cur.seen = seen
+	}
+}
+
+// Len returns the number of decks.
+func (b *Builder) Len() int { return len(b.decks) }
+
+// Build makes the index. The decks are in the order of their first fetch,
+// so the newest deck has the highest index.
+func (b *Builder) Build(deltaSeq int64) (*Index, error) {
+	ids := make([][16]byte, 0, len(b.decks))
+	for id := range b.decks {
+		ids = append(ids, id)
+	}
+	slices.SortFunc(ids, func(a, c [16]byte) int {
+		da, dc := b.decks[a], b.decks[c]
+		if r := da.seen.Compare(dc.seen); r != 0 {
+			return r
+		}
+		return slices.Compare(a[:], c[:])
+	})
+	s := snapshot{
+		Header: Header{
+			Format:   format,
+			Built:    time.Now().UTC(),
+			DeltaSeq: deltaSeq,
+			Dataset:  b.ds.Version,
+			Decks:    len(ids),
+		},
+		Labels:    b.ds.Labels,
+		Stats:     map[string][]uint16{},
+		Legacy:    roaring.New(),
+		Bonus:     map[string][]*roaring.Bitmap{},
+		Accolades: nil,
+	}
+	x := &Index{
+		s:        s,
+		byMVID:   map[string]uint16{},
+		houseIdx: map[string]uint8{},
+		accIdx:   map[string]int{},
+	}
+	pb := newPrintBuilder(b.ds, b.mvCards)
+	x.s.Sets = usedSets(b.ds, b.decks)
+	hash := sha256.New()
+	if _, err := io.WriteString(hash, b.ds.Version); err != nil {
+		return nil, err
+	}
+	for _, id := range ids {
+		d := b.decks[id]
+		hash.Write(id[:])
+		var ts [8]byte
+		binary.LittleEndian.PutUint64(ts[:], uint64(d.Fetched.Unix()))
+		hash.Write(ts[:])
+		x.appendDeck(id, d.Deck, d.seen, pb, b.accolades)
+	}
+	x.s.Cards, x.s.Prints = pb.cards, pb.prints
+	x.s.Header.Version = hex.EncodeToString(hash.Sum(nil))[:12]
+	return newIndex(x.s)
+}
+
+// usedSets returns the sets that the decks use, oldest first.
+func usedSets(ds *card.Dataset, decks map[[16]byte]*buildDeck) []sets.Set {
+	used := map[int]bool{}
+	for _, d := range decks {
+		used[d.Expansion] = true
+	}
+	var out []sets.Set
+	known := ds.Sets
+	if len(known) == 0 {
+		known = sets.All
+	}
+	for _, s := range known {
+		if used[s.Expansion] {
+			out = append(out, s)
+			delete(used, s.Expansion)
+		}
+	}
+	for exp := range used {
+		if s, ok := sets.ByExpansion(exp); ok {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// printBuilder makes the prints and the cards that the decks use.
+type printBuilder struct {
+	mvCards  map[string]MVCard
+	byMVID   map[string]printRef
+	cardIdx  map[string]int32
+	dsCards  []card.Card
+	cards    []card.Card
+	prints   []Print
+	printIdx map[string]uint16
+}
+
+type printRef struct {
+	card     int
+	printing int
+}
+
+func newPrintBuilder(ds *card.Dataset, mvCards map[string]MVCard) *printBuilder {
+	pb := &printBuilder{
+		mvCards:  mvCards,
+		byMVID:   map[string]printRef{},
+		cardIdx:  map[string]int32{},
+		dsCards:  ds.Cards,
+		printIdx: map[string]uint16{},
+	}
+	for ci := range ds.Cards {
+		for pi, p := range ds.Cards[ci].Printings {
+			for _, id := range p.MVIDs {
+				pb.byMVID[id] = printRef{card: ci, printing: pi}
+			}
+		}
+	}
+	return pb
+}
+
+// print returns the index of the print of a Master Vault card ID, and adds
+// it when it is new. It reports false when the index is full.
+func (pb *printBuilder) print(mvid string) (uint16, bool) {
+	if i, ok := pb.printIdx[mvid]; ok {
+		return i, true
+	}
+	if len(pb.prints) >= 1<<16-1 {
+		return 0, false
+	}
+	mv := pb.mvCards[mvid]
+	p := Print{MVID: mvid, Printing: -1}
+	if ref, ok := pb.byMVID[mvid]; ok {
+		c := &pb.dsCards[ref.card]
+		p.Card = pb.addCard(c)
+		p.Printing = int16(ref.printing)
+	} else {
+		p.Card = pb.addCard(synthCard(mvid, mv))
+		p.Printing = 0
+	}
+	p.DeckHouse = houseSlug(mv.House)
+	if p.DeckHouse == "" {
+		p.DeckHouse = pb.cards[p.Card].House
+	}
+	p.Maverick = mv.IsMaverick
+	p.Anomaly = mv.IsAnomaly
+	p.Enhanced = mv.IsEnhanced
+	p.NonDeck = mv.IsNonDeck
+	i := uint16(len(pb.prints))
+	pb.prints = append(pb.prints, p)
+	pb.printIdx[mvid] = i
+	return i, true
+}
+
+func (pb *printBuilder) addCard(c *card.Card) int32 {
+	if i, ok := pb.cardIdx[c.ID]; ok {
+		return i
+	}
+	i := int32(len(pb.cards))
+	pb.cards = append(pb.cards, *c)
+	pb.cardIdx[c.ID] = i
+	return i
+}
+
+// synthCard makes a card for a Master Vault card object that the dataset
+// does not have yet, for example a card of a new set.
+func synthCard(mvid string, mv MVCard) *card.Card {
+	title := mv.Title
+	if title == "" {
+		title = "Unknown card"
+	}
+	c := &card.Card{
+		ID:        "mv-" + mvid,
+		Title:     title,
+		Folded:    strings.ToLower(title),
+		House:     houseSlug(mv.House),
+		Type:      strings.ToLower(mv.Type),
+		Text:      derive.Text(mv.Text),
+		Aember:    mv.Amber,
+		Keywords:  derive.CardKeywords(derive.Text(mv.Text)),
+		Abilities: derive.CardAbilities(derive.Text(mv.Text)),
+	}
+	if mv.Power != nil {
+		c.Power = &card.Power{N: *mv.Power}
+	}
+	if mv.Armor != nil {
+		c.Armor = *mv.Armor
+	}
+	for t := range strings.SplitSeq(mv.Traits, "•") {
+		if t = strings.ToLower(strings.TrimSpace(t)); t != "" {
+			c.Traits = append(c.Traits, t)
+		}
+	}
+	setSlug := ""
+	if s, ok := sets.ByExpansion(mv.Expansion); ok {
+		setSlug = s.Slug
+	}
+	c.Printings = []card.Printing{{
+		Set:    setSlug,
+		Number: mv.Number,
+		Rarity: mv.Rarity,
+		MVIDs:  []string{mvid},
+	}}
+	return c
+}
+
+// appendDeck adds a deck at the next index.
+func (x *Index) appendDeck(
+	id [16]byte,
+	d Deck,
+	seen time.Time,
+	pb *printBuilder,
+	acc map[string]Accolade,
+) {
+	di := uint32(len(x.s.DeckIDs))
+	x.s.DeckIDs = append(x.s.DeckIDs, id)
+	x.s.Names = append(x.s.Names, d.Name)
+	x.s.Expansion = append(x.s.Expansion, uint16(d.Expansion))
+	x.s.DeckHouses = append(x.s.DeckHouses, 0, 0, 0)
+	x.s.Seen = append(x.s.Seen, unix(seen))
+	x.s.Fetched = append(x.s.Fetched, unix(d.Fetched))
+	x.s.SlotPrint = append(x.s.SlotPrint, make([]uint16, Stride)...)
+	for k := range x.s.Stats {
+		x.s.Stats[k] = append(x.s.Stats[k], 0)
+	}
+	x.fillDeck(di, d, pb, acc)
+}
+
+// fillDeck sets the columns, slots, and accolades of deck di from d. The
+// deck's slots must be empty.
+func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Accolade) {
+	for i := range 3 {
+		h := ""
+		if i < len(d.Houses) {
+			h = houseSlug(d.Houses[i])
+		}
+		x.s.DeckHouses[di*3+uint32(i)] = x.house(h)
+	}
+	x.s.Names[di] = d.Name
+	x.s.Expansion[di] = uint16(d.Expansion)
+	x.s.Fetched[di] = unix(d.Fetched)
+
+	type copyOf struct {
+		print uint16
+		house int
+		title string
+	}
+	copies := make([]copyOf, 0, len(d.Cards))
+	for _, mvid := range d.Cards {
+		pi, ok := pb.print(mvid)
+		if !ok {
+			continue
+		}
+		p := pb.prints[pi]
+		house := len(d.Houses)
+		for i, h := range d.Houses {
+			if houseSlug(h) == p.DeckHouse {
+				house = i
+			}
+		}
+		copies = append(copies, copyOf{print: pi, house: house, title: pb.cards[p.Card].Title})
+	}
+	slices.SortStableFunc(copies, func(a, b copyOf) int {
+		return cmp.Or(cmp.Compare(a.house, b.house), cmp.Compare(a.title, b.title))
+	})
+	if len(copies) > Stride {
+		copies = copies[:Stride]
+	}
+	legacy := counts(d.Legacy)
+	bonus := map[string][]string{}
+	for _, b := range d.Bonus {
+		bonus[b.CardID] = append(bonus[b.CardID], strings.Join(b.Icons, ","))
+	}
+	stats := map[string]int{}
+	for i, c := range copies {
+		slot := di*Stride + uint32(i)
+		x.s.SlotPrint[slot] = c.print + 1
+		x.printSlots(c.print).Add(slot)
+		p := pb.prints[c.print]
+		if legacy[p.MVID] > 0 {
+			legacy[p.MVID]--
+			x.s.Legacy.Add(slot)
+			stats[statLegacies]++
+		}
+		if icons := bonus[p.MVID]; len(icons) > 0 {
+			bonus[p.MVID] = icons[1:]
+			n := x.addBonus(slot, strings.Split(icons[0], ","))
+			stats[statBonus] += n
+			if n > 0 {
+				stats[statEnhanced]++
+			}
+		} else if p.Enhanced {
+			stats[statEnhanced]++
+		}
+		addCardStats(stats, &pb.cards[p.Card], p)
+	}
+	for _, a := range d.Accolades {
+		ai := x.accolade(a, acc)
+		x.s.AccoladeDecks[ai].Add(di)
+		stats[statAccolades]++
+	}
+	for k, v := range stats {
+		x.stat(k)[di] = uint16(min(v, 1<<16-1))
+	}
+}
+
+// addCardStats adds the counts and totals of one copy.
+func addCardStats(stats map[string]int, c *card.Card, p Print) {
+	stats[statType+c.Type]++
+	if p.Printing >= 0 && int(p.Printing) < len(c.Printings) {
+		if r := strings.ToLower(c.Printings[p.Printing].Rarity); r != "" {
+			stats[statRarity+r]++
+		}
+	}
+	if p.Maverick {
+		stats[statMavericks]++
+	}
+	if p.Anomaly {
+		stats[statAnomalies]++
+	}
+	stats[statAember] += c.Aember
+	if c.Power != nil && !c.Power.X {
+		stats[statPower] += c.Power.N
+		stats[statArmor] += c.Armor
+	}
+}
+
+func counts(ids []string) map[string]int {
+	out := map[string]int{}
+	for _, id := range ids {
+		out[id]++
+	}
+	return out
+}
+
+// addBonus adds the bonus icons of a slot and returns their number.
+func (x *Index) addBonus(slot uint32, icons []string) int {
+	n := map[string]int{}
+	total := 0
+	for _, ic := range icons {
+		if ic = strings.ToLower(strings.TrimSpace(ic)); ic != "" {
+			n[ic]++
+			total++
+		}
+	}
+	for ic, k := range n {
+		bms := x.s.Bonus[ic]
+		for len(bms) < k {
+			bms = append(bms, roaring.New())
+		}
+		x.s.Bonus[ic] = bms
+		for i := range k {
+			bms[i].Add(slot)
+		}
+	}
+	return total
+}
+
+func (x *Index) printSlots(pi uint16) *roaring.Bitmap {
+	for int(pi) >= len(x.s.PrintSlots) {
+		x.s.PrintSlots = append(x.s.PrintSlots, roaring.New())
+	}
+	return x.s.PrintSlots[pi]
+}
+
+// stat returns the column of a stat key, and adds it when it is new.
+func (x *Index) stat(k string) []uint16 {
+	col, ok := x.s.Stats[k]
+	if !ok {
+		col = make([]uint16, len(x.s.DeckIDs))
+		x.s.Stats[k] = col
+	}
+	return col
+}
+
+// house returns the index of a house slug, and adds it when it is new.
+func (x *Index) house(slug string) uint8 {
+	if i, ok := x.houseIdx[slug]; ok {
+		return i
+	}
+	i := uint8(len(x.s.Houses))
+	x.s.Houses = append(x.s.Houses, slug)
+	x.houseIdx[slug] = i
+	if x.houseBM != nil {
+		x.houseBM = append(x.houseBM, roaring.New())
+	}
+	return i
+}
+
+// accolade returns the index of an accolade, and adds it when it is new.
+func (x *Index) accolade(id string, acc map[string]Accolade) int {
+	if i, ok := x.accIdx[id]; ok {
+		return i
+	}
+	a, ok := acc[id]
+	if !ok {
+		a = Accolade{ID: id, Name: id}
+	}
+	i := len(x.s.Accolades)
+	x.s.Accolades = append(x.s.Accolades, a)
+	x.s.AccoladeDecks = append(x.s.AccoladeDecks, roaring.New())
+	x.accIdx[id] = i
+	return i
+}
+
+func unix(t time.Time) uint32 {
+	if t.IsZero() || t.Unix() < 0 {
+		return 0
+	}
+	return uint32(t.Unix())
+}

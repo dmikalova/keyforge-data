@@ -5,6 +5,7 @@
 //
 //	kfdata [-root dir] crawl-sets [-crawl id] <set...|all>
 //	kfdata [-root dir] crawl-decks [-crawl id] [-seed id] [-tail 10m]
+//	kfdata [-root dir] build-index -out gs://bucket/prefix [-dataset url]
 //	kfdata [-root dir] cover -crawl id <set...|all>
 //	kfdata [-root dir] refresh [-crawl id] [-locales en,de,...] <set...|all>
 //	kfdata [-root dir] status [-crawl id]
@@ -57,6 +58,7 @@ commands:
   crawl-sets [-crawl id] <set...|all>   scan the deck feed of each set
   push gs://bucket/prefix               copy the raw store to a bucket
   crawl-decks [-crawl id] [-seed id] [-tail d]
+  build-index -out gs://bucket/prefix|file [-dataset url|file]
                                         read every deck of the feed, then the new decks
   cover -crawl id <set...|all>          write the cover decks of each set
   refresh [-crawl id] [-locales l,...] <set...|all>
@@ -144,6 +146,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return pushCmd(ctx, log, store, rest)
 	case "crawl-decks":
 		return crawlDecks(ctx, log, store, rest)
+	case "build-index":
+		return buildIndex(ctx, log, store, rest)
+	case "query-index":
+		return queryIndex(ctx, log, rest)
 	case "cover":
 		return cover(log, store, rest)
 	case "refresh":

@@ -1,0 +1,303 @@
+// Package cardquery is the card query language for one Master Vault card
+// object: one card in one printing, with the Master Vault facts of the
+// object (maverick, anomaly, enhanced, and the house that the copy is in).
+//
+// A deck has 36 card objects. The deck query language of decks.keyforge.cards
+// uses this language inside a card subquery: "card(h:dis t:creature)>=8"
+// (ADR 0009). The fields are the gallery fields, and each printing field
+// tests the one printing of the object.
+package cardquery
+
+import (
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/derive"
+	"github.com/dmikalova/keyforge-data/query"
+)
+
+// Item is one Master Vault card object.
+type Item struct {
+	// Card is the card of the object.
+	Card *card.Card
+	// Printing is the printing of the object. It can be nil for an object
+	// that the dataset does not have yet.
+	Printing *card.Printing
+	// FirstSet is the set slug of the card's oldest printing.
+	FirstSet string
+	// DeckHouse is the house slug that the copy is in. A maverick is in a
+	// house that is not the card's house.
+	DeckHouse string
+	// Maverick is true for a maverick copy.
+	Maverick bool
+	// Anomaly is true for an anomaly copy.
+	Anomaly bool
+	// Enhanced is true for a copy with bonus icons.
+	Enhanced bool
+	// NonDeck is true for an object that is not one of the deck's 36 cards,
+	// for example the token creature of the deck.
+	NonDeck bool
+}
+
+// The flags of an Item. The other flags are the card flags of the dataset
+// (card.Card.Flags).
+const (
+	FlagAnomaly       = "anomaly"
+	FlagReprint       = "reprint"
+	FlagChanged       = "changed"
+	FlagHouseless     = "houseless"
+	FlagReference     = "reference"
+	FlagTokenCreature = "tokencreature"
+	FlagGigantic      = "gigantic"
+	FlagEvilTwin      = "eviltwin"
+	FlagMaverick      = "maverick"
+	FlagEnhanced      = "enhanced"
+	FlagToken         = "token"
+)
+
+// FieldDeckHouse is the field of the house that a copy is in.
+const FieldDeckHouse = "deckhouse"
+
+// HouseNone is the house value of a card without a house.
+const HouseNone = "none"
+
+// HouseSlug returns the house slug of a Master Vault house name: "Star
+// Alliance" is "staralliance".
+func HouseSlug(name string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(name) {
+		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// New returns the registry of the card query language. The enum values
+// come from the items, so a new house, type, rarity, or set needs no code
+// change. setNames returns the names of a set slug that a set value can
+// use: the code, the slug, and the name.
+func New(
+	items []*Item,
+	setValues []string,
+	setNames func(string) []string,
+) (*query.Registry[*Item], error) {
+	return query.NewRegistry(fields(items, setValues, setNames), flags(items))
+}
+
+func fields(
+	items []*Item,
+	setValues []string,
+	setNames func(string) []string,
+) []query.Field[*Item] {
+	var houses, types, rarities []string
+	for _, it := range items {
+		houses = appendNew(houses, HouseOf(it.Card))
+		houses = appendNew(houses, it.DeckHouse)
+		types = appendNew(types, it.Card.Type)
+		if it.Printing != nil {
+			rarities = appendNew(rarities, it.Printing.Rarity)
+			houses = appendNew(houses, it.Printing.House)
+		}
+	}
+	printing := func(get func(*card.Printing) []string) func(*Item) []string {
+		return func(it *Item) []string {
+			if it.Printing == nil {
+				return nil
+			}
+			return get(it.Printing)
+		}
+	}
+	return []query.Field[*Item]{
+		{
+			Name: "name", Alias: "n", Kind: query.KindName, Bare: true,
+			Strings: func(it *Item) []string {
+				return append([]string{it.Card.Title}, it.Card.Aliases...)
+			},
+		},
+		{
+			Name: "text", Alias: "x", Kind: query.KindText, Bare: true,
+			Strings: func(it *Item) []string { return []string{searchText(it.Card.Text)} },
+		},
+		{
+			Name: "flavor", Alias: "fl", Kind: query.KindText,
+			Strings: printing(func(p *card.Printing) []string { return []string{p.Flavor} }),
+		},
+		{
+			// The house of the printing: a card that Tokens of Change prints
+			// in Redemption has the house redemption in that printing.
+			Name: "house", Alias: "h", Kind: query.KindEnum, Values: houses,
+			Strings: func(it *Item) []string {
+				if it.Printing == nil {
+					return []string{HouseOf(it.Card)}
+				}
+				return []string{PrintHouse(it.Card, it.Printing)}
+			},
+		},
+		{
+			// The house that the copy is in, in the deck. It differs from
+			// the house of a maverick.
+			Name: FieldDeckHouse, Alias: "dh", Kind: query.KindEnum, Values: houses,
+			Strings: func(it *Item) []string { return []string{it.DeckHouse} },
+		},
+		{
+			Name: "group", Alias: "g", Kind: query.KindEnum, Values: card.HouselessGroups,
+			Strings: func(it *Item) []string {
+				if it.Card.House != "" && !it.Card.HasFlag(FlagReference) {
+					return nil
+				}
+				return []string{it.Card.Group}
+			},
+		},
+		{
+			Name: "set", Alias: "s", Kind: query.KindEnum, Values: setValues,
+			Strings: printing(func(p *card.Printing) []string { return setNames(p.Set) }),
+		},
+		{
+			Name: "first", Kind: query.KindEnum, Values: setValues,
+			Strings: func(it *Item) []string { return setNames(it.FirstSet) },
+		},
+		{
+			Name: "type", Alias: "t", Kind: query.KindEnum, Values: types,
+			Strings: func(it *Item) []string { return []string{it.Card.Type} },
+		},
+		{
+			Name: "rarity", Alias: "r", Kind: query.KindEnum, Values: rarities,
+			Strings: printing(func(p *card.Printing) []string { return []string{p.Rarity} }),
+		},
+		{
+			Name: "keyword", Alias: "k", Kind: query.KindKeyed, Values: derive.KeywordNames(),
+			Keyed: func(it *Item) map[string]int { return it.Card.Keywords },
+		},
+		{
+			Name: "ability", Alias: "ab", Kind: query.KindEnum, Values: derive.Abilities,
+			Strings: func(it *Item) []string { return it.Card.Abilities },
+		},
+		{
+			Name: "trait", Alias: "tr", Kind: query.KindEnum,
+			Strings: func(it *Item) []string { return it.Card.Traits },
+		},
+		{
+			Name: query.NumberField, Kind: query.KindNumber,
+			Numbers: func(it *Item) []query.Num {
+				if it.Printing == nil {
+					return nil
+				}
+				n, _ := strconv.Atoi(it.Printing.Number)
+				return []query.Num{{N: n, S: it.Printing.Number}}
+			},
+		},
+		{
+			Name: "power", Alias: "p", Kind: query.KindNumber,
+			Numbers: func(it *Item) []query.Num {
+				if it.Card.Power == nil {
+					return nil
+				}
+				return []query.Num{{N: it.Card.Power.N, X: it.Card.Power.X}}
+			},
+		},
+		{
+			Name: "armor", Alias: "ar", Kind: query.KindNumber,
+			Numbers: func(it *Item) []query.Num {
+				if it.Card.Power == nil {
+					return nil
+				}
+				return []query.Num{{N: it.Card.Armor}}
+			},
+		},
+		{
+			Name: "aember", Alias: "a", Kind: query.KindNumber,
+			Numbers: func(it *Item) []query.Num { return []query.Num{{N: it.Card.Aember}} },
+		},
+		{
+			Name: "enhance", Alias: "en", Kind: query.KindKeyed,
+			Keyed: func(it *Item) map[string]int { return it.Card.Enhance },
+		},
+		{
+			Name: "artist", Alias: "art", Kind: query.KindText,
+			Strings: printing(func(p *card.Printing) []string { return []string{p.Artist} }),
+		},
+	}
+}
+
+func flags(items []*Item) []query.Flag[*Item] {
+	out := []query.Flag[*Item]{
+		{Name: FlagAnomaly, Test: func(it *Item) bool {
+			return it.Anomaly || it.Printing != nil && it.Printing.Anomaly
+		}},
+		{Name: FlagReprint, Test: func(it *Item) bool {
+			return it.Printing != nil && it.Printing.Set != it.FirstSet
+		}},
+		{Name: FlagChanged, Test: func(it *Item) bool {
+			return it.Printing != nil && it.Printing.Text != ""
+		}},
+		{Name: FlagMaverick, Test: func(it *Item) bool { return it.Maverick }},
+		{Name: FlagEnhanced, Test: func(it *Item) bool { return it.Enhanced }},
+		{Name: FlagToken, Test: func(it *Item) bool {
+			return it.NonDeck || it.Card.HasFlag(FlagTokenCreature)
+		}},
+	}
+	known := []string{
+		FlagAnomaly, FlagReprint, FlagChanged, FlagMaverick, FlagEnhanced, FlagToken,
+	}
+	for _, name := range []string{
+		FlagHouseless, FlagReference, FlagTokenCreature, FlagGigantic, FlagEvilTwin,
+	} {
+		known = append(known, name)
+		out = append(out, cardFlag(name))
+	}
+	for _, it := range items {
+		for _, f := range it.Card.Flags {
+			if !slices.Contains(known, f) {
+				known = append(known, f)
+				out = append(out, cardFlag(f))
+			}
+		}
+	}
+	return out
+}
+
+func cardFlag(name string) query.Flag[*Item] {
+	return query.Flag[*Item]{
+		Name: name,
+		Test: func(it *Item) bool { return it.Card.HasFlag(name) },
+	}
+}
+
+// HouseOf returns the card's house, or HouseNone.
+func HouseOf(c *card.Card) string {
+	if c.House == "" {
+		return HouseNone
+	}
+	return c.House
+}
+
+// PrintHouse returns the house of a printing: its own house (Redemption), or
+// the card's house, or HouseNone.
+func PrintHouse(c *card.Card, p *card.Printing) string {
+	if p.House != "" {
+		return p.House
+	}
+	return HouseOf(c)
+}
+
+func appendNew(list []string, v string) []string {
+	if v == "" ||
+		slices.ContainsFunc(list, func(s string) bool { return strings.EqualFold(s, v) }) {
+		return list
+	}
+	return append(list, v)
+}
+
+// textTokens are the icon tokens of the card text and the words that text
+// search matches for them.
+var textTokens = strings.NewReplacer("{tide}", "tide")
+
+func searchText(s string) string {
+	if !strings.Contains(s, "{") {
+		return s
+	}
+	return textTokens.Replace(s)
+}
