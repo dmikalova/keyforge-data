@@ -115,7 +115,7 @@ func WriteProblems(w io.Writer, version string, problems []Problem) error {
 			fmt.Fprintf(&b, "\n## %s (%d)\n\n", kind, countKind(problems, kind))
 			b.WriteString("| Set | # | Title | Detail | Decks |\n| --- | --- | --- | --- | --- |\n")
 		}
-		b.WriteString(row(p.Set, p.Number, cell(p.Title), cell(p.Detail), deckLinks(p.Decks)))
+		b.WriteString(row(p.Set, p.Number, cell(p.Title), detailCell(p.Detail), deckLinks(p.Decks)))
 	}
 	_, err := io.WriteString(w, b.String())
 	return err
@@ -200,4 +200,13 @@ func deckLinks(decks []string) string {
 		parts = append(parts, fmt.Sprintf("+%d", n))
 	}
 	return strings.Join(parts, " ")
+}
+
+// detailCell returns a problem detail as a table cell. A URL is an autolink,
+// as the Markdown lint wants it.
+func detailCell(s string) string {
+	if strings.HasPrefix(s, "https://") || strings.HasPrefix(s, "http://") {
+		return "<" + s + ">"
+	}
+	return cell(s)
 }
