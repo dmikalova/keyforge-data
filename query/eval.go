@@ -186,13 +186,14 @@ func (r *Registry[T]) compileAll(nodes []Node) []func(T) bool {
 	return out
 }
 
-// word matches a bare word as a substring of any bare field.
+// word matches a bare word as a substring of any bare field, in the form of
+// FoldWords: the punctuation inside a word does not count.
 func (r *Registry[T]) word(w *Word) func(T) bool {
-	want := Fold(w.Text)
+	want := FoldWords(w.Text)
 	return func(item T) bool {
 		for _, f := range r.bare {
 			for _, s := range f.Strings(item) {
-				if strings.Contains(Fold(s), want) {
+				if strings.Contains(FoldWords(s), want) {
 					return true
 				}
 			}
@@ -212,12 +213,12 @@ func (r *Registry[T]) term(t *Term) func(T) bool {
 	f := r.byName[t.Field]
 	switch f.Kind {
 	case KindText:
-		return textTerm(f.Strings, t, Fold, false)
+		return textTerm(f.Strings, t, FoldWords, false)
 	case KindEnum:
 		return textTerm(f.Strings, t, Normalize, true)
 	case KindName:
 		if t.Op != OpHas || t.Value.Quoted {
-			return textTerm(f.Strings, t, Fold, false)
+			return textTerm(f.Strings, t, FoldWords, false)
 		}
 		return func(item T) bool {
 			for _, s := range f.Strings(item) {

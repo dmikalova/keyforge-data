@@ -325,6 +325,11 @@ func TestMatch(t *testing.T) {
 		{`x:"ready and fight"`, []string{"Anger"}},
 		{"x!=taunt.", []string{"Troll", "Urchin", "Krump", "Mimic Gel", "Anger"}},
 		{"steal", []string{"Urchin"}},
+		// The punctuation inside a word does not count: an apostrophe, and a
+		// hyphen between letters or digits.
+		{"gels", []string{"Mimic Gel"}},
+		{`x:"gels power"`, []string{"Mimic Gel"}},
+		{"ant110ny", []string{"ANT1-10NY"}},
 		{"troll", []string{"Troll"}},
 		{"n:mmc", nil},
 		{"n:mimic", []string{"Mimic Gel"}},
@@ -489,4 +494,19 @@ func FuzzParse(f *testing.F) {
 			t.Fatalf("String is not stable: %q then %q", q.String(), again.String())
 		}
 	})
+}
+
+func TestFoldWords(t *testing.T) {
+	cases := map[string]string{
+		"It’s Coming...": "its coming...",
+		"Ortannu’s":      "ortannus",
+		"Bomb-arang":     "bombarang",
+		"deal 2 - then":  "deal 2 - then",
+		"–5":             "-5",
+	}
+	for in, want := range cases {
+		if got := FoldWords(in); got != want {
+			t.Errorf("FoldWords(%q) = %q, want %q", in, got, want)
+		}
+	}
 }

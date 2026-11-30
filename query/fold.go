@@ -75,3 +75,29 @@ func Normalize(s string) string {
 	}
 	return b.String()
 }
+
+// FoldWords returns Fold(s) without the punctuation inside a word: an
+// apostrophe, and a hyphen between two letters or digits. Text search
+// compares this form, so "its" finds "It’s Coming...", "ortannus" finds
+// "Ortannu’s", and "bombarang" finds "Bomb-arang".
+func FoldWords(s string) string {
+	s = Fold(s)
+	if !strings.ContainsAny(s, "'-") {
+		return s
+	}
+
+	rs := []rune(s)
+	var b strings.Builder
+	for i, r := range rs {
+		switch {
+		case r == '\'':
+			continue
+		case r == '-' && i > 0 && i < len(rs)-1 && isWordRune(rs[i-1]) && isWordRune(rs[i+1]):
+			continue
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+func isWordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
