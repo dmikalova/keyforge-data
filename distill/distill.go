@@ -15,6 +15,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -1075,8 +1076,17 @@ func (r *run) datasetLabels() map[string]map[string]string {
 	return out
 }
 
-// sameText reports whether two card texts differ only in white space: a
-// line break in one printing and a space in another.
+// sameText reports whether two card texts differ only in white space (a
+// line break in one printing and a space in another) or in the wording of
+// a trigger: newer sets print "After Reap:" and "After Fight:" where older
+// sets print "Reap:" and "Fight:". It is the same trigger, so the printing
+// is not a changed printing.
 func sameText(a, b string) bool {
-	return strings.Join(strings.Fields(a), " ") == strings.Join(strings.Fields(b), " ")
+	norm := func(s string) string {
+		return afterRe.ReplaceAllString(strings.Join(strings.Fields(s), " "), "$1")
+	}
+	return norm(a) == norm(b)
 }
+
+// afterRe finds "After" before a Reap or Fight trigger.
+var afterRe = regexp.MustCompile(`\bAfter (Reap|Fight)\b`)
