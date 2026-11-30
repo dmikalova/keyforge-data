@@ -148,6 +148,9 @@ func (p *parser) primary(depth int) (Node, error) {
 		}
 		return n, nil
 	case tokWord:
+		if f, ok := p.subStart(t); ok {
+			return p.sub(t, f, depth)
+		}
 		return p.word(t)
 	case tokError:
 		return nil, &Error{Pos: t.pos, Msg: "a quote has no closing quote"}
@@ -502,6 +505,8 @@ func splitDirectives(root Node) (Node, []Directive, error) {
 
 func findDirective(n Node) *directiveNode {
 	switch n := n.(type) {
+	case *Sub:
+		return findDirective(n.Child)
 	case *directiveNode:
 		return n
 	case *And:

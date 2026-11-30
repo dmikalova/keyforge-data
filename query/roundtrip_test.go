@@ -40,6 +40,10 @@ func shapeNode(b *strings.Builder, n Node) {
 			n.Field, n.Key, n.Op, v.Text, v.Quoted, v.Num, v.X, v.Range, v.Hi)
 	case *Word:
 		fmt.Fprintf(b, "word(%q quoted=%v)", n.Text, n.Quoted)
+	case *Sub:
+		fmt.Fprintf(b, "sub(%s op=%s count=%d ", n.Field, n.Op, n.Count)
+		shapeNode(b, n.Child)
+		b.WriteString(")")
 	default:
 		fmt.Fprintf(b, "unknown(%T)", n)
 	}

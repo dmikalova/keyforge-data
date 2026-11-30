@@ -100,7 +100,7 @@ func checkAccessor[T any](f *Field[T]) error {
 		ok = f.Numbers != nil
 	case KindKeyed:
 		ok = f.Keyed != nil
-	case KindFlag, KindDirective:
+	case KindFlag, KindDirective, KindSub:
 	}
 	if !ok {
 		return fmt.Errorf("query: field %q has no accessor for its kind", f.Name)
@@ -171,6 +171,8 @@ func (r *Registry[T]) compile(n Node) func(T) bool {
 		return r.word(n)
 	case *Term:
 		return r.term(n)
+	case *Sub:
+		panic(fmt.Sprintf("query: the registry cannot evaluate the subquery %s()", n.Field))
 	default:
 		panic(fmt.Sprintf("query: unknown node %T", n))
 	}

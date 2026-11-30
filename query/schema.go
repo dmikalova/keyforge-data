@@ -36,6 +36,9 @@ type FieldInfo struct {
 	Values []string
 	// Bare is true for a text field that a bare word searches.
 	Bare bool
+	// Sub is the schema of the query inside the parentheses of a KindSub
+	// field.
+	Sub Schema
 }
 
 // Schema names the fields of a query language.

@@ -215,6 +215,8 @@ func format(n Node, outer int) string {
 			return quote(n.Text)
 		}
 		return n.Text
+	case *Sub:
+		return formatSub(n)
 	default:
 		panic(fmt.Sprintf("query: unknown node %T", n))
 	}
