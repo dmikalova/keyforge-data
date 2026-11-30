@@ -199,8 +199,10 @@ type Dataset struct {
 	ArtistAliases map[string]string `json:"artistAliases,omitempty"`
 	// Labels are the names for people of the data values, by kind and value:
 	// "houses" (slug to house name), "groups" (houseless group to label),
-	// "types", and "abilities". The house and type names come from Master
-	// Vault. overrides/_labels.json adds the other names.
+	// "types", "abilities", and "enhance" (the enhance icons and the key
+	// "house" of any house; the house keys use the "houses" names). The
+	// house and type names come from Master Vault. overrides/_labels.json
+	// adds the other names.
 	Labels map[string]map[string]string `json:"labels,omitempty"`
 }
 

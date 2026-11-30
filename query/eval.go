@@ -28,6 +28,10 @@ type Field[T any] struct {
 	Strings func(T) []string
 	Numbers func(T) []Num
 	Keyed   func(T) map[string]int
+	// KeyGroups are keys of a keyed field that stand for the sum of other
+	// keys: the key "house" of the enhance field is the sum of the house
+	// keys. Put the group keys in Values too, so that the parser takes them.
+	KeyGroups map[string][]string
 }
 
 // Flag is one value of the "is:" field.
@@ -224,7 +228,7 @@ func (r *Registry[T]) term(t *Term) func(T) bool {
 	case KindNumber:
 		return func(item T) bool { return numberTerm(f.Numbers(item), t) }
 	case KindKeyed:
-		return func(item T) bool { return keyedTerm(f.Keyed(item), t) }
+		return func(item T) bool { return keyedTerm(f.Keyed(item), f.KeyGroups, t) }
 	default:
 		panic(fmt.Sprintf("query: field %q of kind %d in a term", t.Field, f.Kind))
 	}
@@ -279,7 +283,7 @@ func numberTerm(nums []Num, t *Term) bool {
 	}
 }
 
-func keyedTerm(m map[string]int, t *Term) bool {
+func keyedTerm(m map[string]int, groups map[string][]string, t *Term) bool {
 	if t.Key == "" {
 		total := 0
 		for _, n := range m {
@@ -287,7 +291,7 @@ func keyedTerm(m map[string]int, t *Term) bool {
 		}
 		return numberTerm([]Num{{N: total}}, t)
 	}
-	n, ok := lookupKey(m, t.Key)
+	n, ok := lookupKey(m, groups, t.Key)
 	if t.Value.Text == "" {
 		return ok // the key alone: the item has the key
 	}
@@ -304,7 +308,12 @@ func keyedTerm(m map[string]int, t *Term) bool {
 	return numberTerm([]Num{{N: n}}, t)
 }
 
-func lookupKey(m map[string]int, key string) (int, bool) {
+func lookupKey(m map[string]int, groups map[string][]string, key string) (int, bool) {
+	for g, members := range groups {
+		if Normalize(g) == Normalize(key) {
+			return groupKey(m, members)
+		}
+	}
 	if n, ok := m[key]; ok {
 		return n, true
 	}
@@ -409,4 +418,18 @@ func (r *Registry[T]) rankChildren(nodes []Node) []rankPattern[T] {
 // number such as S01.
 func numeric(n Num) bool {
 	return !n.X && (n.S == "" || isDigits(n.S))
+}
+
+// groupKey returns the sum of the member keys that the item has. A member
+// without a number counts as 1. The item has the group key if it has one
+// of the members.
+func groupKey(m map[string]int, members []string) (int, bool) {
+	total, found := 0, false
+	for _, k := range members {
+		if n, ok := lookupKey(m, nil, k); ok {
+			total += max(n, 1)
+			found = true
+		}
+	}
+	return total, found
 }

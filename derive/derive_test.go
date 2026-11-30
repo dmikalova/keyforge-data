@@ -158,3 +158,21 @@ func TestFlavor(t *testing.T) {
 		t.Errorf("Flavor changed a hyphen: %q", got)
 	}
 }
+
+// TestEnhanceKeys checks the keys of the enhance field: the icons, the
+// house group, and every house that Enhance can give.
+func TestEnhanceKeys(t *testing.T) {
+	keys := EnhanceKeys()
+	for _, k := range []string{"aember", "discard", EnhanceHouse, "brobnar", "staralliance"} {
+		if !slices.Contains(keys, k) {
+			t.Errorf("EnhanceKeys() = %v has no %q", keys, k)
+		}
+	}
+	houses := EnhanceGroups()[EnhanceHouse]
+	if len(houses) != 15 || slices.Contains(houses, "aember") || !slices.IsSorted(houses) {
+		t.Errorf("house group = %v", houses)
+	}
+	if m := Enhance("Enhance ."); m["brobnar"] != 1 || m["dis"] != 1 {
+		t.Errorf("house enhance = %v", m)
+	}
+}

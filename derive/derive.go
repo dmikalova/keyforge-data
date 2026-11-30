@@ -407,3 +407,36 @@ func endsWithDigit(b *strings.Builder) bool {
 	s := b.String()
 	return s != "" && s[len(s)-1] >= '0' && s[len(s)-1] <= '9'
 }
+
+// EnhanceIcons are the icons that Enhance gives, other than the houses.
+var EnhanceIcons = []string{IconAember, IconCapture, IconDamage, IconDraw, IconDiscard}
+
+// EnhanceHouse is the enhance key that stands for every house enhancement:
+// "enhance:house" finds a card that gives a house icon of any house.
+const EnhanceHouse = "house"
+
+// EnhanceHouses returns the houses that Enhance can give, sorted.
+func EnhanceHouses() []string {
+	var out []string
+	for _, name := range glyphs {
+		if name != IconTide && !slices.Contains(EnhanceIcons, name) {
+			out = append(out, name)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// EnhanceKeys returns the keys of the enhance field: the icons, the house
+// group, and the houses.
+func EnhanceKeys() []string {
+	out := slices.Clone(EnhanceIcons)
+	out = append(out, EnhanceHouse)
+	return append(out, EnhanceHouses()...)
+}
+
+// EnhanceGroups returns the key groups of the enhance field for
+// query.Field.KeyGroups: the key EnhanceHouse is the sum of the houses.
+func EnhanceGroups() map[string][]string {
+	return map[string][]string{EnhanceHouse: EnhanceHouses()}
+}

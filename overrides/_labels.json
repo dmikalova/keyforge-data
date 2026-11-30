@@ -12,6 +12,14 @@
       "reap": "Reap",
       "scrap": "Scrap"
     },
+    "enhance": {
+      "aember": "Æmber",
+      "capture": "Capture",
+      "damage": "Damage",
+      "discard": "Discard",
+      "draw": "Draw",
+      "house": "Any house"
+    },
     "groups": {
       "anomaly": "Anomaly",
       "houseless": "Houseless",
