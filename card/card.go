@@ -39,9 +39,9 @@ type Card struct {
 	// Power is the power of a creature.
 	Power *Power `json:"power,omitempty"`
 	// Armor is the armor of a creature.
-	Armor int `json:"armor,omitempty"`
+	Armor int `json:"armor,omitzero"`
 	// Aember is the printed bonus aember.
-	Aember int `json:"aember,omitempty"`
+	Aember int `json:"aember,omitzero"`
 	// Keywords are the keywords that start the text, with their numbers.
 	Keywords map[string]int `json:"keywords,omitempty"`
 	// Abilities are the ability triggers of the card text, for example "play"
@@ -87,7 +87,7 @@ type Printing struct {
 	// Rarity is the printed rarity as Master Vault gives it.
 	Rarity string `json:"rarity"`
 	// Anomaly is true for a printing with the anomaly frame.
-	Anomaly bool `json:"anomaly,omitempty"`
+	Anomaly bool `json:"anomaly,omitzero"`
 	// House is the house of this printing when it is not the card's house:
 	// "redemption" for a card that Tokens of Change prints in Redemption,
 	// or "elders" for a Mars card that Martian Civil War prints in Elders.
@@ -97,7 +97,7 @@ type Printing struct {
 	// render (overrides greyFrame). Such an image shows no house, so the printing
 	// uses the image of the card's newest printing that is not a maverick,
 	// when the card has one. Show another printing by default.
-	Maverick bool `json:"maverick,omitempty"`
+	Maverick bool `json:"maverick,omitzero"`
 	// Image is the image path under the public bucket's images/cards/.
 	Image string `json:"image,omitempty"`
 	// MVIDs are the Master Vault card object IDs of the printing.
