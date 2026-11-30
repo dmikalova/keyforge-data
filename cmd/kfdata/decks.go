@@ -59,6 +59,11 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	log.Info("crawl", "id", *id, "dir", c.Dir(), "decks", c.Manifest.Decks)
 	client := mv.New(log)
 	cfg := crawl.DecksConfig{Houses: houses, Seed: seeds}
+	if feed := openDeckFeed(ctx, log, store, client, c); feed != nil {
+		defer feed.db.Close()
+		c.Sink = feed.sink
+		cfg.Between = feed.serve
+	}
 	if err := crawl.Decks(ctx, log, client, c, cfg); err != nil {
 		return errors.Join(err, c.Close(nil, false))
 	}
@@ -67,7 +72,7 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		return errors.Join(err, c.Close(nil, false))
 	}
 	log.Info("tail", "known", len(known), "every", *tail)
-	err = crawl.Tail(ctx, log, client, c, known, *tail)
+	err = crawl.Tail(ctx, log, client, c, known, *tail, cfg.Between)
 	return errors.Join(err, c.Close(nil, false))
 }
 

@@ -1,0 +1,281 @@
+// Package deckdb is the Postgres part of the deck catalog (ADR 0009): the
+// deck_delta table of the decks that a writer fetched after the snapshot,
+// and the deck_refresh queue of the decks that people ask for.
+//
+// The tables are in the keyforge_data schema. The URL of the role sets the
+// search path. data.keyforge.cards does not exist yet, so Migrate makes the
+// tables, and the crawler calls it at start.
+package deckdb
+
+import (
+	"context"
+	"encoding/json/v2"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/dmikalova/keyforge-data/deckindex"
+)
+
+// URLEnv is the environment variable with the Postgres URL of the
+// keyforge_data role.
+const URLEnv = "KFDATA_DATABASE_URL"
+
+// The priorities of the refresh queue. A lower number goes first.
+const (
+	PriorityMissing = 0
+	PriorityRefresh = 1
+)
+
+// The states of a refresh request.
+const (
+	StatusQueued  = "queued"
+	StatusDone    = "done"
+	StatusMissing = "missing"
+	StatusFailed  = "failed"
+)
+
+// MaxQueued is the most open requests that the queue holds.
+const MaxQueued = 1000
+
+// RefreshEvery is the shortest time between two refreshes of one deck.
+const RefreshEvery = 24 * time.Hour
+
+// ErrQueueFull is the error of a request when the queue is full.
+var ErrQueueFull = errors.New("deckdb: the refresh queue is full")
+
+// ErrTooSoon is the error of a refresh within RefreshEvery of the last one.
+var ErrTooSoon = errors.New("deckdb: the deck was refreshed in the last 24 hours")
+
+// DB is a connection pool to the keyforge_data schema.
+type DB struct {
+	pool *pgxpool.Pool
+}
+
+// Open connects to the database. It uses the simple query protocol, so the
+// URL can be a transaction pooler that has no prepared statements.
+func Open(ctx context.Context, url string) (*DB, error) {
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, fmt.Errorf("deckdb: parse url: %w", err)
+	}
+	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeSimpleProtocol
+	cfg.MaxConns = 4
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		return nil, fmt.Errorf("deckdb: connect: %w", err)
+	}
+	return &DB{pool: pool}, nil
+}
+
+// Close closes the pool.
+func (db *DB) Close() { db.pool.Close() }
+
+const schema = `
+CREATE TABLE IF NOT EXISTS deck_delta (
+	seq       bigserial PRIMARY KEY,
+	deck_id   uuid NOT NULL,
+	fetched   timestamptz NOT NULL,
+	deck      jsonb NOT NULL,
+	accolades jsonb,
+	created   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS deck_delta_deck_id ON deck_delta (deck_id);
+CREATE TABLE IF NOT EXISTS deck_refresh (
+	deck_id   uuid PRIMARY KEY,
+	priority  smallint NOT NULL,
+	status    text NOT NULL DEFAULT 'queued',
+	requested timestamptz NOT NULL DEFAULT now(),
+	done      timestamptz
+);
+CREATE INDEX IF NOT EXISTS deck_refresh_queue
+	ON deck_refresh (priority, requested) WHERE status = 'queued';
+`
+
+// Migrate makes the tables if they do not exist.
+func (db *DB) Migrate(ctx context.Context) error {
+	_, err := db.pool.Exec(ctx, schema)
+	if err != nil {
+		return fmt.Errorf("deckdb: migrate: %w", err)
+	}
+	return nil
+}
+
+// PutDelta adds deck rows. The writer is the crawler, and it is the only
+// writer, so a lower seq never commits after a higher seq.
+func (db *DB) PutDelta(ctx context.Context, rows []deckindex.DeltaRow) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	batch := &pgx.Batch{}
+	for _, r := range rows {
+		deck, err := json.Marshal(r.Deck)
+		if err != nil {
+			return err
+		}
+		var acc []byte
+		if len(r.Accolades) > 0 {
+			if acc, err = json.Marshal(r.Accolades); err != nil {
+				return err
+			}
+		}
+		batch.Queue(
+			`INSERT INTO deck_delta (deck_id, fetched, deck, accolades) VALUES ($1, $2, $3, $4)`,
+			r.Deck.ID, r.Deck.Fetched, string(deck), nullable(acc),
+		)
+	}
+	if err := db.pool.SendBatch(ctx, batch).Close(); err != nil {
+		return fmt.Errorf("deckdb: put delta: %w", err)
+	}
+	return nil
+}
+
+func nullable(b []byte) any {
+	if b == nil {
+		return nil
+	}
+	return string(b)
+}
+
+// MaxSeq returns the highest deck_delta sequence number, or 0.
+func (db *DB) MaxSeq(ctx context.Context) (int64, error) {
+	var seq int64
+	err := db.pool.QueryRow(ctx, `SELECT coalesce(max(seq), 0) FROM deck_delta`).Scan(&seq)
+	if err != nil {
+		return 0, fmt.Errorf("deckdb: max seq: %w", err)
+	}
+	return seq, nil
+}
+
+// DeltaAfter returns at most limit rows after a sequence number, in order.
+func (db *DB) DeltaAfter(ctx context.Context, seq int64, limit int) ([]deckindex.DeltaRow, error) {
+	rows, err := db.pool.Query(ctx,
+		`SELECT seq, deck::text, coalesce(accolades::text, '') FROM deck_delta
+		 WHERE seq > $1 ORDER BY seq LIMIT $2`, seq, limit)
+	if err != nil {
+		return nil, fmt.Errorf("deckdb: delta: %w", err)
+	}
+	defer rows.Close()
+	var out []deckindex.DeltaRow
+	for rows.Next() {
+		var r deckindex.DeltaRow
+		var deck, acc string
+		if err := rows.Scan(&r.Seq, &deck, &acc); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal([]byte(deck), &r.Deck); err != nil {
+			return nil, fmt.Errorf("deckdb: decode delta %d: %w", r.Seq, err)
+		}
+		if acc != "" {
+			if err := json.Unmarshal([]byte(acc), &r.Accolades); err != nil {
+				return nil, fmt.Errorf("deckdb: decode accolades %d: %w", r.Seq, err)
+			}
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+// PruneDelta deletes the rows that a snapshot has (seq <= upTo) and that
+// are older than keep. It returns the number of rows that it deleted.
+func (db *DB) PruneDelta(ctx context.Context, upTo int64, keep time.Duration) (int64, error) {
+	tag, err := db.pool.Exec(ctx,
+		`DELETE FROM deck_delta WHERE seq <= $1 AND created < now() - $2::interval`,
+		upTo, fmt.Sprintf("%d seconds", int(keep.Seconds())))
+	if err != nil {
+		return 0, fmt.Errorf("deckdb: prune: %w", err)
+	}
+	return tag.RowsAffected(), nil
+}
+
+// Request is the state of one refresh request.
+type Request struct {
+	DeckID    string
+	Priority  int
+	Status    string
+	Requested time.Time
+	Done      time.Time
+}
+
+// Enqueue asks for a deck. A deck that is queued stays queued, and takes
+// the higher priority. A deck that a refresh fetched in the last
+// RefreshEvery returns ErrTooSoon. A full queue returns ErrQueueFull.
+func (db *DB) Enqueue(ctx context.Context, deckID string, priority int) (Request, error) {
+	cur, err := db.Request(ctx, deckID)
+	switch {
+	case err != nil && !errors.Is(err, pgx.ErrNoRows):
+		return Request{}, err
+	case err == nil && cur.Status == StatusQueued:
+		if priority < cur.Priority {
+			_, err = db.pool.Exec(ctx,
+				`UPDATE deck_refresh SET priority = $2 WHERE deck_id = $1`, deckID, priority)
+		}
+		return cur, err
+	case err == nil && !cur.Done.IsZero() && time.Since(cur.Done) < RefreshEvery:
+		return cur, ErrTooSoon
+	}
+	var open int
+	if err := db.pool.QueryRow(ctx,
+		`SELECT count(*) FROM deck_refresh WHERE status = 'queued'`).Scan(&open); err != nil {
+		return Request{}, err
+	}
+	if open >= MaxQueued {
+		return Request{}, ErrQueueFull
+	}
+	_, err = db.pool.Exec(ctx,
+		`INSERT INTO deck_refresh (deck_id, priority) VALUES ($1, $2)
+		 ON CONFLICT (deck_id) DO UPDATE
+		 SET priority = excluded.priority, status = 'queued', requested = now(), done = NULL`,
+		deckID, priority)
+	if err != nil {
+		return Request{}, fmt.Errorf("deckdb: enqueue: %w", err)
+	}
+	return db.Request(ctx, deckID)
+}
+
+// Request returns the request of a deck, or pgx.ErrNoRows.
+func (db *DB) Request(ctx context.Context, deckID string) (Request, error) {
+	var r Request
+	var done *time.Time
+	err := db.pool.QueryRow(ctx,
+		`SELECT deck_id::text, priority, status, requested, done FROM deck_refresh
+		 WHERE deck_id = $1`, deckID).Scan(&r.DeckID, &r.Priority, &r.Status, &r.Requested, &done)
+	if done != nil {
+		r.Done = *done
+	}
+	return r, err
+}
+
+// IsNoRequest reports whether an error of Request means that the deck has
+// no request.
+func IsNoRequest(err error) bool { return errors.Is(err, pgx.ErrNoRows) }
+
+// Next returns the first queued request: the missing decks first, then the
+// refreshes, oldest first. It reports false when the queue is empty.
+func (db *DB) Next(ctx context.Context) (Request, bool, error) {
+	var r Request
+	err := db.pool.QueryRow(ctx,
+		`SELECT deck_id::text, priority, status, requested FROM deck_refresh
+		 WHERE status = 'queued' ORDER BY priority, requested LIMIT 1`).
+		Scan(&r.DeckID, &r.Priority, &r.Status, &r.Requested)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Request{}, false, nil
+	}
+	if err != nil {
+		return Request{}, false, fmt.Errorf("deckdb: next: %w", err)
+	}
+	return r, true, nil
+}
+
+// Finish sets the state of a request.
+func (db *DB) Finish(ctx context.Context, deckID, status string) error {
+	_, err := db.pool.Exec(ctx,
+		`UPDATE deck_refresh SET status = $2, done = now() WHERE deck_id = $1`, deckID, status)
+	if err != nil {
+		return fmt.Errorf("deckdb: finish: %w", err)
+	}
+	return nil
+}

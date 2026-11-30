@@ -54,6 +54,11 @@ type Crawl struct {
 
 	open *os.File
 	buf  *bufio.Writer
+
+	// Sink gets the decks of each checkpoint, after the checkpoint saved
+	// them. The deck crawl uses it to write the deck_delta rows (ADR 0009).
+	Sink    func(decks []Written)
+	pending []Written
 }
 
 // OpenCrawl opens the crawl with the ID, or starts it. A started crawl
@@ -151,6 +156,9 @@ func (c *Crawl) WriteDecks(locale, source string, decks []mv.Deck) error {
 		if _, err := c.buf.Write(append(line, '\n')); err != nil {
 			return err
 		}
+		if c.Sink != nil {
+			c.pending = append(c.pending, Written{Deck: d, Fetched: now})
+		}
 		c.Manifest.Open++
 		c.Manifest.Decks++
 		if c.Manifest.Open >= ShardSize {
@@ -183,7 +191,14 @@ func (c *Crawl) Checkpoint(state any) error {
 		c.Manifest.State = b
 	}
 	c.Manifest.Updated = time.Now().UTC()
-	return writeJSONAtomic(filepath.Join(c.dir, "manifest.json"), c.Manifest)
+	if err := writeJSONAtomic(filepath.Join(c.dir, "manifest.json"), c.Manifest); err != nil {
+		return err
+	}
+	if c.Sink != nil && len(c.pending) > 0 {
+		c.Sink(c.pending)
+		c.pending = nil
+	}
+	return nil
 }
 
 // State decodes the saved crawler state into v. It does nothing when no
@@ -338,4 +353,10 @@ func readShard(path string, yield func(Record, error) bool) bool {
 		return yield(Record{}, err)
 	}
 	return true
+}
+
+// Written is one deck that a crawl wrote, for Crawl.Sink.
+type Written struct {
+	Deck    mv.Deck
+	Fetched time.Time
 }

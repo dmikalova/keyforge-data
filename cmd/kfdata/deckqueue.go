@@ -1,0 +1,164 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"os"
+	"time"
+
+	"github.com/dmikalova/keyforge-data/deckdb"
+	"github.com/dmikalova/keyforge-data/deckindex"
+	"github.com/dmikalova/keyforge-data/mv"
+	"github.com/dmikalova/keyforge-data/raw"
+)
+
+// queueBatch is the most refresh requests that one turn serves, so the
+// crawl still moves while the queue is long.
+const queueBatch = 10
+
+// dbTimeout limits one database call of the crawler. The crawl does not
+// wait on the database: a failed write is logged, and the next hourly
+// snapshot has the decks.
+const dbTimeout = 30 * time.Second
+
+// deckFeed connects the deck crawl to the deck catalog (ADR 0009). It
+// writes the decks of each checkpoint to deck_delta, and it serves the
+// deck_refresh queue between the feed pages.
+type deckFeed struct {
+	db        *deckdb.DB
+	log       *slog.Logger
+	store     *raw.Store
+	client    *mv.Client
+	crawl     *raw.Crawl
+	accolades map[string]deckindex.Accolade
+}
+
+// sink writes the decks of a checkpoint to deck_delta.
+func (f *deckFeed) sink(decks []raw.Written) {
+	rows := make([]deckindex.DeltaRow, 0, len(decks))
+	for _, w := range decks {
+		d, err := deckindex.ParseDeck(w.Deck.Raw, w.Fetched)
+		if err != nil {
+			f.log.Warn("delta: parse deck", "deck", w.Deck.ID, "err", err)
+			continue
+		}
+		rows = append(rows, deckindex.DeltaRow{Deck: d, Accolades: f.accoladesOf(d.Accolades)})
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+	if err := f.db.PutDelta(ctx, rows); err != nil {
+		f.log.Error("delta: write", "decks", len(rows), "err", err)
+	}
+}
+
+// accoladesOf returns the accolades with their names. It reads the stored
+// accolades again for an ID that it does not know.
+func (f *deckFeed) accoladesOf(ids []string) []deckindex.Accolade {
+	var out []deckindex.Accolade
+	for _, id := range ids {
+		a, ok := f.accolades[id]
+		if !ok {
+			if all, err := linkedAccolades(f.store); err == nil {
+				f.accolades = all
+			}
+			if a, ok = f.accolades[id]; !ok {
+				a = deckindex.Accolade{ID: id, Name: id}
+			}
+		}
+		out = append(out, a)
+	}
+	return out
+}
+
+// serve fetches the queued decks: the missing decks first, then the
+// refreshes. A database error is logged, and the crawl goes on.
+func (f *deckFeed) serve(ctx context.Context) error {
+	for range queueBatch {
+		qctx, cancel := context.WithTimeout(ctx, dbTimeout)
+		req, ok, err := f.db.Next(qctx)
+		cancel()
+		if err != nil {
+			f.log.Error("queue: next", "err", err)
+			return nil
+		}
+		if !ok {
+			return nil
+		}
+		status, err := f.fetch(ctx, req.DeckID)
+		if err != nil {
+			return err
+		}
+		qctx, cancel = context.WithTimeout(ctx, dbTimeout)
+		err = f.db.Finish(qctx, req.DeckID, status)
+		cancel()
+		if err != nil {
+			f.log.Error("queue: finish", "deck", req.DeckID, "err", err)
+			return nil
+		}
+		f.log.Info("queue", "deck", req.DeckID, "priority", req.Priority, "status", status)
+	}
+	return nil
+}
+
+// fetch reads one deck into the crawl. The checkpoint sends it to
+// deck_delta. It returns the request state, or an error that stops the
+// crawl, such as the end of the context.
+func (f *deckFeed) fetch(ctx context.Context, id string) (string, error) {
+	p, err := f.client.Deck(ctx, id, "en")
+	switch {
+	case errors.Is(err, mv.ErrNotFound):
+		return deckdb.StatusMissing, nil
+	case ctx.Err() != nil:
+		return "", ctx.Err()
+	case err != nil:
+		f.log.Warn("queue: fetch", "deck", id, "err", err)
+		return deckdb.StatusFailed, nil
+	}
+	if err := f.crawl.WriteDecks("en", "deck", p.Decks); err != nil {
+		return "", err
+	}
+	if _, err := f.crawl.PutLinked("en", p.Linked); err != nil {
+		return "", err
+	}
+	if err := f.crawl.Checkpoint(nil); err != nil {
+		return "", err
+	}
+	return deckdb.StatusDone, nil
+}
+
+// openDeckFeed connects to the database of KFDATA_DATABASE_URL. Without
+// the variable, or when the database is down, it returns nil, and the crawl
+// runs without deck_delta and the queue: the hourly snapshot still has the
+// decks.
+func openDeckFeed(
+	ctx context.Context,
+	log *slog.Logger,
+	store *raw.Store,
+	client *mv.Client,
+	c *raw.Crawl,
+) *deckFeed {
+	url := os.Getenv(deckdb.URLEnv)
+	if url == "" {
+		log.Info("no database: the crawl writes no deck_delta rows")
+		return nil
+	}
+	db, err := deckdb.Open(ctx, url)
+	if err == nil {
+		mctx, cancel := context.WithTimeout(ctx, dbTimeout)
+		err = db.Migrate(mctx)
+		cancel()
+		if err != nil {
+			db.Close()
+		}
+	}
+	if err != nil {
+		log.Error("database: the crawl writes no deck_delta rows", "err", err)
+		return nil
+	}
+	acc, err := linkedAccolades(store)
+	if err != nil {
+		log.Warn("accolades", "err", err)
+	}
+	return &deckFeed{db: db, log: log, store: store, client: client, crawl: c, accolades: acc}
+}

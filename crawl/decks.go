@@ -36,6 +36,10 @@ type DecksConfig struct {
 	Seed map[string]SliceState
 	// Rand orders the slices. Nil uses a random order.
 	Rand *rand.Rand
+	// Between runs before each feed page. The deck crawl serves the refresh
+	// queue in it, so a deck that a person asks for goes before the crawl
+	// (ADR 0009). Nil does nothing.
+	Between func(ctx context.Context) error
 }
 
 // DecksState is the resume state of a Decks crawl.
@@ -153,6 +157,9 @@ func newest(
 	cfg DecksConfig,
 ) error {
 	for !st.NewestDone {
+		if err := cfg.between(ctx); err != nil {
+			return err
+		}
 		page := st.Newest + 1
 		p, err := client.Feed(ctx, mv.FeedQuery{Page: page, Ordering: "-date"})
 		if errors.Is(err, mv.ErrPastLimit) || errors.Is(err, mv.ErrNotFound) {
@@ -234,6 +241,9 @@ func readPage(
 	}
 	if sl.AscDone {
 		q.Page, q.Ordering = sl.Desc+1, "-date"
+	}
+	if err := cfg.between(ctx); err != nil {
+		return err
 	}
 	p, err := client.Feed(ctx, q)
 	if errors.Is(err, mv.ErrPastLimit) || errors.Is(err, mv.ErrNotFound) {
@@ -324,19 +334,42 @@ func Tail(
 	c *raw.Crawl,
 	known map[string]bool,
 	interval time.Duration,
+	between func(ctx context.Context) error,
 ) error {
+	cfg := DecksConfig{Between: between}
 	for {
-		added, err := tailRound(ctx, client, c, known)
+		added, err := tailRound(ctx, client, c, known, cfg)
 		if err != nil {
 			return err
 		}
 		log.Info("tail", "new", added, "decks", c.Manifest.Decks)
-		t := time.NewTimer(interval)
+		if err := wait(ctx, interval, cfg); err != nil {
+			return err
+		}
+	}
+}
+
+// queuePoll is the time between two reads of the refresh queue while the
+// tail waits.
+const queuePoll = 15 * time.Second
+
+// wait waits for the interval. It runs Between every queuePoll.
+func wait(ctx context.Context, interval time.Duration, cfg DecksConfig) error {
+	end := time.Now().Add(interval)
+	for {
+		left := time.Until(end)
+		if left <= 0 {
+			return nil
+		}
+		t := time.NewTimer(min(left, queuePoll))
 		select {
 		case <-ctx.Done():
 			t.Stop()
 			return ctx.Err()
 		case <-t.C:
+		}
+		if err := cfg.between(ctx); err != nil {
+			return err
 		}
 	}
 }
@@ -348,9 +381,13 @@ func tailRound(
 	client *mv.Client,
 	c *raw.Crawl,
 	known map[string]bool,
+	cfg DecksConfig,
 ) (int, error) {
 	added := 0
 	for page := 1; page <= MaxFeedPages; page++ {
+		if err := cfg.between(ctx); err != nil {
+			return added, err
+		}
 		p, err := client.Feed(ctx, mv.FeedQuery{Page: page, Ordering: "-date"})
 		if errors.Is(err, mv.ErrPastLimit) || errors.Is(err, mv.ErrNotFound) {
 			return added, nil
@@ -380,4 +417,11 @@ func tailRound(
 		}
 	}
 	return added, nil
+}
+
+func (cfg DecksConfig) between(ctx context.Context) error {
+	if cfg.Between == nil {
+		return nil
+	}
+	return cfg.Between(ctx)
 }

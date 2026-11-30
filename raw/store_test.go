@@ -144,3 +144,38 @@ func TestPutLinkedKeepsEachVersionOnce(t *testing.T) {
 		t.Error("a language directory exists with no objects")
 	}
 }
+
+func TestSinkGetsDecksAfterTheCheckpoint(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := s.OpenCrawl("x", "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	c.Sink = func(ws []Written) {
+		for _, w := range ws {
+			got = append(got, w.Deck.ID)
+		}
+	}
+	if err := c.WriteDecks("en", "feed", decks(0, 3)); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 0 {
+		t.Fatalf("the sink got %v before the checkpoint", got)
+	}
+	if err := c.Checkpoint(nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Checkpoint(nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 3 || got[0] != "d0" {
+		t.Fatalf("the sink got %v, want d0 d1 d2 one time", got)
+	}
+	if err := c.Close(nil, false); err != nil {
+		t.Fatal(err)
+	}
+}
