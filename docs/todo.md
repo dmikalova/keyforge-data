@@ -15,7 +15,6 @@ those repositories.
   house. Do not do this before the crawl has the Redemption cards.
 - Check the anomaly rarity icon (`rarity/anomaly.svg`) against a printed
   anomaly.
-- Add a validation test: every creature-like card has power (a number or X).
 
 ## Decks and data.keyforge.cards (ADR 0006, ADR 0007)
 
@@ -52,6 +51,10 @@ those repositories.
 
 ## Later
 
+- Set release dates: check the dates in `sets.All` that the sources do not
+  agree on. These are AoA, DT, WoE, VM25, AS, ToC, PV, and CC. MoMu has only a
+  month. MCW has the start of the store event, and UC22 and the Vault Masters
+  sets have event dates. The anomaly expansion has no date.
 - "Seen in N decks" on the card view, and the cards that a card is often
   with. This needs the deck crawl.
 - A full breakdown of each card and its mechanics. This needs vex first.
