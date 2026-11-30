@@ -147,7 +147,8 @@ func nullable(b []byte) any {
 // MaxSeq returns the highest deck_delta sequence number, or 0.
 func (db *DB) MaxSeq(ctx context.Context) (int64, error) {
 	var seq int64
-	err := db.pool.QueryRow(ctx, `SELECT coalesce(max(seq), 0) FROM deck_delta`).Scan(&seq)
+	err := db.pool.QueryRow(ctx, `SELECT coalesce(max(seq), 0) FROM keyforge_data.deck_delta`).
+		Scan(&seq)
 	if err != nil {
 		return 0, fmt.Errorf("deckdb: max seq: %w", err)
 	}
