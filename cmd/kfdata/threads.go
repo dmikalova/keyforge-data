@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
 	"flag"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/distill"
+	"github.com/dmikalova/keyforge-data/overlay"
 )
 
 const threadsUsage = `usage: kfdata threads <todo|add|rules> [flags]
@@ -214,17 +214,13 @@ func threadsAdd(
 			threads[i].Titles = append(threads[i].Titles, t)
 		}
 	}
-	b, err := json.Marshal(
-		distill.Override{Threads: threads},
-		jsontext.Multiline(true),
-		jsontext.WithIndent("  "),
-	)
-	if err != nil {
+	// Keep the other sections of the file, such as the curated notes.
+	name := strings.TrimSuffix(filepath.Base(file), ".json")
+	if err := overlay.Update(filepath.Dir(file), name, func(f *overlay.File) {
+		f.Threads = threads
+	}); err != nil {
 		return err
 	}
-	if err := os.WriteFile(file, append(b, '\n'), 0o600); err != nil {
-		return err
-	}
-	_, err = fmt.Fprintf(w, "thread %q has %d cards\n", label, len(threads[i].Titles))
+	_, err := fmt.Fprintf(w, "thread %q has %d cards\n", label, len(threads[i].Titles))
 	return err
 }
