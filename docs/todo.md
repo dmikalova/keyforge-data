@@ -42,6 +42,12 @@ order. The vocabulary is in [../CONTEXT.md](../CONTEXT.md).
 - Wait until the user's image pulls are complete.
 - Run `feed(set)` for all sets.
 - Run `byID(cover)` for all twelve locales.
+- Crawl Vault Masters 2026 again later. The crawl of 2026-11-28 read all
+  4,150 decks and found 381 printings, but numbers 084, 085, 086 and 295
+  have no card. These numbers are in the Special runs (084 to 086 between
+  Greed and Pride, 295 between Akugyo and Anvil Crawler), so they are
+  probably rare cards that no deck has yet, not unused numbers. keyteki has
+  no VM26 list. Do not add them to `unused`.
 
 ## Phase 4: Distillation
 
@@ -128,8 +134,20 @@ order. The vocabulary is in [../CONTEXT.md](../CONTEXT.md).
 
 - Make data.keyforge.cards the master crawler. All Master Vault calls go
   through its one paced client. The Mac does not crawl.
-- After the card crawl is complete, change the crawler to a deck crawler that
-  runs on the data.keyforge.cards container (ADR 0003).
+- Started 2026-11-30: the full deck crawl (`kfdata crawl-decks`) runs on den
+  in the `keyforge-data` quadlet (den repo, docs/keyforge-data.md). It is on
+  den, not Cloud Run, because a Cloud Run instance that runs all the time
+  costs about $50 a month. After the full crawl, data.keyforge.cards reads
+  the new decks. Update ADR 0003 and ADR 0006 for this.
+  - The feed had 3,623,320 decks on 2026-11-30.
+  - Check the house slices of each split set: the sum of their counts must
+    be the set count. A house that no stored deck had gets no slice.
+  - Build a container image for kfdata. Now den runs the binary from
+    `/srv/cache/keyforge-data/bin`, which a reinstall does not make again.
+  - Copy the raw store on den to `gs://mklv-keyforge-cards/raw/mv` on a
+    schedule.
+  - Load the decks into Postgres as the crawl stores them, for
+    decks.keyforge.cards.
 - Find the Master Vault limit before the deck crawl. On 2026-11-26 a 10 s
   pace read about 240 feed pages an hour for 8 hours. Then Master Vault
   throttled the crawl after about 2,000 pages and blocked it for about
