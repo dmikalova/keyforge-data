@@ -50,10 +50,11 @@ type Card struct {
 	// Enhance counts the icons that the card's Enhance keywords give.
 	Enhance map[string]int `json:"enhance,omitempty"`
 	// Flags are the "is:" flags: reference, tokencreature, gigantic,
-	// eviltwin, and the houseless kind labels.
+	// eviltwin, the houseless kind labels, and the copies flags of the deck
+	// rules (copies2 for "Always 2+ copies", copies3 for "Always 3+ copies").
 	Flags []string `json:"flags,omitempty"`
 	// Notes are short facts about how the card appears in decks, for example
-	// "Always 3+ copies" or "Always a Maverick". They come from the deck
+	// "Always a Maverick" or "Always in a deck with Dis". They come from the deck
 	// rules (overlay data), not from Master Vault.
 	Notes []Note `json:"notes,omitempty"`
 	// Overlay names the fields of this card that an override sets in place
@@ -257,6 +258,6 @@ type Note struct {
 	// Kind is the rule type of the source: copies, house, houseswap,
 	// anomaly, or special.
 	Kind string `json:"kind"`
-	// Text is the note for people, for example "Always 3+ copies".
+	// Text is the note for people, for example "Always a Maverick".
 	Text string `json:"text"`
 }

@@ -375,6 +375,10 @@ func (l *linker) notes(imported, curated []NoteRule) {
 			slices.ContainsFunc(c.Printings, func(p card.Printing) bool { return p.House != "" }) {
 			return
 		}
+		if flag, ok := copiesFlag(n); ok {
+			c.Flags = sortedUnique(append(c.Flags, flag))
+			return
+		}
 		note := card.Note{Kind: n.Kind, Text: n.Text}
 		if !slices.Contains(c.Notes, note) {
 			c.Notes = append(c.Notes, note)
@@ -388,6 +392,21 @@ func (l *linker) notes(imported, curated []NoteRule) {
 	for _, n := range curated {
 		add(n)
 	}
+}
+
+// copiesRe reads the copies rule of the deck rules: "Always 3+ copies".
+var copiesRe = regexp.MustCompile(`^Always (\d+)\+ copies$`)
+
+// copiesFlag returns the flag of a copies rule: "Always 3+ copies" is the
+// flag copies3, so that is:copies3 finds the card. The number is the
+// least number of copies in a deck. A copies note with other text stays a
+// note.
+func copiesFlag(n NoteRule) (string, bool) {
+	m := copiesRe.FindStringSubmatch(n.Text)
+	if n.Kind != "copies" || m == nil {
+		return "", false
+	}
+	return FlagCopies + m[1], true
 }
 
 // noteCard returns the card ID of a note title. "Title (House)" is the card

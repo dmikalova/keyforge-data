@@ -100,10 +100,13 @@ func TestNotes(t *testing.T) {
 	}
 	linkCards(cards, overrides)
 	want := map[string][]string{
-		"plaguerat-dis":                {"Always 3+ copies"},
 		"armageddoncloak-sanctum":      {"Appears in house Redemption in Tokens of Change"},
 		"exchangeofficer-staralliance": {"Always a Maverick"},
 		"orbofwonder-sanctum":          {"Appears in house Sanctum in Mass Mutation"},
+	}
+	// A copies rule is a flag, not a note: is:copies3.
+	if !slices.Equal(cards[0].Flags, []string{"copies3"}) {
+		t.Errorf("plague rat flags = %q", cards[0].Flags)
 	}
 	for _, c := range cards {
 		var got []string

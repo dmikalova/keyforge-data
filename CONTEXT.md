@@ -136,10 +136,10 @@ The printed rarity that Master Vault gives to house variants. A variant group
 links the members of one variant family.
 
 **Note**:
-A short fact about how a card appears in decks, for example "Always 3+
-copies" or "Always a Maverick". The notes come from the deck rules of the
-Archon Arcana sheet (docs/sources.md). They are overlay data, not Master
-Vault data.
+A short fact about how a card appears in decks, for example "Always a
+Maverick". The notes come from the deck rules of the Archon Arcana sheet
+(docs/sources.md). They are overlay data, not Master Vault data. A copies
+rule ("Always 3+ copies") is not a note: it is the flag `is:copies3`.
 
 ## Data pipeline
 

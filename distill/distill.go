@@ -140,6 +140,9 @@ const (
 	// FlagHouseless marks every card without a house that is not a reference
 	// card: anomalies and the houseless kinds.
 	FlagHouseless = "houseless"
+	// FlagCopies and a number mark a card that a deck always has that many
+	// copies of or more: copies2, copies3. The deck rules give it.
+	FlagCopies = "copies"
 )
 
 // printingKey is one printing: a number in a set with one title.
