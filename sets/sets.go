@@ -76,7 +76,7 @@ var All = []Set{
 	// 2024-08-16 to 2024-10-31. Not sold as a set.
 	{"martiancivilwar", "MCW", "Martian Civil War", 892, "2024-08-16"},
 	// Bad Penny Press issue 100: "January 31: Discovery Release".
-	{"discovery", "D", "Discovery", 907, "2025-01-31"},
+	{"discovery", "Disc", "Discovery", 907, "2025-01-31"},
 	// PHD Games 2025-07-16: the deck display on 2025-09-05. ICv2 says
 	// September 2025. Not sure of the day.
 	{"crucibleclash", "CC", "Crucible Clash", 918, "2025-09-05"},
