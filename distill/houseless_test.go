@@ -1,6 +1,7 @@
 package distill
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -95,6 +96,70 @@ func TestMissingImageUsesOtherPrinting(t *testing.T) {
 	}
 	// The problem stays, so that a later image fill can replace the image.
 	if len(problems) != 1 || problems[0].Kind != ProblemMissingImage {
+		t.Errorf("problems: %+v", problems)
+	}
+}
+
+// TestHouseImagePrintings checks that a printing with its own image in each
+// house becomes one printing per house. Mass Mutation prints Dark Æmber
+// Vault with the frame of each house. More Mutation has one image for
+// all houses, so it stays one printing.
+func TestHouseImagePrintings(t *testing.T) {
+	mm := func(id, house, img string, enhanced bool) []byte {
+		e := ""
+		if enhanced {
+			e = `,"is_enhanced":true`
+		}
+		return obj(
+			id,
+			`"card_title":"Dark Æmber Vault","house":"`+house+`","card_type":"Artifact","rarity":"Special","card_number":"001","expansion":479,"front_image":"`+img+`"`+e,
+		)
+	}
+	d, problems := Run(Input{
+		Cards: [][]byte{
+			mm("d1", "Dis", "https://mv/479_001_D.png", false),
+			mm("d2", "Dis", "https://mv/479_001_D.png", true),
+			mm("s1", "Star Alliance", "https://mv/479_001_S.png", false),
+			obj(
+				"m1",
+				`"card_title":"Dark Æmber Vault","house":"Dis","card_type":"Artifact","rarity":"Special","card_number":"001","expansion":874,"front_image":"https://mv/874_001.png"`,
+			),
+			obj(
+				"m2",
+				`"card_title":"Dark Æmber Vault","house":"Logos","card_type":"Artifact","rarity":"Special","card_number":"001","expansion":874,"front_image":"https://mv/874_001.png"`,
+			),
+		},
+		Images: []string{
+			"massmutation/001.webp?v=1", "massmutation/001-dark-aember-vault-dis.webp?v=2",
+			"moremutation/001.webp?v=3",
+		},
+		Now: time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC),
+	})
+	if len(d.Cards) != 1 {
+		t.Fatalf("cards: %+v", d.Cards)
+	}
+	c := find(t, d, "darkaembervault-none")
+	type pr struct{ set, house, image string }
+	var got []pr
+	for _, p := range c.Printings {
+		got = append(got, pr{p.Set, p.House, p.Image})
+	}
+	want := []pr{
+		{"massmutation", "dis", "massmutation/001-dark-aember-vault-dis.webp?v=2"},
+		// No image of the house yet: the set's shared image until the image
+		// fill adds it.
+		{"massmutation", "staralliance", "massmutation/001.webp?v=1"},
+		{"moremutation", "", "moremutation/001.webp?v=3"},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("printings = %+v, want %+v", got, want)
+	}
+	if c.House != "" || c.Group != "houseless" || !c.HasFlag(FlagHouseless) {
+		t.Errorf("card: house %q group %q flags %v", c.House, c.Group, c.Flags)
+	}
+	if len(problems) != 1 || problems[0].Kind != ProblemMissingImage ||
+		problems[0].Image != "001-dark-aember-vault-staralliance" ||
+		problems[0].Detail != "https://mv/479_001_S.png" {
 		t.Errorf("problems: %+v", problems)
 	}
 }

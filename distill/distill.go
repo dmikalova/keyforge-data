@@ -102,6 +102,10 @@ type Problem struct {
 	Detail string `json:"detail,omitempty"`
 	// Decks are the Master Vault decks that have the card of the problem.
 	Decks []string `json:"decks,omitempty"`
+	// Image is the image name under images/cards/<set>/, without ".webp",
+	// for a missing image whose name is not the number: the image of one
+	// house of a printing with an image for each house.
+	Image string `json:"image,omitempty"`
 }
 
 // Problem kinds.
@@ -145,11 +149,14 @@ const (
 	FlagCopies = "copies"
 )
 
-// printingKey is one printing: a number in a set with one title.
+// printingKey is one printing: a number in a set with one title. House is
+// set for a printing with an image for each house (houseImages): each
+// house is a printing.
 type printingKey struct {
 	exp    int
 	number string
 	title  string
+	house  string
 }
 
 // Run makes the dataset and the list of problems.
@@ -168,12 +175,14 @@ func Run(in Input) (card.Dataset, []Problem) {
 		k := printingKey{exp: c.Expansion, number: c.Number, title: c.Title}
 		groups[k] = append(groups[k], c)
 	}
+	groups = houseImages(groups)
 	cards := map[string]*card.Card{}
 	keys := slices.SortedFunc(maps.Keys(groups), func(a, b printingKey) int {
 		return cmp.Or(
 			cmp.Compare(setIndex(a.exp), setIndex(b.exp)),
 			strings.Compare(a.number, b.number),
 			strings.Compare(a.title, b.title),
+			strings.Compare(a.house, b.house),
 		)
 	})
 	for _, k := range keys {
@@ -208,6 +217,10 @@ func (r *run) add(cards map[string]*card.Card, k printingKey, objs []mvCard) {
 		return
 	}
 	house, kindFlags := r.house(set, base, objs, ov)
+	if k.house != "" {
+		// One house of a card that the set prints in each house.
+		house, kindFlags = "", []string{FlagHouseless}
+	}
 	flags = append(flags, kindFlags...)
 	group := houselessGroup(house, base, kindFlags)
 	typ := strings.ToLower(base.Type)
@@ -251,7 +264,9 @@ func (r *run) add(cards map[string]*card.Card, k printingKey, objs []mvCard) {
 	}
 	c, seen := cards[id]
 	if seen &&
-		slices.ContainsFunc(c.Printings, func(p card.Printing) bool { return p.Set == set.Slug }) {
+		slices.ContainsFunc(c.Printings, func(p card.Printing) bool {
+			return p.Set == set.Slug && p.House == k.house
+		}) {
 		// The same name and house at a second number in one set: an evil
 		// twin or a Master Vault mistake. Keep both as separate cards.
 		r.problem(
@@ -295,6 +310,7 @@ func (r *run) add(cards map[string]*card.Card, k printingKey, objs []mvCard) {
 		Rarity:   rarity(base),
 		Anomaly:  base.IsAnomaly,
 		Maverick: base.maverickOnly || slices.Contains(ov.GreyFrame, k.number),
+		House:    k.house,
 		Image:    r.printingImage(set, k, base, objs, slices.Contains(flags, FlagGigantic)),
 		Artist:   r.in.Artists[set.Slug][k.number],
 		// dataset keeps the text only where it differs from the card text.
@@ -433,6 +449,64 @@ func (r *run) stats(set sets.Set, k printingKey, base mvCard, ov Override) (*car
 // The path is <set>/<number>.webp, or <set>/<number>-<name>.webp when two
 // cards in a set share a number.
 func (r *run) image(set sets.Set, k printingKey, front string) string {
+	if n := r.findImage(set, k); n != "" {
+		return n
+	}
+	r.problem(Problem{
+		Kind: ProblemMissingImage, Set: set.Slug, Number: k.number, Title: k.title, Detail: front,
+	})
+	return ""
+}
+
+// houseImage returns the image path of one house of a printing with an
+// image for each house: <set>/<number>-<name>-<house>.webp. Until the image
+// fill adds it, the printing uses the set's shared image of the number.
+func (r *run) houseImage(set sets.Set, k printingKey, front string) string {
+	name := k.number + "-" + Slug(k.title) + "-" + k.house
+	for _, n := range r.images[set.Slug+"/"+k.number] {
+		if strings.HasPrefix(n, set.Slug+"/"+name+".") {
+			return n
+		}
+	}
+	r.problem(Problem{
+		Kind: ProblemMissingImage, Set: set.Slug, Number: k.number, Title: k.title, Detail: front,
+		Image: name,
+	})
+	return r.findImage(set, k)
+}
+
+// houseImages splits each printing that has its own image in each house
+// into one printing per house. Mass Mutation and Menagerie print Dark
+// Æmber Vault and It's Coming... with the frame of each house of the deck.
+// Other cards in the house of the deck (the anomalies, the skybeasts, More
+// Mutation's Dark Æmber Vault) have one image for all houses, and stay one
+// printing.
+func houseImages(groups map[printingKey][]mvCard) map[printingKey][]mvCard {
+	out := map[printingKey][]mvCard{}
+	for k, objs := range groups {
+		byHouse := map[string][]mvCard{}
+		images := map[string]bool{}
+		for _, o := range objs {
+			h := query.Normalize(o.House)
+			byHouse[h] = append(byHouse[h], o)
+			images[o.FrontImage] = true
+		}
+		if len(byHouse) < 2 || len(images) != len(byHouse) || objs[0].fromAnomalies {
+			out[k] = objs
+			continue
+		}
+		for h, hs := range byHouse {
+			hk := k
+			hk.house = h
+			out[hk] = hs
+		}
+	}
+	return out
+}
+
+// findImage returns the image path of a printing under images/cards/, or
+// empty.
+func (r *run) findImage(set sets.Set, k printingKey) string {
 	names := r.images[set.Slug+"/"+k.number]
 	want := set.Slug + "/" + k.number + "-" + Slug(k.title) + "."
 	for _, n := range names {
@@ -445,9 +519,6 @@ func (r *run) image(set sets.Set, k printingKey, front string) string {
 			return n
 		}
 	}
-	r.problem(Problem{
-		Kind: ProblemMissingImage, Set: set.Slug, Number: k.number, Title: k.title, Detail: front,
-	})
 	return ""
 }
 
@@ -480,6 +551,7 @@ func (r *run) dataset(cards map[string]*card.Card) card.Dataset {
 		return cmp.Or(
 			strings.Compare(a.Kind, b.Kind), strings.Compare(a.Set, b.Set),
 			strings.Compare(a.Number, b.Number), strings.Compare(a.Title, b.Title),
+			strings.Compare(a.Image, b.Image),
 		)
 	})
 	d := card.Dataset{
@@ -944,6 +1016,9 @@ func (r *run) printingImage(
 	objs []mvCard,
 	gigantic bool,
 ) string {
+	if k.house != "" {
+		return r.houseImage(set, k, base.FrontImage)
+	}
 	if !gigantic {
 		return r.image(set, k, base.FrontImage)
 	}
@@ -1011,8 +1086,13 @@ func (r *run) addDecks(groups map[printingKey][]mvCard) {
 			continue
 		}
 		var decks []string
-		for _, o := range groups[printingKey{exp: s.Expansion, number: p.Number, title: p.Title}] {
-			decks = append(decks, r.in.Decks[o.ID]...)
+		for k, objs := range groups {
+			if k.exp != s.Expansion || k.number != p.Number || k.title != p.Title {
+				continue
+			}
+			for _, o := range objs {
+				decks = append(decks, r.in.Decks[o.ID]...)
+			}
 		}
 		slices.Sort(decks)
 		r.problems[i].Decks = slices.Compact(decks)

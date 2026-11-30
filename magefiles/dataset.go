@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
@@ -242,6 +243,8 @@ func fillImages() (int, error) {
 		Set    string `json:"set"`
 		Number string `json:"number"`
 		Detail string `json:"detail"`
+		// Image is the image name when it is not the number.
+		Image string `json:"image"`
 	}
 	if err := json.Unmarshal(b, &problems); err != nil {
 		return 0, err
@@ -253,8 +256,8 @@ func fillImages() (int, error) {
 	defer func() { _ = os.RemoveAll(dir) }()
 	n := 0
 	for _, p := range problems {
-		name := p.Number
-		png := filepath.Join(dir, p.Set+"-"+p.Number+".png")
+		name := cmp.Or(p.Image, p.Number)
+		png := filepath.Join(dir, p.Set+"-"+name+".png")
 		switch {
 		case p.Kind == "missing image" && strings.HasPrefix(p.Detail, "https://"):
 			if err := sh.Run("curl", "-sfL", "-o", png, p.Detail); err != nil {
