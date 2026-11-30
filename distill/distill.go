@@ -1163,10 +1163,12 @@ func (r *run) datasetLabels() map[string]map[string]string {
 // sameText reports whether two card texts differ only in white space (a
 // line break in one printing and a space in another) or in the wording of
 // a trigger: newer sets print "After Reap:" and "After Fight:" where older
-// sets print "Reap:" and "Fight:". It is the same trigger, so the printing
-// is not a changed printing.
+// sets print "Reap:" and "Fight:", or in keyword reminder text that one
+// printing adds or drops (derive.Reminders). The dataset keeps each printed
+// text: only the change check ignores these differences.
 func sameText(a, b string) bool {
 	norm := func(s string) string {
+		s = derive.StripReminders(strings.Join(strings.Fields(s), " "))
 		return afterRe.ReplaceAllString(strings.Join(strings.Fields(s), " "), "$1")
 	}
 	return norm(a) == norm(b)
