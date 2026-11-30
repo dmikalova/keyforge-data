@@ -8,6 +8,8 @@ package card
 
 import (
 	"bytes"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"slices"
 	"strconv"
 	"strings"
@@ -38,7 +40,9 @@ type Card struct {
 	Text string `json:"text,omitempty"`
 	// Power is the power of a creature.
 	Power *Power `json:"power,omitempty"`
-	// Armor is the armor of a creature.
+	// Armor is the armor of a creature. The dataset writes it for every
+	// creature, also when it is 0, and never for a card of another type
+	// (MarshalJSONTo).
 	Armor int `json:"armor,omitzero"`
 	// Aember is the printed bonus aember.
 	Aember int `json:"aember,omitzero"`
@@ -262,4 +266,21 @@ type Note struct {
 	Kind string `json:"kind"`
 	// Text is the note for people, for example "Always a Maverick".
 	Text string `json:"text"`
+}
+
+// MarshalJSONTo writes the card. A creature (also a token creature, a
+// gigantic creature, or an evil twin) always has armor in the output, also
+// armor 0, so that a missing armor means a card without the armor stat.
+// Distillation gives every creature power (0, a number, or X), and no
+// power to a card of another type.
+func (c Card) MarshalJSONTo(enc *jsontext.Encoder) error {
+	type plain Card
+	out := struct {
+		plain
+		Armor *int `json:"armor,omitempty"`
+	}{plain: plain(c)}
+	if c.Type == "creature" {
+		out.Armor = &c.Armor
+	}
+	return json.MarshalEncode(enc, out)
 }
