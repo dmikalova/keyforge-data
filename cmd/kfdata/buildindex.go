@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -38,12 +39,41 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"card dataset: a latest.json URL, or a local file",
 	)
 	maxDecks := fs.Int("max", 0, "stop after this many deck records, for a test build")
+	every := fs.Duration("every", 0, "build again after this time, until the process stops")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if *out == "" {
 		return errors.New("build-index needs -out")
 	}
+	if *every <= 0 {
+		return buildOnce(ctx, log, store, *out, *dataset, *maxDecks)
+	}
+	for {
+		// A failed build is logged. The next build tries again, and the
+		// service keeps the snapshot that it has.
+		if err := buildOnce(ctx, log, store, *out, *dataset, *maxDecks); err != nil {
+			log.Error("build-index", "err", err)
+		}
+		debug.FreeOSMemory()
+		t := time.NewTimer(*every)
+		select {
+		case <-ctx.Done():
+			t.Stop()
+			return nil
+		case <-t.C:
+		}
+	}
+}
+
+// buildOnce builds and publishes the index one time.
+func buildOnce(
+	ctx context.Context,
+	log *slog.Logger,
+	store *raw.Store,
+	out, dataset string,
+	maxDecks int,
+) error {
 	start := time.Now()
 	var db *deckdb.DB
 	var seq int64
@@ -62,7 +92,7 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 			return err
 		}
 	}
-	ds, err := loadDataset(ctx, *dataset)
+	ds, err := loadDataset(ctx, dataset)
 	if err != nil {
 		return err
 	}
@@ -83,7 +113,7 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		}
 		b.Add(d)
 		records++
-		if *maxDecks > 0 && records >= *maxDecks {
+		if maxDecks > 0 && records >= maxDecks {
 			return errStop
 		}
 		return nil
@@ -101,7 +131,7 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	h := x.Header()
 	log.Info("index built", "decks", h.Decks, "records", records, "version", h.Version,
 		"deltaSeq", seq, "took", time.Since(start).Round(time.Millisecond))
-	if err := publish(ctx, log, x, *out); err != nil {
+	if err := publish(ctx, log, x, out); err != nil {
 		return err
 	}
 	if db != nil {

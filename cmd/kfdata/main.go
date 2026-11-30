@@ -5,11 +5,11 @@
 //
 //	kfdata [-root dir] crawl-sets [-crawl id] <set...|all>
 //	kfdata [-root dir] crawl-decks [-crawl id] [-seed id] [-tail 10m]
-//	kfdata [-root dir] build-index -out gs://bucket/prefix [-dataset url]
+//	kfdata [-root dir] build-index -out gs://bucket/prefix [-dataset url] [-every 1h]
 //	kfdata [-root dir] cover -crawl id <set...|all>
 //	kfdata [-root dir] refresh [-crawl id] [-locales en,de,...] <set...|all>
 //	kfdata [-root dir] status [-crawl id]
-//	kfdata [-root dir] report [-out file] [crawl...]
+//	kfdata [-root dir] report [-out   build-index -out gs://bucket/prefix|file [-dataset url|file] [-every d] [crawl...]
 //
 // crawl-sets scans the deck feed of each set and keeps the decks that add a
 // card. cover writes sources/mv/cover/<set>.json from a crawl-sets crawl.
