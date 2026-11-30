@@ -30,11 +30,21 @@ those repositories.
   - The feed had 3,623,320 decks on 2026-11-30.
   - Check the house slices of each split set: the sum of their counts must
     be the set count. A house that no stored deck had gets no slice.
-  - The raw store has no index of deck IDs. Record the crawl, shard, and
-    line of each deck in Postgres when the decks load, so that the database
-    is the index.
-  - Load the decks into Postgres as the crawl stores them, for
-    decks.keyforge.cards.
+- Deck catalog (ADR 0009). Do the steps in this order:
+  1. Push the local crawls (`sets-20261126`, `rescan-20261126`,
+     `anomalies-20261126`, about 46k decks) to GCS with `rawpush`.
+  2. Write the index package and `kfdata build-index`: slot-level roaring
+     bitmaps, stride 40, one copy of each deck ID (the newest fetch wins).
+     Add benchmarks with the four ADR 0009 queries, on the stored decks.
+  3. On den: an hourly systemd timer for `kfdata build-index`, the crawler
+     writes to `deck_delta` and reads the `deck_refresh` queue (in Supabase), and `den-db-dump` adds a
+     `pg_dump` of Supabase.
+  4. The `keyforge-decks` repository (Go, templ, Datastar), with
+     its stack in `infrastructure/gcp/apps/`.
+  5. Card subqueries with the attributes per slot, and the full deck field
+     list of ADR 0009.
+  6. Move all schemas from Supabase to Cloud SQL, before v1.
+  7. v1: Go OIDC auth (Google, Discord) and user decks.
 - Document the endpoints with the standard that all repos use. Add an MCP
   server so that AI clients can search cards (ADR 0007).
 - Discord card bot: a `/card` slash command and `[[Card Name]]` in messages

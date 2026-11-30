@@ -1,7 +1,8 @@
 # Full deck crawl and deck database (deferred)
 
 Status: deferred. This ADR records the design so that the work now does not
-block it.
+block it. ADR 0009 replaces the deck storage part: the decks are in an
+in-memory roaring index, not in Postgres.
 
 ## Context
 

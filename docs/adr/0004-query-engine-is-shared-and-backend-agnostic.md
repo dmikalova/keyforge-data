@@ -1,5 +1,8 @@
 # The query engine is shared and backend-agnostic
 
+Status: accepted. ADR 0009 replaces the AST-to-SQL compiler for decks: the
+deck fields evaluate against an in-memory roaring index.
+
 ## Context
 
 gallery.keyforge.cards and decks.keyforge.cards use one query language. The

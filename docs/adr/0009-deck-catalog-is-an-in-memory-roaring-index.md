@@ -1,0 +1,285 @@
+# 0009: The deck catalog is an in-memory roaring index
+
+Status: accepted (2026-11-30). This ADR replaces the deck storage part of
+ADR 0003 and the "AST-to-SQL compiler" part of ADR 0004.
+
+## Context
+
+decks.keyforge.cards needs search and statistics over all decks. The feed
+had 3,623,320 decks on 2026-11-30. Each deck has 36 cards.
+
+ADR 0003 put the decks in Postgres (Supabase) as a small-integer array per
+deck. That design has these problems:
+
+- The Supabase free tier has a 500 MB limit. Supabase Pro costs $25 a month,
+  and point-in-time recovery (PITR) adds about $100 a month.
+- A normalized table of deck cards has about 130M rows, or 8 to 12 GB with
+  indexes.
+- The important queries are not simple. Some examples:
+  - "Decks in set S that have card X with enhancements E, and that also
+    have card Y as a maverick in house H."
+  - "Decks with 3 or more creatures with power 5 or more."
+  - "For card X: the decks in each set, the average copies, and the cards
+    that the decks often have with it."
+  These queries are slow on a shared-core Postgres instance.
+- The deck catalog is derived data. The raw store is the source of truth
+  (ADR 0002). Backups and PITR of the catalog give no value.
+
+The budget is a hobby budget: $10 to $20 a month. The traffic is low. The
+user wants fast queries and correct, durable data.
+
+## Decision
+
+### Workload split
+
+- **The deck catalog** is an in-memory index in the Go service. It is not in
+  a database. It is derived from the raw store, and a build can make it
+  again at any time.
+- **App data** (users, owned decks, notes, `deck_delta`, `stats_cache`, and
+  the tables of the other apps) is in Postgres. Each app has its own schema.
+
+### Index model
+
+- The index uses roaring bitmaps at the slot level.
+- A **slot** is one card copy in one deck. The slot ID is
+  `deck_idx * 40 + i`. Each deck owns a block of 40 slots. A deck uses 36
+  slots. The other slots are free for tokens, gigantic halves, or later
+  extras. The deck of a slot is `slot / 40`, so the index needs no lookup
+  table. 3.6M decks use about 144M slots, which fit in `uint32`.
+- The index has slot bitmaps for each of these values: card, house,
+  maverick, anomaly, legacy, and each enhancement type and count.
+- The build sorts the slots of each deck by house. Then the house bitmaps
+  are run containers and use almost no memory.
+- A card attribute (power, type, trait) is a property of the card ID. A
+  predicate on a card attribute is the OR of the bitmaps of the matching
+  cards. The index caches each such OR.
+- Deck columns are flat slices: deck ID, name, set, and houses.
+- A predicate on one card copy ("card X with enhancement E") is an AND of
+  slot bitmaps. This keeps the "same copy" meaning. The index then maps the
+  slots to decks.
+- Counts per deck ("3 or more creatures") walk the matching slots and count
+  per deck.
+- Statistics come from bitmap cardinalities (for example
+  `|result AND set_s|`) and from slot walks for co-occurrence.
+- Keep the heap free of pointers (roaring containers and flat slices). Set
+  `GOMEMLIMIT`.
+
+### Query language
+
+- decks.keyforge.cards uses the gallery query syntax from
+  `keyforge-data/query`. The cards and the decks have one grammar. The deck
+  grammar is a superset of the card grammar.
+- The deck fields register in the field registry. They evaluate against the
+  bitmaps, not against SQL.
+- A card subquery takes a full card query in parentheses:
+  - `card(<card query>)` matches a deck with 1 or more matching copies.
+  - `card(<card query>)>=n` compares the number of matching copies.
+  - `-card(<card query>)` matches a deck without a matching copy.
+  - A quoted name is a card name: `card("library access")`.
+- In a card subquery, the card fields of the gallery apply to the card.
+  These fields apply to one copy in one deck:
+  - `is:maverick`, `is:enhanced`, `is:legacy`, `is:anomaly`, `is:token`.
+  - `deckhouse:<house>`: the house that the copy is in.
+  - `bonus:<icon>>=n`: the bonus icons of the copy.
+  A subquery evaluates to one slot bitmap, so all of its terms apply to the
+  same copy.
+- The deck fields:
+  - `set:`, `house:`, `name:` (the deck name), `accolade:`.
+  - `is:maverick`, `is:legacy`, `is:anomaly`, `is:enhanced`,
+    `is:accoladed`: the deck has 1 or more such copies.
+  - Counts: `creatures`, `actions`, `artifacts`, `upgrades`, `mavericks`,
+    `legacies`, `anomalies`, `enhanced`, the rarities, and `accolades`.
+  - Totals: `aember` (printed aember), `power`, `armor`, `bonus:<icon>`
+    (every bonus icon kind), `keyword:<keyword>`, and `trait:<trait>`.
+- The counts and the printed totals are flat `uint8` columns per deck. The
+  build computes them. The bonus, keyword, and trait totals come from a
+  walk of the slots.
+- The sorts: `name`, `set`, `seen` (the first fetch), `accolades`, `random`
+  (with `seed:`), and each count or total.
+- `shards_bonus` is an unused Master Vault feature. The index ignores it.
+- Chains, power level, wins, and losses are not in the index. The game no
+  longer uses them. They stay in the raw store.
+
+### Deck ratings (later)
+
+- Deck ratings will give each deck and each pod a score for each of about
+  100 to 200 mechanics, for example "archive 5.4". Each score is the sum of
+  the scores of the cards.
+- Do not store these scores as dense columns per deck. 4M decks × 200
+  mechanics × 4 (the deck and 3 pods) × 2 bytes is about 6.4 GB.
+- Store the scores per card (about 3,000 cards × 200 mechanics). Compute
+  the deck and pod sums from a walk of the slots, and cache them per query
+  and snapshot. Add a `uint8` column only for a mechanic that people sort
+  by often (about 4 MB each).
+
+### Snapshot and build
+
+- `kfdata build-index` builds the index from all crawls in the raw store.
+  It keeps one copy of each deck ID, and the newest fetch wins. Data cleanup
+  happens in this build.
+- The build writes one index file: the roaring bitmaps in the portable
+  format, plus the flat columns, compressed with zstd. The header has the
+  snapshot version and the last `deck_delta` sequence number that the build
+  folded in.
+- The build writes the index file to the private GCS bucket
+  `mklv-keyforge-data`, under `decks/index/`. The decks are private data,
+  and the bucket does not publish them.
+  - Soft delete is off.
+  - Object versioning is off.
+  - The build deletes the old snapshots and keeps the newest 3. A lifecycle
+    rule by age can delete the current snapshot, so the bucket has none.
+  - The build changes `manifest.json` only after the upload is complete.
+  - The build uploads only if the content changed.
+- The build runs every hour on den, from a systemd timer. Later it moves to
+  data.keyforge.cards (ADR 0006).
+- There is no Parquet file. The raw store is the source of truth.
+
+### Live updates
+
+- Every writer puts compact deck rows in the `deck_delta` table. Each row
+  has a `seq bigserial`. The writers are the den crawler now and
+  data.keyforge.cards later. There is one writer at a time, so a lower
+  `seq` cannot commit after a higher `seq`.
+- Each instance keeps a cursor: the highest `seq` that it applied. On each
+  warming ping and on `/admin/apply-delta`, the instance applies all rows
+  with `seq > cursor`. A missed ping does not lose rows.
+- Roaring bitmaps are mutable. A new deck gets a new `deck_idx`. An updated
+  deck clears its 40 slots and sets them again.
+- An instance reads a snapshot only at boot. Then it sets the cursor from
+  the snapshot header and applies the newer rows. There is no reload while
+  the instance runs. This keeps one copy of the index in memory.
+- The build prunes the `deck_delta` rows that a snapshot has and that are
+  older than 24 hours.
+
+### Refresh queue
+
+- The decks site is only a display layer. It never calls Master Vault.
+- The `deck_refresh` table is a queue of deck IDs. The site adds a row when
+  a person asks for a deck that the index does not have, or presses the
+  refresh button of a deck. The site then shows an hourglass until a newer
+  `deck_delta` row for the deck arrives.
+- The crawler reads the queue between pages, in this order:
+  1. Missing decks (priority 0).
+  2. Refreshes (priority 1).
+  3. The crawl.
+- The crawler fetches the deck, writes it to the raw store and to
+  `deck_delta`, and marks the queue row done. A deck that Master Vault does
+  not have is marked `missing`.
+- The site accepts one refresh for each deck in 24 hours. The queue holds at
+  most 1,000 open rows.
+- A refresh brings the accolades of a deck up to date.
+
+### Schema ownership
+
+- keyforge-data owns all KeyForge data: the cards and the decks. It owns
+  the `keyforge_data` schema, with `deck_delta` and `deck_refresh`.
+- The `infrastructure` stack `gcp/apps/keyforge-data` makes the schema, its
+  role, and the secret `keyforge-data-db`.
+- data.keyforge.cards does not exist yet, and the CI schema apply is only
+  for Cloud Run services. So the crawler applies the tables at start with
+  `CREATE TABLE IF NOT EXISTS`.
+- The decks site uses the same role for now. It reads `deck_delta` and
+  adds rows to `deck_refresh`.
+
+### Statistics cache
+
+- The cache key is (normalized query, snapshot version). A new snapshot
+  changes the key, so the cache needs no manual invalidation.
+- Statistics use the snapshot only, not `deck_delta`. They can be one
+  snapshot old. Deck pages show `deck_delta` at once.
+- The cache is in memory (LRU) and in the `stats_cache` table. A sweep
+  deletes the rows of old versions.
+
+### Serving
+
+- The service is the `keyforge-decks` repository: Go, templ, and
+  Datastar. The index package is in `keyforge-data`, so the build and the
+  service share it.
+- Cloud Run: 1 vCPU, 2 GiB, request-based billing, and
+  `max_instance_count = 2` (the module default). The `mklv` warming service
+  keeps the service warm.
+- Load the index before `ListenAndServe`. The default TCP startup probe
+  then passes only when the index is ready. Cloud Run does not send traffic
+  to an instance before that.
+- Put a semaphore with `GOMAXPROCS` slots around the heavy queries. Give
+  each query a timeout through its context.
+- Write one structured `slog` line per query: the normalized query, the AST
+  hash, the result count, the time of each phase, and the cache hit. A mage
+  target reads these lines with `gcloud logging read` and adds them to the
+  benchmark list.
+
+### Benchmarks
+
+The index must pass these queries on 1 vCPU and 2 GiB. There is no
+synthetic index. The benchmarks run on the decks that the raw store has,
+and the targets for 3.6M decks are estimates from those measurements:
+
+1. Set S, card X with enhancements E, and card Y as a maverick in house H.
+2. Decks with 3 or more creatures with power 5 or more in set S.
+3. Card X: the decks in each set, the average copies, and the 20 cards that
+   the decks have most often with it.
+4. Houses A and B, without card Z, sorted, page 1.
+
+The targets:
+
+- The heap is 1.5 GiB or less.
+- The snapshot loads in 3 seconds or less.
+- The p95 time is 100 ms or less for bitmap queries.
+- The p95 time is 500 ms or less for slot walks and co-occurrence.
+
+### Database and durability
+
+- Supabase Free keeps the app data for now. den `den-db-dump` adds a
+  `pg_dump` of Supabase. Kopia sends it to Backblaze B2 every day and keeps
+  14 days. The raw store is in kopia and in GCS.
+- Supabase Free has no PITR. This is acceptable while all the data can be
+  made again or is small.
+- Move to Cloud SQL before v1 stores user data. The plan:
+  - `db-f1-micro`, 7 days of PITR, 14 daily backups, deletion protection,
+    no HA.
+  - Move each schema with `pg_dump` and restore, then cut over.
+  - Delete the Supabase project after one week of good backups.
+  - den reaches Cloud SQL through `cloud-sql-proxy`. The service account has
+    only `roles/cloudsql.client`. The dump uses a read-only `backup` role.
+- Auth moves from Supabase Auth to Go OIDC (Google and Discord) in v1. The
+  Supabase Auth users are dropped. The `login` service can stay broken
+  until v1.
+
+## Fallbacks
+
+If the index does not meet the benchmarks, use these in order:
+
+1. **Parquet and DuckDB.** The build writes Parquet files (deck cards sorted
+   by card ID) to GCS. The service embeds DuckDB (`duckdb-go`, cgo, a
+   `distroless/cc` image) and compiles the query AST to parameterized SQL.
+   The costs: cgo, a second meaning of the query syntax that can drift from
+   the gallery evaluator, and a 5 to 15 second rebuild at startup if the
+   service loads the files into tables.
+2. **Cloud SQL with the full catalog.** One row per deck with a card ID
+   array and a GIN index. Precompute the statistics. Use
+   `db-custom-1-3840` or larger (about $50 a month) for the aggregates.
+
+Options that this decision rejects:
+
+- Supabase Pro with PITR: about $125 a month.
+- Neon: it is outside GCP.
+- MotherDuck: the free tier has 10 compute hours a month, and the next plan
+  is $250 a month.
+
+## Consequences
+
+- Cost: about $0 a month now (Cloud Run free tier, GCS, B2). About $12 to
+  $18 a month after Cloud SQL.
+- The Cloud Run free tier belongs to the billing account. All services
+  share about 50 vCPU-hours of request time each month. Warming costs about
+  0.25% of the vCPU free tier for each app.
+- A new deck field or card attribute needs Go code in the index, not only a
+  registry entry.
+- The index must fit in memory. If the deck count or the slot attributes
+  grow past about 1.5 GiB of heap, use 4 GiB. That halves the free-tier
+  hours.
+- The local crawls (`sets-20261126`, `rescan-20261126`,
+  `anomalies-20261126`, about 46k decks) go to GCS through `rawpush`. The
+  crawler does not change. The build merges them.
+- The full crawl on den writes to the raw store and to `deck_delta`, so new
+  decks reach the site within one warming ping.
