@@ -26,6 +26,11 @@ type Deck struct {
 	Expansion int
 	// CardIDs are the IDs of the deck's cards, with repeats.
 	CardIDs []string
+	// Accolades are the IDs of the linked accolade objects of the deck, when
+	// the response shows which they are: a single-deck response, or a feed
+	// page with one deck that has accolades. The deck links its accolades by
+	// other IDs, so the linked objects are the only names.
+	Accolades []string
 	// Raw is the deck object as received.
 	Raw jsontext.Value
 }
@@ -63,7 +68,8 @@ type deckHead struct {
 	ID        string `json:"id"`
 	Expansion int    `json:"expansion"`
 	Links     struct {
-		Cards []string `json:"cards"`
+		Cards     []string `json:"cards"`
+		Accolades []string `json:"accolades"`
 	} `json:"_links"`
 }
 
@@ -90,6 +96,9 @@ func ParsePage(body []byte) (*Page, error) {
 		return nil, err
 	}
 	p.Linked = linked
+	if i, ok := onlyAccoladed(rp.Data); ok {
+		p.Decks[i].Accolades = objectIDs(linked["accolades"])
+	}
 	return p, nil
 }
 
@@ -106,6 +115,9 @@ func ParseDeck(body []byte) (*Page, error) {
 	linked, err := parseLinked(rd.Linked)
 	if err != nil {
 		return nil, err
+	}
+	if _, ok := onlyAccoladed([]jsontext.Value{rd.Data}); ok {
+		deck.Accolades = objectIDs(linked["accolades"])
 	}
 	return &Page{Decks: []Deck{deck}, Linked: linked}, nil
 }
@@ -151,4 +163,29 @@ func (p *Page) Cards() (map[string]CardHead, error) {
 		out[h.ID] = h
 	}
 	return out, nil
+}
+
+// onlyAccoladed returns the index of the one deck that links accolades,
+// and false when no deck or more than one deck links accolades.
+func onlyAccoladed(decks []jsontext.Value) (int, bool) {
+	found := -1
+	for i, raw := range decks {
+		var h deckHead
+		if json.Unmarshal(raw, &h) != nil || len(h.Links.Accolades) == 0 {
+			continue
+		}
+		if found >= 0 {
+			return 0, false
+		}
+		found = i
+	}
+	return found, found >= 0
+}
+
+func objectIDs(objs []Object) []string {
+	out := make([]string, 0, len(objs))
+	for _, o := range objs {
+		out = append(out, o.ID)
+	}
+	return out
 }

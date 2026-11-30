@@ -304,3 +304,39 @@ func TestParseDeck(t *testing.T) {
 		t.Errorf("card %+v %v", c, err)
 	}
 }
+
+func TestAccoladeNames(t *testing.T) {
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	b := NewBuilder(fixtureDataset(), fixtureMVCards(), map[string]Accolade{
+		"World Champion 2025": {
+			ID:    "World Champion 2025",
+			Name:  "World Champion 2025",
+			Image: "w.png",
+		},
+	})
+	b.Add(Deck{
+		ID: deckA, Name: "A", Expansion: 341, Cards: []string{mvTroll},
+		Accolades: []string{"uuid-1"}, AccoladeNames: []string{"World Champion 2025"}, Fetched: day,
+	})
+	// A newer fetch from a feed page does not show the names.
+	b.Add(Deck{
+		ID: deckA, Name: "A", Expansion: 341, Cards: []string{mvTroll},
+		Accolades: []string{"uuid-1"}, Fetched: day.Add(time.Hour),
+	})
+	b.Add(Deck{
+		ID: deckB, Name: "B", Expansion: 341, Cards: []string{mvTroll},
+		Accolades: []string{"uuid-2"}, Fetched: day,
+	})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, _ := x.Deck(deckA)
+	if len(a.Accolades) != 1 || a.Accolades[0].Image != "w.png" {
+		t.Errorf("deck A accolades %+v", a.Accolades)
+	}
+	bv, _ := x.Deck(deckB)
+	if len(bv.Accolades) != 1 || bv.Accolades[0].Name != UnknownAccolade {
+		t.Errorf("deck B accolades %+v", bv.Accolades)
+	}
+}

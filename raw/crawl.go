@@ -149,7 +149,9 @@ func truncateLines(path string, n int) error {
 func (c *Crawl) WriteDecks(locale, source string, decks []mv.Deck) error {
 	now := time.Now().UTC()
 	for _, d := range decks {
-		line, err := json.Marshal(Record{Fetched: now, Locale: locale, Source: source, Deck: d.Raw})
+		line, err := json.Marshal(Record{
+			Fetched: now, Locale: locale, Source: source, Deck: d.Raw, Accolades: d.Accolades,
+		})
 		if err != nil {
 			return err
 		}

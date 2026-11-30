@@ -32,6 +32,7 @@ type deckFeed struct {
 	client    *mv.Client
 	crawl     *raw.Crawl
 	accolades map[string]deckindex.Accolade
+	unknown   map[string]bool
 }
 
 // sink writes the decks of a checkpoint to deck_delta.
@@ -43,7 +44,12 @@ func (f *deckFeed) sink(decks []raw.Written) {
 			f.log.Warn("delta: parse deck", "deck", w.Deck.ID, "err", err)
 			continue
 		}
-		rows = append(rows, deckindex.DeltaRow{Deck: d, Accolades: f.accoladesOf(d.Accolades)})
+		d.AccoladeNames = w.Deck.Accolades
+		names := d.AccoladeNames
+		if len(names) == 0 {
+			names = d.Accolades
+		}
+		rows = append(rows, deckindex.DeltaRow{Deck: d, Accolades: f.accoladesOf(names)})
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
@@ -58,13 +64,20 @@ func (f *deckFeed) accoladesOf(ids []string) []deckindex.Accolade {
 	var out []deckindex.Accolade
 	for _, id := range ids {
 		a, ok := f.accolades[id]
-		if !ok {
+		if !ok && !f.unknown[id] {
+			// A new accolade object: read the stored accolades again. A deck
+			// links its accolades by IDs that are not the object IDs, so
+			// remember the IDs that are not there.
 			if all, err := linkedAccolades(f.store); err == nil {
 				f.accolades = all
 			}
-			if a, ok = f.accolades[id]; !ok {
-				a = deckindex.Accolade{ID: id, Name: id}
+			a, ok = f.accolades[id]
+			if !ok {
+				f.unknown[id] = true
 			}
+		}
+		if !ok {
+			a = deckindex.Accolade{ID: id, Name: deckindex.UnknownAccolade}
 		}
 		out = append(out, a)
 	}
@@ -160,5 +173,8 @@ func openDeckFeed(
 	if err != nil {
 		log.Warn("accolades", "err", err)
 	}
-	return &deckFeed{db: db, log: log, store: store, client: client, crawl: c, accolades: acc}
+	return &deckFeed{
+		db: db, log: log, store: store, client: client, crawl: c,
+		accolades: acc, unknown: map[string]bool{},
+	}
 }

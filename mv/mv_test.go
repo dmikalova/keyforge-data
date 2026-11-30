@@ -144,3 +144,38 @@ func TestNewPacerStartsSlow(t *testing.T) {
 		t.Errorf("pacer = %+v, want a 10s pace and a 10s to 1h backoff", p)
 	}
 }
+
+func TestAccoladeAttribution(t *testing.T) {
+	page := []byte(`{"count":2,"data":[
+		{"id":"a","_links":{"cards":[],"accolades":["u1"]}},
+		{"id":"b","_links":{"cards":[]}}],
+		"_linked":{"accolades":[{"id":"World Champion","name":"World Champion"}]}}`)
+	p, err := ParsePage(page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := p.Decks[0].Accolades; len(got) != 1 || got[0] != "World Champion" {
+		t.Errorf("deck a accolades %v", got)
+	}
+	if got := p.Decks[1].Accolades; len(got) != 0 {
+		t.Errorf("deck b accolades %v", got)
+	}
+	two := []byte(`{"count":2,"data":[
+		{"id":"a","_links":{"cards":[],"accolades":["u1"]}},
+		{"id":"b","_links":{"cards":[],"accolades":["u2"]}}],
+		"_linked":{"accolades":[{"id":"X","name":"X"},{"id":"Y","name":"Y"}]}}`)
+	if p, err = ParsePage(two); err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Decks[0].Accolades)+len(p.Decks[1].Accolades) != 0 {
+		t.Error("two decks with accolades must get no names")
+	}
+	one := []byte(`{"data":{"id":"a","_links":{"cards":[],"accolades":["u1","u2"]}},
+		"_linked":{"accolades":[{"id":"X","name":"X"},{"id":"Y","name":"Y"}]}}`)
+	if p, err = ParseDeck(one); err != nil {
+		t.Fatal(err)
+	}
+	if got := p.Decks[0].Accolades; len(got) != 2 {
+		t.Errorf("single deck accolades %v", got)
+	}
+}

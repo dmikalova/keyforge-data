@@ -111,6 +111,7 @@ func buildOnce(
 		if err != nil {
 			return err
 		}
+		d.AccoladeNames = rec.Accolades
 		b.Add(d)
 		records++
 		if maxDecks > 0 && records >= maxDecks {

@@ -42,6 +42,9 @@ type Record struct {
 	Source string `json:"source"`
 	// Deck is the deck object as received, without the linked objects.
 	Deck jsontext.Value `json:"deck"`
+	// Accolades are the IDs of the linked accolade objects of the deck, when
+	// the response shows which they are (mv.Deck.Accolades).
+	Accolades []string `json:"accolades,omitempty"`
 }
 
 // Store is a raw store in a local directory.

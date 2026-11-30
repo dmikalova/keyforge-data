@@ -76,6 +76,11 @@ func (b *Builder) Add(d Deck) {
 		cur.seen = d.Fetched
 	}
 	if !d.Fetched.Before(cur.Fetched) {
+		// A fetch that does not show the accolade names keeps the names of
+		// an older fetch with the same accolades.
+		if len(d.AccoladeNames) == 0 && slices.Equal(d.Accolades, cur.Accolades) {
+			d.AccoladeNames = cur.AccoladeNames
+		}
 		seen := cur.seen
 		cur.Deck = d
 		cur.seen = seen
@@ -372,7 +377,11 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 		}
 		addCardStats(stats, &pb.cards[p.Card], p)
 	}
-	for _, a := range d.Accolades {
+	accolades := d.Accolades
+	if len(d.AccoladeNames) > 0 {
+		accolades = d.AccoladeNames
+	}
+	for _, a := range accolades {
 		ai := x.accolade(a, acc)
 		x.s.AccoladeDecks[ai].Add(di)
 		stats[statAccolades]++
@@ -472,7 +481,9 @@ func (x *Index) accolade(id string, acc map[string]Accolade) int {
 	}
 	a, ok := acc[id]
 	if !ok {
-		a = Accolade{ID: id, Name: id}
+		// A deck links its accolades by IDs that are not the names. Without
+		// the accolade objects of the fetch, the name is not known.
+		a = Accolade{ID: id, Name: UnknownAccolade}
 	}
 	i := len(x.s.Accolades)
 	x.s.Accolades = append(x.s.Accolades, a)

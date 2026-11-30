@@ -13,15 +13,18 @@ import (
 // Deck is one deck in the form that the build and the deck_delta rows
 // share.
 type Deck struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Expansion int       `json:"expansion"`
-	Houses    []string  `json:"houses"`
-	Cards     []string  `json:"cards"`
-	Legacy    []string  `json:"legacy,omitempty"`
-	Bonus     []Bonus   `json:"bonus,omitempty"`
-	Accolades []string  `json:"accolades,omitempty"`
-	Fetched   time.Time `json:"fetched"`
+	ID        string   `json:"id"`
+	Name      string   `json:"name"`
+	Expansion int      `json:"expansion"`
+	Houses    []string `json:"houses"`
+	Cards     []string `json:"cards"`
+	Legacy    []string `json:"legacy,omitempty"`
+	Bonus     []Bonus  `json:"bonus,omitempty"`
+	Accolades []string `json:"accolades,omitempty"`
+	// AccoladeNames are the IDs of the accolade objects of the deck, which
+	// are their names, when the fetch showed them (raw.Record.Accolades).
+	AccoladeNames []string  `json:"accolade_names,omitempty"`
+	Fetched       time.Time `json:"fetched"`
 }
 
 // Bonus is the bonus icons of one card copy.
@@ -149,3 +152,7 @@ func ParseAccolade(raw []byte) (Accolade, error) {
 
 // houseSlug returns the house slug of a Master Vault house name.
 func houseSlug(name string) string { return cardquery.HouseSlug(name) }
+
+// UnknownAccolade is the name of an accolade whose name the index does not
+// know. A refresh of the deck fetches the names.
+const UnknownAccolade = "Accolade"
