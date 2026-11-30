@@ -149,7 +149,6 @@ order. The vocabulary is in [../CONTEXT.md](../CONTEXT.md).
   - The raw store has no index of deck IDs. Record the crawl, shard, and
     line of each deck in Postgres when the decks load, so that the database
     is the index.
-  - The Notify job of CI fails: it cannot read its Discord secret.
   - Load the decks into Postgres as the crawl stores them, for
     decks.keyforge.cards.
 - Find the Master Vault limit before the deck crawl. On 2026-11-26 a 10 s
