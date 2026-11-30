@@ -90,9 +90,9 @@ The reference is the deck list cards in `_refs/decklist/1.png` and `_refs/deckli
 | --- | --- | --- | --- |
 | `stat/aember.png` | KeyForge Master Rulebook v18.4 (<https://keyforging.com/mrb>, which goes to <https://keyforging.com/wp-content/uploads/2026/06/KeyForge-Master-Rulebook-v18-4.pdf>), page 7 image `Fm3.Im0` | Copied, then the white background made transparent | Official full-color aember gem, 160 x 134 px. The white background was removed with an edge flood fill. A copy is in `_refs/rulebook/aember-mrb-p07.png`. It is not single-color. |
 | `stat/power.svg` | None | Drawn | Our own burst shape, like the power badge on cards. No official reference. |
-| `stat/tide.svg` | The user | Drawn | Three wave lines for the Dark Tidings tide icon. Check it against a printed card. |
+| `stat/tide.svg` | The printed tide icon on Dark Tidings cards, for example Bilgewarden (DT 050) (visual reference only) | Drawn | Our own crescent wave that tapers into a curl. It uses currentColor. |
 | `stat/armor.svg` | None | Drawn | Our own shield shape. No official reference. |
-| `stat/aember.svg` | `_refs/rulebook/aember-mrb-p07.png` (visual reference only) | Drawn | Our own faceted gem in full color, with gradients. Use it in place of `stat/aember.png` where an SVG fits. |
+| `stat/aember.svg` | `_refs/rulebook/aember-mrb-p07.png` (visual reference only) | Drawn | Our own faceted gem in full color, with gradients. It is not symmetric: it tilts, with a glossy upper right and a dark lower left, as the printed gem. Use it in place of `stat/aember.png` where an SVG fits. |
 | `stat/capture.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/capture.png> (visual reference only) | Drawn | Our own capture bonus icon in full color: an aember gem with a grey bar across it. |
 | `stat/damage.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/damage.png> (visual reference only) | Drawn | Our own damage bonus icon in full color: a red eight-point burst. |
 | `stat/draw.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/draw.png> (visual reference only) | Drawn | Our own draw bonus icon in full color: a blue card with a plus sign. |
