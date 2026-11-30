@@ -16,5 +16,12 @@
       "/raw/linked/",
       "/assets/icons/_refs/"
     ]
+  },
+  "tools": {
+    "misspell": {
+      "ignore": [
+        "controling"
+      ]
+    }
   }
 }
