@@ -70,6 +70,7 @@ func TestCardAbilities(t *testing.T) {
 		{"Taunt. Destroyed: Return it to hand.", []string{"destroyed"}},
 		{"Leaves Play: Purge it.", []string{"leavesplay"}},
 		{"This creature gains, “Fight/Reap: Draw a card.”", []string{"fight", "reap"}},
+		{"Play: Draw a card.\nFate: Discard a card.", []string{"play", "fate"}},
 		{"Each creature gains elusive.", nil},
 	}
 	for _, c := range cases {

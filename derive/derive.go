@@ -233,9 +233,11 @@ func isLetterRun(rs []rune) bool {
 
 // Abilities are the ability triggers, in the order that people read them:
 // Play first, then Fight and Reap. "After Fight" is the same trigger as
-// "Fight", and "After Reap" is the same as "Reap".
+// "Fight", and "After Reap" is the same as "Reap". Fate is the trigger of
+// the Prophetic Visions cards.
 var Abilities = []string{
 	"play", "fight", "reap", "beforefight", "action", "omni", "destroyed", "leavesplay", "scrap",
+	"fate",
 }
 
 // abilityRe finds a trigger list at the start of a line, a sentence, or a
@@ -243,7 +245,7 @@ var Abilities = []string{
 // “Reap: ...”") is an ability that the card gives, and it counts, because a
 // search for the trigger must find the card.
 var abilityRe = regexp.MustCompile(
-	`(?m)(?:^|[.!]\s+|[“"])((?:(?:After |Before )?(?:Play|Fight|Reap|Action|Omni|Destroyed|Leaves Play|Scrap)/?)+):`,
+	`(?m)(?:^|[.!]\s+|[“"])((?:(?:After |Before )?(?:Play|Fight|Reap|Action|Omni|Destroyed|Leaves Play|Scrap|Fate)/?)+):`,
 )
 
 // CardAbilities returns the card's ability triggers in the order of
