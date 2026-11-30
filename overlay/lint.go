@@ -44,7 +44,8 @@ func (l *linter) add(file string, isErr bool, format string, args ...any) {
 }
 
 // Lint checks the override files against a dataset: unknown sets, titles,
-// and collector numbers, duplicates, and entries that do nothing.
+// and collector numbers, duplicates, and entries that do nothing, and
+// creature-like cards without power.
 func Lint(files map[string]File, cards []card.Card) []Finding {
 	l := &linter{titles: map[string]bool{}, numbers: map[string]bool{}}
 	for _, c := range cards {
@@ -60,6 +61,7 @@ func Lint(files map[string]File, cards []card.Card) []Finding {
 		}
 		known[n] = true
 	}
+	l.power(cards)
 	l.artistNames(files)
 	l.artistAliases(files[ArtistsFile].ArtistAliases, known)
 	for _, name := range slices.Sorted(maps.Keys(files)) {
@@ -232,5 +234,20 @@ func (l *linter) artistNames(files map[string]File) {
 				)
 			}
 		}
+	}
+}
+
+// power checks that every creature-like card has power: a number or X.
+// Token creatures, gigantic creatures, and evil twins have the type
+// creature in the dataset. The card's newest printing gives the power, so
+// the fix goes in the file of its set.
+func (l *linter) power(cards []card.Card) {
+	for _, c := range cards {
+		if c.Type != "creature" || c.Power != nil || len(c.Printings) == 0 {
+			continue
+		}
+		p := c.Printings[len(c.Printings)-1]
+		l.add(p.Set, true, "creature %q (%s) has no power: add a card fix with the power",
+			c.Title, p.Number)
 	}
 }

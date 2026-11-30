@@ -99,3 +99,39 @@ func TestLintArtistNames(t *testing.T) {
 		t.Errorf("Lint =\n%s\nwant\n%s", join(got), join(want))
 	}
 }
+
+// TestLintCreaturePower checks that every creature-like card has power, a
+// number or X. Token creatures, gigantic creatures, and evil twins have
+// the type creature in the dataset.
+func TestLintCreaturePower(t *testing.T) {
+	p := func(s string) *card.Power {
+		var pw card.Power
+		if err := pw.UnmarshalText([]byte(s)); err != nil {
+			t.Fatal(err)
+		}
+		return &pw
+	}
+	cards := []card.Card{
+		{Title: "Troll", Type: "creature", Power: p("8"),
+			Printings: []card.Printing{{Set: "callofthearchons", Number: "046"}}},
+		{Title: "Picaroon", Type: "creature", Power: p("X"),
+			Printings: []card.Printing{{Set: "massmutation", Number: "028"}}},
+		{Title: "Grumpus", Type: "creature", Flags: []string{"tokencreature"},
+			Printings: []card.Printing{
+				{Set: "windsofexchange", Number: "T01"},
+				{Set: "menagerie", Number: "T02"},
+			}},
+		{Title: "Anger", Type: "action",
+			Printings: []card.Printing{{Set: "callofthearchons", Number: "001"}}},
+	}
+	var got []string
+	for _, f := range Lint(map[string]File{}, cards) {
+		got = append(got, f.String())
+	}
+	want := []string{
+		`error: menagerie.json: creature "Grumpus" (T02) has no power: add a card fix with the power`,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Lint =\n%s\nwant\n%s", join(got), join(want))
+	}
+}
