@@ -55,6 +55,7 @@ const usage = `usage: kfdata [-root dir] <command> [flags] [args]
 
 commands:
   crawl-sets [-crawl id] <set...|all>   scan the deck feed of each set
+  push gs://bucket/prefix               copy the raw store to a bucket
   crawl-decks [-crawl id] [-seed id] [-tail d]
                                         read every deck of the feed, then the new decks
   cover -crawl id <set...|all>          write the cover decks of each set
@@ -139,6 +140,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	switch cmd {
 	case "crawl-sets":
 		return crawlSets(ctx, log, store, rest)
+	case "push":
+		return pushCmd(ctx, log, store, rest)
 	case "crawl-decks":
 		return crawlDecks(ctx, log, store, rest)
 	case "cover":

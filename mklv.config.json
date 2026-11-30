@@ -1,11 +1,17 @@
 {
   "$schema": "https://raw.githubusercontent.com/dmikalova/project-standards/main/schema/mklv.config.schema.json",
   "name": "keyforge-data",
-  "kind": "library",
+  "entrypoint": "cmd/kfdata/main.go",
+  "kind": "image",
   "ignore": {
     "git": [
       "/bin/",
       "/tmp/",
+      "/raw/",
+      "/assets/icons/_refs/"
+    ],
+    "docker": [
+      "/bin/",
       "/raw/",
       "/assets/icons/_refs/"
     ]

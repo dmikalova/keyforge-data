@@ -46,3 +46,8 @@ secrets/*
 **/.terraform
 **/*.tfstate
 **/*.tfstate.*
+
+# Project entries (ignore.docker in mklv.config.json)
+/bin/
+/raw/
+/assets/icons/_refs/

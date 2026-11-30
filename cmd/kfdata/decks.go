@@ -12,6 +12,7 @@ import (
 	"github.com/dmikalova/keyforge-data/crawl"
 	"github.com/dmikalova/keyforge-data/mv"
 	"github.com/dmikalova/keyforge-data/raw"
+	"github.com/dmikalova/keyforge-data/rawpush"
 )
 
 // crawlDecks reads every deck of the feed (crawl.Decks), and then reads the
@@ -26,8 +27,22 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"crawl-sets crawl whose set pages the deck crawl does not read again",
 	)
 	tail := fs.Duration("tail", 10*time.Minute, "time between the reads of the new decks")
+	push := fs.String(
+		"push",
+		"",
+		"gs://bucket/prefix to copy the raw store to, for example gs://mklv-keyforge-cards/raw/mv",
+	)
+	pushEvery := fs.Duration("push-every", time.Hour, "time between the copies to the bucket")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	if *push != "" {
+		p, err := rawpush.New(ctx, *push, store.Root, log)
+		if err != nil {
+			return err
+		}
+		stop := pushLoop(ctx, log, p, *pushEvery)
+		defer stop()
 	}
 	houses, err := deckHouses(store)
 	if err != nil {
@@ -143,4 +158,59 @@ func seedSlices(store *raw.Store, id string) (map[string]crawl.SliceState, error
 		}
 	}
 	return out, errors.Join(err, c.Close(nil, false))
+}
+
+// pushLoop copies the raw store to the bucket now and every interval. The
+// returned function stops the loop and makes a last copy, so the bucket has
+// the state that the crawl saved when it stopped.
+func pushLoop(
+	ctx context.Context,
+	log *slog.Logger,
+	p *rawpush.Pusher,
+	every time.Duration,
+) func() {
+	loopCtx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	pushOnce := func(ctx context.Context) {
+		n, err := p.Push(ctx)
+		if err != nil {
+			log.Error("push", "err", err, "uploaded", n)
+			return
+		}
+		log.Info("push", "uploaded", n)
+	}
+	go func() {
+		defer close(done)
+		t := time.NewTicker(every)
+		defer t.Stop()
+		for {
+			pushOnce(loopCtx)
+			select {
+			case <-loopCtx.Done():
+				return
+			case <-t.C:
+			}
+		}
+	}()
+	return func() {
+		cancel()
+		<-done
+		last, cancelLast := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Minute)
+		defer cancelLast()
+		pushOnce(last)
+	}
+}
+
+// pushCmd copies the raw store to a bucket once.
+func pushCmd(ctx context.Context, log *slog.Logger, store *raw.Store, args []string) error {
+	if len(args) != 1 {
+		return errors.New("push needs one gs://bucket/prefix")
+	}
+	p, err := rawpush.New(ctx, args[0], store.Root, log)
+	if err != nil {
+		return err
+	}
+	n, err := p.Push(ctx)
+	log.Info("push", "uploaded", n)
+	return err
 }

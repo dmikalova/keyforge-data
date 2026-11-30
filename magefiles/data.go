@@ -45,11 +45,10 @@ func (Raw) Status() error {
 	return kfdata("status")
 }
 
-// Push copies ./raw to the private bucket.
-//
-// It only adds and updates objects. It does not delete objects in the bucket.
+// Push copies ./raw to the private bucket. It adds and updates objects,
+// and it deletes only the open shards that a crawl closed (rawpush).
 func (Raw) Push() error {
-	return sh.RunV("gcloud", "storage", "rsync", "--recursive", "raw", rawBucket)
+	return kfdata("push", rawBucket)
 }
 
 // Pull copies the private bucket's raw store to ./raw.
