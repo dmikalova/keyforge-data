@@ -5,6 +5,7 @@ import (
 	"context"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/RoaringBitmap/roaring/v2"
@@ -112,10 +113,24 @@ func walk(bm *roaring.Bitmap, offset, limit int, desc bool) []uint32 {
 	return out
 }
 
+// isStatSort reports whether a sort key sorts by a number: every key but
+// seen, name, set, and random. A number sort puts the largest first.
 func isStatSort(key string) bool {
-	return slices.ContainsFunc(numberFields, func(f struct{ name, alias, stat string }) bool {
-		return f.name == key
-	})
+	return !slices.Contains([]string{"", "seen", "name", "set", "random"}, key)
+}
+
+// sortColumn returns the number of each deck for a sort key: a deck
+// column, a count by type or rarity, a bonus icon total of the deck
+// (bonus:<icon>), or the bonus icon total of the best pod
+// (podbonus:<icon>).
+func (x *Index) sortColumn(key string) []uint16 {
+	if icon, ok := strings.CutPrefix(key, FieldPodBonus+":"); ok {
+		return x.podBonusCounts(icon)
+	}
+	if icon, ok := strings.CutPrefix(key, FieldBonus+":"); ok {
+		return x.bonusCounts(icon)
+	}
+	return x.statCol(statKeyOf(key))
 }
 
 // sorted returns every matching deck in the order of a sort key. The cache
@@ -139,7 +154,7 @@ func (x *Index) sorted(q *query.Query, bm *roaring.Bitmap, key string, desc bool
 		seed, _ := q.Directive(DirSeed)
 		less = func(a, b uint32) int { return cmp.Compare(mix(a, seed), mix(b, seed)) }
 	default:
-		col := x.statCol(statKeyOf(key))
+		col := x.sortColumn(key)
 		less = func(a, b uint32) int {
 			if col == nil {
 				return 0

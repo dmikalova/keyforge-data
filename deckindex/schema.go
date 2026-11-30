@@ -20,6 +20,12 @@ const (
 	FieldBonus    = "bonus"
 	FieldKeyword  = "keyword"
 	FieldTrait    = "trait"
+	// FieldPod is the pod subquery: pod(<card query>)>=n matches a deck with
+	// a pod (the copies in one of its houses) of n or more matching copies.
+	FieldPod = "pod"
+	// FieldPodBonus is the largest number of bonus icons of a kind in one
+	// pod of the deck: podbonus:damage>=5.
+	FieldPodBonus = "podbonus"
 )
 
 // The deck flags (is:).
@@ -54,13 +60,36 @@ var numberFields = []struct {
 	{"icons", "", statBonus},
 }
 
-// SortKeys are the values of the sort directive.
+// SortKeys are the values of the sort directive: the deck columns, each
+// count by type and rarity, each bonus icon total of the deck, and each
+// bonus icon total of the best pod.
 func (x *Index) SortKeys() []string {
 	keys := []string{"seen", "name", "set", "random"}
 	for _, f := range numberFields {
 		keys = append(keys, f.name)
 	}
+	var stats []string
+	for k := range x.s.Stats {
+		if strings.HasPrefix(k, statType) || strings.HasPrefix(k, statRarity) {
+			stats = append(stats, k)
+		}
+	}
+	slices.Sort(stats)
+	keys = append(keys, stats...)
+	for _, icon := range x.icons() {
+		keys = append(keys, FieldBonus+":"+icon, FieldPodBonus+":"+icon)
+	}
 	return keys
+}
+
+// icons returns the bonus icon kinds, sorted.
+func (x *Index) icons() []string {
+	var icons []string
+	for k := range x.s.Bonus {
+		icons = append(icons, k)
+	}
+	slices.Sort(icons)
+	return icons
 }
 
 // deckSchema is the deck query language.
@@ -87,17 +116,16 @@ func newDeckSchema(x *Index) *deckSchema {
 	}
 	slices.Sort(types)
 	slices.Sort(rarities)
-	var icons []string
-	for k := range x.s.Bonus {
-		icons = append(icons, k)
-	}
-	slices.Sort(icons)
+	icons := x.icons()
+	sub := newSubSchema(x, icons)
 	fields := []query.FieldInfo{
 		{Name: FieldName, Alias: "n", Kind: query.KindName, Bare: true},
 		{Name: FieldSet, Alias: "s", Kind: query.KindEnum, Values: x.setValues()},
 		{Name: FieldHouse, Alias: "h", Kind: query.KindEnum, Values: houses},
 		{Name: FieldAccolade, Alias: "acc", Kind: query.KindText},
-		{Name: FieldCard, Alias: "cards", Kind: query.KindSub, Sub: newSubSchema(x, icons)},
+		{Name: FieldCard, Alias: "cards", Kind: query.KindSub, Sub: sub},
+		{Name: FieldPod, Kind: query.KindSub, Sub: sub},
+		{Name: FieldPodBonus, Alias: "pb", Kind: query.KindKeyed, Values: icons},
 		{Name: FieldType, Alias: "t", Kind: query.KindKeyed, Values: types},
 		{Name: FieldRarity, Alias: "r", Kind: query.KindKeyed, Values: rarities},
 		{Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons},

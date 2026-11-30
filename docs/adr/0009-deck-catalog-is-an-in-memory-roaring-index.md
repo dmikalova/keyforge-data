@@ -97,8 +97,17 @@ user wants fast queries and correct, durable data.
 - The counts and the printed totals are flat `uint8` columns per deck. The
   build computes them. The bonus, keyword, and trait totals come from a
   walk of the slots.
-- The sorts: `name`, `set`, `seen` (the first fetch), `accolades`, `random`
-  (with `seed:`), and each count or total.
+- A pod is the copies in one of the three houses of a deck.
+  `pod(<card query>)>=n` matches a deck with a pod of n or more matching
+  copies. `podbonus:<icon>>=n` matches a deck with n or more bonus icons of
+  a kind in one pod. A card has at most one house icon, so a house icon
+  count is also a copy count. Other icons, such as damage, can be more than
+  one on a copy, so `podbonus:` counts icons and `pod(bonus:...)` counts
+  copies.
+- The sorts: `name`, `set`, `seen` (the first fetch), `random` (with
+  `seed:`), each count or total, each count by type and rarity
+  (`sort:type:creature`), each bonus icon total (`sort:bonus:damage`), and
+  the bonus icon total of the best pod (`sort:podbonus:geistoid`).
 - `shards_bonus` is an unused Master Vault feature. The index ignores it.
 - Chains, power level, wins, and losses are not in the index. The game no
   longer uses them. They stay in the raw store.

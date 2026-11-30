@@ -410,3 +410,28 @@ func TestMatchUnlistedMaverick(t *testing.T) {
 		t.Errorf("the maverick troll keeps the card house: %v", got)
 	}
 }
+
+func TestPodsAndIconSorts(t *testing.T) {
+	x := fixture(t)
+	cases := []struct {
+		q    string
+		want []string
+	}{
+		// Deck A: 2 Trolls in Brobnar. Deck B: the maverick Troll and 2
+		// Pitlords in Dis.
+		{`pod(t:creature)>=2`, []string{deckB, deckA}},
+		{`pod(t:creature)>=3`, []string{deckB}},
+		// Deck A has one Logos copy with 2 capture icons: 2 icons, 1 copy.
+		{`podbonus:capture=2`, []string{deckA}},
+		{`pod(bonus:capture)>=2`, nil},
+		{`podbonus>=1`, []string{deckA}},
+		{`sort:bonus:capture`, []string{deckA, deckB}},
+		{`sort:podbonus:capture order:asc`, []string{deckB, deckA}},
+		{`sort:type:action order:asc`, []string{deckB, deckA}},
+	}
+	for _, c := range cases {
+		if got := ids(t, x, c.q); !slices.Equal(got, c.want) {
+			t.Errorf("Search(%q) = %v, want %v", c.q, got, c.want)
+		}
+	}
+}

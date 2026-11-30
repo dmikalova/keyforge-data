@@ -43,6 +43,9 @@ func (x *Index) deckNode(n query.Node) *roaring.Bitmap {
 	case *query.Term:
 		return x.deckTerm(n)
 	case *query.Sub:
+		if n.Field == FieldPod {
+			return x.counted(x.podMax([]*roaring.Bitmap{x.slots(n.Child)}), n.Matches)
+		}
 		return x.sub(n)
 	}
 	return roaring.New()
@@ -97,6 +100,8 @@ func (x *Index) deckTerm(t *query.Term) *roaring.Bitmap {
 			return x.statDecks(statBonus, numberPred(t))
 		}
 		return x.counted(x.bonusCounts(t.Key), keyedPred(t))
+	case FieldPodBonus:
+		return x.counted(x.podBonusCounts(t.Key), keyedPred(t))
 	case FieldKeyword, FieldTrait:
 		return x.counted(x.cardCounts(t), keyedPred(t))
 	}
@@ -496,4 +501,65 @@ func compare(a int, op query.Op, b int) bool {
 		return a >= b
 	}
 	return false
+}
+
+// bonusLevels returns the slot bitmaps of the bonus icons of a kind, one
+// per icon level, or of every kind for an empty icon. A slot is in one
+// bitmap for each of its icons, so a walk of the bitmaps counts icons, not
+// copies.
+func (x *Index) bonusLevels(icon string) []*roaring.Bitmap {
+	var out []*roaring.Bitmap
+	for k, bms := range x.s.Bonus {
+		if icon == "" || query.Normalize(k) == query.Normalize(icon) {
+			out = append(out, bms...)
+		}
+	}
+	return out
+}
+
+// podBonusCounts returns, for each deck, the largest number of bonus icons
+// of a kind in one pod. A card has at most one house icon, so for a house
+// icon it is also the number of copies.
+func (x *Index) podBonusCounts(icon string) []uint16 {
+	return x.podMax(x.bonusLevels(icon))
+}
+
+// podMax returns, for each deck, the largest count of one pod: the copies
+// in one of the deck's three houses. Each bitmap adds 1 for each of its
+// slots. A copy outside the three houses, such as a token, is in no pod.
+func (x *Index) podMax(slotSets []*roaring.Bitmap) []uint16 {
+	n := len(x.s.DeckIDs)
+	pods := make([]uint16, 3*n)
+	printHouse := make([]int16, len(x.s.Prints))
+	for i, p := range x.s.Prints {
+		printHouse[i] = -1
+		if h, ok := x.houseIdx[p.DeckHouse]; ok {
+			printHouse[i] = int16(h)
+		}
+	}
+	buf := make([]uint32, 4096)
+	for _, bm := range slotSets {
+		it := bm.ManyIterator()
+		for k := it.NextMany(buf); k > 0; k = it.NextMany(buf) {
+			for _, s := range buf[:k] {
+				d := s / Stride
+				p := x.s.SlotPrint[s]
+				if int(d) >= n || p == 0 || printHouse[p-1] < 0 {
+					continue
+				}
+				h := uint8(printHouse[p-1])
+				for i := range uint32(3) {
+					if x.s.DeckHouses[d*3+i] == h {
+						pods[d*3+i]++
+						break
+					}
+				}
+			}
+		}
+	}
+	out := make([]uint16, n)
+	for d := range out {
+		out[d] = max(pods[d*3], pods[d*3+1], pods[d*3+2])
+	}
+	return out
 }
