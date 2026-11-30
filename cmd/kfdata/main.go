@@ -4,6 +4,7 @@
 // Usage:
 //
 //	kfdata [-root dir] crawl-sets [-crawl id] <set...|all>
+//	kfdata [-root dir] crawl-decks [-crawl id] [-seed id] [-tail 10m]
 //	kfdata [-root dir] cover -crawl id <set...|all>
 //	kfdata [-root dir] refresh [-crawl id] [-locales en,de,...] <set...|all>
 //	kfdata [-root dir] status [-crawl id]
@@ -54,6 +55,8 @@ const usage = `usage: kfdata [-root dir] <command> [flags] [args]
 
 commands:
   crawl-sets [-crawl id] <set...|all>   scan the deck feed of each set
+  crawl-decks [-crawl id] [-seed id] [-tail d]
+                                        read every deck of the feed, then the new decks
   cover -crawl id <set...|all>          write the cover decks of each set
   refresh [-crawl id] [-locales l,...] <set...|all>
                                         fetch the cover decks in each language
@@ -136,6 +139,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	switch cmd {
 	case "crawl-sets":
 		return crawlSets(ctx, log, store, rest)
+	case "crawl-decks":
+		return crawlDecks(ctx, log, store, rest)
 	case "cover":
 		return cover(log, store, rest)
 	case "refresh":
