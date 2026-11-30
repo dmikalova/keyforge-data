@@ -3,6 +3,7 @@ package distill
 import (
 	"maps"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 
@@ -183,5 +184,43 @@ func TestKeywordActionsAreKeywords(t *testing.T) {
 	want := map[string]int{"elusive": 0, "assault": 2, "steal": 0, "haunted": 0, "capture": 0}
 	if !maps.Equal(got, want) {
 		t.Errorf("keywords = %v, want %v", got, want)
+	}
+}
+
+// TestGrantedKeywordsAreKeywords checks that a keyword that the ability
+// text grants is a card keyword, and that a printed keyword keeps its
+// number.
+func TestGrantedKeywordsAreKeywords(t *testing.T) {
+	cases := []struct {
+		text string
+		want map[string]int
+	}{
+		{
+			"While fighting, Nizak gains invulnerable. (It cannot be destroyed or dealt damage.)",
+			map[string]int{"invulnerable": 0},
+		},
+		{"Play: A friendly creature gains assault 2.", map[string]int{"assault": 2}},
+		{
+			"Assault 3.\nPlay: This creature gains assault 2 and taunt.",
+			map[string]int{"assault": 3, "taunt": 0},
+		},
+		{"Play: Each creature loses elusive.", nil},
+	}
+	for i, c := range cases {
+		d, _ := Run(Input{
+			Cards: [][]byte{
+				obj(
+					"k1",
+					`"card_title":"Keyword Card","house":"Logos","card_type":"Creature","power":"3","card_text":`+strconv.Quote(
+						c.text,
+					)+`,"rarity":"Common","card_number":"001","expansion":341`,
+				),
+			},
+			Images: []string{"callofthearchons/001.webp"},
+			Now:    time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC),
+		})
+		if got := find(t, d, "keywordcard-logos").Keywords; !maps.Equal(got, c.want) {
+			t.Errorf("case %d: keywords = %v, want %v", i, got, c.want)
+		}
 	}
 }

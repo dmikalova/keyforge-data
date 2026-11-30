@@ -1199,9 +1199,16 @@ func missingImages(cards map[string]*card.Card) {
 }
 
 // cardKeywords returns the keyword sentences of the text with their
-// numbers, and the keyword actions of the ability text with 0, or nil.
+// numbers, the keywords that the ability text grants ("gains elusive",
+// "gains assault 2"), and the keyword actions of the ability text with 0,
+// or nil. A printed keyword keeps its own number.
 func cardKeywords(text string) map[string]int {
 	out := derive.CardKeywords(text)
+	for k, n := range derive.GrantedKeywords(text) {
+		if _, printed := out[k]; !printed {
+			out[k] = n
+		}
+	}
 	for _, k := range derive.KeywordActions(text) {
 		out[k] = 0
 	}

@@ -489,3 +489,45 @@ func KeywordActions(text string) []string {
 	}
 	return out
 }
+
+// gainRe finds "gains" or "gain", and a "cannot" or "not" before it.
+var gainRe = regexp.MustCompile(`(?i)(\b(?:cannot|can['’]t|not)\s+)?\bgains?\s+`)
+
+// grantItemRe reads one keyword of a list after "gains": "elusive",
+// ", taunt", ", and assault 2".
+var grantItemRe = func() *regexp.Regexp {
+	var names []string
+	for _, k := range Keywords {
+		if k.Action == "" {
+			names = append(names, regexp.QuoteMeta(k.Name))
+		}
+	}
+	return regexp.MustCompile(
+		`(?i)^(?:,\s*)?(?:and\s+)?(` + strings.Join(names, "|") + `)\b(?:\s+(\d+))?\s*`,
+	)
+}()
+
+// GrantedKeywords returns the keywords that the ability text gives a
+// creature, with their numbers: "gains elusive", "gains taunt and
+// invulnerable", "gains assault 2". "Loses elusive", "cannot gain
+// elusive", and reminder text in parentheses do not count.
+func GrantedKeywords(text string) map[string]int {
+	text = Text(text)
+	out := map[string]int{}
+	for _, m := range gainRe.FindAllStringSubmatchIndex(text, -1) {
+		if m[2] >= 0 {
+			continue // "cannot gain"
+		}
+		rest := text[m[1]:]
+		for {
+			g := grantItemRe.FindStringSubmatch(rest)
+			if g == nil {
+				break
+			}
+			n, _ := strconv.Atoi(g[2])
+			out[strings.ToLower(g[1])] = n
+			rest = rest[len(g[0]):]
+		}
+	}
+	return out
+}
