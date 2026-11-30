@@ -30,6 +30,8 @@ This file lists the source of each icon file.
 | `house/keyraken.png` | dmikalova/keyteki branch `pack/mg`, `client/assets/img/house/keyraken.png` at commit fce75b22d5bed918e97c2b97becea49e8c208767 | Copied | The user made this icon. |
 | `house/ironyxrebels.png` | <https://mywikis-wiki-media.s3.us-central-1.wasabisys.com/archonarcana/Rebels.png> | Copied | Archon Arcana image. It is 100 x 100 px and has a dark ring around the icon. Replace it if a larger copy is found. |
 | `house/elders.png` | None | Missing | No reference found. keyforging.com news posts and the Master Rulebook v18.4 do not show it. The Archon Arcana wiki pages are behind a bot check, and no media file name that we tried exists. |
+| `house/reference.svg` | None | Drawn | Our own icon for reference cards: a card outline with an "i". It uses currentColor. |
+| `house/other.svg` | None | Drawn | Our own icon for cards without a house: a dashed circle. It uses currentColor. |
 
 ## Sets
 
@@ -90,6 +92,11 @@ The reference is the deck list cards in `_refs/decklist/1.png` and `_refs/deckli
 | `stat/power.svg` | None | Drawn | Our own burst shape, like the power badge on cards. No official reference. |
 | `stat/tide.svg` | The user | Drawn | Three wave lines for the Dark Tidings tide icon. Check it against a printed card. |
 | `stat/armor.svg` | None | Drawn | Our own shield shape. No official reference. |
+| `stat/aember.svg` | `_refs/rulebook/aember-mrb-p07.png` (visual reference only) | Drawn | Our own faceted gem in full color, with gradients. Use it in place of `stat/aember.png` where an SVG fits. |
+| `stat/capture.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/capture.png> (visual reference only) | Drawn | Our own capture bonus icon in full color: an aember gem with a grey bar across it. |
+| `stat/damage.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/damage.png> (visual reference only) | Drawn | Our own damage bonus icon in full color: a red eight-point burst. |
+| `stat/draw.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/draw.png> (visual reference only) | Drawn | Our own draw bonus icon in full color: a blue card with a plus sign. |
+| `stat/discard.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/discard.png> (visual reference only) | Drawn | Our own discard bonus icon in full color: a purple card with a minus sign. |
 
 ## References
 
