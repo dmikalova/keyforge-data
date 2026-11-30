@@ -69,3 +69,32 @@ func TestHouselessPrintingJoinsHouseCard(t *testing.T) {
 		t.Errorf("clone home: %+v", c)
 	}
 }
+
+// TestMissingImageUsesOtherPrinting checks that a printing without an image
+// shows the image of the card's newest printing with one. Master Vault has
+// no image of Tachyon Manifold in Menagerie.
+func TestMissingImageUsesOtherPrinting(t *testing.T) {
+	d, problems := Run(Input{
+		Cards: [][]byte{
+			obj(
+				"g1",
+				`"card_title":"Tachyon Manifold","house":"Ekwidon","card_type":"Artifact","rarity":"Rare","card_number":"068","expansion":700`,
+			),
+			obj(
+				"m1",
+				`"card_title":"Tachyon Manifold","house":"Ekwidon","card_type":"Artifact","rarity":"Rare","card_number":"146","expansion":722`,
+			),
+		},
+		Images: []string{"grimreminders/068.webp?v=1"},
+		Now:    time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC),
+	})
+	c := find(t, d, "tachyonmanifold-ekwidon")
+	if p := c.Printings[1]; p.Set != "menagerie" || p.Image != "grimreminders/068.webp?v=1" ||
+		p.Maverick {
+		t.Errorf("menagerie printing: %+v", p)
+	}
+	// The problem stays, so that a later image fill can replace the image.
+	if len(problems) != 1 || problems[0].Kind != ProblemMissingImage {
+		t.Errorf("problems: %+v", problems)
+	}
+}

@@ -182,6 +182,7 @@ func Run(in Input) (card.Dataset, []Problem) {
 	evilTwinRarities(cards)
 	mergeHouses(cards)
 	maverickImages(cards)
+	missingImages(cards)
 	d := r.dataset(cards)
 	r.addDecks(groups)
 	return d, r.problems
@@ -1093,3 +1094,24 @@ func sameText(a, b string) bool {
 
 // afterRe finds "After" before a Reap or Fight trigger.
 var afterRe = regexp.MustCompile(`\bAfter (Reap|Fight)\b`)
+
+// missingImages gives each printing without an image the image of the
+// card's newest printing with one, so that the card does not show an
+// empty tile. Master Vault has no image of some printings, for example
+// Tachyon Manifold in Menagerie. The missing image problem stays, so that
+// the image fill can still add the printing's own image.
+func missingImages(cards map[string]*card.Card) {
+	for _, c := range cards {
+		img := ""
+		for _, p := range c.Printings {
+			if p.Image != "" && (img == "" || !p.Anomaly) {
+				img = p.Image
+			}
+		}
+		for i := range c.Printings {
+			if c.Printings[i].Image == "" {
+				c.Printings[i].Image = img
+			}
+		}
+	}
+}
