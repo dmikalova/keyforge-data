@@ -673,10 +673,43 @@ func mergeHouses(cards map[string]*card.Card) {
 			}
 			delete(cards, id)
 		}
-		slices.SortStableFunc(target.Printings, func(a, b card.Printing) int {
-			return cmp.Compare(slugIndex(a.Set), slugIndex(b.Set))
-		})
+		sortPrintings(target)
 	}
+	joinHouseless(cards)
+}
+
+// joinHouseless joins a plain houseless card into the card with the same
+// title and a house. Martian Civil War prints Clone Home, a Mars card of
+// other sets, in the house of the deck. The joined printings have the
+// house card.HouseNone. Anomalies, reference cards, and the houseless kinds
+// are not joined.
+func joinHouseless(cards map[string]*card.Card) {
+	byTitle := map[string]string{}
+	for id, c := range cards {
+		if c.House != "" && !c.HasFlag(FlagEvilTwin) {
+			byTitle[c.Folded] = id
+		}
+	}
+	for id, c := range cards {
+		target, ok := cards[byTitle[c.Folded]]
+		if !ok || c.House != "" || c.Group != "houseless" ||
+			!slices.Equal(c.Flags, []string{FlagHouseless}) {
+			continue
+		}
+		for _, p := range c.Printings {
+			p.House = card.HouseNone
+			target.Printings = append(target.Printings, p)
+		}
+		delete(cards, id)
+		sortPrintings(target)
+	}
+}
+
+// sortPrintings sorts a card's printings in release order.
+func sortPrintings(c *card.Card) {
+	slices.SortStableFunc(c.Printings, func(a, b card.Printing) int {
+		return cmp.Compare(slugIndex(a.Set), slugIndex(b.Set))
+	})
 }
 
 // maverickImages gives each maverick-only printing the image of the card's

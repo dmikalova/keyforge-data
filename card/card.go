@@ -91,6 +91,8 @@ type Printing struct {
 	// House is the house of this printing when it is not the card's house:
 	// "redemption" for a card that Tokens of Change prints in Redemption,
 	// or "elders" for a Mars card that Martian Civil War prints in Elders.
+	// It is HouseNone for a printing in the house of the deck, such as
+	// Clone Home in Martian Civil War.
 	House string `json:"house,omitempty"`
 	// Maverick is true for a printing that Master Vault has only as
 	// mavericks, or whose Master Vault image has the grey frame of a maverick
@@ -157,6 +159,10 @@ func (p *Power) UnmarshalText(b []byte) error {
 	*p = Power{N: n}
 	return nil
 }
+
+// HouseNone is the printing house of a printing without a house: a card
+// with a house that one set prints in the house of the deck.
+const HouseNone = "none"
 
 // HasFlag reports whether the card has the flag.
 func (c *Card) HasFlag(flag string) bool {

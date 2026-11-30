@@ -64,7 +64,9 @@ houseless cards have the flag `is:houseless`. There are three groups:
   label becomes a flag (`is:skybeast`).
 - The anomalies that have no printing in a playable set.
 - The cards that Master Vault prints in the house of the deck (Dark Æmber
-  Vault, It's Coming...).
+  Vault, It's Coming...). If other sets print the card in a house, the
+  card has that house, and the houseless printing has the house "none"
+  (Clone Home in Martian Civil War).
 
 **Maverick** and **legacy**:
 A maverick is a card in a house that is not its own. A legacy is a card from
