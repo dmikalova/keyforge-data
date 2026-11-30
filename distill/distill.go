@@ -263,7 +263,12 @@ func (r *run) add(cards map[string]*card.Card, k printingKey, objs []mvCard) {
 	c.Title = k.title
 	c.Folded = query.Fold(k.title)
 	c.House = house
-	c.Group = group
+	// A later set can print a houseless kind with a plain number in the house
+	// of the deck (Crucible Clash reprints the skybeasts). The kind group of
+	// the older printing wins over the plain group "houseless".
+	if group != "houseless" || c.Group == "" {
+		c.Group = group
+	}
 	c.Type = typ
 	c.Traits = traits(base.Traits)
 	c.Text = derive.Display(base.Text)
