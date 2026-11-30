@@ -306,9 +306,10 @@ func section(p *printer, title string, cs []Card) {
 		if r.enhanced > 0 {
 			objects = fmt.Sprintf("%d (%d enhanced)", r.objects, r.enhanced)
 		}
-		p.f("| %s | %s | %s | %s | %s | %s | %s | %s | %s |\n",
+		p.f("%s\n", tableRow(
 			c.Number, cell(c.Title), c.Type, c.House, c.Rarity,
-			cell(numText(c.Power)), cell(numText(c.Armor)), strings.Join(fl, " "), objects)
+			cell(numText(c.Power)), cell(numText(c.Armor)), strings.Join(fl, " "), objects,
+		))
 	}
 }
 
@@ -393,4 +394,19 @@ func (p *printer) f(format string, args ...any) {
 		return
 	}
 	_, p.err = fmt.Fprintf(p.w, format, args...)
+}
+
+// tableRow returns a Markdown table row in the compact style: one space on each
+// side of a cell, and an empty cell as "| |".
+func tableRow(cells ...string) string {
+	var b strings.Builder
+	for _, c := range cells {
+		b.WriteString("| ")
+		if c != "" {
+			b.WriteString(c)
+			b.WriteByte(' ')
+		}
+	}
+	b.WriteString("|")
+	return b.String()
 }

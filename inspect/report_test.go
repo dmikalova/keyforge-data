@@ -80,7 +80,7 @@ func TestWriteShowsSpecialCards(t *testing.T) {
 		"### Creature types with empty or non-numeric power (2)",
 		"### Card numbers with more than one title, type, or house (2)",
 		"### Cards outside the deck's houses (not mavericks) (1)",
-		"| 003 | Skybeast | Creature | Skybeasts | Common | X | null |  | 2 (1 enhanced) |",
+		"| 003 | Skybeast | Creature | Skybeasts | Common | X | null | | 2 (1 enhanced) |",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("report has no %q\n%s", want, out)

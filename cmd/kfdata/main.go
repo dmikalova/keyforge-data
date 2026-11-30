@@ -82,7 +82,7 @@ commands:
 
 func report(store *raw.Store, args []string) error {
 	fs := flag.NewFlagSet("report", flag.ContinueOnError)
-	out := fs.String("out", "docs/data-report.md", "report file")
+	out := fs.String("out", "tmp/data-report.md", "report file")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
