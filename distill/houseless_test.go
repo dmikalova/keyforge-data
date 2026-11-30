@@ -1,6 +1,7 @@
 package distill
 
 import (
+	"maps"
 	"slices"
 	"testing"
 	"time"
@@ -161,5 +162,26 @@ func TestHouseImagePrintings(t *testing.T) {
 		problems[0].Image != "001-dark-aember-vault-staralliance" ||
 		problems[0].Detail != "https://mv/479_001_S.png" {
 		t.Errorf("problems: %+v", problems)
+	}
+}
+
+// TestKeywordActionsAreKeywords checks that the card keywords have the
+// keyword sentences with their numbers and the keyword actions of the
+// ability text with 0.
+func TestKeywordActionsAreKeywords(t *testing.T) {
+	d, _ := Run(Input{
+		Cards: [][]byte{
+			obj(
+				"u1",
+				`"card_title":"Urchin","house":"Shadows","card_type":"Creature","power":"1","card_text":"Elusive. Assault 2.\u000bPlay: Steal 1<A>. If you are haunted, capture 1<A>.","rarity":"Common","card_number":"320","expansion":341`,
+			),
+		},
+		Images: []string{"callofthearchons/320.webp"},
+		Now:    time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC),
+	})
+	got := find(t, d, "urchin-shadows").Keywords
+	want := map[string]int{"elusive": 0, "assault": 2, "steal": 0, "haunted": 0, "capture": 0}
+	if !maps.Equal(got, want) {
+		t.Errorf("keywords = %v, want %v", got, want)
 	}
 }

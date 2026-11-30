@@ -11,26 +11,47 @@ import (
 	"strings"
 )
 
-// Keyword is a rules keyword. Some keywords take a number: "Assault 2".
+// Keyword is a rules keyword of the Master Rulebook. There are two kinds:
+//
+//   - A keyword sentence starts the card text: "Elusive.", "Assault 3."
+//     Some take a number. CardKeywords reads them.
+//   - A keyword action is a verb in the ability text: "Capture 2 Æmber",
+//     "Exalt a friendly creature". Haunted is a condition: "If you are
+//     haunted". KeywordActions reads them. They have no number, because
+//     one card can capture different amounts in different abilities.
 type Keyword struct {
 	Name string
-	// Valued is true for a keyword that takes a number.
+	// Valued is true for a keyword sentence that takes a number.
 	Valued bool
+	// Action matches the words of a keyword action in the ability text. It
+	// is empty for a keyword sentence.
+	Action string
 }
 
 // Keywords lists the KeyForge keywords.
 var Keywords = []Keyword{
 	{Name: "alpha"},
 	{Name: "assault", Valued: true},
+	// "Capture 2 Æmber", "captures 1 Æmber". "Captured Æmber" is the Æmber
+	// on a creature, not the action.
+	{Name: "capture", Action: `captures?`},
 	{Name: "deploy"},
 	{Name: "elusive"},
+	{Name: "exalt", Action: `exalts?`},
+	// "Graft an action card onto …" and "the card grafted onto …".
+	{Name: "graft", Action: `graft(?:s|ed)?`},
+	// A condition: "If you are haunted".
+	{Name: "haunted", Action: `haunted`},
 	{Name: "hazardous", Valued: true},
+	// "Heal 3 damage", "fully heal", "is healed".
+	{Name: "heal", Action: `heal(?:s|ed)?`},
 	{Name: "invulnerable"},
 	{Name: "omega"},
-	{Name: "omni"},
 	{Name: "poison"},
 	{Name: "skirmish"},
 	{Name: "splash-attack", Valued: true},
+	// "Steal 1 Æmber", "Æmber stolen".
+	{Name: "steal", Action: `steals?|stolen`},
 	{Name: "taunt"},
 	{Name: "treachery"},
 	{Name: "versatile"},
@@ -143,7 +164,10 @@ func parseKeyword(s string) (string, int, bool) {
 	if len(fields) == 0 || len(fields) > 2 {
 		return "", 0, false
 	}
-	i := slices.IndexFunc(Keywords, func(k Keyword) bool { return k.Name == fields[0] })
+	i := slices.IndexFunc(
+		Keywords,
+		func(k Keyword) bool { return k.Name == fields[0] && k.Action == "" },
+	)
 	if i < 0 {
 		return "", 0, false
 	}
@@ -439,4 +463,29 @@ func EnhanceKeys() []string {
 // query.Field.KeyGroups: the key EnhanceHouse is the sum of the houses.
 func EnhanceGroups() map[string][]string {
 	return map[string][]string{EnhanceHouse: EnhanceHouses()}
+}
+
+// actionRes are the patterns of the keyword actions, by keyword name.
+var actionRes = func() map[string]*regexp.Regexp {
+	out := map[string]*regexp.Regexp{}
+	for _, k := range Keywords {
+		if k.Action != "" {
+			out[k.Name] = regexp.MustCompile(`(?i)\b(?:` + k.Action + `)\b`)
+		}
+	}
+	return out
+}()
+
+// KeywordActions returns the keyword actions that the card text uses, in
+// the order of Keywords, or nil: capture, exalt, graft, heal, steal, and
+// the condition haunted. Reminder text in parentheses does not count.
+func KeywordActions(text string) []string {
+	text = Text(text)
+	var out []string
+	for _, k := range Keywords {
+		if re := actionRes[k.Name]; re != nil && re.MatchString(text) {
+			out = append(out, k.Name)
+		}
+	}
+	return out
 }

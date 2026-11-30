@@ -20,6 +20,27 @@
       "draw": "Draw",
       "house": "Any house"
     },
+    "keywords": {
+      "alpha": "Alpha",
+      "assault": "Assault",
+      "capture": "Capture",
+      "deploy": "Deploy",
+      "elusive": "Elusive",
+      "exalt": "Exalt",
+      "graft": "Graft",
+      "haunted": "Haunted",
+      "hazardous": "Hazardous",
+      "heal": "Heal",
+      "invulnerable": "Invulnerable",
+      "omega": "Omega",
+      "poison": "Poison",
+      "skirmish": "Skirmish",
+      "splash-attack": "Splash-Attack",
+      "steal": "Steal",
+      "taunt": "Taunt",
+      "treachery": "Treachery",
+      "versatile": "Versatile"
+    },
     "groups": {
       "anomaly": "Anomaly",
       "houseless": "Houseless",

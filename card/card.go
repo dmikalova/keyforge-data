@@ -46,7 +46,10 @@ type Card struct {
 	Armor int `json:"armor,omitzero"`
 	// Aember is the printed bonus aember.
 	Aember int `json:"aember,omitzero"`
-	// Keywords are the keywords that start the text, with their numbers.
+	// Keywords are the rules keywords of the card: the keyword sentences
+	// that start the text, with their numbers ("assault": 3), and the
+	// keyword actions of the ability text, with 0 ("capture", "steal",
+	// "haunted"). See derive.Keywords.
 	Keywords map[string]int `json:"keywords,omitempty"`
 	// Abilities are the ability triggers of the card text, for example "play"
 	// and "reap". "After Fight" counts as "fight".
@@ -203,10 +206,10 @@ type Dataset struct {
 	ArtistAliases map[string]string `json:"artistAliases,omitempty"`
 	// Labels are the names for people of the data values, by kind and value:
 	// "houses" (slug to house name), "groups" (houseless group to label),
-	// "types", "abilities", and "enhance" (the enhance icons and the key
-	// "house" of any house; the house keys use the "houses" names). The
-	// house and type names come from Master Vault. overrides/_labels.json
-	// adds the other names.
+	// "types", "abilities", "keywords", and "enhance" (the enhance icons and
+	// the key "house" of any house; the house keys use the "houses" names).
+	// The house and type names come from Master Vault.
+	// overrides/_labels.json adds the other names.
 	Labels map[string]map[string]string `json:"labels,omitempty"`
 }
 

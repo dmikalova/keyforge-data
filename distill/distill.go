@@ -293,7 +293,7 @@ func (r *run) add(cards map[string]*card.Card, k printingKey, objs []mvCard) {
 	c.Traits = traits(base.Traits)
 	c.Text = derive.Display(base.Text)
 	c.Aember = base.Amber
-	c.Keywords = nilIfEmpty(derive.CardKeywords(base.Text))
+	c.Keywords = cardKeywords(base.Text)
 	c.Enhance = derive.Enhance(base.Text)
 	c.Abilities = derive.CardAbilities(base.Text)
 	c.Flags = sortedUnique(append(c.Flags, flags...))
@@ -1196,4 +1196,14 @@ func missingImages(cards map[string]*card.Card) {
 			}
 		}
 	}
+}
+
+// cardKeywords returns the keyword sentences of the text with their
+// numbers, and the keyword actions of the ability text with 0, or nil.
+func cardKeywords(text string) map[string]int {
+	out := derive.CardKeywords(text)
+	for _, k := range derive.KeywordActions(text) {
+		out[k] = 0
+	}
+	return nilIfEmpty(out)
 }
