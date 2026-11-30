@@ -49,5 +49,6 @@ secrets/*
 
 # Project entries (ignore.docker in mklv.config.json)
 /bin/
-/raw/
+/raw/crawls/
+/raw/linked/
 /assets/icons/_refs/

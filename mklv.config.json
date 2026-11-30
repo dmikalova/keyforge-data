@@ -12,7 +12,8 @@
     ],
     "docker": [
       "/bin/",
-      "/raw/",
+      "/raw/crawls/",
+      "/raw/linked/",
       "/assets/icons/_refs/"
     ]
   }
