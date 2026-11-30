@@ -2,9 +2,10 @@
 // deck_delta table of the decks that a writer fetched after the snapshot,
 // and the deck_refresh queue of the decks that people ask for.
 //
-// The tables are in the keyforge_data schema. The URL of the role sets the
-// search path. data.keyforge.cards does not exist yet, so Migrate makes the
-// tables, and the crawler calls it at start.
+// The tables are in the keyforge_data schema. The queries name the schema:
+// the transaction pooler does not keep the search path of the URL.
+// data.keyforge.cards does not exist yet, so Migrate makes the tables, and
+// the crawler calls it at start.
 package deckdb
 
 import (
@@ -75,7 +76,7 @@ func Open(ctx context.Context, url string) (*DB, error) {
 func (db *DB) Close() { db.pool.Close() }
 
 const schema = `
-CREATE TABLE IF NOT EXISTS deck_delta (
+CREATE TABLE IF NOT EXISTS keyforge_data.deck_delta (
 	seq       bigserial PRIMARY KEY,
 	deck_id   uuid NOT NULL,
 	fetched   timestamptz NOT NULL,
@@ -83,8 +84,8 @@ CREATE TABLE IF NOT EXISTS deck_delta (
 	accolades jsonb,
 	created   timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS deck_delta_deck_id ON deck_delta (deck_id);
-CREATE TABLE IF NOT EXISTS deck_refresh (
+CREATE INDEX IF NOT EXISTS deck_delta_deck_id ON keyforge_data.deck_delta (deck_id);
+CREATE TABLE IF NOT EXISTS keyforge_data.deck_refresh (
 	deck_id   uuid PRIMARY KEY,
 	priority  smallint NOT NULL,
 	status    text NOT NULL DEFAULT 'queued',
@@ -92,7 +93,7 @@ CREATE TABLE IF NOT EXISTS deck_refresh (
 	done      timestamptz
 );
 CREATE INDEX IF NOT EXISTS deck_refresh_queue
-	ON deck_refresh (priority, requested) WHERE status = 'queued';
+	ON keyforge_data.deck_refresh (priority, requested) WHERE status = 'queued';
 `
 
 // Migrate makes the tables if they do not exist.
@@ -123,8 +124,11 @@ func (db *DB) PutDelta(ctx context.Context, rows []deckindex.DeltaRow) error {
 			}
 		}
 		batch.Queue(
-			`INSERT INTO deck_delta (deck_id, fetched, deck, accolades) VALUES ($1, $2, $3, $4)`,
-			r.Deck.ID, r.Deck.Fetched, string(deck), nullable(acc),
+			`INSERT INTO keyforge_data.deck_delta (deck_id, fetched, deck, accolades) VALUES ($1, $2, $3, $4)`,
+			r.Deck.ID,
+			r.Deck.Fetched,
+			string(deck),
+			nullable(acc),
 		)
 	}
 	if err := db.pool.SendBatch(ctx, batch).Close(); err != nil {
@@ -153,7 +157,7 @@ func (db *DB) MaxSeq(ctx context.Context) (int64, error) {
 // DeltaAfter returns at most limit rows after a sequence number, in order.
 func (db *DB) DeltaAfter(ctx context.Context, seq int64, limit int) ([]deckindex.DeltaRow, error) {
 	rows, err := db.pool.Query(ctx,
-		`SELECT seq, deck::text, coalesce(accolades::text, '') FROM deck_delta
+		`SELECT seq, deck::text, coalesce(accolades::text, '') FROM keyforge_data.deck_delta
 		 WHERE seq > $1 ORDER BY seq LIMIT $2`, seq, limit)
 	if err != nil {
 		return nil, fmt.Errorf("deckdb: delta: %w", err)
@@ -183,7 +187,7 @@ func (db *DB) DeltaAfter(ctx context.Context, seq int64, limit int) ([]deckindex
 // are older than keep. It returns the number of rows that it deleted.
 func (db *DB) PruneDelta(ctx context.Context, upTo int64, keep time.Duration) (int64, error) {
 	tag, err := db.pool.Exec(ctx,
-		`DELETE FROM deck_delta WHERE seq <= $1 AND created < now() - $2::interval`,
+		`DELETE FROM keyforge_data.deck_delta WHERE seq <= $1 AND created < now() - $2::interval`,
 		upTo, fmt.Sprintf("%d seconds", int(keep.Seconds())))
 	if err != nil {
 		return 0, fmt.Errorf("deckdb: prune: %w", err)
@@ -210,23 +214,29 @@ func (db *DB) Enqueue(ctx context.Context, deckID string, priority int) (Request
 		return Request{}, err
 	case err == nil && cur.Status == StatusQueued:
 		if priority < cur.Priority {
-			_, err = db.pool.Exec(ctx,
-				`UPDATE deck_refresh SET priority = $2 WHERE deck_id = $1`, deckID, priority)
+			_, err = db.pool.Exec(
+				ctx,
+				`UPDATE keyforge_data.deck_refresh SET priority = $2 WHERE deck_id = $1`,
+				deckID,
+				priority,
+			)
 		}
 		return cur, err
 	case err == nil && !cur.Done.IsZero() && time.Since(cur.Done) < RefreshEvery:
 		return cur, ErrTooSoon
 	}
 	var open int
-	if err := db.pool.QueryRow(ctx,
-		`SELECT count(*) FROM deck_refresh WHERE status = 'queued'`).Scan(&open); err != nil {
+	if err := db.pool.QueryRow(
+		ctx,
+		`SELECT count(*) FROM keyforge_data.deck_refresh WHERE status = 'queued'`,
+	).Scan(&open); err != nil {
 		return Request{}, err
 	}
 	if open >= MaxQueued {
 		return Request{}, ErrQueueFull
 	}
 	_, err = db.pool.Exec(ctx,
-		`INSERT INTO deck_refresh (deck_id, priority) VALUES ($1, $2)
+		`INSERT INTO keyforge_data.deck_refresh (deck_id, priority) VALUES ($1, $2)
 		 ON CONFLICT (deck_id) DO UPDATE
 		 SET priority = excluded.priority, status = 'queued', requested = now(), done = NULL`,
 		deckID, priority)
@@ -241,7 +251,7 @@ func (db *DB) Request(ctx context.Context, deckID string) (Request, error) {
 	var r Request
 	var done *time.Time
 	err := db.pool.QueryRow(ctx,
-		`SELECT deck_id::text, priority, status, requested, done FROM deck_refresh
+		`SELECT deck_id::text, priority, status, requested, done FROM keyforge_data.deck_refresh
 		 WHERE deck_id = $1`, deckID).Scan(&r.DeckID, &r.Priority, &r.Status, &r.Requested, &done)
 	if done != nil {
 		r.Done = *done
@@ -258,7 +268,7 @@ func IsNoRequest(err error) bool { return errors.Is(err, pgx.ErrNoRows) }
 func (db *DB) Next(ctx context.Context) (Request, bool, error) {
 	var r Request
 	err := db.pool.QueryRow(ctx,
-		`SELECT deck_id::text, priority, status, requested FROM deck_refresh
+		`SELECT deck_id::text, priority, status, requested FROM keyforge_data.deck_refresh
 		 WHERE status = 'queued' ORDER BY priority, requested LIMIT 1`).
 		Scan(&r.DeckID, &r.Priority, &r.Status, &r.Requested)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -272,8 +282,12 @@ func (db *DB) Next(ctx context.Context) (Request, bool, error) {
 
 // Finish sets the state of a request.
 func (db *DB) Finish(ctx context.Context, deckID, status string) error {
-	_, err := db.pool.Exec(ctx,
-		`UPDATE deck_refresh SET status = $2, done = now() WHERE deck_id = $1`, deckID, status)
+	_, err := db.pool.Exec(
+		ctx,
+		`UPDATE keyforge_data.deck_refresh SET status = $2, done = now() WHERE deck_id = $1`,
+		deckID,
+		status,
+	)
 	if err != nil {
 		return fmt.Errorf("deckdb: finish: %w", err)
 	}
