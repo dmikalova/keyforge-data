@@ -128,7 +128,7 @@ order. The vocabulary is in [../CONTEXT.md](../CONTEXT.md).
 ## Phase 8: Card search
 
 - Build gallery.keyforge.cards (search.keyforge.cards until 2026-11-27). The
-  plan is in the gallery.keyforge.cards repo.
+  plan is in the keyforge-gallery repo.
 
 ## Phase 9: data.keyforge.cards (ADR 0006, ADR 0007)
 

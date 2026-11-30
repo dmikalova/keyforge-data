@@ -21,7 +21,7 @@ The user wants a new file for each dataset version. The user does not want to
 manage old versions by hand.
 
 The search site holds the query fields and the search engine in
-`gallery.keyforge.cards/internal/search`. keyforge-data holds only the query
+`keyforge-gallery/internal/search`. keyforge-data holds only the query
 grammar (ADR 0004).
 
 ## Decision
@@ -58,7 +58,7 @@ grammar (ADR 0004).
 ### Search engine
 
 - The search fields and the search engine move from
-  `gallery.keyforge.cards/internal/search` to a keyforge-data package. The API,
+  `keyforge-gallery/internal/search` to a keyforge-data package. The API,
   the MCP tools, and the bot use the same fields as the site.
 - The deck search uses the same engine later, with the deck fields.
 - gallery.keyforge.cards becomes only a frontend. It imports the engine for
