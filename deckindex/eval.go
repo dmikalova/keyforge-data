@@ -1,6 +1,7 @@
 package deckindex
 
 import (
+	"bytes"
 	"slices"
 	"strings"
 
@@ -118,20 +119,22 @@ func (x *Index) negate(t *query.Term, bm *roaring.Bitmap) *roaring.Bitmap {
 // names matches the deck names.
 func (x *Index) names(op query.Op, text string) *roaring.Bitmap {
 	want := query.Fold(text)
-	out := roaring.New()
+	w := []byte(want)
+	out := newDense(x.folded.Len())
 	exact := op == query.OpEq
-	for i, n := range x.folded {
+	for i := range x.folded.Len() {
+		n := x.folded.Bytes(i)
 		var ok bool
 		if exact {
-			ok = n == want
+			ok = bytes.Equal(n, w)
 		} else {
-			ok = strings.Contains(n, want)
+			ok = bytes.Contains(n, w)
 		}
 		if ok != (op == query.OpNe) {
-			out.Add(uint32(i))
+			out.set(uint32(i))
 		}
 	}
-	return out
+	return out.bitmap()
 }
 
 func (x *Index) setDecks(v string) *roaring.Bitmap {
@@ -206,34 +209,30 @@ func (x *Index) keyedStat(t *query.Term, prefix string) *roaring.Bitmap {
 			cols = append(cols, col)
 		}
 	}
-	out := roaring.New()
+	out := newDense(len(x.s.DeckIDs))
 	for d := range x.s.DeckIDs {
 		total := 0
 		for _, col := range cols {
 			total += int(col[d])
 		}
 		if pred(total) {
-			out.Add(uint32(d))
+			out.set(uint32(d))
 		}
 	}
-	return out
+	return out.bitmap()
 }
 
 // statDecks returns the decks whose stat matches the predicate. A deck
 // without the stat has the value 0.
 func (x *Index) statDecks(key string, pred func(int) bool) *roaring.Bitmap {
 	col := x.statCol(key)
-	out := roaring.New()
-	for d := range x.s.DeckIDs {
-		v := 0
-		if col != nil {
-			v = int(col[d])
+	if col == nil {
+		if pred(0) {
+			return x.all.Clone()
 		}
-		if pred(v) {
-			out.Add(uint32(d))
-		}
+		return roaring.New()
 	}
-	return out
+	return x.counted(col, pred)
 }
 
 func (x *Index) statCol(key string) []uint16 {
@@ -250,13 +249,23 @@ func (x *Index) statCol(key string) []uint16 {
 
 // counted returns the decks whose count matches the predicate.
 func (x *Index) counted(counts []uint16, pred func(int) bool) *roaring.Bitmap {
-	out := roaring.New()
+	// The test of each value is in a table, so the scan is one lookup per
+	// deck.
+	var table [1 << 16]bool
+	hi := uint16(0)
+	for _, n := range counts {
+		hi = max(hi, n)
+	}
+	for v := range int(hi) + 1 {
+		table[v] = pred(v)
+	}
+	out := newDense(len(counts))
 	for d, n := range counts {
-		if pred(int(n)) {
-			out.Add(uint32(d))
+		if table[n] {
+			out.set(uint32(d))
 		}
 	}
-	return out
+	return out.bitmap()
 }
 
 // bonusCounts returns the number of bonus icons of a kind in each deck.
@@ -315,19 +324,17 @@ func addSlots(counts []uint16, slots *roaring.Bitmap, w int) {
 
 // slotDecks returns the decks of the slots.
 func (x *Index) slotDecks(slots *roaring.Bitmap) *roaring.Bitmap {
-	out := roaring.New()
+	out := newDense(len(x.s.DeckIDs))
 	it := slots.ManyIterator()
 	buf := make([]uint32, 4096)
-	last := ^uint32(0)
 	for n := it.NextMany(buf); n > 0; n = it.NextMany(buf) {
 		for _, s := range buf[:n] {
-			if d := s / Stride; d != last {
-				out.Add(d)
-				last = d
+			if d := s / Stride; int(d) < len(x.s.DeckIDs) {
+				out.set(d)
 			}
 		}
 	}
-	return out
+	return out.bitmap()
 }
 
 // sub matches a card subquery.

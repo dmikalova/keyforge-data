@@ -130,7 +130,7 @@ func (x *Index) sorted(q *query.Query, bm *roaring.Bitmap, key string, desc bool
 	var less func(a, b uint32) int
 	switch key {
 	case "name":
-		less = func(a, b uint32) int { return cmp.Compare(x.folded[a], x.folded[b]) }
+		less = func(a, b uint32) int { return x.folded.Compare(int(a), int(b)) }
 	case "set":
 		less = func(a, b uint32) int {
 			return cmp.Compare(x.setOrder(x.s.Expansion[a]), x.setOrder(x.s.Expansion[b]))
@@ -218,7 +218,7 @@ func (x *Index) facets(bm *roaring.Bitmap) ([]Count, []Count) {
 func (x *Index) summary(d uint32) Summary {
 	s := Summary{
 		ID:      FormatID(x.s.DeckIDs[d]),
-		Name:    x.s.Names[d],
+		Name:    x.s.NameCol.Get(int(d)),
 		Seen:    time.Unix(int64(x.s.Seen[d]), 0).UTC(),
 		Fetched: time.Unix(int64(x.s.Fetched[d]), 0).UTC(),
 		Stats:   map[string]int{},

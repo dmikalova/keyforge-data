@@ -340,3 +340,43 @@ func TestAccoladeNames(t *testing.T) {
 		t.Errorf("deck B accolades %+v", bv.Accolades)
 	}
 }
+
+func TestLoadFormat1(t *testing.T) {
+	x := fixture(t)
+	for i := range x.s.NameCol.Len() {
+		x.s.Names = append(x.s.Names, x.s.NameCol.Get(i))
+	}
+	x.s.NameCol = Strings{}
+	x.s.Header.Format = 1
+	var buf bytes.Buffer
+	if err := x.Write(&buf); err != nil {
+		t.Fatal(err)
+	}
+	y, err := Load(&buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := ids(t, y, `alpha`); !slices.Equal(got, []string{deckA}) {
+		t.Errorf("alpha = %v", got)
+	}
+	if v, _ := y.Deck(deckB); v.Name != "Beta of the Vault" {
+		t.Errorf("deck B name %q", v.Name)
+	}
+	if y.Header().Format != format {
+		t.Errorf("format %d", y.Header().Format)
+	}
+}
+
+func TestStrings(t *testing.T) {
+	var c Strings
+	c.Append("one")
+	c.Append("")
+	c.Append("three")
+	c.Set(0, "uno")
+	if c.Len() != 3 || c.Get(0) != "uno" || c.Get(1) != "" || c.Get(2) != "three" {
+		t.Errorf("strings %q %q %q", c.Get(0), c.Get(1), c.Get(2))
+	}
+	if c.Compare(0, 2) <= 0 {
+		t.Error("uno must sort after three")
+	}
+}

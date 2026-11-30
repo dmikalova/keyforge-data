@@ -78,12 +78,12 @@ func (x *Index) Apply(rows []DeltaRow) int {
 			d := uint32(len(x.s.DeckIDs))
 			x.appendDeck(id, r.Deck, r.Deck.Fetched, pb, acc)
 			x.byID[id] = d
-			x.folded = append(x.folded, "")
+			x.folded.Append("")
 			x.all.Add(d)
 			x.indexDeckColumns(d)
 		}
 		d := x.byID[id]
-		x.folded[d] = query.Fold(x.s.Names[d])
+		x.folded.Set(int(d), query.Fold(x.s.NameCol.Get(int(d))))
 		for i := range uint32(Stride) {
 			if x.s.SlotPrint[d*Stride+i] > 0 {
 				x.allSlots.Add(d*Stride + i)

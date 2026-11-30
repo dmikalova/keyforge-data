@@ -297,7 +297,7 @@ func (x *Index) appendDeck(
 ) {
 	di := uint32(len(x.s.DeckIDs))
 	x.s.DeckIDs = append(x.s.DeckIDs, id)
-	x.s.Names = append(x.s.Names, d.Name)
+	x.s.NameCol.Append("")
 	x.s.Expansion = append(x.s.Expansion, uint16(d.Expansion))
 	x.s.DeckHouses = append(x.s.DeckHouses, 0, 0, 0)
 	x.s.Seen = append(x.s.Seen, unix(seen))
@@ -319,7 +319,7 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 		}
 		x.s.DeckHouses[di*3+uint32(i)] = x.house(h)
 	}
-	x.s.Names[di] = d.Name
+	x.s.NameCol.Set(int(di), d.Name)
 	x.s.Expansion[di] = uint16(d.Expansion)
 	x.s.Fetched[di] = unix(d.Fetched)
 

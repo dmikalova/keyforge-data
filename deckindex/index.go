@@ -36,9 +36,12 @@ import (
 // other slots are for the token creature and later extras.
 const Stride = 40
 
-// format is the version of the snapshot format. Load rejects another
-// version.
-const format = 1
+// format is the version of the snapshot format. Load reads the versions
+// from minFormat to format. Format 1 kept the deck names as strings.
+const (
+	format    = 2
+	minFormat = 1
+)
 
 // Header describes a snapshot.
 type Header struct {
@@ -95,8 +98,11 @@ type snapshot struct {
 	Accolades []Accolade
 
 	// The deck columns, one value per deck.
-	DeckIDs   [][16]byte
-	Names     []string
+	DeckIDs [][16]byte
+	// Names are the deck names of format 1. Load moves them to NameCol.
+	Names []string
+	// NameCol are the deck names.
+	NameCol   Strings
 	Expansion []uint16
 	// DeckHouses has 3 house indexes per deck.
 	DeckHouses []uint8
@@ -127,7 +133,7 @@ type Index struct {
 
 	byID      map[[16]byte]uint32
 	byMVID    map[string]uint16
-	folded    []string
+	folded    Strings
 	items     []*cardquery.Item
 	cards     *query.Registry[*cardquery.Item]
 	schema    *deckSchema
@@ -171,7 +177,7 @@ func Load(r io.Reader) (*Index, error) {
 	if err := gob.NewDecoder(dec).Decode(&s); err != nil {
 		return nil, fmt.Errorf("deckindex: decode: %w", err)
 	}
-	if s.Header.Format != format {
+	if s.Header.Format < minFormat || s.Header.Format > format {
 		return nil, fmt.Errorf("%w %d", ErrFormat, s.Header.Format)
 	}
 	return newIndex(s)
@@ -211,9 +217,15 @@ func newIndex(s snapshot) (*Index, error) {
 	for i, a := range s.Accolades {
 		x.accIdx[a.ID] = i
 	}
-	x.folded = make([]string, len(s.Names))
-	for i, n := range s.Names {
-		x.folded[i] = query.Fold(n)
+	if len(x.s.Names) > 0 && x.s.NameCol.Len() == 0 {
+		for _, n := range x.s.Names {
+			x.s.NameCol.Append(n)
+		}
+	}
+	x.s.Names = nil
+	x.s.Header.Format = format
+	for i := range x.s.NameCol.Len() {
+		x.folded.Append(query.Fold(x.s.NameCol.Get(i)))
 	}
 	if err := x.rebuildCards(); err != nil {
 		return nil, err
