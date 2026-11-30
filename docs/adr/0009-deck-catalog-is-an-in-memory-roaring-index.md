@@ -87,10 +87,13 @@ user wants fast queries and correct, durable data.
   - `set:`, `house:`, `name:` (the deck name), `accolade:`.
   - `is:maverick`, `is:legacy`, `is:anomaly`, `is:enhanced`,
     `is:accoladed`: the deck has 1 or more such copies.
-  - Counts: `creatures`, `actions`, `artifacts`, `upgrades`, `mavericks`,
-    `legacies`, `anomalies`, `enhanced`, the rarities, and `accolades`.
-  - Totals: `aember` (printed aember), `power`, `armor`, `bonus:<icon>`
-    (every bonus icon kind), `keyword:<keyword>`, and `trait:<trait>`.
+  - Counts by key: `type:<type>` (`type:creature>=12`) and
+    `rarity:<rarity>`.
+  - Counts: `mavericks`, `legacies`, `anomalies`, `enhanced`, and
+    `accolades`.
+  - Totals: `aember` (printed aember), `power`, `armor`, `icons` (all bonus
+    icons), `bonus:<icon>` (every bonus icon kind), `keyword:<keyword>`,
+    and `trait:<trait>`.
 - The counts and the printed totals are flat `uint8` columns per deck. The
   build computes them. The bonus, keyword, and trait totals come from a
   walk of the slots.
@@ -149,7 +152,9 @@ user wants fast queries and correct, durable data.
   the snapshot header and applies the newer rows. There is no reload while
   the instance runs. This keeps one copy of the index in memory.
 - The build prunes the `deck_delta` rows that a snapshot has and that are
-  older than 24 hours.
+  older than 3 hours. An instance boots from the newest snapshot, so it
+  needs only the rows after it. The Supabase free tier has 500 MB, and
+  the crawl adds about 66,000 decks a day.
 
 ### Refresh queue
 

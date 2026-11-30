@@ -24,6 +24,11 @@ Conventions for this repository. The vocabulary is in
 | `tools/artistocr`   | The Swift OCR tool (macOS Vision) for the artist line       |
 | `overlay`           | The format of the override files, and their lint            |
 | `overrides`         | The override files: the overlay over the Master Vault data  |
+| `query`             | The query language that the gallery and the decks share     |
+| `cardquery`         | The card fields of one Master Vault card object             |
+| `deckindex`         | The in-memory deck catalog: slot bitmaps, build, search     |
+| `deckstore`         | The deck index snapshots in the derived-data bucket         |
+| `deckdb`            | The deck_delta rows and the deck_refresh queue (Postgres)   |
 
 ## Rules
 
