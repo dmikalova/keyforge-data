@@ -380,3 +380,33 @@ func TestStrings(t *testing.T) {
 		t.Error("uno must sort after three")
 	}
 }
+
+// TestMatchUnlistedMaverick checks that a Master Vault card object that the
+// dataset does not list, such as a maverick, gets the card with its set,
+// number, and title.
+func TestMatchUnlistedMaverick(t *testing.T) {
+	aoa, _ := sets.BySlug("ageofascension")
+	const mvMav = "11111111-0000-0000-0000-000000000009"
+	cards := fixtureMVCards()
+	cards[mvMav] = MVCard{
+		ID: mvMav, Title: "Troll", House: "Logos", Number: "050", Expansion: aoa.Expansion,
+		IsMaverick: true,
+	}
+	cards[mvNew] = MVCard{ID: mvNew, Title: "Pitlord", House: "Logos", Expansion: 999}
+	b := NewBuilder(fixtureDataset(), cards, nil)
+	b.Add(Deck{
+		ID: deckA, Name: "A", Expansion: 341, Houses: []string{"Logos"},
+		Cards: []string{mvMav, mvNew}, Fetched: time.Unix(100, 0),
+	})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, _ := x.Deck(deckA)
+	if v.Cards[0].Card.ID != "pitlord" || v.Cards[1].Card.ID != "troll" {
+		t.Fatalf("cards %s %s", v.Cards[0].Card.ID, v.Cards[1].Card.ID)
+	}
+	if got := ids(t, x, `card(n:troll is:maverick deckhouse:logos house:brobnar)`); len(got) != 1 {
+		t.Errorf("the maverick troll keeps the card house: %v", got)
+	}
+}

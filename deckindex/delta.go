@@ -1,6 +1,7 @@
 package deckindex
 
 import (
+	"slices"
 	"time"
 
 	"github.com/dmikalova/keyforge-data/query"
@@ -55,6 +56,10 @@ func (x *Index) Apply(rows []DeltaRow) int {
 	for i, c := range x.s.Cards {
 		pb.cardIdx[c.ID] = int32(i)
 	}
+	// A new Master Vault card object matches a card of the snapshot by its
+	// set, number, and title.
+	pb.dsCards = slices.Clone(x.s.Cards)
+	pb.indexCards()
 	nPrints := len(x.s.Prints)
 	applied := 0
 	for _, r := range rows {

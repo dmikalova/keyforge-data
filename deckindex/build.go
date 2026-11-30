@@ -14,6 +14,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/derive"
+	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
 )
 
@@ -170,13 +171,18 @@ func usedSets(ds *card.Dataset, decks map[[16]byte]*buildDeck) []sets.Set {
 
 // printBuilder makes the prints and the cards that the decks use.
 type printBuilder struct {
-	mvCards  map[string]MVCard
-	byMVID   map[string]printRef
-	cardIdx  map[string]int32
-	dsCards  []card.Card
-	cards    []card.Card
-	prints   []Print
-	printIdx map[string]uint16
+	mvCards map[string]MVCard
+	byMVID  map[string]printRef
+	cardIdx map[string]int32
+	dsCards []card.Card
+	// bySetNumber and byTitle find the card of a Master Vault card object
+	// that the dataset does not list, such as a maverick: its own ID, but
+	// the set, number, and title of the card.
+	bySetNumber map[string][]printRef
+	byTitle     map[string][]printRef
+	cards       []card.Card
+	prints      []Print
+	printIdx    map[string]uint16
 }
 
 type printRef struct {
@@ -192,14 +198,54 @@ func newPrintBuilder(ds *card.Dataset, mvCards map[string]MVCard) *printBuilder 
 		dsCards:  ds.Cards,
 		printIdx: map[string]uint16{},
 	}
-	for ci := range ds.Cards {
-		for pi, p := range ds.Cards[ci].Printings {
+	pb.indexCards()
+	return pb
+}
+
+// indexCards makes the lookups of the dataset cards.
+func (pb *printBuilder) indexCards() {
+	pb.bySetNumber = map[string][]printRef{}
+	pb.byTitle = map[string][]printRef{}
+	for ci := range pb.dsCards {
+		c := &pb.dsCards[ci]
+		t := query.Fold(c.Title)
+		pb.byTitle[t] = append(pb.byTitle[t], printRef{card: ci, printing: -1})
+		for pi, p := range c.Printings {
 			for _, id := range p.MVIDs {
 				pb.byMVID[id] = printRef{card: ci, printing: pi}
 			}
+			k := setNumber(p.Set, p.Number)
+			pb.bySetNumber[k] = append(pb.bySetNumber[k], printRef{card: ci, printing: pi})
 		}
 	}
-	return pb
+}
+
+// match finds the dataset card of a Master Vault card object that the
+// dataset does not list by its ID: the card with the same set, number, and
+// title, or else the only card with the title.
+func (pb *printBuilder) match(mv MVCard) (printRef, bool) {
+	title := query.Fold(mv.Title)
+	if title == "" {
+		return printRef{}, false
+	}
+	if s, ok := sets.ByExpansion(mv.Expansion); ok {
+		for _, r := range pb.bySetNumber[setNumber(s.Slug, mv.Number)] {
+			if query.Fold(pb.dsCards[r.card].Title) == title {
+				return r, true
+			}
+		}
+	}
+	if refs := pb.byTitle[title]; len(refs) == 1 {
+		r := refs[0]
+		r.printing = 0
+		for pi, p := range pb.dsCards[r.card].Printings {
+			if s, ok := sets.ByExpansion(mv.Expansion); ok && p.Set == s.Slug {
+				r.printing = pi
+			}
+		}
+		return r, true
+	}
+	return printRef{}, false
 }
 
 // print returns the index of the print of a Master Vault card ID, and adds
@@ -213,7 +259,11 @@ func (pb *printBuilder) print(mvid string) (uint16, bool) {
 	}
 	mv := pb.mvCards[mvid]
 	p := Print{MVID: mvid, Printing: -1}
-	if ref, ok := pb.byMVID[mvid]; ok {
+	ref, ok := pb.byMVID[mvid]
+	if !ok {
+		ref, ok = pb.match(mv)
+	}
+	if ok {
 		c := &pb.dsCards[ref.card]
 		p.Card = pb.addCard(c)
 		p.Printing = int16(ref.printing)
@@ -497,4 +547,11 @@ func unix(t time.Time) uint32 {
 		return 0
 	}
 	return uint32(t.Unix())
+}
+
+// setNumber is the key of a printing by set and number. Leading zeros do
+// not count: "050" is "50".
+func setNumber(set, number string) string {
+	n := strings.TrimLeft(strings.ToLower(number), "0")
+	return set + "#" + n
 }
