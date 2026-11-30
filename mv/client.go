@@ -155,7 +155,15 @@ func (c *Client) get(ctx context.Context, reqURL, locale string) ([]byte, error)
 			c.Log.Warn("request failed", "url", reqURL, "err", err, "wait", b.wait)
 		case status == http.StatusOK:
 			if !b.throttled && c.Pacer.Succeeded() {
-				c.Log.Info("pace", "pace", c.Pacer.Pace, "floor", c.Pacer.Floor())
+				c.Log.Info(
+					"pace",
+					"pace",
+					c.Pacer.Pace,
+					"floor",
+					c.Pacer.Floor(),
+					"strikes",
+					c.Pacer.Strikes(),
+				)
 			}
 			return body, nil
 		case status == http.StatusNotFound:
@@ -165,7 +173,7 @@ func (c *Client) get(ctx context.Context, reqURL, locale string) ([]byte, error)
 		case status == http.StatusTooManyRequests:
 			b.throttle()
 			c.Log.Warn("throttled", "url", reqURL, "wait", b.wait,
-				"pace", c.Pacer.Pace, "floor", c.Pacer.Floor())
+				"pace", c.Pacer.Pace, "floor", c.Pacer.Floor(), "strikes", c.Pacer.Strikes())
 		case status >= 500:
 			c.Log.Warn("gateway error", "url", reqURL, "status", status, "wait", b.wait)
 		default:

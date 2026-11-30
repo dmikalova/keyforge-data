@@ -219,3 +219,45 @@ func TestPacerProbesFasterAndHoldsTheThrottledPace(t *testing.T) {
 		t.Fatalf("pace = %s, want %s", p.Pace, p.MinPace)
 	}
 }
+
+// TestPacerLearnsFromRepeatedThrottles checks that each throttle soon after
+// the last one doubles the hold and the margin, and that a quiet stretch
+// takes a strike away.
+func TestPacerLearnsFromRepeatedThrottles(t *testing.T) {
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	p := NewPacer()
+	p.now = func() time.Time { return now }
+	p.Pace = 8 * time.Second
+	p.Throttled()
+	if p.Strikes() != 1 || p.Floor() != 8*time.Second+p.Step {
+		t.Fatalf("strike 1: strikes %d floor %s", p.Strikes(), p.Floor())
+	}
+	now = now.Add(5 * time.Hour)
+	p.Pace = 8 * time.Second
+	p.Throttled()
+	if p.Strikes() != 2 || p.Floor() != 8*time.Second+2*p.Step {
+		t.Fatalf("strike 2: strikes %d floor %s", p.Strikes(), p.Floor())
+	}
+	// The hold of strike 2 is 12 hours.
+	now = now.Add(11 * time.Hour)
+	if p.Floor() == p.MinPace {
+		t.Fatal("the floor ended before the doubled hold")
+	}
+	now = now.Add(2 * time.Hour)
+	if p.Floor() != p.MinPace {
+		t.Fatalf("floor %s after the hold", p.Floor())
+	}
+	// 13 quiet hours (more than 2 base holds of 6 hours) take one strike
+	// away, and the new throttle adds one.
+	p.Pace = 8 * time.Second
+	p.Throttled()
+	if p.Strikes() != 2 {
+		t.Fatalf("after a quiet stretch strikes %d, want 2", p.Strikes())
+	}
+	for range 20 {
+		p.Throttled()
+	}
+	if p.Floor() > p.MaxPace+p.MaxMargin {
+		t.Fatalf("floor %s past the caps", p.Floor())
+	}
+}

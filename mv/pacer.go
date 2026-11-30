@@ -9,8 +9,14 @@ import "time"
 // throttle, the pace gets one Step faster, down to MinPace. A throttle makes
 // it a quarter slower (at least 2 seconds), and the pace that got the
 // throttle is a floor for Hold: the pacer does not probe below it again
-// until Hold ends. Master Vault limits the rate, not a count of pages, so
-// a faster pace finishes the crawl sooner.
+// until Hold ends.
+//
+// The pacer learns. A throttle soon after the last one is a strike: each
+// strike doubles the hold (up to MaxHold) and the margin above the throttled
+// pace (up to MaxMargin), so a pace that keeps getting throttled gets harder
+// to reach again. A quiet stretch of 2 holds takes one strike away. Master
+// Vault limits the rate, not a count of pages, so a faster pace finishes the
+// crawl sooner.
 type Pacer struct {
 	// Pace is the time from the start of one request to the start of the
 	// next.
@@ -22,8 +28,13 @@ type Pacer struct {
 	// row without a throttle.
 	Step       time.Duration
 	ProbeAfter int
-	// Hold is how long a pace that got a throttle stays a floor.
-	Hold time.Duration
+	// Hold is how long a pace that got a throttle stays a floor, at one
+	// strike. MaxHold caps the hold.
+	Hold    time.Duration
+	MaxHold time.Duration
+	// MaxMargin caps the margin of the floor above the throttled pace. At
+	// one strike the margin is one Step.
+	MaxMargin time.Duration
 	// FirstBackoff is the first wait after a throttle. Each throttle in a row
 	// doubles the wait, up to MaxBackoff. Master Vault sends no Retry-After
 	// header, and a retry every minute kept a block for hours.
@@ -34,6 +45,8 @@ type Pacer struct {
 	Longest time.Duration
 
 	streak     int
+	strikes    int
+	last       time.Time
 	floor      time.Duration
 	floorUntil time.Time
 	now        func() time.Time
@@ -51,6 +64,8 @@ func NewPacer() *Pacer {
 		Step:         250 * time.Millisecond,
 		ProbeAfter:   50,
 		Hold:         6 * time.Hour,
+		MaxHold:      7 * 24 * time.Hour,
+		MaxMargin:    4 * time.Second,
 		FirstBackoff: 10 * time.Second,
 		MaxBackoff:   time.Hour,
 	}
@@ -88,11 +103,18 @@ func (p *Pacer) Succeeded() bool {
 }
 
 // Throttled slows the pace by a quarter, at least 2 seconds, up to MaxPace.
-// The pace that got the throttle, plus one Step, is a floor for Hold.
+// The pace that got the throttle, plus a margin, is a floor for the hold.
+// The margin and the hold double with each strike.
 func (p *Pacer) Throttled() {
+	now := p.clock()
+	if !p.last.IsZero() && p.Hold > 0 {
+		p.strikes = max(0, p.strikes-int(now.Sub(p.last)/(2*p.Hold)))
+	}
+	p.strikes = min(p.strikes+1, 16)
+	p.last = now
 	p.streak = 0
-	p.floor = p.Pace + p.Step
-	p.floorUntil = p.clock().Add(p.Hold)
+	p.floor = p.Pace + min(p.Step<<(p.strikes-1), p.MaxMargin)
+	p.floorUntil = now.Add(min(p.Hold<<(p.strikes-1), p.MaxHold))
 	p.Pace = min(max(p.Pace+2*time.Second, p.Pace*5/4), p.MaxPace)
 }
 
@@ -125,3 +147,6 @@ func (b *backoff) next() time.Duration {
 	b.wait = min(b.wait*2, b.p.MaxBackoff)
 	return w
 }
+
+// Strikes returns the number of recent throttles that the pacer counts.
+func (p *Pacer) Strikes() int { return p.strikes }
