@@ -16,6 +16,9 @@ import (
 	"maps"
 	"slices"
 
+	"golang.org/x/text/unicode/norm"
+
+	"github.com/dmikalova/keyforge-data/editdist"
 	"github.com/dmikalova/keyforge-data/overlay"
 	"github.com/dmikalova/keyforge-data/query"
 )
@@ -26,9 +29,10 @@ import (
 // uses one name for one artist.
 type Aliases map[string]string
 
-// Canonical returns the canonical name of an artist. The match of a variant
-// ignores case, diacritics, and punctuation.
+// Canonical returns the canonical name of an artist, in Unicode NFC form. The
+// match of a variant ignores case, diacritics, and punctuation.
 func (a Aliases) Canonical(name string) string {
+	name = norm.NFC.String(name)
 	if c, ok := a[name]; ok {
 		return c
 	}
@@ -230,27 +234,7 @@ func similarity(a, b string) float64 {
 	if n == 0 {
 		return 1
 	}
-	return 1 - float64(levenshtein(a, b))/float64(n)
-}
-
-func levenshtein(a, b string) int {
-	prev := make([]int, len(b)+1)
-	cur := make([]int, len(b)+1)
-	for j := range prev {
-		prev[j] = j
-	}
-	for i := 1; i <= len(a); i++ {
-		cur[0] = i
-		for j := 1; j <= len(b); j++ {
-			cost := 1
-			if a[i-1] == b[j-1] {
-				cost = 0
-			}
-			cur[j] = min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost)
-		}
-		prev, cur = cur, prev
-	}
-	return prev[len(b)]
+	return 1 - float64(editdist.Levenshtein(a, b))/float64(n)
 }
 
 // LoadKnown reads the known artists from the overrides directory.
@@ -259,10 +243,10 @@ func LoadKnown(dir string) ([]string, error) {
 	return f.KnownArtists, err
 }
 
-// SaveKnown writes the known artists, sorted by folded name, without
-// duplicates.
+// SaveKnown writes the known artists in Unicode NFC form, sorted by folded
+// name, without duplicates.
 func SaveKnown(dir string, names []string) error {
-	names = slices.Clone(names)
+	names = nfcAll(names)
 	slices.SortFunc(
 		names,
 		func(a, b string) int { return cmp.Compare(query.Fold(a), query.Fold(b)) },
@@ -294,5 +278,19 @@ func Load(dir string) (map[string]map[string]string, error) {
 // Save writes the artists of one set to the set file of the overrides
 // directory. It keeps the other sections of the file.
 func Save(dir, set string, m map[string]string) error {
+	m = maps.Clone(m)
+	for num, name := range m {
+		m[num] = norm.NFC.String(name)
+	}
 	return overlay.Update(dir, set, func(f *overlay.File) { f.Artists = m })
+}
+
+// nfcAll returns a copy of names in Unicode NFC form. A decomposed name looks
+// the same as the composed one, but it is another string.
+func nfcAll(names []string) []string {
+	out := make([]string, len(names))
+	for i, n := range names {
+		out[i] = norm.NFC.String(n)
+	}
+	return out
 }

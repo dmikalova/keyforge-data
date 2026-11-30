@@ -192,3 +192,25 @@ func TestSaveKeepsSections(t *testing.T) {
 		t.Errorf("file = %+v", f)
 	}
 }
+
+// TestSaveNFC checks that a decomposed name is saved in NFC form, so that
+// one name is not two strings.
+func TestSaveNFC(t *testing.T) {
+	const nfc, nfd = "Albert Fernández", "Albert Fernández"
+	dir := t.TempDir()
+	if err := SaveKnown(dir, []string{nfc, nfd}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := LoadKnown(dir); err != nil || len(got) != 1 || got[0] != nfc {
+		t.Errorf("LoadKnown() = %q, %v, want [%q]", got, err, nfc)
+	}
+	if err := Save(dir, "aemberskies", map[string]string{"001": nfd}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := Load(dir); err != nil || got["aemberskies"]["001"] != nfc {
+		t.Errorf("Load() = %q, %v, want %q", got, err, nfc)
+	}
+	if got := (Aliases{}).Canonical(nfd); got != nfc {
+		t.Errorf("Canonical(%q) = %q, want %q", nfd, got, nfc)
+	}
+}

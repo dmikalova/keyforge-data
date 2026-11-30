@@ -72,3 +72,30 @@ func join(s []string) string {
 	}
 	return out
 }
+
+func TestLintArtistNames(t *testing.T) {
+	const nfd = "Albert Fernández"
+	files := map[string]File{
+		ArtistsFile: {
+			KnownArtists: []string{
+				"Albert Fernández", nfd,
+				"Angel Adonis Chavez", "Angelo Adonis Chavez",
+				"David Kegg", "David Keen",
+				"Jo Li", "Jo Lu",
+			},
+		},
+	}
+	var got []string
+	for _, f := range Lint(files, nil) {
+		got = append(got, f.String())
+	}
+	want := []string{
+		`error: _artists.json: artist "` + nfd + `" is not in Unicode NFC form`,
+		`error: _artists.json: known artists "Albert Fernández" and "` + nfd + `" are the same name`,
+		`warning: _artists.json: known artists "Angel Adonis Chavez" and "Angelo Adonis Chavez" ` +
+			`are very similar: if they are one artist, make one an alias`,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Lint =\n%s\nwant\n%s", join(got), join(want))
+	}
+}

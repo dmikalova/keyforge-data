@@ -6,7 +6,11 @@ import (
 	"slices"
 	"strings"
 
+	"golang.org/x/text/unicode/norm"
+
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/editdist"
+	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
 )
 
@@ -56,6 +60,7 @@ func Lint(files map[string]File, cards []card.Card) []Finding {
 		}
 		known[n] = true
 	}
+	l.artistNames(files)
 	l.artistAliases(files[ArtistsFile].ArtistAliases, known)
 	for _, name := range slices.Sorted(maps.Keys(files)) {
 		f := files[name]
@@ -187,6 +192,45 @@ func (l *linter) notes(file string, ns []NoteRule) {
 		}
 		if strings.TrimSpace(n.Text) == "" {
 			l.add(file, true, "note of %q has no text", n.Title)
+		}
+	}
+}
+
+// artistNames checks the spelling of the artist names. A name must be in
+// Unicode NFC form: the decomposed form of a name looks the same but is
+// another string. Two known artists must not have the same normalized name,
+// and two known artists that are very similar are a warning, because they
+// are often one artist with a typo.
+func (l *linter) artistNames(files map[string]File) {
+	for _, name := range slices.Sorted(maps.Keys(files)) {
+		f := files[name]
+		names := slices.Concat(f.KnownArtists, slices.Collect(maps.Keys(f.ArtistAliases)),
+			slices.Collect(maps.Values(f.ArtistAliases)), slices.Collect(maps.Values(f.Artists)))
+		slices.Sort(names)
+		for _, n := range slices.Compact(names) {
+			if !norm.NFC.IsNormalString(n) {
+				l.add(name, true, "artist %q is not in Unicode NFC form", n)
+			}
+		}
+	}
+	known := files[ArtistsFile].KnownArtists
+	for i, a := range known {
+		for _, b := range known[i+1:] {
+			na, nb := query.Normalize(a), query.Normalize(b)
+			switch d := editdist.Levenshtein(na, nb); {
+			case a == b:
+				// Lint reports a name that is listed twice.
+			case d == 0:
+				l.add(ArtistsFile, true, "known artists %q and %q are the same name", a, b)
+			case d*8 <= min(len(na), len(nb)):
+				l.add(
+					ArtistsFile,
+					false,
+					"known artists %q and %q are very similar: if they are one artist, make one an alias",
+					a,
+					b,
+				)
+			}
 		}
 	}
 }
