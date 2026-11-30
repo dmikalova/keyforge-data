@@ -77,8 +77,9 @@ func TestGetRetriesThrottleAndRaisesPace(t *testing.T) {
 	if n.Load() != 3 {
 		t.Errorf("requests = %d, want 3", n.Load())
 	}
+	// Two throttles in a row are one block: the pace slows one time.
 	if c.Pacer.Pace != 2*time.Second+time.Millisecond {
-		t.Errorf("pace = %s, want two seconds more", c.Pacer.Pace)
+		t.Errorf("pace = %s, want two seconds more, one time", c.Pacer.Pace)
 	}
 }
 
@@ -177,5 +178,44 @@ func TestAccoladeAttribution(t *testing.T) {
 	}
 	if got := p.Decks[0].Accolades; len(got) != 2 {
 		t.Errorf("single deck accolades %v", got)
+	}
+}
+
+func TestPacerProbesFasterAndHoldsTheThrottledPace(t *testing.T) {
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	p := NewPacer()
+	p.now = func() time.Time { return now }
+	succeed := func(n int) {
+		for range n {
+			p.Succeeded()
+		}
+	}
+	succeed(p.ProbeAfter - 1)
+	if p.Pace != 10*time.Second {
+		t.Fatalf("pace = %s before ProbeAfter requests", p.Pace)
+	}
+	succeed(1)
+	if p.Pace != 10*time.Second-p.Step {
+		t.Fatalf("pace = %s, want one step faster", p.Pace)
+	}
+	// Probe down to 8s, then a throttle.
+	succeed(p.ProbeAfter * 7)
+	if p.Pace != 8*time.Second {
+		t.Fatalf("pace = %s, want 8s", p.Pace)
+	}
+	p.Throttled()
+	if p.Pace != 10*time.Second || p.Floor() != 8*time.Second+p.Step {
+		t.Fatalf("after a throttle pace = %s floor = %s", p.Pace, p.Floor())
+	}
+	// The probes stop at the floor while the hold lasts.
+	succeed(p.ProbeAfter * 100)
+	if p.Pace != 8*time.Second+p.Step {
+		t.Fatalf("pace = %s, want the floor", p.Pace)
+	}
+	// After the hold, the probes go on, down to MinPace.
+	now = now.Add(p.Hold)
+	succeed(p.ProbeAfter * 100)
+	if p.Pace != p.MinPace {
+		t.Fatalf("pace = %s, want %s", p.Pace, p.MinPace)
 	}
 }

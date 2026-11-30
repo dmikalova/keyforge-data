@@ -144,22 +144,28 @@ func (c *Client) get(ctx context.Context, reqURL, locale string) ([]byte, error)
 	}
 	b := c.Pacer.backoff()
 	for {
-		body, status, err := c.do(ctx, reqURL, locale)
+		// The pace runs from the start of one request to the start of the
+		// next, so the time of the response is part of the pace.
 		c.last = time.Now()
+		body, status, err := c.do(ctx, reqURL, locale)
 		switch {
 		case err != nil && ctx.Err() != nil:
 			return nil, ctx.Err()
 		case err != nil:
 			c.Log.Warn("request failed", "url", reqURL, "err", err, "wait", b.wait)
 		case status == http.StatusOK:
+			if !b.throttled && c.Pacer.Succeeded() {
+				c.Log.Info("pace", "pace", c.Pacer.Pace, "floor", c.Pacer.Floor())
+			}
 			return body, nil
 		case status == http.StatusNotFound:
 			return nil, ErrNotFound
 		case status == http.StatusForbidden:
 			return nil, ErrPastLimit
 		case status == http.StatusTooManyRequests:
-			c.Pacer.Throttled()
-			c.Log.Warn("throttled", "url", reqURL, "wait", b.wait, "pace", c.Pacer.Pace)
+			b.throttle()
+			c.Log.Warn("throttled", "url", reqURL, "wait", b.wait,
+				"pace", c.Pacer.Pace, "floor", c.Pacer.Floor())
 		case status >= 500:
 			c.Log.Warn("gateway error", "url", reqURL, "status", status, "wait", b.wait)
 		default:
