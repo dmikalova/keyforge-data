@@ -98,6 +98,46 @@ The reference is the deck list cards in `_refs/decklist/1.png` and `_refs/deckli
 | `stat/draw.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/draw.png> (visual reference only) | Drawn | Our own draw bonus icon in full color: a blue card with a plus sign. |
 | `stat/discard.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/discard.png> (visual reference only) | Drawn | Our own discard bonus icon in full color: a purple card with a minus sign. |
 
+## Tokens
+
+The user collected these official token images on 2026-12-01 (ADR 0010). Each file is the original PNG, renamed. `token/aember-6.png` was shrunk from 512 px to 256 px.
+
+| File | Original | Notes |
+| --- | --- | --- |
+| `token/aember.png` | `kf-token-aember.png` | One Æmber token. |
+| `token/aember-6.png` | `kf-token-aember-6.png` | Six Æmber tokens. |
+| `token/armor.png` | `kf-token-armor.png` | The armor status card shield. |
+| `token/chain-tracker.png` | `kf-token-chain-tracker.png` | The chain tracker dial. |
+| `token/damage-1.png` | `kf-token-damage-1.png` | A damage token with the value 1. |
+| `token/damage-3.png` | `kf-token-damage-3.png` | A damage token with the value 3. |
+| `token/damage-5.png` | `kf-token-damage-5.png` | A damage token with the value 5. |
+| `token/enrage.png` | `kf-token-enrage.png` | The enrage status counter. |
+| `token/stun.png` | `kf-token-stun.png` | The stun status counter. |
+| `token/ward.png` | `kf-token-ward.png` | The ward status counter. |
+| `token/generic-green.png` | `kf-token-generic-green.png` | A blank status counter. |
+| `token/generic-red.png` | `kf-token-generic-red.png` | A blank status counter. |
+| `token/keys-curve.png` | `kf-token-keys-curve.png` | The three keys, forged. |
+| `token/keys-line.png` | `kf-token-keys-line.png` | The three keys, forged. |
+| `token/key-blue-forged.png` | `kf-token-key-blue-forged.png` | A forged key. |
+| `token/key-blue-unforged.png` | `kf-token-key-blue-unforged.png` | An unforged key. |
+| `token/key-red-forged.png` | `kf-token-key-red-forged.png` | A forged key. |
+| `token/key-red-unforged.png` | `kf-token-key-red-unforged.png` | An unforged key. |
+| `token/key-yellow-forged.png` | `kf-token-key-yellow-forged.png` | A forged key. |
+| `token/key-yellow-unforged.png` | `kf-token-key-yellow-unforged.png` | An unforged key. |
+| `token/power.png` | `kf-token-power-1.png` | The +1 power counter. |
+
+## Bonus icons
+
+The official full-color bonus icons, which the user collected on 2026-12-01 (ADR 0010). Each file is the original PNG, renamed. The drawn SVGs in `stat/` stay for places that need a vector.
+
+| File | Original |
+| --- | --- |
+| `bonus/aember.png` | `kf-bonus-aember.png` |
+| `bonus/capture.png` | `kf-bonus-capture.png` |
+| `bonus/damage.png` | `kf-bonus-damage.png` |
+| `bonus/discard.png` | `kf-bonus-discard.png` |
+| `bonus/draw.png` | `kf-bonus-draw.png` |
+
 ## References
 
 | File | Source |

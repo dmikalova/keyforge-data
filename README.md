@@ -11,7 +11,8 @@ This module holds:
 - The distillation step, which makes the dataset from the raw store.
 - The overrides for known Master Vault mistakes and labels.
 - The query engine (`query`), which the search sites share.
-- The icons, which the sites serve from the public bucket.
+- The icons and the game art (`assets/`), which the sites serve from the
+  public bucket at `images/icons/` and `images/art/` (ADR 0005, ADR 0010).
 
 Read [CONTEXT.md](CONTEXT.md) for the vocabulary. Read [docs/adr](docs/adr) for
 the design decisions. Read [docs/todo.md](docs/todo.md) for the work plan.

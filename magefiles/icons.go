@@ -26,7 +26,7 @@ func (Icons) Publish() error {
 		return err
 	}
 	defer func() { _ = os.RemoveAll(dir) }()
-	groups := []string{"house", "rarity", "set", "stat", "type"}
+	groups := []string{"bonus", "house", "rarity", "set", "stat", "token", "type"}
 	for _, g := range groups {
 		out := filepath.Join(dir, g)
 		if err := os.MkdirAll(out, 0o750); err != nil {
@@ -62,4 +62,20 @@ func (Icons) Publish() error {
 	}
 	return sh.RunV("gcloud", "storage", "rsync", "--recursive",
 		"--cache-control=public, max-age=86400", dir, iconsDst)
+}
+
+// artDst is where the sites read the game art.
+const artDst = "gs://mklv-keyforge-cards-public/images/art/"
+
+// Art holds the targets for the game art in assets/art (ADR 0010).
+type Art mg.Namespace
+
+// Publish uploads the webp files in assets/art to the public bucket at
+// images/art/<group>/<name>.webp. The files are already web size, so the
+// upload copies them as they are. The cache time is one day.
+func (Art) Publish() error {
+	return sh.RunV("gcloud", "storage", "rsync", "--recursive",
+		"--cache-control=public, max-age=86400",
+		`--exclude=.*\.md$`,
+		"assets/art", artDst)
 }
