@@ -52,6 +52,10 @@
     },
     "types": {
       "reference": "Reference"
+    },
+    "traits": {
+      "[redacted]": "[Redacted]",
+      "ai": "AI"
     }
   }
 }

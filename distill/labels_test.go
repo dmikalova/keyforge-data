@@ -10,6 +10,7 @@ func TestDatasetLabels(t *testing.T) {
 		"_labels": {Labels: map[string]map[string]string{
 			"houses": {"staralliance": "Star Alliance"},
 			"groups": {"anomaly": "Anomaly"},
+			"traits": {"ai": "AI"},
 		}},
 	}}}
 	r.label("houses", "staralliance", "StarAlliance")
@@ -27,5 +28,8 @@ func TestDatasetLabels(t *testing.T) {
 	}
 	if got["groups"]["anomaly"] != "Anomaly" {
 		t.Errorf("groups = %v", got["groups"])
+	}
+	if got["traits"]["ai"] != "AI" {
+		t.Errorf("traits = %v", got["traits"])
 	}
 }
