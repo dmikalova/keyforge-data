@@ -287,31 +287,42 @@ func (x *Index) bonusCounts(icon string) []uint16 {
 	return counts
 }
 
-// cardCounts returns the keyword or trait total of each deck.
+// cardCounts returns the number of cards of each deck with a keyword or a
+// trait. A card counts once, also with a keyword value ("assault 3") or
+// with more than one matching keyword. Only the 36 cards count: the token
+// creature and the reference cards do not.
 func (x *Index) cardCounts(t *query.Term) []uint16 {
 	counts := make([]uint16, len(x.s.DeckIDs))
 	want := query.Normalize(t.Key)
 	for i, it := range x.items {
-		w := 0
-		switch t.Field {
-		case FieldKeyword:
-			for k, n := range it.Card.Keywords {
-				if want == "" || query.Normalize(k) == want {
-					w += max(n, 1)
-				}
-			}
-		case FieldTrait:
-			for _, tr := range it.Card.Traits {
-				if want == "" || query.Normalize(tr) == want {
-					w++
-				}
-			}
+		if it.NonDeck || it.Card.HasFlag(cardquery.FlagReference) {
+			continue
 		}
-		if w > 0 {
-			addSlots(counts, x.printBM(i), w)
+		if cardHas(it.Card.Keywords, it.Card.Traits, t.Field, want) {
+			addSlots(counts, x.printBM(i), 1)
 		}
 	}
 	return counts
+}
+
+// cardHas reports whether a card has a keyword (field keyword) or a trait
+// (field trait). An empty want matches any keyword or trait.
+func cardHas(keywords map[string]int, traits []string, field, want string) bool {
+	switch field {
+	case FieldKeyword:
+		for k := range keywords {
+			if want == "" || query.Normalize(k) == want {
+				return true
+			}
+		}
+	case FieldTrait:
+		for _, tr := range traits {
+			if want == "" || query.Normalize(tr) == want {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func addSlots(counts []uint16, slots *roaring.Bitmap, w int) {

@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/derive"
 	"github.com/dmikalova/keyforge-data/query"
 )
@@ -61,8 +62,8 @@ var numberFields = []struct {
 }
 
 // SortKeys are the values of the sort directive: the deck columns, each
-// count by type and rarity, each bonus icon total of the deck, and each
-// bonus icon total of the best pod.
+// count by type and rarity, each count of cards with a keyword, each bonus
+// icon total of the deck, and each bonus icon total of the best pod.
 func (x *Index) SortKeys() []string {
 	keys := []string{"seen", "name", "set", "random"}
 	for _, f := range numberFields {
@@ -76,10 +77,28 @@ func (x *Index) SortKeys() []string {
 	}
 	slices.Sort(stats)
 	keys = append(keys, stats...)
+	for _, kw := range x.keywords() {
+		keys = append(keys, FieldKeyword+":"+kw)
+	}
 	for _, icon := range x.icons() {
 		keys = append(keys, FieldBonus+":"+icon, FieldPodBonus+":"+icon)
 	}
 	return keys
+}
+
+// keywords returns the keywords of the cards in the decks, in the order of
+// the keyword list.
+func (x *Index) keywords() []string {
+	var out []string
+	for _, kw := range derive.KeywordNames() {
+		if slices.ContainsFunc(x.items, func(it *cardquery.Item) bool {
+			_, ok := it.Card.Keywords[kw]
+			return ok && !it.NonDeck
+		}) {
+			out = append(out, kw)
+		}
+	}
+	return out
 }
 
 // icons returns the bonus icon kinds, sorted.

@@ -120,15 +120,18 @@ func isStatSort(key string) bool {
 }
 
 // sortColumn returns the number of each deck for a sort key: a deck
-// column, a count by type or rarity, a bonus icon total of the deck
-// (bonus:<icon>), or the bonus icon total of the best pod
-// (podbonus:<icon>).
+// column, a count by type or rarity, the number of cards with a keyword
+// (keyword:<keyword>), a bonus icon total of the deck (bonus:<icon>), or
+// the bonus icon total of the best pod (podbonus:<icon>).
 func (x *Index) sortColumn(key string) []uint16 {
 	if icon, ok := strings.CutPrefix(key, FieldPodBonus+":"); ok {
 		return x.podBonusCounts(icon)
 	}
 	if icon, ok := strings.CutPrefix(key, FieldBonus+":"); ok {
 		return x.bonusCounts(icon)
+	}
+	if kw, ok := strings.CutPrefix(key, FieldKeyword+":"); ok {
+		return x.cardCounts(&query.Term{Field: FieldKeyword, Key: kw})
 	}
 	return x.statCol(statKeyOf(key))
 }

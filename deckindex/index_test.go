@@ -48,7 +48,7 @@ func fixtureDataset() *card.Dataset {
 			},
 			{
 				ID: "troll", Title: "Troll", House: "brobnar", Type: "creature",
-				Power: power(8), Traits: []string{"giant"},
+				Power: power(8), Traits: []string{"giant"}, Keywords: map[string]int{"assault": 3},
 				Printings: []card.Printing{{
 					Set: "ageofascension", Number: "50", Rarity: "Rare",
 					MVIDs: []string{mvTroll, mvTrollMav},
@@ -476,5 +476,35 @@ func TestReferenceCards(t *testing.T) {
 	v, _ := x.Deck(deckA)
 	if len(v.Cards) != 2 || v.Cards[1].Print.DeckHouse != "prophecy" {
 		t.Errorf("cards %+v", v.Cards)
+	}
+}
+
+// TestKeywordCounts checks that a keyword count is a number of cards: a
+// card with assault 3 counts once.
+func TestKeywordCounts(t *testing.T) {
+	x := fixture(t)
+	cases := []struct {
+		q    string
+		want []string
+	}{
+		// Deck A has 2 Trolls. Deck B has the maverick Troll.
+		{`keyword:assault=2`, []string{deckA}},
+		{`keyword:assault=1`, []string{deckB}},
+		{`sort:keyword:assault`, []string{deckA, deckB}},
+		{`sort:keyword:taunt`, []string{deckB, deckA}},
+	}
+	for _, c := range cases {
+		if got := ids(t, x, c.q); !slices.Equal(got, c.want) {
+			t.Errorf("Search(%q) = %v, want %v", c.q, got, c.want)
+		}
+	}
+	keys := x.SortKeys()
+	for _, k := range []string{"keyword:assault", "keyword:taunt"} {
+		if !slices.Contains(keys, k) {
+			t.Errorf("SortKeys() has no %q", k)
+		}
+	}
+	if slices.Contains(keys, "keyword:elusive") {
+		t.Errorf("SortKeys() has keyword:elusive, which no card has")
 	}
 }

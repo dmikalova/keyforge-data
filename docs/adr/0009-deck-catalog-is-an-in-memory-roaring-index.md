@@ -92,8 +92,10 @@ user wants fast queries and correct, durable data.
   - Counts: `mavericks`, `legacies`, `anomalies`, `enhanced`, and
     `accolades`.
   - Totals: `aember` (printed aember), `power`, `armor`, `icons` (all bonus
-    icons), `bonus:<icon>` (every bonus icon kind), `keyword:<keyword>`,
-    and `trait:<trait>`.
+    icons), and `bonus:<icon>` (every bonus icon kind).
+  - Card counts: `keyword:<keyword>` and `trait:<trait>` count the cards
+    of the 36 with the keyword or trait. A card counts once, also with a
+    keyword value (`assault 3`). `sort:keyword:<keyword>` ranks by it.
 - The counts and the printed totals are flat `uint8` columns per deck. The
   build computes them. The bonus, keyword, and trait totals come from a
   walk of the slots.
