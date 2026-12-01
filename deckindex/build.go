@@ -13,6 +13,7 @@ import (
 	"github.com/RoaringBitmap/roaring/v2"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/derive"
 	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
@@ -442,8 +443,13 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 }
 
 // addCardStats adds the counts and totals of one copy.
+// A copy outside the 36 cards (the token creature, a prophecy, the archon
+// power, the tide) counts only in its type.
 func addCardStats(stats map[string]int, c *card.Card, p Print) {
 	stats[statType+c.Type]++
+	if p.NonDeck || c.HasFlag(cardquery.FlagReference) {
+		return
+	}
 	if p.Printing >= 0 && int(p.Printing) < len(c.Printings) {
 		if r := strings.ToLower(c.Printings[p.Printing].Rarity); r != "" {
 			stats[statRarity+r]++

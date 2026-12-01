@@ -193,7 +193,7 @@ func (x *Index) flagDecks(flag string) *roaring.Bitmap {
 	case FlagToken:
 		slots := roaring.New()
 		for i, it := range x.items {
-			if it.NonDeck || it.Card.HasFlag(cardquery.FlagTokenCreature) {
+			if cardquery.IsToken(it.Card) {
 				slots.Or(x.printBM(i))
 			}
 		}

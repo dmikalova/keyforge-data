@@ -236,7 +236,7 @@ func flags(items []*Item) []query.Flag[*Item] {
 		{Name: FlagMaverick, Test: func(it *Item) bool { return it.Maverick }},
 		{Name: FlagEnhanced, Test: func(it *Item) bool { return it.Enhanced }},
 		{Name: FlagToken, Test: func(it *Item) bool {
-			return it.NonDeck || it.Card.HasFlag(FlagTokenCreature)
+			return IsToken(it.Card)
 		}},
 	}
 	known := []string{
@@ -300,4 +300,11 @@ func searchText(s string) string {
 		return s
 	}
 	return textTokens.Replace(s)
+}
+
+// IsToken reports whether a card is a token creature. A deck lists its
+// token creature and its reference cards (prophecies, the archon power, the
+// tide) outside its 36 cards, but only the token creature is a token.
+func IsToken(c *card.Card) bool {
+	return c.HasFlag(FlagTokenCreature) || strings.EqualFold(c.Type, "token creature")
 }

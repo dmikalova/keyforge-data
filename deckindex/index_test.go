@@ -435,3 +435,46 @@ func TestPodsAndIconSorts(t *testing.T) {
 		}
 	}
 }
+
+// TestReferenceCards checks that a prophecy outside the 36 cards is not a
+// token, and that it counts only in its type.
+func TestReferenceCards(t *testing.T) {
+	const mvProphecy = "11111111-0000-0000-0000-00000000000a"
+	ds := fixtureDataset()
+	ds.Cards = append(ds.Cards, card.Card{
+		ID: "stars-aligned", Title: "Stars Aligned", Type: "reference",
+		Flags: []string{"reference"}, Group: "prophecy",
+		Printings: []card.Printing{{
+			Set: "ageofascension", Number: "P13", Rarity: "Special",
+			MVIDs: []string{mvProphecy},
+		}},
+	})
+	cards := fixtureMVCards()
+	cards[mvProphecy] = MVCard{ID: mvProphecy, House: "Prophecy", IsNonDeck: true}
+	b := NewBuilder(ds, cards, nil)
+	b.Add(Deck{
+		ID: deckA, Name: "A", Expansion: 341, Houses: []string{"Brobnar"},
+		Cards: []string{mvTroll, mvProphecy}, Fetched: time.Unix(100, 0),
+	})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		q    string
+		want int
+	}{
+		{`is:token`, 0},
+		{`rarity:rare=1`, 1},
+		{`type:reference=1`, 1},
+		{`card(group:prophecy)`, 1},
+	} {
+		if got := len(ids(t, x, c.q)); got != c.want {
+			t.Errorf("Search(%q) = %d decks, want %d", c.q, got, c.want)
+		}
+	}
+	v, _ := x.Deck(deckA)
+	if len(v.Cards) != 2 || v.Cards[1].Print.DeckHouse != "prophecy" {
+		t.Errorf("cards %+v", v.Cards)
+	}
+}
