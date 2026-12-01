@@ -131,12 +131,15 @@ func (p *Pacer) backoff() *backoff {
 	return &backoff{p: p, wait: p.FirstBackoff}
 }
 
-// throttle slows the pace on the first throttle of the request.
-func (b *backoff) throttle() {
-	if !b.throttled {
-		b.throttled = true
-		b.p.Throttled()
+// throttle slows the pace on the first throttle of the request. It reports
+// whether the pace changed.
+func (b *backoff) throttle() bool {
+	if b.throttled {
+		return false
 	}
+	b.throttled = true
+	b.p.Throttled()
+	return true
 }
 
 // next returns the wait before the next retry, then doubles the wait up to
@@ -150,3 +153,40 @@ func (b *backoff) next() time.Duration {
 
 // Strikes returns the number of recent throttles that the pacer counts.
 func (p *Pacer) Strikes() int { return p.strikes }
+
+// PacerState is what a pacer learned. A crawler saves it and restores it
+// after a restart: a restarted pacer at the start pace probed a pace that
+// Master Vault had throttled, and got a block of 13 hours.
+type PacerState struct {
+	Pace       time.Duration `json:"pace"`
+	Floor      time.Duration `json:"floor"`
+	FloorUntil time.Time     `json:"floor_until"`
+	Strikes    int           `json:"strikes"`
+	// LastThrottle is the time of the last throttle.
+	LastThrottle time.Time `json:"last_throttle"`
+}
+
+// State returns what the pacer learned.
+func (p *Pacer) State() PacerState {
+	return PacerState{
+		Pace:         p.Pace,
+		Floor:        p.floor,
+		FloorUntil:   p.floorUntil,
+		Strikes:      p.strikes,
+		LastThrottle: p.last,
+	}
+}
+
+// Restore sets what the pacer learned before. The pace stays between
+// MinPace and MaxPace, and not below a floor that holds now.
+func (p *Pacer) Restore(s PacerState) {
+	p.floor = s.Floor
+	p.floorUntil = s.FloorUntil
+	p.strikes = min(max(s.Strikes, 0), 16)
+	p.last = s.LastThrottle
+	p.streak = 0
+	if s.Pace > 0 {
+		p.Pace = s.Pace
+	}
+	p.Pace = min(max(p.Pace, p.Floor()), p.MaxPace)
+}

@@ -57,7 +57,7 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		return err
 	}
 	log.Info("crawl", "id", *id, "dir", c.Dir(), "decks", c.Manifest.Decks)
-	client := mv.New(log)
+	client := pacedClient(log, store.Root)
 	cfg := crawl.DecksConfig{Houses: houses, Seed: seeds}
 	if feed := openDeckFeed(ctx, log, store, client, c); feed != nil {
 		defer feed.db.Close()

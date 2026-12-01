@@ -204,7 +204,7 @@ func crawlSets(ctx context.Context, log *slog.Logger, store *raw.Store, args []s
 		return err
 	}
 	log.Info("crawl", "id", *id, "dir", c.Dir())
-	runErr := crawl.FeedSets(ctx, log, mv.New(log), c, targets, stop)
+	runErr := crawl.FeedSets(ctx, log, pacedClient(log, store.Root), c, targets, stop)
 	state := crawl.FeedSetsState{}
 	if err := c.State(&state); err != nil {
 		return errors.Join(runErr, err)
@@ -280,7 +280,14 @@ func refresh(ctx context.Context, log *slog.Logger, store *raw.Store, args []str
 		return err
 	}
 	log.Info("refresh", "id", *id, "decks", len(deckIDs), "locales", *locales)
-	return crawl.Refresh(ctx, log, mv.New(log), c, deckIDs, strings.Split(*locales, ","))
+	return crawl.Refresh(
+		ctx,
+		log,
+		pacedClient(log, store.Root),
+		c,
+		deckIDs,
+		strings.Split(*locales, ","),
+	)
 }
 
 func status(store *raw.Store, args []string, stdout io.Writer) error {

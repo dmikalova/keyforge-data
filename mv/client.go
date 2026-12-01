@@ -67,6 +67,9 @@ type Client struct {
 	Log *slog.Logger
 	// UserAgent is sent with each request.
 	UserAgent string
+	// Learned, if set, gets the pacer state after each change of the pace:
+	// a faster pace or a throttle. The crawler saves it for a restart.
+	Learned func(PacerState)
 
 	last time.Time
 }
@@ -164,6 +167,7 @@ func (c *Client) get(ctx context.Context, reqURL, locale string) ([]byte, error)
 					"strikes",
 					c.Pacer.Strikes(),
 				)
+				c.learned()
 			}
 			return body, nil
 		case status == http.StatusNotFound:
@@ -171,7 +175,9 @@ func (c *Client) get(ctx context.Context, reqURL, locale string) ([]byte, error)
 		case status == http.StatusForbidden:
 			return nil, ErrPastLimit
 		case status == http.StatusTooManyRequests:
-			b.throttle()
+			if b.throttle() {
+				c.learned()
+			}
 			c.Log.Warn("throttled", "url", reqURL, "wait", b.wait,
 				"pace", c.Pacer.Pace, "floor", c.Pacer.Floor(), "strikes", c.Pacer.Strikes())
 		case status >= 500:
@@ -211,6 +217,13 @@ func (c *Client) do(ctx context.Context, reqURL, locale string) ([]byte, int, er
 		return nil, resp.StatusCode, err
 	}
 	return body, resp.StatusCode, nil
+}
+
+// learned sends the pacer state to Learned.
+func (c *Client) learned() {
+	if c.Learned != nil {
+		c.Learned(c.Pacer.State())
+	}
 }
 
 // wait keeps the pace between requests.

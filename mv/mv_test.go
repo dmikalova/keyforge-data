@@ -261,3 +261,70 @@ func TestPacerLearnsFromRepeatedThrottles(t *testing.T) {
 		t.Fatalf("floor %s past the caps", p.Floor())
 	}
 }
+
+// TestPacerRestore checks that a restored pacer keeps the learned pace, the
+// floor, and the strikes, so a restart does not probe a throttled pace.
+func TestPacerRestore(t *testing.T) {
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	p := NewPacer()
+	p.now = func() time.Time { return now }
+	p.Pace = 14 * time.Second
+	p.Throttled()
+	p.Throttled()
+	saved := p.State()
+
+	q := NewPacer()
+	q.now = func() time.Time { return now.Add(time.Hour) }
+	q.Restore(saved)
+	if q.Pace != p.Pace || q.Strikes() != 2 || q.Floor() != p.Floor() {
+		t.Errorf("restored pace %s floor %s strikes %d, want %s %s 2",
+			q.Pace, q.Floor(), q.Strikes(), p.Pace, p.Floor())
+	}
+
+	// A pace below a floor that holds goes up to the floor.
+	low := saved
+	low.Pace = 5 * time.Second
+	q.Restore(low)
+	if q.Pace != q.Floor() {
+		t.Errorf("pace %s, want the floor %s", q.Pace, q.Floor())
+	}
+
+	// After the hold, the floor is gone, and the next throttle counts the
+	// quiet time against the strikes.
+	q.now = func() time.Time { return now.Add(30 * 24 * time.Hour) }
+	q.Restore(saved)
+	if q.Floor() != q.MinPace {
+		t.Errorf("floor %s after the hold, want %s", q.Floor(), q.MinPace)
+	}
+	q.Throttled()
+	if q.Strikes() != 1 {
+		t.Errorf("strikes = %d after a quiet month, want 1", q.Strikes())
+	}
+}
+
+// TestClientReportsLearned checks that a throttle sends the pacer state to
+// Learned, one time for the request.
+func TestClientReportsLearned(t *testing.T) {
+	n := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		n++
+		if n <= 2 {
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		_, _ = io.WriteString(w, `{"data":[],"_linked":{}}`)
+	}))
+	defer srv.Close()
+	c := New(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	c.BaseURL = srv.URL + "/"
+	c.Pacer.Pace = time.Millisecond
+	c.Pacer.FirstBackoff = time.Millisecond
+	var got []PacerState
+	c.Learned = func(s PacerState) { got = append(got, s) }
+	if _, err := c.Feed(context.Background(), FeedQuery{Page: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].Strikes != 1 {
+		t.Errorf("learned = %+v, want one state with 1 strike", got)
+	}
+}
