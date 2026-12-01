@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <!-- The power badge of the card frame: a red square and the same square
+       turned 45 degrees, as one eight-point outline. -->
+  <path
+    d="M38 20L32.6 25.4V32.6H25.4L20 38L14.6 32.6H7.4V25.4L2 20L7.4 14.6V7.4H14.6L20 2L25.4 7.4H32.6V14.6Z"
+    fill="#c8221e"
+    stroke="#5c0b09"
+    stroke-width="1.6"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -17,9 +17,9 @@ const iconsDst = "gs://mklv-keyforge-cards-public/images/icons/"
 // Icons holds the targets for the icons in assets/icons (ADR 0005).
 type Icons mg.Namespace
 
-// Publish converts the PNG icons to webp and uploads all icons to the
-// public bucket at images/icons/<group>/<name>.<ext>. The cache time is one
-// day, so a redrawn icon replaces the old one soon.
+// Publish converts the PNG icons to webp, copies the SVG and webp icons, and
+// uploads all icons to the public bucket at images/icons/<group>/<name>.<ext>.
+// The cache time is one day, so a redrawn icon replaces the old one soon.
 func (Icons) Publish() error {
 	dir, err := os.MkdirTemp("tmp", "icons-")
 	if err != nil {
@@ -53,7 +53,7 @@ func (Icons) Publish() error {
 				); err != nil {
 					return err
 				}
-			case ".svg":
+			case ".svg", ".webp":
 				if err := sh.Copy(filepath.Join(out, name), f); err != nil {
 					return err
 				}

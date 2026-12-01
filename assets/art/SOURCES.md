@@ -76,3 +76,30 @@ collected on 2026-12-01. Each file is the original converted to webp with
 | `product/tokens.webp`              | `kf-tokens.png`   | Keys, Æmber and damage tokens.       |
 | `product/deluxe.webp`              | `kf-deluxe.png`   | The deluxe archon deck box contents. |
 | `product/cards-grimreminders.webp` | `kf-cards-gr.png` | Grim Reminders cards on a box.       |
+
+## House symbols
+
+The full-color house symbols at 200 px (Redemption 400 px, Keyraken 58 px),
+from keyforge-bingo `internal/web/static/img/bg/<house>.webp` at commit
+1d059e4. keyforge-bingo got them from the bingo-generator in
+keyforge-scripts. They are the same art as the keyteki house icons in
+`assets/icons/house/`, but larger; the mklv-ui house themes take their seed
+colors from them. The file name is the house slug of the dataset.
+
+| File                      | Original (keyforge-bingo `img/bg/`) |
+| ------------------------- | ----------------------------------- |
+| `house/brobnar.webp`      | `brobnar.webp`                      |
+| `house/dis.webp`          | `dis.webp`                          |
+| `house/ekwidon.webp`      | `ekwidon.webp`                      |
+| `house/geistoid.webp`     | `geistoid.webp`                     |
+| `house/keyraken.webp`     | `keyraken.webp`                     |
+| `house/logos.webp`        | `logos.webp`                        |
+| `house/mars.webp`         | `mars.webp`                         |
+| `house/redemption.webp`   | `redemption.webp`                   |
+| `house/sanctum.webp`      | `sanctum.webp`                      |
+| `house/saurian.webp`      | `saurian.webp`                      |
+| `house/shadows.webp`      | `shadows.webp`                      |
+| `house/skyborn.webp`      | `skyborn.webp`                      |
+| `house/staralliance.webp` | `star-alliance.webp`                |
+| `house/unfathomable.webp` | `unfathomable.webp`                 |
+| `house/untamed.webp`      | `untamed.webp`                      |

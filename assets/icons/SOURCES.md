@@ -98,6 +98,9 @@ The reference is the deck list cards in `_refs/decklist/1.png` and `_refs/deckli
 | `stat/draw.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/draw.png> (visual reference only) | Drawn | Our own draw bonus icon in full color: a blue card with a plus sign. |
 | `stat/discard.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/discard.png> (visual reference only) | Drawn | Our own discard bonus icon in full color: a purple card with a minus sign. |
 
+| `stat/power-badge.svg` | keyforge-gallery `internal/web/static/img/power.svg` at commit 9c2cd6b | Drawn | The power badge of the card frame in full color: a red eight-point outline. A badge shows the number on top of it. |
+| `stat/armor-badge.svg` | keyforge-gallery `internal/web/static/img/armor.svg` at commit 9c2cd6b | Drawn | The armor shield of the card frame in full color. |
+
 ## Tokens
 
 The user collected these official token images on 2026-12-01 (ADR 0010). Each file is the original PNG, renamed. `token/aember-6.png` was shrunk from 512 px to 256 px.
@@ -125,6 +128,8 @@ The user collected these official token images on 2026-12-01 (ADR 0010). Each fi
 | `token/key-yellow-forged.png` | `kf-token-key-yellow-forged.png` | A forged key. |
 | `token/key-yellow-unforged.png` | `kf-token-key-yellow-unforged.png` | An unforged key. |
 | `token/power.png` | `kf-token-power-1.png` | The +1 power counter. |
+
+| `token/aember-gem-1.webp` … `token/aember-gem-6.webp` | keyforge-bingo `internal/web/static/img/bg/aember1.webp` … `aember6.webp` at commit 1d059e4 | Six single Æmber gems, each drawn a little differently. Copied as webp, 152 to 166 px. |
 
 ## Bonus icons
 

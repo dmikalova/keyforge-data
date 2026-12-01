@@ -23,15 +23,16 @@ logos, backgrounds, set textures, starter box art and product photos.
   full-color bonus icons). `mage icons:publish` converts the PNG files to
   webp and uploads them to `images/icons/<group>/<name>.<ext>`.
 - Large art goes in `assets/art/<group>/<name>.webp`, already converted and
-  resized to web size: `logo`, `bg`, `texture`, `box`, `set` and `product`.
+  resized to web size: `logo`, `bg`, `texture`, `box`, `set`, `product` and
+  `house` (the large full-color house symbols).
   `mage art:publish` uploads them to `images/art/<group>/<name>.webp`.
 - Names are lower case with hyphens. A set name is the set slug of the
   dataset, for example `worldscollide`.
 - `assets/icons/SOURCES.md` and `assets/art/SOURCES.md` record the source of
   each file.
-- A page uses an `<img>` with the bucket URL. A page that draws an icon as a
-  CSS mask needs the icon from its own origin, because the bucket sends no
-  CORS headers; the gallery's `/icons/` proxy does that.
+- A page uses the bucket URL directly, for an `<img>` and for a CSS mask. The
+  cloud-run-app module gives every public bucket a CORS rule for GET from any
+  origin, which a cross-origin mask image needs. A site needs no icon proxy.
 - Do not put Photoshop sources, QR codes or link-tree images in the
   repository.
 
@@ -40,5 +41,5 @@ logos, backgrounds, set textures, starter box art and product photos.
 - A new site gets every image with no copy step.
 - The original PNG files of the art are not in the repository. To redo an art
   file at a larger size, get the original from the user.
-- The house icons stay the keyteki copies of ADR 0005. The user's 200 px
-  house PNGs are the same art, but softer.
+- The house icons stay the keyteki copies of ADR 0005. The larger house
+  symbols are in `art/house/`.
