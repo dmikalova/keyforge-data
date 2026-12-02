@@ -13,10 +13,8 @@
 package deckindex
 
 import (
-	"encoding/gob"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"io"
 	"slices"
 	"strings"
@@ -24,7 +22,6 @@ import (
 	"time"
 
 	"github.com/RoaringBitmap/roaring/v2"
-	"github.com/klauspost/compress/zstd"
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/cardquery"
@@ -38,8 +35,9 @@ const Stride = 40
 
 // format is the version of the snapshot format. Load reads the versions
 // from minFormat to format. Format 1 kept the deck names as strings.
+// Format 2 was one gob value. Format 3 is a stream of chunks (stream.go).
 const (
-	format    = 2
+	format    = 3
 	minFormat = 1
 )
 
@@ -151,34 +149,18 @@ type Index struct {
 // ErrFormat is the error of a snapshot in another format version.
 var ErrFormat = errors.New("deckindex: unknown snapshot format")
 
-// Write writes the snapshot of the index, compressed with zstd.
+// Write writes the snapshot of the index in format 3, compressed with zstd.
 func (x *Index) Write(w io.Writer) error {
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	enc, err := zstd.NewWriter(w, zstd.WithEncoderLevel(zstd.SpeedDefault))
-	if err != nil {
-		return err
-	}
-	if err := gob.NewEncoder(enc).Encode(&x.s); err != nil {
-		_ = enc.Close()
-		return fmt.Errorf("deckindex: encode: %w", err)
-	}
-	return enc.Close()
+	return writeStream(w, &x.s)
 }
 
-// Load reads a snapshot that Write wrote.
+// Load reads a snapshot that Write wrote, or a snapshot of an older format.
 func Load(r io.Reader) (*Index, error) {
-	dec, err := zstd.NewReader(r)
+	s, err := readSnapshot(r)
 	if err != nil {
 		return nil, err
-	}
-	defer dec.Close()
-	var s snapshot
-	if err := gob.NewDecoder(dec).Decode(&s); err != nil {
-		return nil, fmt.Errorf("deckindex: decode: %w", err)
-	}
-	if s.Header.Format < minFormat || s.Header.Format > format {
-		return nil, fmt.Errorf("%w %d", ErrFormat, s.Header.Format)
 	}
 	return newIndex(s)
 }

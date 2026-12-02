@@ -175,8 +175,12 @@ user wants fast queries and correct, durable data.
   legacy copy, and none missed one.
 - Measured on 3.62M decks: the snapshot is 558 MB. The build takes about
   2.5 minutes, with a live heap of about 7.3 GB. The site heap is 1.26 GiB
-  after the load, but the load peaks at about 3 GB, so the service has
-  4Gi. The searches take 3 to 300 ms.
+  after the load. The searches take 3 to 300 ms.
+- Snapshot format 3 (2026-12-02) is a stream of chunks in place of one gob
+  value. The gob decoder buffered the whole value, so the load of format 2
+  peaked at about 3 GB. The load of format 3 has a live heap of at most
+  1.34 GB, so the service can go back to 2Gi with a GOMEMLIMIT of about
+  1600MiB. Load still reads formats 1 and 2.
 
 ### Live updates
 

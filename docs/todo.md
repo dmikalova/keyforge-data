@@ -31,12 +31,11 @@ those repositories.
   - Check the house slices of each split set: the sum of their counts must
     be the set count. A house that no stored deck had gets no slice.
 - Deck catalog (ADR 0009). Do the steps in this order:
-  1. Memory at 3.6M decks. The deck dump measured it on 2026-12-01: the
-     site heap is 1.26 GiB, but the snapshot load peaks at about 3 GB, so
-     the service needs 4Gi. To go back to 2Gi, decode the snapshot as a
-     stream, or keep one slot bitmap per card (about 2,700) in place of
-     one per Master Vault card object (about 53,000). The build has a
-     live heap of about 7.3 GB on den.
+  1. Memory at 3.6M decks. The site heap is 1.26 GiB. Snapshot format 3
+     loads with a live heap of at most 1.34 GB. If the service needs to
+     get smaller than 2Gi, keep one slot bitmap per card (about 2,700) in
+     place of one per Master Vault card object (about 53,000). The build
+     has a live heap of about 7.3 GB on den.
   2. `den-db-dump` adds a `pg_dump` of Supabase.
   3. Move the card fields of keyforge-gallery to `cardquery`, so the two
      sites share them.

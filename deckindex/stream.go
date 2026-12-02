@@ -1,0 +1,218 @@
+package deckindex
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/gob"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"slices"
+
+	"github.com/RoaringBitmap/roaring/v2"
+	"github.com/klauspost/compress/zstd"
+
+	"github.com/dmikalova/keyforge-data/card"
+)
+
+// streamMagic starts a snapshot of format 3, before the zstd stream.
+//
+// Format 2 was one gob value. The gob decoder reads a whole value into a
+// buffer before it decodes it, so the load of 3.6M decks held the encoded
+// snapshot and the index together: a peak of about 3 GB for a heap of 1.3
+// GiB. Format 3 is a stream of small gob values: each column goes in
+// chunks, so the load holds one chunk at a time.
+var streamMagic = []byte("KFDI3\n")
+
+// The chunk lengths of the columns, in elements.
+const (
+	chunkSmall   = 1 << 12 // cards, prints
+	chunkColumn  = 1 << 20 // the uint16 and uint32 columns
+	chunkBytes   = 1 << 22 // the byte columns
+	chunkBitmaps = 1 << 8  // slot bitmaps
+)
+
+// streamWriter writes gob values and keeps the first error.
+type streamWriter struct {
+	enc *gob.Encoder
+	err error
+}
+
+func (w *streamWriter) put(v any) {
+	if w.err == nil {
+		w.err = w.enc.Encode(v)
+	}
+}
+
+// putChunks writes the length of a slice, then the slice in chunks.
+func putChunks[T any](w *streamWriter, s []T, chunk int) {
+	w.put(len(s))
+	for i := 0; i < len(s); i += chunk {
+		w.put(s[i:min(i+chunk, len(s))])
+	}
+}
+
+// streamReader reads gob values and keeps the first error.
+type streamReader struct {
+	dec *gob.Decoder
+	err error
+}
+
+func (r *streamReader) get(v any) {
+	if r.err == nil {
+		r.err = r.dec.Decode(v)
+	}
+}
+
+// getChunks reads a slice that putChunks wrote.
+func getChunks[T any](r *streamReader) []T {
+	var n int
+	r.get(&n)
+	if r.err != nil || n == 0 {
+		return nil
+	}
+	out := make([]T, 0, n)
+	for len(out) < n && r.err == nil {
+		var c []T
+		r.get(&c)
+		if r.err == nil && len(c) == 0 {
+			r.err = errors.New("deckindex: empty chunk")
+		}
+		out = append(out, c...)
+	}
+	return out
+}
+
+// writeStream writes the snapshot in format 3, after streamMagic.
+func writeStream(w io.Writer, s *snapshot) error {
+	if _, err := w.Write(streamMagic); err != nil {
+		return err
+	}
+	zw, err := zstd.NewWriter(w, zstd.WithEncoderLevel(zstd.SpeedDefault))
+	if err != nil {
+		return err
+	}
+	sw := &streamWriter{enc: gob.NewEncoder(zw)}
+	h := s.Header
+	h.Format = format
+	sw.put(h)
+	putChunks(sw, s.Cards, chunkSmall)
+	sw.put(s.Sets)
+	sw.put(s.Labels)
+	putChunks(sw, s.Prints, chunkSmall)
+	sw.put(s.Houses)
+	sw.put(s.Accolades)
+	putChunks(sw, s.DeckIDs, chunkColumn)
+	putChunks(sw, s.NameCol.Data, chunkBytes)
+	putChunks(sw, s.NameCol.Refs, chunkColumn)
+	putChunks(sw, s.Expansion, chunkColumn)
+	putChunks(sw, s.DeckHouses, chunkBytes)
+	putChunks(sw, s.Seen, chunkColumn)
+	putChunks(sw, s.Fetched, chunkColumn)
+	stats := slices.Sorted(maps.Keys(s.Stats))
+	sw.put(stats)
+	for _, k := range stats {
+		putChunks(sw, s.Stats[k], chunkColumn)
+	}
+	putChunks(sw, s.SlotPrint, chunkColumn)
+	putChunks(sw, s.PrintSlots, chunkBitmaps)
+	sw.put(legacyOf(s))
+	icons := slices.Sorted(maps.Keys(s.Bonus))
+	sw.put(icons)
+	for _, k := range icons {
+		putChunks(sw, s.Bonus[k], chunkBitmaps)
+	}
+	putChunks(sw, s.AccoladeDecks, chunkBitmaps)
+	if sw.err != nil {
+		_ = zw.Close()
+		return fmt.Errorf("deckindex: encode: %w", sw.err)
+	}
+	return zw.Close()
+}
+
+func legacyOf(s *snapshot) *roaring.Bitmap {
+	if s.Legacy == nil {
+		return roaring.New()
+	}
+	return s.Legacy
+}
+
+// readStream reads a snapshot of format 3, after streamMagic.
+func readStream(r io.Reader) (snapshot, error) {
+	zr, err := zstd.NewReader(r, zstd.WithDecoderConcurrency(1), zstd.WithDecoderLowmem(true))
+	if err != nil {
+		return snapshot{}, err
+	}
+	defer zr.Close()
+	sr := &streamReader{dec: gob.NewDecoder(zr)}
+	var s snapshot
+	sr.get(&s.Header)
+	if sr.err == nil && s.Header.Format != format {
+		return snapshot{}, fmt.Errorf("%w %d", ErrFormat, s.Header.Format)
+	}
+	s.Cards = getChunks[card.Card](sr)
+	sr.get(&s.Sets)
+	sr.get(&s.Labels)
+	s.Prints = getChunks[Print](sr)
+	sr.get(&s.Houses)
+	sr.get(&s.Accolades)
+	s.DeckIDs = getChunks[[16]byte](sr)
+	s.NameCol.Data = getChunks[byte](sr)
+	s.NameCol.Refs = getChunks[uint64](sr)
+	s.Expansion = getChunks[uint16](sr)
+	s.DeckHouses = getChunks[uint8](sr)
+	s.Seen = getChunks[uint32](sr)
+	s.Fetched = getChunks[uint32](sr)
+	var stats []string
+	sr.get(&stats)
+	s.Stats = make(map[string][]uint16, len(stats))
+	for _, k := range stats {
+		s.Stats[k] = getChunks[uint16](sr)
+	}
+	s.SlotPrint = getChunks[uint16](sr)
+	s.PrintSlots = getChunks[*roaring.Bitmap](sr)
+	s.Legacy = roaring.New()
+	sr.get(s.Legacy)
+	var icons []string
+	sr.get(&icons)
+	s.Bonus = make(map[string][]*roaring.Bitmap, len(icons))
+	for _, k := range icons {
+		s.Bonus[k] = getChunks[*roaring.Bitmap](sr)
+	}
+	s.AccoladeDecks = getChunks[*roaring.Bitmap](sr)
+	if sr.err != nil {
+		return snapshot{}, fmt.Errorf("deckindex: decode: %w", sr.err)
+	}
+	return s, nil
+}
+
+// readSnapshot reads a snapshot of any format from minFormat to format.
+func readSnapshot(r io.Reader) (snapshot, error) {
+	br := bufio.NewReader(r)
+	head, err := br.Peek(len(streamMagic))
+	if err == nil && bytes.Equal(head, streamMagic) {
+		if _, err := br.Discard(len(streamMagic)); err != nil {
+			return snapshot{}, err
+		}
+		return readStream(br)
+	}
+	return readGob(br)
+}
+
+// readGob reads a snapshot of format 1 or 2: one gob value.
+func readGob(r io.Reader) (snapshot, error) {
+	zr, err := zstd.NewReader(r)
+	if err != nil {
+		return snapshot{}, err
+	}
+	defer zr.Close()
+	var s snapshot
+	if err := gob.NewDecoder(zr).Decode(&s); err != nil {
+		return snapshot{}, fmt.Errorf("deckindex: decode: %w", err)
+	}
+	if s.Header.Format < minFormat || s.Header.Format >= format {
+		return snapshot{}, fmt.Errorf("%w %d", ErrFormat, s.Header.Format)
+	}
+	return s, nil
+}

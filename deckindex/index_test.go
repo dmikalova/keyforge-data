@@ -3,9 +3,12 @@ package deckindex
 import (
 	"bytes"
 	"context"
+	"encoding/gob"
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/klauspost/compress/zstd"
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/sets"
@@ -348,11 +351,8 @@ func TestLoadFormat1(t *testing.T) {
 	}
 	x.s.NameCol = Strings{}
 	x.s.Header.Format = 1
-	var buf bytes.Buffer
-	if err := x.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	y, err := Load(&buf)
+	buf := writeGob(t, &x.s)
+	y, err := Load(buf)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -364,6 +364,76 @@ func TestLoadFormat1(t *testing.T) {
 	}
 	if y.Header().Format != format {
 		t.Errorf("format %d", y.Header().Format)
+	}
+}
+
+// writeGob writes a snapshot as format 1 and 2 did: one gob value,
+// compressed with zstd, without streamMagic.
+func writeGob(t *testing.T, s *snapshot) *bytes.Buffer {
+	t.Helper()
+	var buf bytes.Buffer
+	zw, err := zstd.NewWriter(&buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := gob.NewEncoder(zw).Encode(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return &buf
+}
+
+// TestLoadFormat2 checks that Load reads a snapshot of format 2, one gob
+// value, and that a snapshot from Write is format 3.
+func TestLoadFormat2(t *testing.T) {
+	x := fixture(t)
+	x.s.Header.Format = 2
+	y, err := Load(writeGob(t, &x.s))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := ids(t, y, `alpha`); !slices.Equal(got, []string{deckA}) {
+		t.Errorf("alpha = %v", got)
+	}
+	var buf bytes.Buffer
+	if err := y.Write(&buf); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.HasPrefix(buf.Bytes(), streamMagic) {
+		t.Errorf("Write did not write format 3")
+	}
+}
+
+// TestStreamRoundTrip checks that every column survives format 3,
+// including columns longer than one chunk.
+func TestStreamRoundTrip(t *testing.T) {
+	x := fixture(t)
+	big := make([]uint16, 3*chunkColumn+5)
+	for i := range big {
+		big[i] = uint16(i)
+	}
+	x.s.Stats["big"] = big
+	var buf bytes.Buffer
+	if err := writeStream(&buf, &x.s); err != nil {
+		t.Fatal(err)
+	}
+	s, err := readSnapshot(&buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(s.Stats["big"], big) || !slices.Equal(s.SlotPrint, x.s.SlotPrint) ||
+		!slices.Equal(s.DeckIDs, x.s.DeckIDs) || s.NameCol.Get(1) != x.s.NameCol.Get(1) ||
+		len(s.PrintSlots) != len(x.s.PrintSlots) || !s.Legacy.Equals(x.s.Legacy) ||
+		len(s.Bonus) != len(x.s.Bonus) || len(s.AccoladeDecks) != len(x.s.AccoladeDecks) ||
+		len(s.Cards) != len(x.s.Cards) || s.Header.Version != x.s.Header.Version {
+		t.Errorf("the snapshot changed in format 3")
+	}
+	for i, bm := range x.s.PrintSlots {
+		if !s.PrintSlots[i].Equals(bm) {
+			t.Errorf("print %d slots changed", i)
+		}
 	}
 }
 
