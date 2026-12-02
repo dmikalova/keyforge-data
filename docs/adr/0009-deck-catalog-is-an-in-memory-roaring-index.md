@@ -148,6 +148,36 @@ user wants fast queries and correct, durable data.
   data.keyforge.cards (ADR 0006).
 - There is no Parquet file. The raw store is the source of truth.
 
+### Deck dump (2026-12-01)
+
+- A friend's crawler dump (a SQLite file, crawled 2026-10-11 to
+  2026-11-18) has 3,623,466 decks, about all of Master Vault. We compared
+  it with the 57,781 decks of our crawl. Every deck was in it. The name,
+  expansion, houses, card multiset, bonus icons, and counters were the
+  same in all decks. The card order differs in 39% of decks. Master Vault
+  does not keep one order, and nothing reads it.
+- The dump did not keep `set_era_cards`, the accolades, the print
+  languages, or a fetch time per deck.
+- `kfdata import-dump` writes the dump as the crawl `dump-20261118`, mode
+  `dump`. Each record has the source `dump` and a deck object in the
+  Master Vault form with the fields that the dump kept. Its fetch time is
+  the newest cursor time of its slice (expansion and houses). The import
+  adds the card objects that the raw store does not have.
+- The crawler does not read the dump crawl. It plans and tails from its own
+  fetches.
+- The build prefers our fetches. A fetch replaces a dump record at any
+  fetch time, and a dump record never replaces a fetch. The dump record
+  can still set the first-seen time.
+- The build infers the legacy cards of a dump record: a card object from
+  another expansion than the deck, without a printing of the card in the
+  deck's set, and not a token creature, a reference card, or an anomaly.
+  On our 57,781 decks, 57,728 matched `set_era_cards`, 53 had an extra
+  legacy copy, and none missed one.
+- Measured on 3.62M decks: the snapshot is 558 MB. The build takes about
+  2.5 minutes, with a live heap of about 7.3 GB. The site heap is 1.26 GiB
+  after the load, but the load peaks at about 3 GB, so the service has
+  4Gi. The searches take 3 to 300 ms.
+
 ### Live updates
 
 - Every writer puts compact deck rows in the `deck_delta` table. Each row

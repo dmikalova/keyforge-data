@@ -149,28 +149,37 @@ func truncateLines(path string, n int) error {
 func (c *Crawl) WriteDecks(locale, source string, decks []mv.Deck) error {
 	now := time.Now().UTC()
 	for _, d := range decks {
-		line, err := json.Marshal(Record{
+		err := c.WriteRecord(Record{
 			Fetched: now, Locale: locale, Source: source, Deck: d.Raw, Accolades: d.Accolades,
 		})
 		if err != nil {
 			return err
 		}
-		if _, err := c.buf.Write(append(line, '\n')); err != nil {
-			return err
-		}
 		if c.Sink != nil {
 			c.pending = append(c.pending, Written{Deck: d, Fetched: now})
 		}
-		c.Manifest.Open++
-		c.Manifest.Decks++
-		if c.Manifest.Open >= ShardSize {
-			if err := c.closeShard(); err != nil {
-				return err
-			}
-			if err := c.openShard(); err != nil {
-				return err
-			}
+	}
+	return nil
+}
+
+// WriteRecord appends one record as it is, with its own fetch time. The
+// import of a dump uses it (SourceDump). It closes the shard when it is
+// full.
+func (c *Crawl) WriteRecord(rec Record) error {
+	line, err := json.Marshal(rec)
+	if err != nil {
+		return err
+	}
+	if _, err := c.buf.Write(append(line, '\n')); err != nil {
+		return err
+	}
+	c.Manifest.Open++
+	c.Manifest.Decks++
+	if c.Manifest.Open >= ShardSize {
+		if err := c.closeShard(); err != nil {
+			return err
 		}
+		return c.openShard()
 	}
 	return nil
 }

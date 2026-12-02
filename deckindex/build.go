@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unique"
 
 	"github.com/RoaringBitmap/roaring/v2"
 
@@ -69,6 +70,7 @@ func (b *Builder) Add(d Deck) {
 	if !ok {
 		return
 	}
+	intern(&d)
 	cur := b.decks[id]
 	if cur == nil {
 		b.decks[id] = &buildDeck{Deck: d, seen: d.Fetched}
@@ -77,7 +79,13 @@ func (b *Builder) Add(d Deck) {
 	if d.Fetched.Before(cur.seen) {
 		cur.seen = d.Fetched
 	}
-	if !d.Fetched.Before(cur.Fetched) {
+	// A Master Vault fetch replaces a rebuilt deck, and a rebuilt deck never
+	// replaces a Master Vault fetch, at any fetch time.
+	replace := !d.Fetched.Before(cur.Fetched)
+	if d.Rebuilt != cur.Rebuilt {
+		replace = cur.Rebuilt
+	}
+	if replace {
 		// A fetch that does not show the accolade names keeps the names of
 		// an older fetch with the same accolades.
 		if len(d.AccoladeNames) == 0 && slices.Equal(d.Accolades, cur.Accolades) {
@@ -86,6 +94,27 @@ func (b *Builder) Add(d Deck) {
 		seen := cur.seen
 		cur.Deck = d
 		cur.seen = seen
+	}
+}
+
+// intern makes the repeated strings of a deck share one copy: the card
+// IDs, the houses, and the accolades. A build of millions of decks holds
+// each card ID millions of times, and a copy for each took most of the
+// build memory.
+func intern(d *Deck) {
+	in := func(list []string) {
+		for i, s := range list {
+			list[i] = unique.Make(s).Value()
+		}
+	}
+	in(d.Houses)
+	in(d.Cards)
+	in(d.Legacy)
+	in(d.Accolades)
+	in(d.AccoladeNames)
+	for i := range d.Bonus {
+		d.Bonus[i].CardID = unique.Make(d.Bonus[i].CardID).Value()
+		in(d.Bonus[i].Icons)
 	}
 }
 
@@ -360,6 +389,36 @@ func (x *Index) appendDeck(
 	x.fillDeck(di, d, pb, acc)
 }
 
+// inferLegacy returns the legacy copies of a rebuilt deck by Master Vault
+// card ID, for a deck whose record has no set_era_cards. A copy is legacy
+// when its card object is from another expansion than the deck, and the
+// card has no printing in the deck's set: a reprint in the deck's set is
+// not legacy. The token creature, the reference cards, and the anomalies
+// are not legacy.
+func inferLegacy(d Deck, pb *printBuilder) map[string]int {
+	set, ok := sets.ByExpansion(d.Expansion)
+	if !ok {
+		return nil
+	}
+	out := map[string]int{}
+	for _, mvid := range d.Cards {
+		mc, ok := pb.mvCards[mvid]
+		if !ok || mc.Expansion == d.Expansion || mc.IsNonDeck || mc.IsAnomaly {
+			continue
+		}
+		if pi, ok := pb.print(mvid); ok && printedIn(&pb.cards[pb.prints[pi].Card], set.Slug) {
+			continue
+		}
+		out[mvid]++
+	}
+	return out
+}
+
+// printedIn reports whether a card has a printing in a set.
+func printedIn(c *card.Card, set string) bool {
+	return slices.ContainsFunc(c.Printings, func(p card.Printing) bool { return p.Set == set })
+}
+
 // fillDeck sets the columns, slots, and accolades of deck di from d. The
 // deck's slots must be empty.
 func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Accolade) {
@@ -401,6 +460,9 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 		copies = copies[:Stride]
 	}
 	legacy := counts(d.Legacy)
+	if d.Rebuilt && len(d.Legacy) == 0 {
+		legacy = inferLegacy(d, pb)
+	}
 	bonus := map[string][]string{}
 	for _, b := range d.Bonus {
 		bonus[b.CardID] = append(bonus[b.CardID], strings.Join(b.Icons, ","))

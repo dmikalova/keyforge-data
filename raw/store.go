@@ -38,7 +38,8 @@ type Record struct {
 	Fetched time.Time `json:"fetched"`
 	// Locale is the language of the request.
 	Locale string `json:"locale"`
-	// Source is "feed" or "deck".
+	// Source is "feed" or "deck" for a Master Vault response, or SourceDump
+	// for a record that the import made from a dump.
 	Source string `json:"source"`
 	// Deck is the deck object as received, without the linked objects.
 	Deck jsontext.Value `json:"deck"`
@@ -46,6 +47,18 @@ type Record struct {
 	// the response shows which they are (mv.Deck.Accolades).
 	Accolades []string `json:"accolades,omitempty"`
 }
+
+// SourceDump is the source of a record that the import made from a deck
+// dump of another crawler (package dump). Its deck object is rebuilt from
+// the dump: it has the fields that the dump kept, and not set_era_cards or
+// the accolades. Distillation prefers a Master Vault response of the same
+// deck.
+const SourceDump = "dump"
+
+// ModeDump is the crawl mode of an import of a deck dump. The crawler does
+// not read the records of a dump crawl: it plans and tails from its own
+// fetches.
+const ModeDump = "dump"
 
 // Store is a raw store in a local directory.
 type Store struct {
@@ -128,6 +141,25 @@ func (s *Store) Linked(kind, locale string) (map[string][]LinkedVersion, error) 
 		return nil
 	})
 	return out, err
+}
+
+// CrawlMode returns the mode of a stored crawl, from its manifest. It
+// returns "" for a crawl without a manifest.
+func (s *Store) CrawlMode(id string) (string, error) {
+	b, err := os.ReadFile(filepath.Join(s.Root, "crawls", id, "manifest.json"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	var m struct {
+		Mode string `json:"mode"`
+	}
+	if err := json.Unmarshal(b, &m); err != nil {
+		return "", fmt.Errorf("raw: decode manifest of %s: %w", id, err)
+	}
+	return m.Mode, nil
 }
 
 // Crawls returns the IDs of the stored crawls.

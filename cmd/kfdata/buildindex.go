@@ -106,12 +106,13 @@ func buildOnce(
 	}
 	b := deckindex.NewBuilder(ds, mvCards, accolades)
 	records := 0
-	err = eachDeck(store, func(rec raw.Record) error {
+	err = eachDeck(store, true, func(rec raw.Record) error {
 		d, err := deckindex.ParseDeck(rec.Deck, rec.Fetched)
 		if err != nil {
 			return err
 		}
 		d.AccoladeNames = rec.Accolades
+		d.Rebuilt = rec.Source == raw.SourceDump
 		b.Add(d)
 		records++
 		if maxDecks > 0 && records >= maxDecks {

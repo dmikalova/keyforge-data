@@ -25,6 +25,11 @@ type Deck struct {
 	// are their names, when the fetch showed them (raw.Record.Accolades).
 	AccoladeNames []string  `json:"accolade_names,omitempty"`
 	Fetched       time.Time `json:"fetched"`
+	// Rebuilt is true for a deck from a dump record (raw.SourceDump). The
+	// dump did not keep the legacy cards or the accolades: the build
+	// infers the legacy cards, and a Master Vault fetch of the deck replaces
+	// it.
+	Rebuilt bool `json:"rebuilt,omitempty"`
 }
 
 // Bonus is the bonus icons of one card copy.

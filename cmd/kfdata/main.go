@@ -9,7 +9,8 @@
 //	kfdata [-root dir] cover -crawl id <set...|all>
 //	kfdata [-root dir] refresh [-crawl id] [-locales en,de,...] <set...|all>
 //	kfdata [-root dir] status [-crawl id]
-//	kfdata [-root dir] report [-out   build-index -out gs://bucket/prefix|file [-dataset url|file] [-every d] [crawl...]
+//	kfdata [-root dir] report [-out file] [crawl...]
+//	kfdata [-root dir] import-dump -db file -crawl id
 //
 // crawl-sets scans the deck feed of each set and keeps the decks that add a
 // card. cover writes sources/mv/cover/<set>.json from a crawl-sets crawl.
@@ -60,6 +61,7 @@ commands:
   crawl-decks [-crawl id] [-seed id] [-tail d]
   build-index -out gs://bucket/prefix|file [-dataset url|file]
                                         read every deck of the feed, then the new decks
+  import-dump -db file -crawl id        write the decks of a deck dump as records
   cover -crawl id <set...|all>          write the cover decks of each set
   refresh [-crawl id] [-locales l,...] <set...|all>
                                         fetch the cover decks in each language
@@ -146,6 +148,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return pushCmd(ctx, log, store, rest)
 	case "crawl-decks":
 		return crawlDecks(ctx, log, store, rest)
+	case "import-dump":
+		return importDump(ctx, log, store, rest)
 	case "build-index":
 		return buildIndex(ctx, log, store, rest)
 	case "query-index":

@@ -508,3 +508,81 @@ func TestKeywordCounts(t *testing.T) {
 		t.Errorf("SortKeys() has keyword:elusive, which no card has")
 	}
 }
+
+// TestRebuiltDecks checks that a Master Vault fetch always replaces a
+// rebuilt deck from a dump, and that a rebuilt deck never replaces a fetch.
+// The older dump still sets the first-seen time.
+func TestRebuiltDecks(t *testing.T) {
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	b := NewBuilder(fixtureDataset(), fixtureMVCards(), nil)
+	// Deck A: a fetch, then a newer rebuilt record.
+	b.Add(Deck{ID: deckA, Name: "Fetched A", Expansion: 435, Fetched: day})
+	b.Add(Deck{ID: deckA, Name: "Dump A", Expansion: 435, Fetched: day.Add(time.Hour),
+		Rebuilt: true})
+	// Deck B: a rebuilt record, then an older fetch.
+	b.Add(Deck{ID: deckB, Name: "Dump B", Expansion: 435, Fetched: day.Add(time.Hour),
+		Rebuilt: true})
+	b.Add(Deck{ID: deckB, Name: "Fetched B", Expansion: 435, Fetched: day.Add(-time.Hour)})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[string]string{deckA: "Fetched A", deckB: "Fetched B"} {
+		v, ok := x.Deck(id)
+		if !ok || v.Name != want {
+			t.Errorf("deck %s name = %q, want %q", id, v.Name, want)
+		}
+	}
+	if v, _ := x.Deck(deckA); !v.Seen.Equal(day) {
+		t.Errorf("deck A seen = %s, want %s", v.Seen, day)
+	}
+}
+
+// TestInferLegacy checks the legacy cards of a rebuilt deck without
+// set_era_cards: a card object from another expansion, without a printing
+// in the deck's set, is legacy. A reprint in the deck's set is not, and a
+// deck with set_era_cards keeps them.
+func TestInferLegacy(t *testing.T) {
+	ds := fixtureDataset()
+	// Library Access has a printing in Call of the Archons too: a reprint.
+	ds.Cards[0].Printings = append(ds.Cards[0].Printings, card.Printing{
+		Set: "callofthearchons", Number: "113", Rarity: "Uncommon",
+	})
+	cards := fixtureMVCards()
+	for id, exp := range map[string]int{mvPit: 435, mvTroll: 341, mvAccess: 435} {
+		c := cards[id]
+		c.Expansion = exp
+		cards[id] = c
+	}
+	b := NewBuilder(ds, cards, nil)
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	deck := Deck{
+		ID: deckA, Name: "Rebuilt", Expansion: 341, Rebuilt: true,
+		Houses:  []string{"Brobnar", "Dis", "Logos"},
+		Cards:   []string{mvPit, mvPit, mvTroll, mvAccess},
+		Fetched: day,
+	}
+	b.Add(deck)
+	stated := deck
+	stated.ID, stated.Legacy = deckB, []string{mvPit}
+	b.Add(stated)
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[string]int{deckA: 2, deckB: 1} {
+		v, _ := x.Deck(id)
+		n := 0
+		for _, c := range v.Cards {
+			if c.Legacy {
+				n++
+				if c.Print.MVID != mvPit {
+					t.Errorf("deck %s: %s is legacy, want only Pitlord", id, c.Card.Title)
+				}
+			}
+		}
+		if n != want {
+			t.Errorf("deck %s: %d legacy copies, want %d", id, n, want)
+		}
+	}
+}

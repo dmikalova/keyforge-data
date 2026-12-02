@@ -81,7 +81,7 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 // decks of each set.
 func deckHouses(store *raw.Store) (map[int][]string, error) {
 	seen := map[int]map[string]bool{}
-	err := eachDeck(store, func(rec raw.Record) error {
+	err := eachDeck(store, false, func(rec raw.Record) error {
 		var d struct {
 			Expansion int `json:"expansion"`
 			Links     struct {
@@ -112,7 +112,7 @@ func deckHouses(store *raw.Store) (map[int][]string, error) {
 // knownDecks returns the IDs of every stored deck.
 func knownDecks(store *raw.Store) (map[string]bool, error) {
 	out := map[string]bool{}
-	err := eachDeck(store, func(rec raw.Record) error {
+	err := eachDeck(store, false, func(rec raw.Record) error {
 		d, err := mv.ParseDeckObject(rec.Deck)
 		if err != nil {
 			return err
@@ -123,12 +123,24 @@ func knownDecks(store *raw.Store) (map[string]bool, error) {
 	return out, err
 }
 
-func eachDeck(store *raw.Store, fn func(raw.Record) error) error {
+// eachDeck calls fn with every deck record of the stored crawls. With dumps
+// false it skips the dump crawls (raw.ModeDump): the crawler plans and
+// tails from its own fetches. The index build reads the dumps too.
+func eachDeck(store *raw.Store, dumps bool, fn func(raw.Record) error) error {
 	ids, err := store.Crawls()
 	if err != nil {
 		return err
 	}
 	for _, id := range ids {
+		if !dumps {
+			mode, err := store.CrawlMode(id)
+			if err != nil {
+				return err
+			}
+			if mode == raw.ModeDump {
+				continue
+			}
+		}
 		for rec, err := range store.Records(id) {
 			if err != nil {
 				return err
