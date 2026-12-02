@@ -72,6 +72,7 @@ commands:
   fix-art -out file <blank URL> <art URL>
                                         put another printing's art under a blank image
   check-art [-workers n] [-write]      print the card images with a blank art box or a grey frame
+  mv-report [-index src] [-out file]   write the Master Vault data errors for Ghost Galaxy
   threads <todo|add|rules> ...           list and edit the curated threads of related cards
   overrides lint [-dataset f]            check the override files against the dataset
   feed [-dataset f] [-old f] [-old-feed f]
@@ -148,6 +149,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return pushCmd(ctx, log, store, rest)
 	case "crawl-decks":
 		return crawlDecks(ctx, log, store, rest)
+	case "mv-report":
+		return mvReport(ctx, log, rest)
 	case "import-dump":
 		return importDump(ctx, log, store, rest)
 	case "build-index":

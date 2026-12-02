@@ -62,6 +62,11 @@ type File struct {
 	// card's newest normal printing. kfdata check-art -write writes it. A set
 	// file.
 	GreyFrame []string `json:"greyFrame,omitempty"`
+	// BlankArt lists the collector numbers whose Master Vault image has a
+	// transparent art box, for example Mercy, Malkin Queen in Vault Masters
+	// 2023. The image in the bucket is a kfdata fix-art composite, so only
+	// this list keeps the error for the Master Vault report. A set file.
+	BlankArt []string `json:"blankArt,omitempty"`
 	// Unused maps a collector number that has no card to the reason, for
 	// example a number that no deck has. The crawl does not wait for these
 	// numbers (crawl.StopRule). A set file.

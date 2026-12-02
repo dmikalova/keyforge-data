@@ -30,6 +30,8 @@ those repositories.
   - The feed had 3,623,320 decks on 2026-11-30.
   - Check the house slices of each split set: the sum of their counts must
     be the set count. A house that no stored deck had gets no slice.
+- Send `docs/master-vault-errors.md` to Ghost Galaxy. Write it again with
+  `kfdata mv-report` (it reads the deck index from the bucket).
 - Deck catalog (ADR 0009). Do the steps in this order:
   1. Memory at 3.6M decks. The site heap is 1.26 GiB. Snapshot format 3
      loads with a live heap of at most 1.34 GB. If the service needs to
@@ -54,7 +56,8 @@ those repositories.
 - Run `mage threads:rules` again. It imports the rules that link cards and
   the notes about one card (docs/sources.md).
 - Run `kfdata check-art` after the image fill. Fix a blank art box with
-  `kfdata fix-art` and the art of another printing.
+  `kfdata fix-art` and the art of another printing. Add the collector number
+  to `blankArt` in the set file, so `kfdata mv-report` keeps the error.
 
 ## Later
 

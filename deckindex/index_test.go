@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/gob"
+	"maps"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -654,5 +656,53 @@ func TestInferLegacy(t *testing.T) {
 		if n != want {
 			t.Errorf("deck %s: %d legacy copies, want %d", id, n, want)
 		}
+	}
+}
+
+// TestOddities checks the Master Vault data errors: a maverick without a
+// house, a maverick in its own house, and a copy outside the deck's houses.
+// A normal maverick is not an error.
+func TestOddities(t *testing.T) {
+	const (
+		mvBeast    = "11111111-0000-0000-0000-00000000000b" // houseless, maverick
+		mvTrollOwn = "11111111-0000-0000-0000-00000000000c" // maverick in Brobnar
+	)
+	ds := fixtureDataset()
+	ds.Cards = append(ds.Cards, card.Card{
+		ID:    "skybeast",
+		Title: "Skybeast",
+		Type:  "creature",
+		Flags: []string{"houseless"},
+		Printings: []card.Printing{
+			{Set: "ageofascension", Number: "S01", MVIDs: []string{mvBeast}},
+		},
+	})
+	ds.Cards[1].Printings[0].MVIDs = append(ds.Cards[1].Printings[0].MVIDs, mvTrollOwn)
+	cards := fixtureMVCards()
+	cards[mvBeast] = MVCard{ID: mvBeast, House: "Logos", IsMaverick: true}
+	cards[mvTrollOwn] = MVCard{ID: mvTrollOwn, House: "Brobnar", IsMaverick: true}
+	b := NewBuilder(ds, cards, nil)
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	b.Add(Deck{ID: deckA, Name: "A", Expansion: 435, Fetched: day,
+		Houses: []string{"Dis", "Logos", "Untamed"},
+		Cards:  []string{mvBeast, mvTroll, mvTrollMav, mvPit}})
+	b.Add(Deck{ID: deckB, Name: "B", Expansion: 435, Fetched: day,
+		Houses: []string{"Brobnar", "Dis", "Logos"},
+		Cards:  []string{mvTrollOwn, mvTrollMav}})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, o := range x.Oddities(3) {
+		got[o.Kind] = o.Title + " " + o.MVID + " " + strings.Join(o.Sample, ",")
+	}
+	want := map[string]string{
+		OddHouselessMaverick: "Skybeast " + mvBeast + " " + deckA,
+		OddMaverickOwnHouse:  "Troll " + mvTrollOwn + " " + deckB,
+		OddOutsideHouses:     "Troll " + mvTroll + " " + deckA,
+	}
+	if !maps.Equal(got, want) {
+		t.Errorf("oddities\n got %v\nwant %v", got, want)
 	}
 }
