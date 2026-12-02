@@ -101,14 +101,15 @@ func (x *Index) keywords() []string {
 	return out
 }
 
-// icons returns the bonus icon kinds, sorted.
+// icons returns the icon keys: the bonus icon kinds, sorted, then IconHouse
+// for any house icon.
 func (x *Index) icons() []string {
 	var icons []string
 	for k := range x.s.Bonus {
 		icons = append(icons, k)
 	}
 	slices.Sort(icons)
-	return icons
+	return append(icons, IconHouse)
 }
 
 // deckSchema is the deck query language.
@@ -182,11 +183,12 @@ func (s *deckSchema) Fields() []query.FieldInfo { return slices.Clone(s.fields) 
 
 // subSchema is the language inside a card subquery: the card fields of
 // one Master Vault card object, and the fields of one copy in one deck
-// (is:legacy, bonus:).
+// (is:legacy, bonus:, icons:).
 type subSchema struct {
 	cards query.Schema
 	is    query.FieldInfo
 	bonus query.FieldInfo
+	icons query.FieldInfo
 }
 
 func newSubSchema(x *Index, icons []string) *subSchema {
@@ -196,6 +198,7 @@ func newSubSchema(x *Index, icons []string) *subSchema {
 		cards: x.cards,
 		is:    is,
 		bonus: query.FieldInfo{Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons},
+		icons: query.FieldInfo{Name: FieldIcons, Kind: query.KindKeyed, Values: icons},
 	}
 }
 
@@ -205,6 +208,8 @@ func (s *subSchema) Field(name string) (query.FieldInfo, bool) {
 		return s.is, true
 	case s.bonus.Name, s.bonus.Alias:
 		return s.bonus, true
+	case s.icons.Name:
+		return s.icons, true
 	}
 	return s.cards.Field(name)
 }
@@ -216,13 +221,13 @@ func (s *subSchema) Fields() []query.FieldInfo {
 			out = append(out, f)
 		}
 	}
-	return append(out, s.is, s.bonus)
+	return append(out, s.is, s.bonus, s.icons)
 }
 
 // slotTerm reports whether a term of a card subquery tests the copy in the
-// deck and not the card object: is:legacy and bonus:.
+// deck and not the card object: is:legacy, bonus:, and icons:.
 func slotTerm(t *query.Term) bool {
-	return t.Field == FieldBonus ||
+	return t.Field == FieldBonus || t.Field == FieldIcons ||
 		t.Field == query.FlagField && query.Normalize(t.Value.Text) == FlagLegacy
 }
 

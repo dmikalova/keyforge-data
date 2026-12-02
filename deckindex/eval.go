@@ -277,7 +277,7 @@ func (x *Index) counted(counts []uint16, pred func(int) bool) *roaring.Bitmap {
 func (x *Index) bonusCounts(icon string) []uint16 {
 	counts := make([]uint16, len(x.s.DeckIDs))
 	for k, bms := range x.s.Bonus {
-		if query.Normalize(k) != query.Normalize(icon) {
+		if !x.iconMatch(k, icon) {
 			continue
 		}
 		for _, bm := range bms {
@@ -401,7 +401,7 @@ func (x *Index) slotNode(n query.Node) *roaring.Bitmap {
 	return x.printMatch(n)
 }
 
-// slotTermBM matches is:legacy or bonus: on one copy.
+// slotTermBM matches is:legacy, bonus:, or icons: on one copy.
 func (x *Index) slotTermBM(t *query.Term) *roaring.Bitmap {
 	if t.Field == query.FlagField {
 		if t.Op == query.OpNe {
@@ -413,31 +413,7 @@ func (x *Index) slotTermBM(t *query.Term) *roaring.Bitmap {
 	if t.Key == "" {
 		pred = numberPred(t)
 	}
-	// counts of icons per slot, for the slots with icons
-	per := map[uint32]int{}
-	for k, bms := range x.s.Bonus {
-		if t.Key != "" && query.Normalize(k) != query.Normalize(t.Key) {
-			continue
-		}
-		for _, bm := range bms {
-			it := bm.Iterator()
-			for it.HasNext() {
-				per[it.Next()]++
-			}
-		}
-	}
-	out := roaring.New()
-	if pred(0) {
-		out = x.allSlots.Clone()
-	}
-	for s, n := range per {
-		if pred(n) {
-			out.Add(s)
-		} else {
-			out.Remove(s)
-		}
-	}
-	return out
+	return x.levelsMatch(x.iconLevels(t.Key, t.Field == FieldIcons), pred)
 }
 
 // printMatch returns the slots of the prints that match a card query node.
@@ -521,7 +497,7 @@ func compare(a int, op query.Op, b int) bool {
 func (x *Index) bonusLevels(icon string) []*roaring.Bitmap {
 	var out []*roaring.Bitmap
 	for k, bms := range x.s.Bonus {
-		if icon == "" || query.Normalize(k) == query.Normalize(icon) {
+		if x.iconMatch(k, icon) {
 			out = append(out, bms...)
 		}
 	}

@@ -706,3 +706,49 @@ func TestOddities(t *testing.T) {
 		t.Errorf("oddities\n got %v\nwant %v", got, want)
 	}
 }
+
+// TestHouseAndIconTerms checks bonus:house, which matches a house icon of
+// any house, and icons:, which counts the printed Æmber with the bonus
+// icons of a copy.
+func TestHouseAndIconTerms(t *testing.T) {
+	b := NewBuilder(fixtureDataset(), fixtureMVCards(), nil)
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	// Deck A: Library Access (1 printed Æmber) with 1 bonus Æmber, and a
+	// Troll with a Logos icon. Deck B: Library Access without icons.
+	b.Add(Deck{ID: deckA, Name: "A", Expansion: 435, Fetched: day,
+		Houses: []string{"Brobnar", "Dis", "Logos"},
+		Cards:  []string{mvAccess, mvTroll, mvPit},
+		Bonus: []Bonus{
+			{CardID: mvAccess, Icons: []string{"amber"}},
+			{CardID: mvTroll, Icons: []string{"logos"}},
+		}})
+	b.Add(Deck{ID: deckB, Name: "B", Expansion: 435, Fetched: day,
+		Houses: []string{"Brobnar", "Dis", "Logos"},
+		Cards:  []string{mvAccess, mvTroll}})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		q    string
+		want []string
+	}{
+		{`card(n:troll bonus:house)`, []string{deckA}},
+		{`card(bonus:house)`, []string{deckA}},
+		{`bonus:house>=1`, []string{deckA}},
+		{`podbonus:house>=1`, []string{deckA}},
+		{`card(n:"library access" bonus:amber>=2)`, nil},
+		{`card(n:"library access" icons:amber>=2)`, []string{deckA}},
+		{`card(n:"library access" icons:amber=1)`, []string{deckB}},
+		{`card(icons>=2)`, []string{deckA}},
+		{`card(n:troll icons:amber)`, nil},
+	}
+	for _, c := range cases {
+		if got := ids(t, x, c.q); !slices.Equal(got, c.want) {
+			t.Errorf("Search(%q) = %v, want %v", c.q, got, c.want)
+		}
+	}
+	if !slices.Contains(x.SortKeys(), "bonus:house") {
+		t.Error("no sort bonus:house")
+	}
+}

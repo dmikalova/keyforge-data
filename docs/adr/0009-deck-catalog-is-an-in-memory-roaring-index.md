@@ -80,7 +80,12 @@ user wants fast queries and correct, durable data.
   These fields apply to one copy in one deck:
   - `is:maverick`, `is:enhanced`, `is:legacy`, `is:anomaly`, `is:token`.
   - `deckhouse:<house>`: the house that the copy is in.
-  - `bonus:<icon>>=n`: the bonus icons of the copy.
+  - `bonus:<icon>>=n`: the bonus icons of the copy. The key `house` matches
+    a house icon of any house: `card("whirlpool" bonus:house)`.
+  - `icons:<icon>>=n`: the printed icons of the card and the bonus icons of
+    the copy together. Only Æmber is a printed icon: `card(icons:amber>=2)`
+    matches 1 printed and 1 bonus Æmber. `bonus:` keeps only the bonus
+    icons, so it still finds the enhanced copies.
   A subquery evaluates to one slot bitmap, so all of its terms apply to the
   same copy.
 - The deck fields:
