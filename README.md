@@ -13,6 +13,8 @@ This module holds:
 - The query engine (`query`), which the search sites share.
 - The icons and the game art (`assets/`), which the sites serve from the
   public bucket at `images/icons/` and `images/art/` (ADR 0005, ADR 0010).
+- The self-hosted emoji font (`assets/fonts/`), at `fonts/` in the public
+  bucket (ADR 0011).
 
 Read [CONTEXT.md](CONTEXT.md) for the vocabulary. Read [docs/adr](docs/adr) for
 the design decisions. Read [docs/todo.md](docs/todo.md) for the work plan.

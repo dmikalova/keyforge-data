@@ -79,3 +79,20 @@ func (Art) Publish() error {
 		`--exclude=.*\.md$`,
 		"assets/art", artDst)
 }
+
+// fontsDst is where the sites read the fonts.
+const fontsDst = "gs://mklv-keyforge-cards-public/fonts/"
+
+// Fonts holds the targets for the fonts in assets/fonts (ADR 0011).
+type Fonts mg.Namespace
+
+// Publish uploads assets/fonts to the public bucket at
+// fonts/<family>/<version>/. A version directory never changes, so the cache
+// time is one year and immutable. A new font version goes in a new
+// directory.
+func (Fonts) Publish() error {
+	return sh.RunV("gcloud", "storage", "rsync", "--recursive",
+		"--cache-control=public, max-age=31536000, immutable",
+		`--exclude=.*\.md$`,
+		"assets/fonts", fontsDst)
+}
