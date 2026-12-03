@@ -29,3 +29,25 @@ func TestPacedClientRestoresSavedState(t *testing.T) {
 		t.Errorf("restored %+v, want %+v", got, want)
 	}
 }
+
+// TestPacedClientMinPace checks that KFDATA_MIN_PACE keeps a saved pace
+// and an ended hold from going below it.
+func TestPacedClientMinPace(t *testing.T) {
+	root := t.TempDir()
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	pacedClient(log, root).Learned(mv.PacerState{
+		Pace: 5 * time.Second, Floor: 4 * time.Second,
+		FloorUntil: time.Now().Add(-time.Hour), Strikes: 1,
+	})
+	t.Setenv(minPaceEnv, "15s")
+	c := pacedClient(log, root)
+	if c.Pacer.Pace != 15*time.Second || c.Pacer.Floor() != 15*time.Second {
+		t.Errorf("pace %s floor %s, want 15s and 15s", c.Pacer.Pace, c.Pacer.Floor())
+	}
+	for range 200 {
+		c.Pacer.Succeeded()
+	}
+	if c.Pacer.Pace != 15*time.Second {
+		t.Errorf("pace after a probe = %s, want 15s", c.Pacer.Pace)
+	}
+}

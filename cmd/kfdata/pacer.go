@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/dmikalova/keyforge-data/mv"
 )
@@ -15,11 +16,25 @@ import (
 // modes share it: Master Vault limits the client, not one crawl.
 const pacerFile = "pacer.json"
 
+// minPaceEnv sets the fastest pace of the client, for example "15s". The
+// pacer never probes below it, also after a hold ends. On 2026-12-02 a
+// pace of about 13 seconds got a block of 5 hours, so den sets 15s.
+const minPaceEnv = "KFDATA_MIN_PACE"
+
 // pacedClient returns a Master Vault client with the pacer state that the
 // last run saved in the raw store root. The client saves the state again
 // after each change of the pace.
 func pacedClient(log *slog.Logger, root string) *mv.Client {
 	c := mv.New(log)
+	if s := os.Getenv(minPaceEnv); s != "" {
+		d, err := time.ParseDuration(s)
+		if err != nil || d <= 0 || d > c.Pacer.MaxPace {
+			log.Warn("min pace not used", "env", minPaceEnv, "value", s, "err", err)
+		} else {
+			c.Pacer.MinPace = d
+			log.Info("min pace", "pace", d)
+		}
+	}
 	path := filepath.Join(root, pacerFile)
 	if s, err := loadPacer(path); err != nil {
 		log.Warn("pacer state not read, start at the start pace", "err", err)
