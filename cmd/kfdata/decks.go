@@ -92,29 +92,26 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 }
 
 // openLocales opens the language backfill (crawl.Locales) in the crawl
-// "locales". It returns nil when langs is empty or the backfill is done.
+// "locales". It returns nil when langs is empty.
 func openLocales(log *slog.Logger, store *raw.Store, langs string) (*crawl.Locales, error) {
 	if langs == "" {
 		return nil, nil
 	}
-	lc, err := store.OpenCrawl("locales", crawl.ModeRefresh)
+	lc, err := store.OpenCrawl("locales", crawl.ModeLocales)
 	if err != nil {
 		return nil, err
 	}
-	if lc.Manifest.Done {
-		return nil, lc.Close(nil, false)
-	}
-	decks, err := sources.CoverDecks()
+	covers, err := sources.Covers()
 	if err != nil {
 		return nil, errors.Join(err, lc.Close(nil, false))
 	}
-	log.Info("locales", "langs", langs, "decks", len(decks))
-	return &crawl.Locales{Crawl: lc, Decks: decks, Langs: strings.Split(langs, ",")}, nil
+	log.Info("locales", "langs", langs, "sets", len(covers))
+	return &crawl.Locales{Crawl: lc, Covers: covers, Langs: strings.Split(langs, ",")}, nil
 }
 
 // closeLocales closes the language backfill crawl if it is open.
 func closeLocales(l *crawl.Locales) error {
-	if l == nil || l.Crawl.Manifest.Done {
+	if l == nil {
 		return nil
 	}
 	return l.Crawl.Close(nil, false)

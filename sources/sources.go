@@ -9,17 +9,18 @@ import (
 	"errors"
 	"io/fs"
 
+	"github.com/dmikalova/keyforge-data/crawl"
 	"github.com/dmikalova/keyforge-data/sets"
 )
 
 //go:embed mv/cover/*.json
 var covers embed.FS
 
-// CoverDecks returns the cover deck IDs of every set, in the order of
-// sets.All. The cover decks of a set have every printing of the set that
-// is not a maverick (kfdata cover).
-func CoverDecks() ([]string, error) {
-	var out []string
+// Covers returns the cover decks of each set, in the order of sets.All. The
+// cover decks of a set have every printing of the set that is not a
+// maverick (kfdata cover). A set without a cover file is left out.
+func Covers() ([]crawl.SetDecks, error) {
+	var out []crawl.SetDecks
 	for _, s := range sets.All {
 		b, err := covers.ReadFile("mv/cover/" + s.Slug + ".json")
 		if errors.Is(err, fs.ErrNotExist) {
@@ -28,13 +29,11 @@ func CoverDecks() ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		var c struct {
-			Decks []string `json:"decks"`
-		}
+		var c crawl.Cover
 		if err := json.Unmarshal(b, &c); err != nil {
 			return nil, err
 		}
-		out = append(out, c.Decks...)
+		out = append(out, crawl.SetDecks{Set: s.Slug, Decks: c.Decks})
 	}
 	return out, nil
 }

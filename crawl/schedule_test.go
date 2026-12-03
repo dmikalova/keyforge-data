@@ -29,7 +29,7 @@ func TestSchedulerOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	locs, err := store.OpenCrawl("locales", ModeRefresh)
+	locs, err := store.OpenCrawl("locales", ModeLocales)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +45,10 @@ func TestSchedulerOrder(t *testing.T) {
 		Queue:     func(context.Context) error { queued++; return nil },
 		Locales: &Locales{
 			Crawl: locs,
-			Decks: []string{"deck-0", "deck-2"},
+			Covers: []SetDecks{
+				{Set: "a", Decks: []string{"deck-0"}},
+				{Set: "b", Decks: []string{"deck-2"}},
+			},
 			Langs: []string{"de", "fr"},
 		},
 		Now: func() time.Time { return now },
@@ -72,9 +75,6 @@ func TestSchedulerOrder(t *testing.T) {
 	if queued < len(want) {
 		t.Errorf("queue ran %d times, want at least one time for each step", queued)
 	}
-	if !locs.Manifest.Done {
-		t.Error("the locales crawl is not done")
-	}
 
 	// No tail is due and the languages are done: no request.
 	f.requests = nil
@@ -96,9 +96,10 @@ func TestSchedulerOrder(t *testing.T) {
 }
 
 // TestLocalesResumes checks that a new Locales continues from the saved
-// count of each language.
+// count of each language and set, and that a new set or a longer cover
+// gets its decks.
 func TestLocalesResumes(t *testing.T) {
-	f := &fakeMV{decks: [][]string{{"c1"}, {"c2"}}}
+	f := &fakeMV{decks: [][]string{{"c1"}, {"c2"}, {"c3"}, {"c4"}}}
 	srv := httptest.NewServer(f)
 	defer srv.Close()
 
@@ -106,26 +107,56 @@ func TestLocalesResumes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := store.OpenCrawl("locales", ModeRefresh)
+	c, err := store.OpenCrawl("locales", ModeLocales)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := c.Checkpoint(RefreshState{"de": 2, "fr": 1}); err != nil {
+	// German has all of set a. French has one deck of it.
+	if err := c.Checkpoint(LocalesState{"de": {"a": 2}, "fr": {"a": 1}}); err != nil {
 		t.Fatal(err)
 	}
-	l := &Locales{Crawl: c, Decks: []string{"deck-0", "deck-1"}, Langs: []string{"de", "fr"}}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	client := testClient(srv.URL)
-	for {
-		more, err := l.Step(context.Background(), log, client)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !more {
-			break
+	run := func(l *Locales) {
+		for {
+			more, err := l.Step(context.Background(), log, client)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !more {
+				return
+			}
 		}
 	}
-	if want := []string{"/api/decks/deck-1/?links=cards fr-fr"}; !slices.Equal(f.requests, want) {
+
+	run(&Locales{
+		Crawl: c,
+		Covers: []SetDecks{
+			{Set: "a", Decks: []string{"deck-0", "deck-1"}},
+			{Set: "new", Decks: []string{"deck-3"}},
+		},
+		Langs: []string{"de", "fr"},
+	})
+	want := []string{
+		"/api/decks/deck-3/?links=cards de-de",
+		"/api/decks/deck-1/?links=cards fr-fr",
+		"/api/decks/deck-3/?links=cards fr-fr",
+	}
+	if !slices.Equal(f.requests, want) {
+		t.Errorf("requests = %q, want %q", f.requests, want)
+	}
+
+	// A later run with a longer cover of set a fetches only the new deck.
+	f.requests = nil
+	run(&Locales{
+		Crawl: c,
+		Covers: []SetDecks{
+			{Set: "a", Decks: []string{"deck-0", "deck-1", "deck-2"}},
+			{Set: "new", Decks: []string{"deck-3"}},
+		},
+		Langs: []string{"de"},
+	})
+	if want := []string{"/api/decks/deck-2/?links=cards de-de"}; !slices.Equal(f.requests, want) {
 		t.Errorf("requests = %q, want %q", f.requests, want)
 	}
 }
