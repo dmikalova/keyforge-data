@@ -127,12 +127,11 @@ func newDataService(
 	if err != nil {
 		return nil, err
 	}
-	// The learned pace of the last instance.
-	if err := push.PullFile(ctx, pacerFile); err != nil {
-		return nil, err
-	}
-	if err := push.PullFile(ctx, tailFile); err != nil {
-		return nil, err
+	// The records, the learned pace, and the backlog page of the last
+	// instances. The prefix holds only the service's own reads, so it stays
+	// small, and the push skips the files that it pulled.
+	if _, err := push.Pull(ctx); err != nil {
+		return nil, fmt.Errorf("pull %s: %w", live, err)
 	}
 	// The stored accolades go to a store of their own, so the push does not
 	// copy them back to the bucket.
@@ -325,32 +324,34 @@ func (s *dataService) authorize(r *http.Request) error {
 }
 
 // refreshKnown loads the deck IDs of the current snapshot when it changed,
-// then adds the decks of deck_delta after it.
+// and adds the decks of the service's own records.
 func (s *dataService) refreshKnown(ctx context.Context) error {
 	m, err := s.index.Manifest(ctx)
 	if err != nil {
 		return err
 	}
-	if m.Version != s.known.version {
-		h, ids, err := s.index.LoadIDs(ctx)
-		if err != nil {
+	if m.Version == s.known.version {
+		return nil
+	}
+	h, ids, err := s.index.LoadIDs(ctx)
+	if err != nil {
+		return err
+	}
+	s.known.reset(m.Version, h.DeltaSeq, ids)
+	// The records of the service itself: the bucket prefix that the boot
+	// pulled, and the runs since. deck_delta is not enough: a run that
+	// ended before its push wrote deck_delta rows without records, and those
+	// decks must be read again.
+	return eachDeck(s.store, true, func(rec raw.Record) error {
+		var d struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(rec.Deck, &d); err != nil {
 			return err
 		}
-		s.known.reset(m.Version, h.DeltaSeq, ids)
-	}
-	for {
-		rows, err := s.feed.db.DeltaAfter(ctx, s.known.seq, 5000)
-		if err != nil {
-			return err
-		}
-		for _, r := range rows {
-			s.known.Add(r.Deck.ID)
-			s.known.seq = r.Seq
-		}
-		if len(rows) < 5000 {
-			return nil
-		}
-	}
+		s.known.Add(d.ID)
+		return nil
+	})
 }
 
 // catalogKnown is the known decks of the tail: the deck IDs of a snapshot,
