@@ -49,6 +49,32 @@ those repositories.
 - Discord card bot: a `/card` slash command and `[[Card Name]]` in messages
   (ADR 0007).
 
+## Languages
+
+Started 2026-12-02: `crawl-decks` fetches the cover decks in the 11 other
+languages into the crawl `locales` (crawl.Scheduler). It does one language
+at a time, before the feed backfill.
+
+- Find the rule that tells a real translation from a fallback. Do this with
+  the first German decks, before the distillation. Master Vault can give a
+  card in English when the card has no print in the language. A set can have
+  a language for only some of its cards, for example its reprints. So decide
+  for each card object, not for each set. Compare these signals:
+  - the locale in the `front_image` path (`card_front/de/..._de.png`);
+  - `card_title` against `card_title_en`;
+  - the card text against the English card text.
+
+  A title alone is not enough: some titles are the same in all languages.
+- Distill `Printing.Localizations` from `store.Linked("cards", <locale>)`.
+  Add only the translations that pass the rule.
+- Publish one file for each language (`cards.<locale>.json`), so the English
+  dataset keeps its size.
+- Fill the images of each language from `front_image` to
+  `images/cards/<locale>/<set>/<number>.webp`. The image host is not the
+  Master Vault API, so this does not use the pacer.
+- Master Vault has 12 languages. A language that Master Vault does not have
+  cannot come from the crawl.
+
 ## When the crawl adds a set
 
 - Run `mage artists:scan`, then review the artists with the user
@@ -70,7 +96,5 @@ those repositories.
 - A full breakdown of each card and its mechanics. This needs vex first.
 - Localization: translate the whole search page, with a language button
   ("en") next to the download button. Use the official translated terms.
-  This needs `byID(cover)` crawls for the eleven other locales. The raw store
-  has only English now.
-- Images for the other locales.
+  This needs the Languages section first.
 - Print proxies of the results. This is only an idea. It is not planned.

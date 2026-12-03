@@ -7,17 +7,20 @@ import (
 	"flag"
 	"log/slog"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/dmikalova/keyforge-data/crawl"
 	"github.com/dmikalova/keyforge-data/mv"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/rawpush"
+	"github.com/dmikalova/keyforge-data/sources"
 )
 
-// crawlDecks reads every deck of the feed (crawl.Decks), and then reads the
-// new decks every -tail interval until it stops. It is the long-running
-// command of the deck crawl service on den.
+// crawlDecks is the long-running command of the deck crawl service on den.
+// One client serves the jobs in the order of crawl.Scheduler: the refresh
+// queue, the new decks every -tail interval, the cover decks in each
+// language (-locales), and then the full feed backfill (crawl.Decks).
 func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []string) error {
 	fs := flag.NewFlagSet("crawl-decks", flag.ContinueOnError)
 	id := fs.String("crawl", "decks", "crawl ID")
@@ -33,6 +36,11 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"gs://bucket/prefix to copy the raw store to, for example gs://mklv-keyforge-cards/raw/mv",
 	)
 	pushEvery := fs.Duration("push-every", time.Hour, "time between the copies to the bucket")
+	langs := fs.String(
+		"locales",
+		strings.Join(crawl.BackfillLangs, ","),
+		"languages of the cover decks to fetch before the feed backfill; empty turns it off",
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -57,23 +65,59 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		return err
 	}
 	log.Info("crawl", "id", *id, "dir", c.Dir(), "decks", c.Manifest.Decks)
-	client := pacedClient(log, store.Root)
-	cfg := crawl.DecksConfig{Houses: houses, Seed: seeds}
-	if feed := openDeckFeed(ctx, log, store, client, c); feed != nil {
-		defer feed.db.Close()
-		c.Sink = feed.sink
-		cfg.Between = feed.serve
-	}
-	if err := crawl.Decks(ctx, log, client, c, cfg); err != nil {
-		return errors.Join(err, c.Close(nil, false))
-	}
 	known, err := knownDecks(store)
 	if err != nil {
 		return errors.Join(err, c.Close(nil, false))
 	}
+	locales, err := openLocales(log, store, *langs)
+	if err != nil {
+		return errors.Join(err, c.Close(nil, false))
+	}
+	client := pacedClient(log, store.Root)
+	sched := &crawl.Scheduler{
+		Log: log, Client: client, Crawl: c, Known: known, TailEvery: *tail, Locales: locales,
+	}
+	if feed := openDeckFeed(ctx, log, store, client, c); feed != nil {
+		defer feed.db.Close()
+		c.Sink = feed.sink
+		sched.Queue = feed.serve
+	}
 	log.Info("tail", "known", len(known), "every", *tail)
-	err = crawl.Tail(ctx, log, client, c, known, *tail, cfg.Between)
-	return errors.Join(err, c.Close(nil, false))
+	cfg := crawl.DecksConfig{Houses: houses, Seed: seeds, Between: sched.Between}
+	err = crawl.Decks(ctx, log, client, c, cfg)
+	if err == nil {
+		err = sched.Run(ctx)
+	}
+	return errors.Join(err, c.Close(nil, false), closeLocales(locales))
+}
+
+// openLocales opens the language backfill (crawl.Locales) in the crawl
+// "locales". It returns nil when langs is empty or the backfill is done.
+func openLocales(log *slog.Logger, store *raw.Store, langs string) (*crawl.Locales, error) {
+	if langs == "" {
+		return nil, nil
+	}
+	lc, err := store.OpenCrawl("locales", crawl.ModeRefresh)
+	if err != nil {
+		return nil, err
+	}
+	if lc.Manifest.Done {
+		return nil, lc.Close(nil, false)
+	}
+	decks, err := sources.CoverDecks()
+	if err != nil {
+		return nil, errors.Join(err, lc.Close(nil, false))
+	}
+	log.Info("locales", "langs", langs, "decks", len(decks))
+	return &crawl.Locales{Crawl: lc, Decks: decks, Langs: strings.Split(langs, ",")}, nil
+}
+
+// closeLocales closes the language backfill crawl if it is open.
+func closeLocales(l *crawl.Locales) error {
+	if l == nil || l.Crawl.Manifest.Done {
+		return nil
+	}
+	return l.Crawl.Close(nil, false)
 }
 
 // deckHouses returns the houses of the stored decks of each expansion. The

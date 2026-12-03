@@ -324,55 +324,9 @@ func store(c *raw.Crawl, p *mv.Page) error {
 	return err
 }
 
-// Tail reads the newest decks of the feed every interval, until the context
-// ends. Each round reads pages until a page has no deck that known has, and
-// adds the new decks to known.
-func Tail(
-	ctx context.Context,
-	log *slog.Logger,
-	client *mv.Client,
-	c *raw.Crawl,
-	known map[string]bool,
-	interval time.Duration,
-	between func(ctx context.Context) error,
-) error {
-	cfg := DecksConfig{Between: between}
-	for {
-		added, err := tailRound(ctx, client, c, known, cfg)
-		if err != nil {
-			return err
-		}
-		log.Info("tail", "new", added, "decks", c.Manifest.Decks)
-		if err := wait(ctx, interval, cfg); err != nil {
-			return err
-		}
-	}
-}
-
 // queuePoll is the time between two reads of the refresh queue while the
-// tail waits.
+// scheduler has no work (Scheduler.Run).
 const queuePoll = 15 * time.Second
-
-// wait waits for the interval. It runs Between every queuePoll.
-func wait(ctx context.Context, interval time.Duration, cfg DecksConfig) error {
-	end := time.Now().Add(interval)
-	for {
-		left := time.Until(end)
-		if left <= 0 {
-			return nil
-		}
-		t := time.NewTimer(min(left, queuePoll))
-		select {
-		case <-ctx.Done():
-			t.Stop()
-			return ctx.Err()
-		case <-t.C:
-		}
-		if err := cfg.between(ctx); err != nil {
-			return err
-		}
-	}
-}
 
 // tailRound reads the newest pages until a page has no new deck. It returns
 // the number of new decks.
