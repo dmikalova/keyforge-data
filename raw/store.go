@@ -46,6 +46,24 @@ type Record struct {
 	// Accolades are the IDs of the linked accolade objects of the deck, when
 	// the response shows which they are (mv.Deck.Accolades).
 	Accolades []string `json:"accolades,omitempty"`
+	// Feed is the place of the deck in the feed query that returned it, for
+	// a "feed" record. The deck object has no date, so the place in a query
+	// in date order is the only record of the order that decks were added.
+	// Records from before 2026-12-03 have no Feed.
+	Feed *FeedPos `json:"feed,omitempty"`
+}
+
+// FeedPos is the place of a deck in a feed query: the query, the page, the
+// index of the deck in the page, and the deck count of the query at that
+// page. In "date" order, the deck is number (Page-1)*10+Index+1 of Count
+// from the oldest. In "-date" order, it is that number from the newest.
+type FeedPos struct {
+	Expansion int      `json:"expansion,omitempty"`
+	Houses    []string `json:"houses,omitempty"`
+	Ordering  string   `json:"ordering"`
+	Page      int      `json:"page"`
+	Index     int      `json:"index"`
+	Count     int      `json:"count"`
 }
 
 // SourceDump is the source of a record that the import made from a deck

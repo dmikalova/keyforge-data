@@ -151,6 +151,83 @@ func TestDecksReadsEveryDeck(t *testing.T) {
 	}
 }
 
+// TestDecksResplitsADoneSlice checks that a set slice that a crawl with a
+// higher page limit read whole, and stopped at the limit, is split and read
+// again in house slices. It also checks that each record has its place in
+// the feed query.
+func TestDecksResplitsADoneSlice(t *testing.T) {
+	houses := []string{"Brobnar", "Dis", "Logos", "Mars"}
+	f := &fakeFeed{maxPages: 3}
+	for i := range 80 {
+		h := slices.Delete(slices.Clone(houses), i%4, i%4+1)
+		f.decks = append(f.decks, fakeDeck{fmt.Sprintf("cota-%d", i), 341, h})
+	}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+
+	store, err := raw.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.OpenCrawl("d1", ModeDecks)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The state of a crawl that read 30 of the 80 decks in each order and
+	// called the slice done.
+	err = c.Checkpoint(DecksState{
+		Newest: 3, NewestDone: true,
+		Order: []string{"callofthearchons"},
+		Slices: map[string]*SliceState{"callofthearchons": {
+			Expansion: 341, Count: 80, Asc: 3, AscDone: true, Desc: 3, Stored: 60,
+			Short: true, Done: true,
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	cfg := DecksConfig{
+		MaxPages: 3,
+		Houses:   map[int][]string{341: houses},
+		Rand:     rand.New(rand.NewPCG(1, 2)),
+	}
+	if err := Decks(context.Background(), log, testClient(srv.URL), c, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Close(nil, true); err != nil {
+		t.Fatal(err)
+	}
+
+	got := map[string]bool{}
+	for rec, err := range store.Records("d1") {
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := mv.ParseDeckObject(rec.Deck)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got[d.ID] = true
+		if p := rec.Feed; p == nil || p.Page < 1 || p.Expansion != 341 || len(p.Houses) != 3 ||
+			p.Count == 0 || p.Ordering == "" {
+			t.Errorf("deck %s feed place = %+v", d.ID, p)
+		}
+	}
+	for _, d := range f.decks {
+		if !got[d.id] {
+			t.Errorf("deck %s not stored", d.id)
+		}
+	}
+	st := DecksState{}
+	if err := c.State(&st); err != nil {
+		t.Fatal(err)
+	}
+	if cota := st.Slices["callofthearchons"]; !cota.Split || cota.Short {
+		t.Errorf("Call of the Archons = %+v, want split and not short", cota)
+	}
+}
+
 // TestDecksSeedSkipsReadPages checks that a set that an earlier crawl read to
 // the end costs only one request.
 func TestDecksSeedSkipsReadPages(t *testing.T) {

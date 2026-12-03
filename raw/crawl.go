@@ -149,15 +149,47 @@ func truncateLines(path string, n int) error {
 func (c *Crawl) WriteDecks(locale, source string, decks []mv.Deck) error {
 	now := time.Now().UTC()
 	for _, d := range decks {
-		err := c.WriteRecord(Record{
-			Fetched: now, Locale: locale, Source: source, Deck: d.Raw, Accolades: d.Accolades,
-		})
-		if err != nil {
+		if err := c.write(locale, source, d, nil, now); err != nil {
 			return err
 		}
-		if c.Sink != nil {
-			c.pending = append(c.pending, Written{Deck: d, Fetched: now})
+	}
+	return nil
+}
+
+// WriteFeed writes the decks of one feed page as "feed" records, each with
+// its place in the query (Record.Feed). pos has the query, the page, and
+// the count; WriteFeed sets the index of each deck. keep chooses the decks
+// to write by their index in the page. Nil keep writes every deck.
+func (c *Crawl) WriteFeed(
+	locale string,
+	pos FeedPos,
+	decks []mv.Deck,
+	keep func(i int) bool,
+) error {
+	now := time.Now().UTC()
+	for i, d := range decks {
+		if keep != nil && !keep(i) {
+			continue
 		}
+		p := pos
+		p.Index = i
+		if err := c.write(locale, "feed", d, &p, now); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (c *Crawl) write(locale, source string, d mv.Deck, pos *FeedPos, now time.Time) error {
+	err := c.WriteRecord(Record{
+		Fetched: now, Locale: locale, Source: source, Deck: d.Raw, Accolades: d.Accolades,
+		Feed: pos,
+	})
+	if err != nil {
+		return err
+	}
+	if c.Sink != nil {
+		c.pending = append(c.pending, Written{Deck: d, Fetched: now})
 	}
 	return nil
 }

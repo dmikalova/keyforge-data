@@ -18,9 +18,11 @@ import (
 // ModeDecks is the manifest mode of a Decks crawl.
 const ModeDecks = "decks"
 
-// MaxFeedPages is the last page that one feed query returns. Page 5000
-// returns 403, so one query reads at most 49,990 decks (ADR 0003).
-const MaxFeedPages = 4999
+// MaxFeedPages is the last page that one feed query returns. Since at least
+// 2026-11-30, every query stops after page 1000, also the feed with no
+// filter, so one query reads at most 10,000 decks, and the two orders of a
+// slice 20,000 (ADR 0003). Earlier, page 5000 returned 403.
+const MaxFeedPages = 1000
 
 // DecksConfig sets the limits of a Decks crawl. The tests make them small.
 type DecksConfig struct {
@@ -109,9 +111,12 @@ func Decks(
 	}
 	if st.Slices == nil {
 		plan(st, cfg)
-		if err := c.Checkpoint(st); err != nil {
-			return err
-		}
+	}
+	for _, key := range resplit(st, cfg) {
+		log.Info("split", "slice", key, "count", st.Slices[key].Count)
+	}
+	if err := c.Checkpoint(st); err != nil {
+		return err
 	}
 	if err := newest(ctx, log, client, c, st, cfg); err != nil {
 		return err
@@ -147,6 +152,26 @@ func plan(st *DecksState, cfg DecksConfig) {
 	})
 }
 
+// resplit splits each set slice that is too large for two queries at the
+// page limit, also a slice that is done. A crawl that started with a higher
+// limit kept such a slice whole and stopped at the limit, so it missed
+// decks. It returns the keys of the slices that it split.
+func resplit(st *DecksState, cfg DecksConfig) []string {
+	var out []string
+	for i := 0; i < len(st.Order); i++ {
+		key := st.Order[i]
+		sl := st.Slices[key]
+		if len(sl.Houses) > 0 || sl.Split || sl.Count <= 2*cfg.MaxPages*mv.PageSize {
+			continue
+		}
+		if split(st, key, i, cfg) {
+			sl.Short = false
+			out = append(out, key)
+		}
+	}
+	return out
+}
+
 // newest reads the newest decks of the whole feed, up to the page limit.
 func newest(
 	ctx context.Context,
@@ -161,7 +186,8 @@ func newest(
 			return err
 		}
 		page := st.Newest + 1
-		p, err := client.Feed(ctx, mv.FeedQuery{Page: page, Ordering: "-date"})
+		q := mv.FeedQuery{Page: page, Ordering: "-date"}
+		p, err := client.Feed(ctx, q)
 		if errors.Is(err, mv.ErrPastLimit) || errors.Is(err, mv.ErrNotFound) {
 			st.NewestDone = true
 			break
@@ -169,7 +195,7 @@ func newest(
 		if err != nil {
 			return err
 		}
-		if err := store(c, p); err != nil {
+		if err := store(c, q, p); err != nil {
 			return err
 		}
 		st.Newest = page
@@ -254,7 +280,7 @@ func readPage(
 	if err != nil {
 		return err
 	}
-	if err := store(c, p); err != nil {
+	if err := store(c, q, p); err != nil {
 		return err
 	}
 	sl.Count = p.Count
@@ -315,13 +341,22 @@ func split(st *DecksState, key string, at int, cfg DecksConfig) bool {
 	return true
 }
 
-// store writes the decks and the linked objects of a page.
-func store(c *raw.Crawl, p *mv.Page) error {
-	if err := c.WriteDecks("en", "feed", p.Decks); err != nil {
+// store writes the decks of a feed page with their place in the query, and
+// the linked objects of the page.
+func store(c *raw.Crawl, q mv.FeedQuery, p *mv.Page) error {
+	if err := c.WriteFeed("en", feedPos(q, p), p.Decks, nil); err != nil {
 		return err
 	}
 	_, err := c.PutLinked("en", p.Linked)
 	return err
+}
+
+// feedPos returns the place of a feed page in raw form.
+func feedPos(q mv.FeedQuery, p *mv.Page) raw.FeedPos {
+	return raw.FeedPos{
+		Expansion: q.Expansion, Houses: q.Houses, Ordering: q.Ordering,
+		Page: q.Page, Count: p.Count,
+	}
 }
 
 // queuePoll is the time between two reads of the refresh queue while the
@@ -392,21 +427,25 @@ func tailPages(
 		if err := cfg.between(ctx); err != nil {
 			return added, page, err
 		}
-		p, err := client.Feed(ctx, mv.FeedQuery{Page: page, Ordering: "-date"})
+		q := mv.FeedQuery{Page: page, Ordering: "-date"}
+		p, err := client.Feed(ctx, q)
 		if errors.Is(err, mv.ErrPastLimit) || errors.Is(err, mv.ErrNotFound) {
 			return added, 0, nil
 		}
 		if err != nil {
 			return added, page, err
 		}
+		isNew := make([]bool, len(p.Decks))
 		var fresh []mv.Deck
-		for _, d := range p.Decks {
+		for i, d := range p.Decks {
 			if !known.Has(d.ID) {
 				known.Add(d.ID)
+				isNew[i] = true
 				fresh = append(fresh, d)
 			}
 		}
-		if err := c.WriteDecks("en", "feed", fresh); err != nil {
+		keep := func(i int) bool { return isNew[i] }
+		if err := c.WriteFeed("en", feedPos(q, p), p.Decks, keep); err != nil {
 			return added, page, err
 		}
 		if _, err := c.PutLinked("en", p.Linked); err != nil {

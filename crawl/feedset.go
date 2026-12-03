@@ -134,7 +134,8 @@ func scanSet(
 	log.Info("scan set", "set", s.Slug, "expansion", s.Expansion, "from_page", st.Page+1)
 	for {
 		page := st.Page + 1
-		p, err := client.Feed(ctx, mv.FeedQuery{Expansion: s.Expansion, Page: page})
+		q := mv.FeedQuery{Expansion: s.Expansion, Page: page}
+		p, err := client.Feed(ctx, q)
 		if errors.Is(err, mv.ErrPastLimit) || errors.Is(err, mv.ErrNotFound) {
 			st.Done, st.Reason = true, "end of feed: "+err.Error()
 			break
@@ -151,7 +152,7 @@ func scanSet(
 		// Store every deck of the page, not only the kept decks. The page has
 		// the full decks, so storing them costs no request, and the raw store
 		// can answer questions about decks later without a new crawl.
-		if err := c.WriteDecks("en", "feed", p.Decks); err != nil {
+		if err := c.WriteFeed("en", feedPos(q, p), p.Decks, nil); err != nil {
 			return err
 		}
 		if _, err := c.PutLinked("en", p.Linked); err != nil {
