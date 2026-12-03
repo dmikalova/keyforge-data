@@ -180,7 +180,9 @@ func (s *dataService) handleRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.mu.Unlock()
-	ctx, cancel := context.WithTimeout(r.Context(), runTimeout)
+	// The run does not end with the call: the decks site wakes the service
+	// with a short call and does not wait.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), runTimeout)
 	defer cancel()
 	served, added, err := s.run(ctx, r.URL.Query().Get("tail") == "1")
 	if perr := s.flush(context.WithoutCancel(r.Context())); perr != nil {
