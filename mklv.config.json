@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/dmikalova/project-standards/main/schema/mklv.config.schema.json",
   "name": "keyforge-data",
   "entrypoint": "cmd/kfdata/main.go",
-  "kind": "image",
+  "kind": "cloudrun",
   "ignore": {
     "git": [
       "/bin/",
