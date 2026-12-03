@@ -29,7 +29,11 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"",
 		"crawl-sets crawl whose set pages the deck crawl does not read again",
 	)
-	tail := fs.Duration("tail", 10*time.Minute, "time between the reads of the new decks")
+	tail := fs.Duration(
+		"tail",
+		10*time.Minute,
+		"time between the reads of the new decks; 0 turns them off, for a host that only backfills",
+	)
 	push := fs.String(
 		"push",
 		"",
