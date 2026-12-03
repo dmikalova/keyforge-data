@@ -2,6 +2,7 @@ package deckindex
 
 import (
 	"bytes"
+	"slices"
 
 	"github.com/RoaringBitmap/roaring/v2"
 )
@@ -67,3 +68,77 @@ func newDense(n int) dense { return make(dense, (n+63)/64) }
 func (d dense) set(i uint32) { d[i/64] |= 1 << (i % 64) }
 
 func (d dense) bitmap() *roaring.Bitmap { return roaring.FromDense(d, false) }
+
+// column is a column of counts, one per deck. It keeps one byte per deck
+// until a value is over 255, and then two bytes. Most stat columns never
+// get a value over 255, so they take half the memory.
+type column struct {
+	narrow []uint8
+	wide   []uint16
+}
+
+// newColumn returns a column of n zeros.
+func newColumn(n int) *column { return &column{narrow: make([]uint8, n)} }
+
+// columnOf returns the column of the values. It keeps vals when a value is
+// over 255.
+func columnOf(vals []uint16) *column {
+	if slices.ContainsFunc(vals, func(v uint16) bool { return v > 0xff }) {
+		return &column{wide: vals}
+	}
+	c := newColumn(len(vals))
+	for i, v := range vals {
+		c.narrow[i] = uint8(v)
+	}
+	return c
+}
+
+func (c *column) len() int {
+	if c.wide != nil {
+		return len(c.wide)
+	}
+	return len(c.narrow)
+}
+
+// at returns the value of a deck.
+func (c *column) at(d uint32) uint16 {
+	if c.wide != nil {
+		return c.wide[d]
+	}
+	return uint16(c.narrow[d])
+}
+
+// set changes the value of a deck.
+func (c *column) set(d uint32, v uint16) {
+	switch {
+	case c.wide != nil:
+		c.wide[d] = v
+	case v <= 0xff:
+		c.narrow[d] = uint8(v)
+	default:
+		c.wide = c.values()
+		c.narrow = nil
+		c.wide[d] = v
+	}
+}
+
+// grow adds a zero at the end.
+func (c *column) grow() {
+	if c.wide != nil {
+		c.wide = append(c.wide, 0)
+		return
+	}
+	c.narrow = append(c.narrow, 0)
+}
+
+// values returns the values as a new slice, or the wide slice.
+func (c *column) values() []uint16 {
+	if c.wide != nil {
+		return c.wide
+	}
+	out := make([]uint16, len(c.narrow))
+	for i, v := range c.narrow {
+		out[i] = uint16(v)
+	}
+	return out
+}

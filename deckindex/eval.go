@@ -210,8 +210,8 @@ func (x *Index) keyedStat(t *query.Term, prefix string) *roaring.Bitmap {
 		return x.statDecks(prefix+query.Normalize(t.Key), keyedPred(t))
 	}
 	pred := numberPred(t)
-	var cols [][]uint16
-	for k, col := range x.s.Stats {
+	var cols []*column
+	for k, col := range x.s.stats {
 		if strings.HasPrefix(k, prefix) {
 			cols = append(cols, col)
 		}
@@ -220,7 +220,7 @@ func (x *Index) keyedStat(t *query.Term, prefix string) *roaring.Bitmap {
 	for d := range x.s.DeckIDs {
 		total := 0
 		for _, col := range cols {
-			total += int(col[d])
+			total += int(col.at(uint32(d)))
 		}
 		if pred(total) {
 			out.set(uint32(d))
@@ -239,14 +239,17 @@ func (x *Index) statDecks(key string, pred func(int) bool) *roaring.Bitmap {
 		}
 		return roaring.New()
 	}
-	return x.counted(col, pred)
+	if col.wide != nil {
+		return matching(col.wide, pred)
+	}
+	return matching(col.narrow, pred)
 }
 
-func (x *Index) statCol(key string) []uint16 {
-	if col, ok := x.s.Stats[key]; ok {
+func (x *Index) statCol(key string) *column {
+	if col, ok := x.s.stats[key]; ok {
 		return col
 	}
-	for k, col := range x.s.Stats {
+	for k, col := range x.s.stats {
 		if query.Normalize(k) == query.Normalize(key) {
 			return col
 		}
@@ -256,18 +259,22 @@ func (x *Index) statCol(key string) []uint16 {
 
 // counted returns the decks whose count matches the predicate.
 func (x *Index) counted(counts []uint16, pred func(int) bool) *roaring.Bitmap {
-	// The test of each value is in a table, so the scan is one lookup per
-	// deck.
+	return matching(counts, pred)
+}
+
+// matching returns the decks whose value matches the predicate. The test
+// of each value is in a table, so the scan is one lookup per deck.
+func matching[T uint8 | uint16](vals []T, pred func(int) bool) *roaring.Bitmap {
 	var table [1 << 16]bool
-	hi := uint16(0)
-	for _, n := range counts {
+	hi := T(0)
+	for _, n := range vals {
 		hi = max(hi, n)
 	}
 	for v := range int(hi) + 1 {
 		table[v] = pred(v)
 	}
-	out := newDense(len(counts))
-	for d, n := range counts {
+	out := newDense(len(vals))
+	for d, n := range vals {
 		if table[n] {
 			out.set(uint32(d))
 		}

@@ -73,7 +73,7 @@ func (x *Index) SortKeys() []string {
 		keys = append(keys, f.name)
 	}
 	var stats []string
-	for k := range x.s.Stats {
+	for k := range x.s.stats {
 		if strings.HasPrefix(k, statType) || strings.HasPrefix(k, statRarity) {
 			stats = append(stats, k)
 		}
@@ -129,7 +129,7 @@ func newDeckSchema(x *Index) *deckSchema {
 		}
 	}
 	var types, rarities []string
-	for k := range x.s.Stats {
+	for k := range x.s.stats {
 		if t, ok := strings.CutPrefix(k, statType); ok {
 			types = append(types, t)
 		}

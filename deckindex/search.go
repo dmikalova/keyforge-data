@@ -123,15 +123,15 @@ func isStatSort(key string) bool {
 // column, a count by type or rarity, the number of cards with a keyword
 // (keyword:<keyword>), a bonus icon total of the deck (bonus:<icon>), or
 // the bonus icon total of the best pod (podbonus:<icon>).
-func (x *Index) sortColumn(key string) []uint16 {
+func (x *Index) sortColumn(key string) *column {
 	if icon, ok := strings.CutPrefix(key, FieldPodBonus+":"); ok {
-		return x.podBonusCounts(icon)
+		return &column{wide: x.podBonusCounts(icon)}
 	}
 	if icon, ok := strings.CutPrefix(key, FieldBonus+":"); ok {
-		return x.bonusCounts(icon)
+		return &column{wide: x.bonusCounts(icon)}
 	}
 	if kw, ok := strings.CutPrefix(key, FieldKeyword+":"); ok {
-		return x.cardCounts(&query.Term{Field: FieldKeyword, Key: kw})
+		return &column{wide: x.cardCounts(&query.Term{Field: FieldKeyword, Key: kw})}
 	}
 	return x.statCol(statKeyOf(key))
 }
@@ -162,7 +162,7 @@ func (x *Index) sorted(q *query.Query, bm *roaring.Bitmap, key string, desc bool
 			if col == nil {
 				return 0
 			}
-			return cmp.Compare(col[a], col[b])
+			return cmp.Compare(col.at(a), col.at(b))
 		}
 	}
 	slices.SortStableFunc(decks, func(a, b uint32) int {
@@ -247,8 +247,8 @@ func (x *Index) summary(d uint32) Summary {
 			s.Houses = append(s.Houses, x.s.Houses[h])
 		}
 	}
-	for k, col := range x.s.Stats {
-		if v := col[d]; v > 0 {
+	for k, col := range x.s.stats {
+		if v := col.at(d); v > 0 {
 			s.Stats[k] = int(v)
 		}
 	}
@@ -281,7 +281,7 @@ func (x *Index) Deck(id string) (*View, bool) {
 	}
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	d, ok := x.byID[key]
+	d, ok := x.byID.find(x.s.DeckIDs, key)
 	if !ok {
 		return nil, false
 	}
@@ -326,6 +326,6 @@ func (x *Index) Has(id string) bool {
 	}
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	_, ok = x.byID[key]
+	_, ok = x.byID.find(x.s.DeckIDs, key)
 	return ok
 }

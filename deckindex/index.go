@@ -108,8 +108,12 @@ type snapshot struct {
 	Seen []uint32
 	// Fetched is the newest fetch of each deck, in Unix seconds.
 	Fetched []uint32
-	// Stats are the counts and totals per deck (statKeys).
+	// Stats are the stat columns of format 1 and 2. readGob moves them to
+	// stats.
 	Stats map[string][]uint16
+	// stats are the counts and totals per deck by stat key. Format 3
+	// writes them as uint16 columns.
+	stats map[string]*column
 
 	// SlotPrint is the print of each slot, plus 1. 0 is an empty slot.
 	SlotPrint []uint16
@@ -129,7 +133,7 @@ type Index struct {
 	mu sync.RWMutex
 	s  snapshot
 
-	byID      map[[16]byte]uint32
+	byID      deckLookup
 	byMVID    map[string]uint16
 	folded    Strings
 	items     []*cardquery.Item
@@ -167,8 +171,8 @@ func Load(r io.Reader) (*Index, error) {
 
 // newIndex makes the derived maps and bitmaps of a snapshot.
 func newIndex(s snapshot) (*Index, error) {
-	if s.Stats == nil {
-		s.Stats = map[string][]uint16{}
+	if s.stats == nil {
+		s.stats = map[string]*column{}
 	}
 	if s.Bonus == nil {
 		s.Bonus = map[string][]*roaring.Bitmap{}
@@ -178,17 +182,14 @@ func newIndex(s snapshot) (*Index, error) {
 	}
 	x := &Index{
 		s:         s,
-		byID:      make(map[[16]byte]uint32, len(s.DeckIDs)),
+		byID:      newDeckLookup(s.DeckIDs),
 		byMVID:    make(map[string]uint16, len(s.Prints)),
 		setBM:     map[uint16]*roaring.Bitmap{},
 		houseIdx:  map[string]uint8{},
 		accIdx:    map[string]int{},
 		delta:     s.Header.DeltaSeq,
-		cache:     newLRU(256),
-		sortCache: newLRU(16),
-	}
-	for i, id := range s.DeckIDs {
-		x.byID[id] = uint32(i)
+		cache:     newLRU(cacheEntries, cacheBytes),
+		sortCache: newLRU(sortEntries, sortCacheBytes),
 	}
 	for i, p := range s.Prints {
 		x.byMVID[p.MVID] = uint16(i)
@@ -206,9 +207,7 @@ func newIndex(s snapshot) (*Index, error) {
 	}
 	x.s.Names = nil
 	x.s.Header.Format = format
-	for i := range x.s.NameCol.Len() {
-		x.folded.Append(query.Fold(x.s.NameCol.Get(i)))
-	}
+	x.foldNames()
 	if err := x.rebuildCards(); err != nil {
 		return nil, err
 	}
@@ -358,43 +357,19 @@ func FormatID(id [16]byte) string {
 	return h[0:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:]
 }
 
-// lru is a small cache of bitmaps and sorted results by key.
-type lru struct {
-	mu    sync.Mutex
-	max   int
-	keys  []string
-	items map[string]any
-}
-
-func newLRU(n int) *lru { return &lru{max: n, items: map[string]any{}} }
-
-func (c *lru) get(k string) (any, bool) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	v, ok := c.items[k]
-	if ok {
-		i := slices.Index(c.keys, k)
-		c.keys = append(slices.Delete(c.keys, i, i+1), k)
+// foldNames makes the folded deck names. A fold seldom changes the length
+// of a name, so the column gets the size of the names: a column that grows
+// by append can keep up to twice its bytes.
+func (x *Index) foldNames() {
+	n := x.s.NameCol.Len()
+	x.folded = Strings{
+		Data: make([]byte, 0, len(x.s.NameCol.Data)+len(x.s.NameCol.Data)/64),
+		Refs: make([]uint64, 0, n),
 	}
-	return v, ok
-}
-
-func (c *lru) put(k string, v any) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if _, ok := c.items[k]; !ok {
-		c.keys = append(c.keys, k)
+	for i := range n {
+		x.folded.Append(query.Fold(x.s.NameCol.Get(i)))
 	}
-	c.items[k] = v
-	for len(c.keys) > c.max {
-		delete(c.items, c.keys[0])
-		c.keys = c.keys[1:]
+	if cap(x.folded.Data) > len(x.folded.Data)*9/8 {
+		x.folded.Data = slices.Clone(x.folded.Data)
 	}
-}
-
-func (c *lru) clear() {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.keys = nil
-	c.items = map[string]any{}
 }

@@ -110,10 +110,10 @@ func writeStream(w io.Writer, s *snapshot) error {
 	putChunks(sw, s.DeckHouses, chunkBytes)
 	putChunks(sw, s.Seen, chunkColumn)
 	putChunks(sw, s.Fetched, chunkColumn)
-	stats := slices.Sorted(maps.Keys(s.Stats))
+	stats := slices.Sorted(maps.Keys(s.stats))
 	sw.put(stats)
 	for _, k := range stats {
-		putChunks(sw, s.Stats[k], chunkColumn)
+		putChunks(sw, s.stats[k].values(), chunkColumn)
 	}
 	putChunks(sw, s.SlotPrint, chunkColumn)
 	putChunks(sw, s.PrintSlots, chunkBitmaps)
@@ -166,9 +166,9 @@ func readStream(r io.Reader) (snapshot, error) {
 	s.Fetched = getChunks[uint32](sr)
 	var stats []string
 	sr.get(&stats)
-	s.Stats = make(map[string][]uint16, len(stats))
+	s.stats = make(map[string]*column, len(stats))
 	for _, k := range stats {
-		s.Stats[k] = getChunks[uint16](sr)
+		s.stats[k] = columnOf(getChunks[uint16](sr))
 	}
 	s.SlotPrint = getChunks[uint16](sr)
 	s.PrintSlots = getChunks[*roaring.Bitmap](sr)
@@ -214,6 +214,11 @@ func readGob(r io.Reader) (snapshot, error) {
 	if s.Header.Format < minFormat || s.Header.Format >= format {
 		return snapshot{}, fmt.Errorf("%w %d", ErrFormat, s.Header.Format)
 	}
+	s.stats = make(map[string]*column, len(s.Stats))
+	for k, vals := range s.Stats {
+		s.stats[k] = columnOf(vals)
+	}
+	s.Stats = nil
 	return s, nil
 }
 

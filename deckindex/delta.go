@@ -32,7 +32,7 @@ func (x *Index) Fetched(id string) (time.Time, bool) {
 	}
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	d, ok := x.byID[key]
+	d, ok := x.byID.find(x.s.DeckIDs, key)
 	if !ok {
 		return time.Time{}, false
 	}
@@ -75,19 +75,19 @@ func (x *Index) Apply(rows []DeltaRow) int {
 		for _, a := range r.Accolades {
 			acc[a.ID] = a
 		}
-		if d, ok := x.byID[id]; ok {
+		if d, ok := x.byID.find(x.s.DeckIDs, id); ok {
 			x.clearDeck(d)
 			x.fillDeck(d, r.Deck, pb, acc)
 			x.indexDeckColumns(d)
 		} else {
 			d := uint32(len(x.s.DeckIDs))
 			x.appendDeck(id, r.Deck, r.Deck.Fetched, pb, acc)
-			x.byID[id] = d
+			x.byID.add(id, d)
 			x.folded.Append("")
 			x.all.Add(d)
 			x.indexDeckColumns(d)
 		}
-		d := x.byID[id]
+		d, _ := x.byID.find(x.s.DeckIDs, id)
 		x.folded.Set(int(d), query.Fold(x.s.NameCol.Get(int(d))))
 		for i := range uint32(Stride) {
 			if x.s.SlotPrint[d*Stride+i] > 0 {
@@ -125,8 +125,8 @@ func (x *Index) clearDeck(d uint32) {
 			}
 		}
 	}
-	for _, col := range x.s.Stats {
-		col[d] = 0
+	for _, col := range x.s.stats {
+		col.set(d, 0)
 	}
 	for _, bm := range x.s.AccoladeDecks {
 		bm.Remove(d)

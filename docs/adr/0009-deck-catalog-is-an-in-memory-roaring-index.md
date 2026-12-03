@@ -186,6 +186,18 @@ user wants fast queries and correct, durable data.
   peaked at about 3 GB. The load of format 3 has a live heap of at most
   1.34 GB, so the service can go back to 2Gi with a GOMEMLIMIT of about
   1600MiB. Load still reads formats 1 and 2.
+- Memory cuts (2026-12-03), with the same snapshot format:
+  - The deck ID lookup is a list of deck indexes in the order of the IDs
+    (14 MB), in place of a Go map (about 110 MB).
+  - A stat column keeps one byte per deck until a value is over 255. No
+    stat column of the 3.62M decks is over 255 (69 MB in place of
+    138 MB).
+  - The query cache and the sort cache have a byte limit (96 MB and
+    64 MB) as well as an entry limit. Before, 24 broad queries added
+    about 260 MB.
+  - The live heap is 1,096 MiB after the load and 1,254 MiB after 24
+    broad queries, in place of 1,278 and 1,534 MiB. With a GOMEMLIMIT
+    of 1700MiB, the peak RSS is 1.44 GB in place of 1.94 GB.
 
 ### Live updates
 

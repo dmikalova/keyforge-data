@@ -373,12 +373,17 @@ func TestLoadFormat1(t *testing.T) {
 // compressed with zstd, without streamMagic.
 func writeGob(t *testing.T, s *snapshot) *bytes.Buffer {
 	t.Helper()
+	old := *s
+	old.Stats = map[string][]uint16{}
+	for k, col := range s.stats {
+		old.Stats[k] = col.values()
+	}
 	var buf bytes.Buffer
 	zw, err := zstd.NewWriter(&buf)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := gob.NewEncoder(zw).Encode(s); err != nil {
+	if err := gob.NewEncoder(zw).Encode(&old); err != nil {
 		t.Fatal(err)
 	}
 	if err := zw.Close(); err != nil {
@@ -395,6 +400,9 @@ func TestLoadFormat2(t *testing.T) {
 	y, err := Load(writeGob(t, &x.s))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(y.s.stats) == 0 || len(y.s.stats) != len(x.s.stats) {
+		t.Errorf("format 2 stats: %d of %d", len(y.s.stats), len(x.s.stats))
 	}
 	if got := ids(t, y, `alpha`); !slices.Equal(got, []string{deckA}) {
 		t.Errorf("alpha = %v", got)
@@ -416,7 +424,8 @@ func TestStreamRoundTrip(t *testing.T) {
 	for i := range big {
 		big[i] = uint16(i)
 	}
-	x.s.Stats["big"] = big
+	x.s.stats["big"] = columnOf(big)
+	x.s.stats["small"] = columnOf([]uint16{1, 255, 0})
 	var buf bytes.Buffer
 	if err := writeStream(&buf, &x.s); err != nil {
 		t.Fatal(err)
@@ -425,7 +434,11 @@ func TestStreamRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(s.Stats["big"], big) || !slices.Equal(s.SlotPrint, x.s.SlotPrint) ||
+	if !slices.Equal(s.stats["big"].values(), big) || s.stats["small"].narrow == nil ||
+		!slices.Equal(
+			s.stats["small"].values(),
+			[]uint16{1, 255, 0},
+		) || !slices.Equal(s.SlotPrint, x.s.SlotPrint) ||
 		!slices.Equal(s.DeckIDs, x.s.DeckIDs) || s.NameCol.Get(1) != x.s.NameCol.Get(1) ||
 		len(s.PrintSlots) != len(x.s.PrintSlots) || !s.Legacy.Equals(x.s.Legacy) ||
 		len(s.Bonus) != len(x.s.Bonus) || len(s.AccoladeDecks) != len(x.s.AccoladeDecks) ||

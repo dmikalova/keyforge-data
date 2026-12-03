@@ -144,7 +144,7 @@ func (b *Builder) Build(deltaSeq int64) (*Index, error) {
 			Decks:    len(ids),
 		},
 		Labels:    b.ds.Labels,
-		Stats:     map[string][]uint16{},
+		stats:     map[string]*column{},
 		Legacy:    roaring.New(),
 		Bonus:     map[string][]*roaring.Bitmap{},
 		Accolades: nil,
@@ -383,8 +383,8 @@ func (x *Index) appendDeck(
 	x.s.Seen = append(x.s.Seen, unix(seen))
 	x.s.Fetched = append(x.s.Fetched, unix(d.Fetched))
 	x.s.SlotPrint = append(x.s.SlotPrint, make([]uint16, Stride)...)
-	for k := range x.s.Stats {
-		x.s.Stats[k] = append(x.s.Stats[k], 0)
+	for _, col := range x.s.stats {
+		col.grow()
 	}
 	x.fillDeck(di, d, pb, acc)
 }
@@ -500,7 +500,7 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 		stats[statAccolades]++
 	}
 	for k, v := range stats {
-		x.stat(k)[di] = uint16(min(v, 1<<16-1))
+		x.stat(k).set(di, uint16(min(v, 1<<16-1)))
 	}
 }
 
@@ -569,11 +569,11 @@ func (x *Index) printSlots(pi uint16) *roaring.Bitmap {
 }
 
 // stat returns the column of a stat key, and adds it when it is new.
-func (x *Index) stat(k string) []uint16 {
-	col, ok := x.s.Stats[k]
+func (x *Index) stat(k string) *column {
+	col, ok := x.s.stats[k]
 	if !ok {
-		col = make([]uint16, len(x.s.DeckIDs))
-		x.s.Stats[k] = col
+		col = newColumn(len(x.s.DeckIDs))
+		x.s.stats[k] = col
 	}
 	return col
 }
