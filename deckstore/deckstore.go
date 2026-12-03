@@ -119,6 +119,21 @@ func (s *Store) Load(ctx context.Context) (*deckindex.Index, Manifest, error) {
 	return x, m, err
 }
 
+// LoadIDs reads the header and the deck IDs of the current snapshot
+// (deckindex.LoadIDs).
+func (s *Store) LoadIDs(ctx context.Context) (deckindex.Header, [][16]byte, error) {
+	m, err := s.Manifest(ctx)
+	if err != nil {
+		return deckindex.Header{}, nil, err
+	}
+	r, err := s.object(m.Object).NewReader(ctx)
+	if err != nil {
+		return deckindex.Header{}, nil, fmt.Errorf("deckstore: open %s: %w", m.Object, err)
+	}
+	defer func() { _ = r.Close() }()
+	return deckindex.LoadIDs(r)
+}
+
 // Publish uploads a snapshot and makes it current. It does nothing and
 // reports false when the current snapshot has the same version.
 func (s *Store) Publish(ctx context.Context, x *deckindex.Index) (Manifest, bool, error) {

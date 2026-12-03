@@ -224,6 +224,28 @@ user wants fast queries and correct, durable data.
   most 1,000 open rows.
 - A refresh brings the accolades of a deck up to date.
 
+### data.keyforge.cards (2026-12-02)
+
+- data.keyforge.cards is a Cloud Run service with request billing
+  (`kfdata serve`, the same image). den runs only the deck backfill and the
+  language backfill (`crawl-decks -tail 0 -queue=false`).
+- `POST /run` drains the refresh queue. With `?tail=1` it then reads the
+  newest feed pages until a page has no new deck. Cloud Scheduler calls
+  `/run?tail=1` every 10 minutes, and the decks site calls `/run` after it
+  adds a request. A Google ID token of a service account in
+  `KFDATA_RUN_CALLERS` authorizes a call. The work runs inside the request,
+  because Cloud Run gives the CPU only while a request is open.
+- The known decks of the tail are the deck IDs of the current snapshot
+  (`deckindex.LoadIDs`, about 60 MB, with the dump) and the `deck_delta`
+  decks after it.
+- Each instance writes a crawl `live-<time>-<revision>` in a local store and
+  pushes it after each run to `gs://mklv-keyforge-cards/raw/mv-live`, with
+  the new linked objects and its own `pacer.json`. The service is a second
+  Master Vault client from another IP, with its own learned pace.
+- The index build on den pulls that prefix (`build-index -live`) after it
+  reads the `deck_delta` cursor, and reads it with the raw store. Later,
+  all crawl data moves to the bucket and den runs batch jobs only.
+
 ### Schema ownership
 
 - keyforge-data owns all KeyForge data: the cards and the decks. It owns

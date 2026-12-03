@@ -334,13 +334,41 @@ const queuePoll = 15 * time.Second
 // past the cap.
 const tailMaxPages = 30
 
+// Known is a set of deck IDs that the tail knows.
+type Known interface {
+	Has(id string) bool
+	Add(id string)
+}
+
+// KnownMap is a Known in a map.
+type KnownMap map[string]bool
+
+// Has reports whether the set has a deck.
+func (k KnownMap) Has(id string) bool { return k[id] }
+
+// Add adds a deck.
+func (k KnownMap) Add(id string) { k[id] = true }
+
+// TailRound reads the newest feed pages into the crawl until a page has no
+// new deck, or for tailMaxPages pages. between runs before each page.
+// data.keyforge.cards runs it with the known decks of the deck catalog.
+func TailRound(
+	ctx context.Context,
+	client *mv.Client,
+	c *raw.Crawl,
+	known Known,
+	between func(context.Context) error,
+) (int, error) {
+	return tailRound(ctx, client, c, known, DecksConfig{Between: between})
+}
+
 // tailRound reads the newest pages until a page has no new deck, or for
 // tailMaxPages pages. It returns the number of new decks.
 func tailRound(
 	ctx context.Context,
 	client *mv.Client,
 	c *raw.Crawl,
-	known map[string]bool,
+	known Known,
 	cfg DecksConfig,
 ) (int, error) {
 	added := 0
@@ -357,8 +385,8 @@ func tailRound(
 		}
 		var fresh []mv.Deck
 		for _, d := range p.Decks {
-			if !known[d.ID] {
-				known[d.ID] = true
+			if !known.Has(d.ID) {
+				known.Add(d.ID)
 				fresh = append(fresh, d)
 			}
 		}

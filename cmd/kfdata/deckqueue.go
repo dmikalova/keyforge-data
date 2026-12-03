@@ -84,34 +84,58 @@ func (f *deckFeed) accoladesOf(ids []string) []deckindex.Accolade {
 	return out
 }
 
-// serve fetches the queued decks: the missing decks first, then the
-// refreshes. A database error is logged, and the crawl goes on.
+// serve fetches up to queueBatch queued decks: the missing decks first,
+// then the refreshes. A database error is logged, and the crawl goes on.
 func (f *deckFeed) serve(ctx context.Context) error {
 	for range queueBatch {
-		qctx, cancel := context.WithTimeout(ctx, dbTimeout)
-		req, ok, err := f.db.Next(qctx)
-		cancel()
-		if err != nil {
-			f.log.Error("queue: next", "err", err)
-			return nil
-		}
-		if !ok {
-			return nil
-		}
-		status, err := f.fetch(ctx, req.DeckID)
-		if err != nil {
+		ok, err := f.serveOne(ctx)
+		if err != nil || !ok {
 			return err
 		}
-		qctx, cancel = context.WithTimeout(ctx, dbTimeout)
-		err = f.db.Finish(qctx, req.DeckID, status)
-		cancel()
-		if err != nil {
-			f.log.Error("queue: finish", "deck", req.DeckID, "err", err)
-			return nil
-		}
-		f.log.Info("queue", "deck", req.DeckID, "priority", req.Priority, "status", status)
 	}
 	return nil
+}
+
+// drain fetches the queued decks until the queue is empty or the context
+// ends. It returns the number of fetched decks.
+func (f *deckFeed) drain(ctx context.Context) (int, error) {
+	n := 0
+	for ctx.Err() == nil {
+		ok, err := f.serveOne(ctx)
+		if err != nil || !ok {
+			return n, err
+		}
+		n++
+	}
+	return n, nil
+}
+
+// serveOne fetches the next queued deck. It reports false when the queue is
+// empty or the database fails: a database error is logged, not returned.
+func (f *deckFeed) serveOne(ctx context.Context) (bool, error) {
+	qctx, cancel := context.WithTimeout(ctx, dbTimeout)
+	req, ok, err := f.db.Next(qctx)
+	cancel()
+	if err != nil {
+		f.log.Error("queue: next", "err", err)
+		return false, nil
+	}
+	if !ok {
+		return false, nil
+	}
+	status, err := f.fetch(ctx, req.DeckID)
+	if err != nil {
+		return false, err
+	}
+	qctx, cancel = context.WithTimeout(ctx, dbTimeout)
+	err = f.db.Finish(qctx, req.DeckID, status)
+	cancel()
+	if err != nil {
+		f.log.Error("queue: finish", "deck", req.DeckID, "err", err)
+		return false, nil
+	}
+	f.log.Info("queue", "deck", req.DeckID, "priority", req.Priority, "status", status)
+	return true, nil
 }
 
 // fetch reads one deck into the crawl. The checkpoint sends it to

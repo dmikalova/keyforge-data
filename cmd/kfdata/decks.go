@@ -40,6 +40,11 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"gs://bucket/prefix to copy the raw store to, for example gs://mklv-keyforge-cards/raw/mv",
 	)
 	pushEvery := fs.Duration("push-every", time.Hour, "time between the copies to the bucket")
+	queue := fs.Bool(
+		"queue",
+		true,
+		"serve the refresh queue; false when data.keyforge.cards serves it",
+	)
 	langs := fs.String(
 		"locales",
 		strings.Join(crawl.BackfillLangs, ","),
@@ -84,7 +89,9 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	if feed := openDeckFeed(ctx, log, store, client, c); feed != nil {
 		defer feed.db.Close()
 		c.Sink = feed.sink
-		sched.Queue = feed.serve
+		if *queue {
+			sched.Queue = feed.serve
+		}
 	}
 	log.Info("tail", "known", len(known), "every", *tail)
 	cfg := crawl.DecksConfig{Houses: houses, Seed: seeds, Between: sched.Between}

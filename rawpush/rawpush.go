@@ -167,14 +167,16 @@ func (p *Pusher) pushFile(
 	return true, nil
 }
 
-// deleteStale deletes the open shards in the bucket that the crawl closed.
+// deleteStale deletes the open shards in the bucket that the crawl closed. It
+// deletes only the shards of the crawls that the local store has: another
+// writer of the prefix, such as another Cloud Run instance, keeps its own.
 func (p *Pusher) deleteStale(
 	ctx context.Context,
 	objects map[string]remote,
 	local map[string]bool,
 ) error {
 	for name := range objects {
-		if local[name] || !isOpenShard(name) {
+		if local[name] || !isOpenShard(name) || !p.hasCrawl(name) {
 			continue
 		}
 		if err := p.Bucket.Object(name).Delete(ctx); err != nil &&
@@ -191,4 +193,94 @@ func (p *Pusher) deleteStale(
 func isOpenShard(name string) bool {
 	dir, file := path.Split(name)
 	return strings.HasSuffix(file, ".jsonl") && path.Base(dir) == "decks"
+}
+
+// hasCrawl reports whether the local store has the crawl of an object
+// crawls/<id>/....
+func (p *Pusher) hasCrawl(name string) bool {
+	rel := strings.TrimPrefix(strings.TrimPrefix(name, p.Prefix), "/")
+	parts := strings.SplitN(rel, "/", 3)
+	if len(parts) < 3 || parts[0] != "crawls" {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(p.Root, "crawls", parts[1]))
+	return err == nil
+}
+
+// Pull downloads each object of the prefix that the local store does not
+// have with the same size and CRC32C. It returns the number of downloaded
+// files. A reader of another writer's store uses it, for example the index
+// build on den for the records of data.keyforge.cards.
+func (p *Pusher) Pull(ctx context.Context) (int, error) {
+	objects, err := p.list(ctx)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for name, r := range objects {
+		rel := strings.TrimPrefix(strings.TrimPrefix(name, p.Prefix), "/")
+		if rel == "" || strings.HasSuffix(rel, "/") {
+			continue
+		}
+		if same, err := sameFile(filepath.Join(p.Root, rel), r); err != nil || same {
+			if err != nil {
+				return n, err
+			}
+			continue
+		}
+		if err := p.PullFile(ctx, rel); err != nil {
+			return n, err
+		}
+		n++
+	}
+	return n, nil
+}
+
+// PullFile downloads one object of the prefix to the same path under the
+// local store. It does nothing if the object does not exist.
+func (p *Pusher) PullFile(ctx context.Context, rel string) error {
+	r, err := p.Bucket.Object(p.object(rel)).NewReader(ctx)
+	if errors.Is(err, storage.ErrObjectNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	defer func() { _ = r.Close() }()
+	path := filepath.Join(p.Root, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	f, err := os.Create(tmp)
+	if err != nil {
+		return err
+	}
+	if _, err := r.WriteTo(f); err != nil {
+		_ = f.Close()
+		return fmt.Errorf("rawpush: download %s: %w", rel, err)
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+// sameFile reports whether a local file has the size and CRC32C of an
+// object.
+func sameFile(path string, r remote) (bool, error) {
+	f, err := os.Open(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = f.Close() }()
+	h := crc32.New(crc32.MakeTable(crc32.Castagnoli))
+	size, err := f.WriteTo(h)
+	if err != nil {
+		return false, err
+	}
+	return size == r.size && h.Sum32() == r.crc32c, nil
 }

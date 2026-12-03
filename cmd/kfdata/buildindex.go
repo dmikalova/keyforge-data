@@ -19,6 +19,7 @@ import (
 	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/deckstore"
 	"github.com/dmikalova/keyforge-data/raw"
+	"github.com/dmikalova/keyforge-data/rawpush"
 )
 
 // defaultDataset is the pointer to the current card dataset.
@@ -40,19 +41,37 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	)
 	maxDecks := fs.Int("max", 0, "stop after this many deck records, for a test build")
 	every := fs.Duration("every", 0, "build again after this time, until the process stops")
+	live := fs.String(
+		"live",
+		"",
+		"bucket prefix of the records of data.keyforge.cards, to pull and read",
+	)
+	liveDir := fs.String("live-dir", "/data/live", "local copy of -live")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if *out == "" {
 		return errors.New("build-index needs -out")
 	}
+	src := buildSource{store: store}
+	if *live != "" {
+		ls, err := raw.Open(*liveDir)
+		if err != nil {
+			return err
+		}
+		p, err := rawpush.New(ctx, *live, *liveDir, log)
+		if err != nil {
+			return err
+		}
+		src.live, src.pull = ls, p
+	}
 	if *every <= 0 {
-		return buildOnce(ctx, log, store, *out, *dataset, *maxDecks)
+		return buildOnce(ctx, log, src, *out, *dataset, *maxDecks)
 	}
 	for {
 		// A failed build is logged. The next build tries again, and the
 		// service keeps the snapshot that it has.
-		if err := buildOnce(ctx, log, store, *out, *dataset, *maxDecks); err != nil {
+		if err := buildOnce(ctx, log, src, *out, *dataset, *maxDecks); err != nil {
 			log.Error("build-index", "err", err)
 		}
 		debug.FreeOSMemory()
@@ -66,11 +85,27 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	}
 }
 
+// buildSource is where the build reads the decks: the raw store, and the
+// records of data.keyforge.cards that it pulls from a bucket.
+type buildSource struct {
+	store *raw.Store
+	live  *raw.Store
+	pull  *rawpush.Pusher
+}
+
+// stores returns the stores to read.
+func (s buildSource) stores() []*raw.Store {
+	if s.live == nil {
+		return []*raw.Store{s.store}
+	}
+	return []*raw.Store{s.store, s.live}
+}
+
 // buildOnce builds and publishes the index one time.
 func buildOnce(
 	ctx context.Context,
 	log *slog.Logger,
-	store *raw.Store,
+	src buildSource,
 	out, dataset string,
 	maxDecks int,
 ) error {
@@ -92,21 +127,27 @@ func buildOnce(
 			return err
 		}
 	}
+	// Pull after the cursor: data.keyforge.cards pushes its records after it
+	// writes their deck_delta rows, and a row that this build misses stays
+	// for the next build.
+	if src.pull != nil {
+		n, err := src.pull.Pull(ctx)
+		if err != nil {
+			log.Error("pull the records of data.keyforge.cards", "err", err)
+		}
+		log.Info("live pulled", "files", n)
+	}
 	ds, err := loadDataset(ctx, dataset)
 	if err != nil {
 		return err
 	}
-	mvCards, err := linkedCards(store)
-	if err != nil {
-		return err
-	}
-	accolades, err := linkedAccolades(store)
+	mvCards, accolades, err := linkedAll(src.stores())
 	if err != nil {
 		return err
 	}
 	b := deckindex.NewBuilder(ds, mvCards, accolades)
 	records := 0
-	err = eachDeck(store, true, func(rec raw.Record) error {
+	err = eachDeckIn(src.stores(), func(rec raw.Record) error {
 		d, err := deckindex.ParseDeck(rec.Deck, rec.Fetched)
 		if err != nil {
 			return err
@@ -261,3 +302,43 @@ func newest(versions []raw.LinkedVersion) raw.LinkedVersion {
 
 // errStop ends the read of the raw store early.
 var errStop = errors.New("stop")
+
+// linkedAll returns the card objects and the accolades of all stores. A
+// later store adds the objects that an earlier one does not have.
+func linkedAll(
+	stores []*raw.Store,
+) (map[string]deckindex.MVCard, map[string]deckindex.Accolade, error) {
+	cards := map[string]deckindex.MVCard{}
+	accolades := map[string]deckindex.Accolade{}
+	for _, s := range stores {
+		c, err := linkedCards(s)
+		if err != nil {
+			return nil, nil, err
+		}
+		for id, v := range c {
+			if _, ok := cards[id]; !ok {
+				cards[id] = v
+			}
+		}
+		a, err := linkedAccolades(s)
+		if err != nil {
+			return nil, nil, err
+		}
+		for id, v := range a {
+			if _, ok := accolades[id]; !ok {
+				accolades[id] = v
+			}
+		}
+	}
+	return cards, accolades, nil
+}
+
+// eachDeckIn calls fn with every deck record of the stores, the dumps too.
+func eachDeckIn(stores []*raw.Store, fn func(raw.Record) error) error {
+	for _, s := range stores {
+		if err := eachDeck(s, true, fn); err != nil {
+			return err
+		}
+	}
+	return nil
+}

@@ -11,6 +11,7 @@
 //	kfdata [-root dir] status [-crawl id]
 //	kfdata [-root dir] report [-out file] [crawl...]
 //	kfdata [-root dir] import-dump -db file -crawl id
+//	kfdata serve [-live gs://bucket/prefix] [-index gs://bucket/prefix]
 //
 // crawl-sets scans the deck feed of each set and keeps the decks that add a
 // card. cover writes sources/mv/cover/<set>.json from a crawl-sets crawl.
@@ -73,6 +74,8 @@ commands:
                                         put another printing's art under a blank image
   check-art [-workers n] [-write]      print the card images with a blank art box or a grey frame
   mv-report [-index src] [-out file]   write the Master Vault data errors for Ghost Galaxy
+  serve [-live gs://...] [-index gs://...]
+                                        run data.keyforge.cards: the refresh queue and the new decks
   threads <todo|add|rules> ...           list and edit the curated threads of related cards
   overrides lint [-dataset f]            check the override files against the dataset
   feed [-dataset f] [-old f] [-old-feed f]
@@ -132,11 +135,20 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
+	log := slog.New(slog.NewTextHandler(stderr, nil))
+	// Cloud Run runs the image without arguments, and K_SERVICE names the
+	// service: the image is data.keyforge.cards there. The service keeps its
+	// own store, so it opens no -root.
+	if fs.NArg() == 0 && os.Getenv("K_SERVICE") != "" {
+		return serveData(ctx, log, nil)
+	}
+	if fs.NArg() > 0 && fs.Arg(0) == "serve" {
+		return serveData(ctx, log, fs.Args()[1:])
+	}
 	if fs.NArg() == 0 {
 		fs.Usage()
 		return errors.New("no command")
 	}
-	log := slog.New(slog.NewTextHandler(stderr, nil))
 	store, err := raw.Open(*root)
 	if err != nil {
 		return err

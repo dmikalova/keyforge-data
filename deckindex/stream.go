@@ -216,3 +216,38 @@ func readGob(r io.Reader) (snapshot, error) {
 	}
 	return s, nil
 }
+
+// LoadIDs reads the header and the deck IDs of a snapshot, without the rest
+// of the index. Format 3 has the deck IDs near the start, so the read stops
+// there: data.keyforge.cards keeps the known decks in about 60 MB in place
+// of the whole index. An older format is read whole.
+func LoadIDs(r io.Reader) (Header, [][16]byte, error) {
+	br := bufio.NewReader(r)
+	head, err := br.Peek(len(streamMagic))
+	if err != nil || !bytes.Equal(head, streamMagic) {
+		s, err := readGob(br)
+		return s.Header, s.DeckIDs, err
+	}
+	if _, err := br.Discard(len(streamMagic)); err != nil {
+		return Header{}, nil, err
+	}
+	zr, err := zstd.NewReader(br, zstd.WithDecoderConcurrency(1), zstd.WithDecoderLowmem(true))
+	if err != nil {
+		return Header{}, nil, err
+	}
+	defer zr.Close()
+	sr := &streamReader{dec: gob.NewDecoder(zr)}
+	var s snapshot
+	sr.get(&s.Header)
+	_ = getChunks[card.Card](sr)
+	sr.get(&s.Sets)
+	sr.get(&s.Labels)
+	_ = getChunks[Print](sr)
+	sr.get(&s.Houses)
+	sr.get(&s.Accolades)
+	ids := getChunks[[16]byte](sr)
+	if sr.err != nil {
+		return Header{}, nil, fmt.Errorf("deckindex: decode: %w", sr.err)
+	}
+	return s.Header, ids, nil
+}

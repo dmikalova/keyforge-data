@@ -48,7 +48,13 @@ func (s *Scheduler) Between(ctx context.Context) error {
 			return err
 		}
 		if s.tailDue() {
-			added, err := tailRound(ctx, s.Client, s.Crawl, s.Known, DecksConfig{Between: s.Queue})
+			added, err := tailRound(
+				ctx,
+				s.Client,
+				s.Crawl,
+				KnownMap(s.Known),
+				DecksConfig{Between: s.Queue},
+			)
 			if err != nil {
 				return fmt.Errorf("tail: %w", err)
 			}

@@ -752,3 +752,22 @@ func TestHouseAndIconTerms(t *testing.T) {
 		t.Error("no sort bonus:house")
 	}
 }
+
+// TestLoadIDs checks that LoadIDs reads the deck IDs of a snapshot of format
+// 3 and of format 2.
+func TestLoadIDs(t *testing.T) {
+	x := fixture(t)
+	var buf bytes.Buffer
+	if err := x.Write(&buf); err != nil {
+		t.Fatal(err)
+	}
+	h, ids, err := LoadIDs(&buf)
+	if err != nil || h.Decks != 2 || !slices.Equal(ids, x.s.DeckIDs) {
+		t.Errorf("format 3: %+v %v %v", h, ids, err)
+	}
+	x.s.Header.Format = 2
+	h, ids, err = LoadIDs(writeGob(t, &x.s))
+	if err != nil || h.Decks != 2 || !slices.Equal(ids, x.s.DeckIDs) {
+		t.Errorf("format 2: %+v %v %v", h, ids, err)
+	}
+}

@@ -114,7 +114,7 @@ func TestTailStopsAtTheCap(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := tailRound(
-		context.Background(), testClient(srv.URL), c, map[string]bool{}, DecksConfig{},
+		context.Background(), testClient(srv.URL), c, KnownMap{}, DecksConfig{},
 	); err != nil {
 		t.Fatal(err)
 	}

@@ -1,5 +1,5 @@
-# The kfdata image. It runs the deck crawl on den (podman) and, later, the
-# data.keyforge.cards service on Cloud Run (ADR 0006). CGO is off, so the
+# The kfdata image. It runs the deck backfill on den (podman) and the
+# data.keyforge.cards service on Cloud Run (kfdata serve, ADR 0009). CGO is off, so the
 # binary runs on a distroless static image.
 FROM golang:1.27 AS build
 
