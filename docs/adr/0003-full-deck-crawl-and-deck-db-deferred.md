@@ -38,7 +38,11 @@ gives it a second IP address.
   of each slice with the feed count.
 - Keep the place of each deck in its feed query (`raw.Record.Feed`). The
   deck object has no date, so this is the only record of the order in which
-  decks were added.
+  decks were added. For the records from before 2026-12-03, the command
+  `kfdata feed-order` wrote the places that it could recover to the file
+  `feed-order.jsonl` in each crawl directory: all of the `decks` crawl
+  (from the crawl log), and the sets of the feed-sets crawls whose page
+  count is exact.
 - After the full crawl, read the newest decks every 10 minutes.
 - When a user asks to import a deck, put the request in a priority queue on the
   same paced client. Send the result to the user when the fetch is complete.
