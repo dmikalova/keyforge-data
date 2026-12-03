@@ -227,6 +227,13 @@ func (s *dataService) run(ctx context.Context, tail bool) (int, int, error) {
 	if err := s.refreshKnown(ctx); err != nil {
 		s.log.Warn("known decks", "err", err)
 	}
+	// The bucket has the backlog page: the last run wrote it, or a person set
+	// it to read a backlog again. The service has one instance at most.
+	if err := s.push.PullFile(ctx, tailFile); err == nil {
+		if err := s.loadBacklog(); err != nil {
+			s.log.Warn("backlog", "err", err)
+		}
+	}
 	added, next, err := crawl.TailFrom(
 		ctx,
 		s.feed.client,
