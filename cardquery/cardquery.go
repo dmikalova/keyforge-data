@@ -55,6 +55,10 @@ const (
 	FlagMaverick      = "maverick"
 	FlagEnhanced      = "enhanced"
 	FlagToken         = "token"
+	// FlagMVError is a copy with an error of the Master Vault data: an error of
+	// its printing (card.Printing.Errors), a maverick without a house, or a
+	// maverick in the house of its own printing.
+	FlagMVError = "mverror"
 )
 
 // FieldDeckHouse is the field of the house that a copy is in.
@@ -238,9 +242,10 @@ func flags(items []*Item) []query.Flag[*Item] {
 		{Name: FlagToken, Test: func(it *Item) bool {
 			return IsToken(it.Card)
 		}},
+		{Name: FlagMVError, Test: MVError},
 	}
 	known := []string{
-		FlagAnomaly, FlagReprint, FlagChanged, FlagMaverick, FlagEnhanced, FlagToken,
+		FlagAnomaly, FlagReprint, FlagChanged, FlagMaverick, FlagEnhanced, FlagToken, FlagMVError,
 	}
 	for _, name := range []string{
 		FlagHouseless, FlagReference, FlagTokenCreature, FlagGigantic, FlagEvilTwin,
@@ -307,4 +312,23 @@ func searchText(s string) string {
 // tide) outside its 36 cards, but only the token creature is a token.
 func IsToken(c *card.Card) bool {
 	return c.HasFlag(FlagTokenCreature) || strings.EqualFold(c.Type, "token creature")
+}
+
+// MVError reports whether a copy has an error of the Master Vault data
+// (FlagMVError).
+func MVError(it *Item) bool {
+	if it.Printing != nil && len(it.Printing.Errors) > 0 {
+		return true
+	}
+	if !it.Maverick {
+		return false
+	}
+	if it.Card.House == "" || it.Card.HasFlag(FlagHouseless) {
+		return true
+	}
+	house := HouseOf(it.Card)
+	if it.Printing != nil {
+		house = PrintHouse(it.Card, it.Printing)
+	}
+	return it.DeckHouse == house
 }

@@ -705,6 +705,16 @@ func TestOddities(t *testing.T) {
 	if !maps.Equal(got, want) {
 		t.Errorf("oddities\n got %v\nwant %v", got, want)
 	}
+	for q, want := range map[string][]string{
+		`is:mverror`:               {deckB, deckA},
+		`card(is:mverror)`:         {deckB, deckA},
+		`-is:mverror`:              nil,
+		`card(n:troll is:mverror)`: {deckB},
+	} {
+		if got := ids(t, x, q); !slices.Equal(got, want) {
+			t.Errorf("Search(%q) = %v, want %v", q, got, want)
+		}
+	}
 }
 
 // TestHouseAndIconTerms checks bonus:house, which matches a house icon of
@@ -769,5 +779,31 @@ func TestLoadIDs(t *testing.T) {
 	h, ids, err = LoadIDs(writeGob(t, &x.s))
 	if err != nil || h.Decks != 2 || !slices.Equal(ids, x.s.DeckIDs) {
 		t.Errorf("format 2: %+v %v %v", h, ids, err)
+	}
+}
+
+// TestPrintingErrorFlag checks that a printing with a Master Vault data
+// error (card.Printing.Errors) makes its copies and decks is:mverror.
+func TestPrintingErrorFlag(t *testing.T) {
+	ds := fixtureDataset()
+	ds.Cards[2].Printings[0].Errors = []string{card.ErrBlankArt} // Pitlord
+	b := NewBuilder(ds, fixtureMVCards(), nil)
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	b.Add(Deck{ID: deckA, Name: "A", Expansion: 435, Fetched: day,
+		Houses: []string{"Brobnar", "Dis", "Logos"}, Cards: []string{mvTroll, mvPit}})
+	b.Add(Deck{ID: deckB, Name: "B", Expansion: 435, Fetched: day,
+		Houses: []string{"Brobnar", "Dis", "Logos"}, Cards: []string{mvTroll, mvAccess}})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for q, want := range map[string][]string{
+		`is:mverror`:                 {deckA},
+		`card(n:pitlord is:mverror)`: {deckA},
+		`card(n:troll is:mverror)`:   nil,
+	} {
+		if got := ids(t, x, q); !slices.Equal(got, want) {
+			t.Errorf("Search(%q) = %v, want %v", q, got, want)
+		}
 	}
 }

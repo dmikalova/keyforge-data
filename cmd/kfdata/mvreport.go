@@ -25,8 +25,9 @@ import (
 
 // The image errors that only the override files keep.
 const (
-	oddBlankArt  = "blank art box"
-	oddGreyFrame = "grey maverick frame"
+	oddBlankArt   = "blank art box"
+	oddGreyFrame  = "grey maverick frame"
+	oddArtDiffers = "art differs"
 )
 
 const deckURL = "https://www.keyforgegame.com/deck-details/"
@@ -124,6 +125,11 @@ func imageOddities(
 				out = append(out, printingOddity(x, ds, kind, set, n, sample))
 			}
 		}
+		for n, note := range f.ArtDiffers {
+			o := printingOddity(x, ds, oddArtDiffers, set, n, sample)
+			o.Detail = note
+			out = append(out, o)
+		}
 	}
 	return out
 }
@@ -189,6 +195,11 @@ var reportKinds = []struct{ kind, about string }{
 		distill.ProblemForeignText,
 		"Master Vault's English data has flavor text in another language, which the printed " +
 			"card does not have.",
+	},
+	{
+		oddArtDiffers,
+		"The Master Vault art differs from the art of the card's other printings: wrong art, " +
+			"a new crop, or a lighter render.",
 	},
 	{
 		oddGreyFrame,

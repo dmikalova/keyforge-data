@@ -37,6 +37,9 @@ const (
 	FlagEnhanced  = "enhanced"
 	FlagAccoladed = "accoladed"
 	FlagToken     = "token"
+	// FlagMVError is a deck with a copy that has a Master Vault data error
+	// (cardquery.FlagMVError), or a copy outside the deck's houses.
+	FlagMVError = "mverror"
 )
 
 // The directives.
@@ -155,6 +158,7 @@ func newDeckSchema(x *Index) *deckSchema {
 			Name: query.FlagField, Kind: query.KindFlag,
 			Values: []string{
 				FlagMaverick, FlagLegacy, FlagAnomaly, FlagEnhanced, FlagAccoladed, FlagToken,
+				FlagMVError,
 			},
 		},
 		{Name: DirSort, Kind: query.KindDirective, Values: x.SortKeys()},

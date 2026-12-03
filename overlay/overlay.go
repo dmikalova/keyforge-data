@@ -67,6 +67,10 @@ type File struct {
 	// 2023. The image in the bucket is a kfdata fix-art composite, so only
 	// this list keeps the error for the Master Vault report. A set file.
 	BlankArt []string `json:"blankArt,omitempty"`
+	// ArtDiffers maps a collector number to how its Master Vault art differs
+	// from the art of the card's other printings: wrong art, a new crop, or a
+	// lighter render. A set file.
+	ArtDiffers map[string]string `json:"artDiffers,omitempty"`
 	// Unused maps a collector number that has no card to the reason, for
 	// example a number that no deck has. The crawl does not wait for these
 	// numbers (crawl.StopRule). A set file.

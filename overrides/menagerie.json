@@ -792,5 +792,9 @@
   ],
   "unused": {
     "332": "Known: Menagerie has no card at 332."
+  },
+  "artDiffers": {
+    "586": "wrong art: not the art of the Mass Mutation printing",
+    "738": "a new crop of the Mass Mutation art"
   }
 }

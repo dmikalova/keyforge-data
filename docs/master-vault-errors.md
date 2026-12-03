@@ -11,6 +11,7 @@ These are errors in the Master Vault data, for a report to Ghost Galaxy. Each ro
 | maverick in its own house | 6 | 13 |
 | blank art box | 2 | 1,508 |
 | flavor text not in English | 2 | 2,937 |
+| art differs | 5 | 14,738 |
 | grey maverick frame | 1 | 577 |
 
 ## copy outside the deck's houses (24)
@@ -281,8 +282,8 @@ The Master Vault image has a transparent art box. The card gallery shows a compo
 
 | Card | Set | # | House in Master Vault | Card object | Detail | Decks | Examples |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Mercy, Malkin Queen | MoMu | 388 | — | `5072c655-7529-4983-886b-d35cd71df14e` | — | 158 | [deck](https://www.keyforgegame.com/deck-details/158a2ef5-cdd4-4e82-bbf2-f237dcefbf0c) [deck](https://www.keyforgegame.com/deck-details/31798fca-d057-4ea4-a8ef-4014f4d8bfee) [deck](https://www.keyforgegame.com/deck-details/712eaaab-4862-46b8-9597-f8234458f038) +155 |
 | Mercy, Malkin Queen | VM23 | 338 | — | `2450af6a-3207-4a7d-bb12-db5a581aeb75` | — | 1,350 | [deck](https://www.keyforgegame.com/deck-details/00431085-df09-40fa-ba9d-e00db320af75) [deck](https://www.keyforgegame.com/deck-details/2c753fb6-9657-404a-bbd6-572aa32acc2d) [deck](https://www.keyforgegame.com/deck-details/30f307c1-02df-4ed3-9da4-a79978a40db2) +1347 |
+| Mercy, Malkin Queen | MoMu | 388 | — | `5072c655-7529-4983-886b-d35cd71df14e` | — | 158 | [deck](https://www.keyforgegame.com/deck-details/158a2ef5-cdd4-4e82-bbf2-f237dcefbf0c) [deck](https://www.keyforgegame.com/deck-details/31798fca-d057-4ea4-a8ef-4014f4d8bfee) [deck](https://www.keyforgegame.com/deck-details/712eaaab-4862-46b8-9597-f8234458f038) +155 |
 
 ## flavor text not in English (2)
 
@@ -292,6 +293,18 @@ Master Vault's English data has flavor text in another language, which the print
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tidal Trouble | Men | 256 | — | `02ef5131-ffc7-4d06-b63b-012114e4c19e` | Master Vault's English data has this text, which the printed card does not have. The site drops it: As the Keyraken feasted on the observatory’s ӕmber stores, it exploded in size. | 123 | [deck](https://www.keyforgegame.com/deck-details/12fba3db-47a9-4965-8003-bbf751fbdeeb) [deck](https://www.keyforgegame.com/deck-details/7367347b-89d8-4d6c-b919-fe42b6b313bd) [deck](https://www.keyforgegame.com/deck-details/2b0255b8-a230-4cce-b6c6-773e87eeb585) +120 |
 | The Promised Blade | WoE | 193 | — | `104b2e50-2111-4a07-9665-23ef21bbec67` | Master Vault's English data has this text, which the printed card does not have. The site drops it: 승리를 약속해 주지는 않는다고 한다. | 2,814 | [deck](https://www.keyforgegame.com/deck-details/17563bd6-2cb7-4664-adfc-468bc61968b8) [deck](https://www.keyforgegame.com/deck-details/1a6503c4-7af0-423a-9fc4-921697b82927) [deck](https://www.keyforgegame.com/deck-details/1aa45f0b-f5e6-49c0-8a20-5e0ab756a682) +2811 |
+
+## art differs (5)
+
+The Master Vault art differs from the art of the card's other printings: wrong art, a new crop, or a lighter render.
+
+| Card | Set | # | House in Master Vault | Card object | Detail | Decks | Examples |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ecto-Charge | GR | 146 | — | `766e8f4b-febc-419f-b2b6-cd010f733801` | a lighter render of the Winds of Exchange art | 14,281 | [deck](https://www.keyforgegame.com/deck-details/0071d8c0-1cb5-4702-b46b-550179a22062) [deck](https://www.keyforgegame.com/deck-details/050292b7-cfb1-4df1-84d3-542cdf0a8222) [deck](https://www.keyforgegame.com/deck-details/05ff8d67-8412-480b-af4a-e5349ac68aa2) +14278 |
+| Mk.2 Generator | MCW | 034 | — | `07c23bb1-9fc7-4aeb-a933-42b9d21145cc` | a new crop of the Winds of Exchange art | 166 | [deck](https://www.keyforgegame.com/deck-details/00a76632-9c3b-46b5-bf26-4cb7da1cf33d) [deck](https://www.keyforgegame.com/deck-details/043a315a-4b1c-4d5d-82a6-8c2f091c8348) [deck](https://www.keyforgegame.com/deck-details/06877fb7-3b2c-493a-8ac3-8b3878c5758c) +163 |
+| Mercy, Malkin Queen | Men | 738 | — | `0a8b3241-719b-4168-a2ad-ba2de9c99ee0` | a new crop of the Mass Mutation art | 52 | [deck](https://www.keyforgegame.com/deck-details/60dfe529-0dc8-4b4d-b18a-e95a27667a28) [deck](https://www.keyforgegame.com/deck-details/19abac58-4057-41ed-87f1-abb64009b72e) [deck](https://www.keyforgegame.com/deck-details/761950b6-9e09-4f61-bca4-be1df4da5a1d) +49 |
+| Dino-Thief | Men | 586 | — | `4dd17e6d-c955-464b-b267-a0e13b71ab0b` | wrong art: not the art of the Mass Mutation printing | 143 | [deck](https://www.keyforgegame.com/deck-details/d7dbccbe-ed4d-402c-85ce-55cc60c98c67) [deck](https://www.keyforgegame.com/deck-details/822f6a9f-d12d-44ff-8cbc-d1e1da6fb1e2) [deck](https://www.keyforgegame.com/deck-details/46d83a41-9675-4b07-bd20-29138684f378) +140 |
+| Mercy, Malkin Queen | VM24 | 343 | — | `38261486-c560-49cc-b791-1794692a48de` | a new crop of the Mass Mutation art | 96 | [deck](https://www.keyforgegame.com/deck-details/4c1c4628-878a-49d2-a462-031a544317c4) [deck](https://www.keyforgegame.com/deck-details/9dbdbdc9-b854-46eb-86ee-5c7957207d01) [deck](https://www.keyforgegame.com/deck-details/6f78c2c1-22a3-4412-bf8f-0c9ee77f6a19) +93 |
 
 ## grey maverick frame (1)
 

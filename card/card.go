@@ -124,7 +124,20 @@ type Printing struct {
 	// Artist is the artist as printed on the card. It comes from
 	// the "artists" section of overrides/<set>.json, not from Master Vault.
 	Artist string `json:"artist,omitempty"`
+	// Errors are the errors of the Master Vault data of this printing, for a
+	// report to Ghost Galaxy: a blank art box, a grey maverick frame, or art
+	// that differs from the other printings (overrides blankArt, greyFrame,
+	// artDiffers). The search flag is:mverror finds them.
+	Errors []string `json:"mv_errors,omitempty"`
 }
+
+// The errors of the Master Vault data of a printing (Printing.Errors). An
+// art difference adds the note of the override after ErrArtDiffers.
+const (
+	ErrBlankArt   = "blank art box"
+	ErrGreyFrame  = "grey maverick frame"
+	ErrArtDiffers = "art differs"
+)
 
 // Localization is the text of a printing in one language.
 type Localization struct {

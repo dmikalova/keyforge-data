@@ -88,27 +88,14 @@ func (x *Index) printOddity(i, sample int) (Oddity, bool) {
 // It groups them by card object.
 func (x *Index) outsideHouses(sample int) []Oddity {
 	byPrint := map[uint16]*roaring.Bitmap{}
-	for d := range x.s.DeckIDs {
-		houses := x.s.DeckHouses[d*3 : d*3+3]
-		for i := range Stride {
-			slot := uint32(d*Stride + i)
-			pi := x.s.SlotPrint[slot]
-			if pi == 0 {
-				continue
-			}
-			p := x.s.Prints[pi-1]
-			if p.NonDeck || x.s.Cards[p.Card].HasFlag(cardquery.FlagReference) ||
-				slices.ContainsFunc(
-					houses,
-					func(h uint8) bool { return x.s.Houses[h] == p.DeckHouse },
-				) {
-				continue
-			}
-			if byPrint[pi-1] == nil {
-				byPrint[pi-1] = roaring.New()
-			}
-			byPrint[pi-1].Add(slot)
+	it := x.outsideSlots().Iterator()
+	for it.HasNext() {
+		slot := it.Next()
+		pi := x.s.SlotPrint[slot] - 1
+		if byPrint[pi] == nil {
+			byPrint[pi] = roaring.New()
 		}
+		byPrint[pi].Add(slot)
 	}
 	out := make([]Oddity, 0, len(byPrint))
 	for pi, slots := range byPrint {
@@ -163,4 +150,48 @@ func (x *Index) decksOf(slots *roaring.Bitmap, sample int) (int, []string) {
 		ids = append(ids, FormatID(x.s.DeckIDs[it.Next()]))
 	}
 	return int(decks.GetCardinality()), ids
+}
+
+// outsideSlots returns the slots of the copies in a house that their deck
+// does not have (OddOutsideHouses). The result is in the query cache, which
+// a delta apply clears.
+func (x *Index) outsideSlots() *roaring.Bitmap {
+	const key = "outside-slots"
+	if v, ok := x.cache.get(key); ok {
+		return v.(*roaring.Bitmap)
+	}
+	out := roaring.New()
+	for d := range x.s.DeckIDs {
+		houses := x.s.DeckHouses[d*3 : d*3+3]
+		for i := range Stride {
+			slot := uint32(d*Stride + i)
+			pi := x.s.SlotPrint[slot]
+			if pi == 0 {
+				continue
+			}
+			p := x.s.Prints[pi-1]
+			if p.NonDeck || x.s.Cards[p.Card].HasFlag(cardquery.FlagReference) ||
+				slices.ContainsFunc(
+					houses,
+					func(h uint8) bool { return x.s.Houses[h] == p.DeckHouse },
+				) {
+				continue
+			}
+			out.Add(slot)
+		}
+	}
+	x.cache.put(key, out)
+	return out
+}
+
+// mvErrorSlots returns the slots of the copies with a Master Vault data
+// error: cardquery.MVError, or a copy outside the deck's houses.
+func (x *Index) mvErrorSlots() *roaring.Bitmap {
+	bms := []*roaring.Bitmap{x.outsideSlots()}
+	for i, it := range x.items {
+		if cardquery.MVError(it) {
+			bms = append(bms, x.printBM(i))
+		}
+	}
+	return roaring.FastOr(bms...)
 }

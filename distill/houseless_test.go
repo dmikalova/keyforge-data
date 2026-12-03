@@ -224,3 +224,23 @@ func TestGrantedKeywordsAreKeywords(t *testing.T) {
 		}
 	}
 }
+
+// TestPrintingErrors checks the Master Vault data errors of a printing from
+// the set overrides.
+func TestPrintingErrors(t *testing.T) {
+	ov := Override{
+		BlankArt:   []string{"338"},
+		GreyFrame:  []string{"233"},
+		ArtDiffers: map[string]string{"338": "a new crop", "586": "wrong art"},
+	}
+	got := printingErrors(ov, "338")
+	if len(got) != 2 || got[0] != card.ErrBlankArt || got[1] != card.ErrArtDiffers+": a new crop" {
+		t.Errorf("338: %q", got)
+	}
+	if got := printingErrors(ov, "233"); len(got) != 1 || got[0] != card.ErrGreyFrame {
+		t.Errorf("233: %q", got)
+	}
+	if got := printingErrors(ov, "001"); got != nil {
+		t.Errorf("001: %q", got)
+	}
+}

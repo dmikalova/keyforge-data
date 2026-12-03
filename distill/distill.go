@@ -316,6 +316,7 @@ func (r *run) add(cards map[string]*card.Card, k printingKey, objs []mvCard) {
 		// dataset keeps the text only where it differs from the card text.
 		Text: derive.Display(base.Text),
 	}
+	p.Errors = printingErrors(ov, k.number)
 	if base.Flavor != nil {
 		p.Flavor = derive.Flavor(*base.Flavor)
 		if foreign(p.Flavor) {
@@ -1213,4 +1214,21 @@ func cardKeywords(text string) map[string]int {
 		out[k] = 0
 	}
 	return nilIfEmpty(out)
+}
+
+// printingErrors returns the errors of the Master Vault data of a printing
+// from the set overrides: a blank art box, a grey maverick frame, or art that
+// differs from the other printings.
+func printingErrors(ov overlay.File, number string) []string {
+	var out []string
+	if slices.Contains(ov.BlankArt, number) {
+		out = append(out, card.ErrBlankArt)
+	}
+	if slices.Contains(ov.GreyFrame, number) {
+		out = append(out, card.ErrGreyFrame)
+	}
+	if note, ok := ov.ArtDiffers[number]; ok {
+		out = append(out, card.ErrArtDiffers+": "+note)
+	}
+	return out
 }
