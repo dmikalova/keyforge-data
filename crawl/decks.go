@@ -349,17 +349,21 @@ func (k KnownMap) Has(id string) bool { return k[id] }
 // Add adds a deck.
 func (k KnownMap) Add(id string) { k[id] = true }
 
-// TailRound reads the newest feed pages into the crawl until a page has no
-// new deck, or for tailMaxPages pages. between runs before each page.
-// data.keyforge.cards runs it with the known decks of the deck catalog.
-func TailRound(
+// TailFrom reads the feed pages newest first from page from into the crawl,
+// for at most maxPages pages. It stops at a page without a new deck, or at
+// the end of the feed. between runs before each page. It returns the new
+// decks, and the page to go on from: 0 when it stopped at a page without a
+// new deck or at the end. data.keyforge.cards runs it with the known decks of
+// the deck catalog, and goes on from the returned page in its next run.
+func TailFrom(
 	ctx context.Context,
 	client *mv.Client,
 	c *raw.Crawl,
 	known Known,
 	between func(context.Context) error,
-) (int, error) {
-	return tailRound(ctx, client, c, known, DecksConfig{Between: between})
+	from, maxPages int,
+) (int, int, error) {
+	return tailPages(ctx, client, c, known, DecksConfig{Between: between}, from, maxPages)
 }
 
 // tailRound reads the newest pages until a page has no new deck, or for
@@ -371,17 +375,29 @@ func tailRound(
 	known Known,
 	cfg DecksConfig,
 ) (int, error) {
+	added, _, err := tailPages(ctx, client, c, known, cfg, 1, tailMaxPages)
+	return added, err
+}
+
+func tailPages(
+	ctx context.Context,
+	client *mv.Client,
+	c *raw.Crawl,
+	known Known,
+	cfg DecksConfig,
+	from, maxPages int,
+) (int, int, error) {
 	added := 0
-	for page := 1; page <= tailMaxPages; page++ {
+	for page := from; page < from+maxPages; page++ {
 		if err := cfg.between(ctx); err != nil {
-			return added, err
+			return added, page, err
 		}
 		p, err := client.Feed(ctx, mv.FeedQuery{Page: page, Ordering: "-date"})
 		if errors.Is(err, mv.ErrPastLimit) || errors.Is(err, mv.ErrNotFound) {
-			return added, nil
+			return added, 0, nil
 		}
 		if err != nil {
-			return added, err
+			return added, page, err
 		}
 		var fresh []mv.Deck
 		for _, d := range p.Decks {
@@ -391,20 +407,20 @@ func tailRound(
 			}
 		}
 		if err := c.WriteDecks("en", "feed", fresh); err != nil {
-			return added, err
+			return added, page, err
 		}
 		if _, err := c.PutLinked("en", p.Linked); err != nil {
-			return added, err
+			return added, page, err
 		}
 		if err := c.Checkpoint(nil); err != nil {
-			return added, err
+			return added, page, err
 		}
 		added += len(fresh)
 		if len(fresh) == 0 || len(p.Decks) < mv.PageSize {
-			return added, nil
+			return added, 0, nil
 		}
 	}
-	return added, nil
+	return added, from + maxPages, nil
 }
 
 func (cfg DecksConfig) between(ctx context.Context) error {

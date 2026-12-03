@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -34,11 +35,18 @@ const (
 	secretsFile = "/secrets/config.json"
 	// liveMode is the crawl mode of the records of data.keyforge.cards.
 	liveMode = "live"
-	// runTimeout limits one run. Cloud Scheduler waits 320 s for a reply,
-	// and Cloud Run gives the CPU only while a request is open.
-	runTimeout = 280 * time.Second
+	// runTimeout limits the work of one run. Cloud Run ends a request after
+	// 300 s and gives the CPU only while a request is open, so the push
+	// after the work gets the rest.
+	runTimeout = 200 * time.Second
 	// dataAudience is the ID token audience of the custom domain.
 	dataAudience = "https://data.keyforge.cards"
+	// tailFile keeps the backlog page of the tail between instances.
+	tailFile = "tail.json"
+	// newestPages is the most newest pages of one run; backlogPages is the
+	// most pages of the backlog. The run deadline ends a run first.
+	newestPages  = 30
+	backlogPages = 1000
 )
 
 // serveData runs data.keyforge.cards: the Master Vault reads that do not
@@ -102,6 +110,7 @@ type dataService struct {
 	index   *deckstore.Store
 	known   *catalogKnown
 	callers []string
+	backlog int
 	mu      sync.Mutex
 }
 
@@ -122,7 +131,17 @@ func newDataService(
 	if err := push.PullFile(ctx, pacerFile); err != nil {
 		return nil, err
 	}
-	acc, err := rawpush.New(ctx, accolades, dir+"/linked/accolades/en", log)
+	if err := push.PullFile(ctx, tailFile); err != nil {
+		return nil, err
+	}
+	// The stored accolades go to a store of their own, so the push does not
+	// copy them back to the bucket.
+	accDir := dir + "-accolades"
+	accStore, err := raw.Open(accDir)
+	if err != nil {
+		return nil, err
+	}
+	acc, err := rawpush.New(ctx, accolades, accDir+"/linked/accolades/en", log)
 	if err != nil {
 		return nil, err
 	}
@@ -142,7 +161,7 @@ func newDataService(
 	if err != nil {
 		return nil, err
 	}
-	feed := openDeckFeed(ctx, log, store, client, c)
+	feed := openDeckFeed(ctx, log, accStore, client, c)
 	if feed == nil {
 		return nil, errors.New("serve: the service needs the database (KFDATA_DATABASE_URL)")
 	}
@@ -154,6 +173,9 @@ func newDataService(
 	s := &dataService{
 		log: log, store: store, crawl: c, feed: feed, push: push, index: ix,
 		known: &catalogKnown{}, callers: splitList(os.Getenv(CallersEnv)),
+	}
+	if err := s.loadBacklog(); err != nil {
+		return nil, err
 	}
 	if err := s.refreshKnown(ctx); err != nil {
 		return nil, err
@@ -206,8 +228,66 @@ func (s *dataService) run(ctx context.Context, tail bool) (int, int, error) {
 	if err := s.refreshKnown(ctx); err != nil {
 		s.log.Warn("known decks", "err", err)
 	}
-	added, err := crawl.TailRound(ctx, s.feed.client, s.crawl, s.known, s.feed.serve)
+	added, next, err := crawl.TailFrom(
+		ctx,
+		s.feed.client,
+		s.crawl,
+		s.known,
+		s.feed.serve,
+		1,
+		newestPages,
+	)
+	if err != nil {
+		return served, added, err
+	}
+	if next > 0 && s.backlog == 0 {
+		// The newest pages are all new: the decks behind them are a backlog.
+		s.backlog = next
+	}
+	if s.backlog > 0 {
+		var more int
+		more, s.backlog, err = crawl.TailFrom(ctx, s.feed.client, s.crawl, s.known, s.feed.serve,
+			s.backlog, backlogPages)
+		added += more
+		s.log.Info("backlog", "new", more, "next", s.backlog)
+	}
+	if serr := s.saveBacklog(); serr != nil {
+		err = errors.Join(err, serr)
+	}
 	return served, added, err
+}
+
+// saveBacklog writes the backlog page to tailFile, which the push copies.
+func (s *dataService) saveBacklog() error {
+	b, err := json.Marshal(tailState{Backlog: s.backlog})
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(s.store.Root, tailFile), b, 0o600)
+}
+
+// loadBacklog reads the backlog page that the last instance saved.
+func (s *dataService) loadBacklog() error {
+	b, err := os.ReadFile(filepath.Join(s.store.Root, tailFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var st tailState
+	if err := json.Unmarshal(b, &st); err != nil {
+		return err
+	}
+	s.backlog = st.Backlog
+	return nil
+}
+
+// tailState is the tail of the service between instances.
+type tailState struct {
+	// Backlog is the feed page, newest first, that the read of the decks
+	// behind the newest pages goes on from. 0 is no backlog.
+	Backlog int `json:"backlog"`
 }
 
 // flush saves the crawl and pushes the new files to the bucket.

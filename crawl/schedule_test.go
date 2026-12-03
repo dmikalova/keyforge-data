@@ -188,3 +188,38 @@ func TestLocalesResumes(t *testing.T) {
 		t.Errorf("requests = %q, want %q", f.requests, want)
 	}
 }
+
+// TestTailFromResumes checks that TailFrom returns the page to go on from
+// when it stops at the page limit, and 0 when it reaches a page without a
+// new deck.
+func TestTailFromResumes(t *testing.T) {
+	f := &fakeMV{}
+	for range 35 {
+		f.decks = append(f.decks, []string{"c1"})
+	}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	store, err := raw.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.OpenCrawl("live", "live")
+	if err != nil {
+		t.Fatal(err)
+	}
+	known := KnownMap{}
+	client := testClient(srv.URL)
+	added, next, err := TailFrom(context.Background(), client, c, known, nil, 1, 2)
+	if err != nil || added != 20 || next != 3 {
+		t.Fatalf("first: added %d next %d err %v, want 20, 3", added, next, err)
+	}
+	added, next, err = TailFrom(context.Background(), client, c, known, nil, next, 10)
+	if err != nil || added != 15 || next != 0 {
+		t.Errorf(
+			"second: added %d next %d err %v, want 15, 0 at the end of the feed",
+			added,
+			next,
+			err,
+		)
+	}
+}
