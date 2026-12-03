@@ -43,8 +43,11 @@ those repositories.
   3. Move the card fields of keyforge-gallery to `cardquery`, so the two
      sites share them.
   4. A deck field for the print languages and the deck flavor text.
-  5. Move all schemas from Supabase to Cloud SQL, before v1.
-  6. v1: Go OIDC auth (Google, Discord) and user decks.
+  5. Start the user data on Supabase Postgres (the `mklv` database). Move
+     it to Cloud SQL later, together with the other schemas (ADR 0009,
+     amendment of 2026-12-03).
+  6. Go login with Google, Discord and email (SES) at login.keyforge.cards.
+     User decks come after it.
 - Document the endpoints with the standard that all repos use. Add an MCP
   server so that AI clients can search cards (ADR 0007).
 - Discord card bot: a `/card` slash command and `[[Card Name]]` in messages

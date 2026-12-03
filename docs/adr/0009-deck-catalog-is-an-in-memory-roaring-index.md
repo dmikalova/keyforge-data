@@ -1,7 +1,8 @@
 # 0009: The deck catalog is an in-memory roaring index
 
-Status: accepted (2026-11-30). This ADR replaces the deck storage part of
-ADR 0003 and the "AST-to-SQL compiler" part of ADR 0004.
+Status: accepted (2026-11-30), amended (2026-12-03). This ADR replaces the
+deck storage part of ADR 0003 and the "AST-to-SQL compiler" part of ADR
+0004.
 
 ## Context
 
@@ -323,7 +324,8 @@ The targets:
   14 days. The raw store is in kopia and in GCS.
 - Supabase Free has no PITR. This is acceptable while all the data can be
   made again or is small.
-- Move to Cloud SQL before v1 stores user data. The plan:
+- Move to Cloud SQL before v1 stores user data. See the amendment below:
+  the user data starts on Supabase. The plan:
   - `db-f1-micro`, 7 days of PITR, 14 daily backups, deletion protection,
     no HA.
   - Move each schema with `pg_dump` and restore, then cut over.
@@ -332,7 +334,7 @@ The targets:
     only `roles/cloudsql.client`. The dump uses a read-only `backup` role.
 - Auth moves from Supabase Auth to Go OIDC (Google and Discord) in v1. The
   Supabase Auth users are dropped. The `login` service can stay broken
-  until v1.
+  until v1. See the amendment below: the Go login comes before v1.
 
 ## Fallbacks
 
@@ -372,3 +374,30 @@ Options that this decision rejects:
   crawler does not change. The build merges them.
 - The full crawl on den writes to the raw store and to `deck_delta`, so new
   decks reach the site within one warming ping.
+
+## Amendment (2026-12-03): accounts start on Supabase
+
+The user decided to build the accounts before the move to Cloud SQL.
+
+**The Go login service starts on Supabase Postgres, in the `login` schema
+of the `mklv` database. It moves to Cloud SQL later, together with every
+other schema.**
+
+- The login service is Go at login.keyforge.cards (the `login` repo, its
+  ADR 0001). It signs in with Google and Discord (OIDC and OAuth 2) and with
+  email links through Amazon SES.
+- It keeps its own users, identities and sessions. It does not use Supabase
+  Auth and does not read `auth.users`. The old `domain_logins` table is
+  gone.
+- The first user data is small: accounts and sessions. Game progress stays
+  in the browser for now. The daily `pg_dump` of den covers the `login`
+  schema with the other schemas.
+- Supabase Free still has no PITR. This is acceptable for accounts: a lost
+  session needs only a new sign-in. Move to Cloud SQL, with the plan above,
+  before the sites store user decks or synced game progress.
+- User decks come after the login service.
+
+| Option                            | Cost now   | Risk                                    |
+| --------------------------------- | ---------- | --------------------------------------- |
+| Login on Supabase now, move later | $0         | No PITR for the accounts until the move |
+| Cloud SQL first, then login       | $12 to $18 | The login waits for the database move   |
