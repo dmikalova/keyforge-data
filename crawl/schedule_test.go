@@ -95,6 +95,34 @@ func TestSchedulerOrder(t *testing.T) {
 	}
 }
 
+// TestTailStopsAtTheCap checks that a tail round with no known deck reads
+// at most tailMaxPages pages.
+func TestTailStopsAtTheCap(t *testing.T) {
+	f := &fakeMV{}
+	for range (tailMaxPages + 5) * 10 {
+		f.decks = append(f.decks, []string{"c1"})
+	}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+
+	store, err := raw.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.OpenCrawl("decks", ModeDecks)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tailRound(
+		context.Background(), testClient(srv.URL), c, map[string]bool{}, DecksConfig{},
+	); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.requests) != tailMaxPages {
+		t.Errorf("pages = %d, want %d", len(f.requests), tailMaxPages)
+	}
+}
+
 // TestLocalesResumes checks that a new Locales continues from the saved
 // count of each language and set, and that a new set or a longer cover
 // gets its decks.

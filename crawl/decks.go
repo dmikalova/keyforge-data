@@ -328,8 +328,14 @@ func store(c *raw.Crawl, p *mv.Page) error {
 // scheduler has no work (Scheduler.Run).
 const queuePoll = 15 * time.Second
 
-// tailRound reads the newest pages until a page has no new deck. It returns
-// the number of new decks.
+// tailMaxPages is the most pages that one tail round reads. The known decks
+// leave out the dump crawl, so a tail that starts behind could page deep
+// through decks that only the dump has. The feed backfill reads the decks
+// past the cap.
+const tailMaxPages = 30
+
+// tailRound reads the newest pages until a page has no new deck, or for
+// tailMaxPages pages. It returns the number of new decks.
 func tailRound(
 	ctx context.Context,
 	client *mv.Client,
@@ -338,7 +344,7 @@ func tailRound(
 	cfg DecksConfig,
 ) (int, error) {
 	added := 0
-	for page := 1; page <= MaxFeedPages; page++ {
+	for page := 1; page <= tailMaxPages; page++ {
 		if err := cfg.between(ctx); err != nil {
 			return added, err
 		}
