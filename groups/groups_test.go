@@ -108,15 +108,23 @@ func TestMerge(t *testing.T) {
 	other := validGroup
 	other.Name, other.City, other.Region = "Seattle KeyForge", "Spokane", "Washington"
 	other.Country = "Canada" // another country: another group, same ID
+	other.Links = Links{Discord: "https://discord.gg/other"}
 
-	added, changed := f.Merge([]Group{same, other})
-	if added != 1 || changed != 1 {
-		t.Fatalf("added %d, changed %d, want 1 and 1", added, changed)
+	// Another name, but the same invite as the first group, in another
+	// form: the same group.
+	sameLink := validGroup
+	sameLink.Name = "Seattle Keyforge Discord"
+	sameLink.Links = Links{Discord: "http://www.discord.gg/ABC/"}
+	sameLink.Notes = "Weekly events"
+
+	added, changed := f.Merge([]Group{same, other, sameLink})
+	if added != 1 || changed != 2 {
+		t.Fatalf("added %d, changed %d, want 1 and 2", added, changed)
 	}
 
 	g := f.Groups[0]
-	if g.Name != "Seattle KeyForge" || g.Schedule != "Thursdays" || g.Links.Discord == "" ||
-		g.Lat == nil {
+	if g.Name != "Seattle KeyForge" || g.Schedule != "Thursdays" || g.Notes != "Weekly events" ||
+		g.Links.Discord == "" || g.Lat == nil {
 		t.Errorf("merge did not fill the empty fields and keep the rest: %+v", g)
 	}
 

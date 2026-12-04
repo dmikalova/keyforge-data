@@ -130,6 +130,13 @@ says yes.
   venues page.
 - After a yes: build `kfdata community`, the weekly workflow, and the
   `kfdata-publish` service account of the infrastructure plan.
+- Local groups (learn.keyforge.cards/local): the curated file is
+  `sources/groups/groups.json`. It has 133 groups from the Archon Arcana
+  page that the user saved on 2026-12-04, and the local groups and stores
+  of the Community card QR codes (`sources/groups/community-cards.json`).
+  Run `kfdata groups import -in <saved page>` or `kfdata groups merge`,
+  check the diff, then run `mage groups:publish`. Add the reviewed group
+  submissions from the Discord feedback channel with `groups merge`.
 
 ## Later
 

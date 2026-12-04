@@ -361,38 +361,79 @@ func NewID(name, city string) string {
 	return Slug(name + " " + city)
 }
 
-// key is the identity of a group for the merge: the folded name and
-// country. Two sources that list the same group give the same key.
-func (g *Group) key() string {
-	return Slug(g.Name) + "|" + Slug(g.Country)
+// keys are the identities of a group for the merge: the folded name and
+// country, and each link. Two sources that list the same group share a
+// key, also when they spell the name in another way ("Seattle KeyForge"
+// and "Seattle Keyforge Discord" with the same Discord invite).
+func (g *Group) keys() []string {
+	keys := []string{"name|" + Slug(g.Name) + "|" + Slug(g.Country)}
+
+	for _, u := range g.Links.all() {
+		keys = append(keys, "link|"+normalURL(u))
+	}
+
+	return keys
+}
+
+// normalURL returns the form of a link for comparisons: no scheme, no
+// "www.", no query, no slash at the end, lowercase.
+func normalURL(s string) string {
+	u, err := url.Parse(s)
+	if err != nil {
+		return strings.ToLower(s)
+	}
+
+	host := strings.TrimPrefix(strings.ToLower(u.Host), "www.")
+
+	return host + strings.TrimRight(strings.ToLower(u.Path), "/")
 }
 
 // Merge adds the incoming groups to the file. A group with the same name
-// and country as a group in the file is the same group: Merge fills its
-// empty fields from the incoming record and keeps the fields it has. It
-// returns the number of new and changed groups.
+// and country, or with the same link, as a group in the file is the same
+// group: Merge fills its empty fields from the incoming record and keeps
+// the fields it has. It returns the number of new and changed groups.
 func (f *File) Merge(incoming []Group) (added, changed int) {
 	byKey := map[string]int{}
 	ids := map[string]bool{}
 
+	index := func(i int) {
+		for _, k := range f.Groups[i].keys() {
+			if _, ok := byKey[k]; !ok {
+				byKey[k] = i
+			}
+		}
+	}
+
 	for i := range f.Groups {
-		byKey[f.Groups[i].key()] = i
+		index(i)
 		ids[f.Groups[i].ID] = true
 	}
 
 	for _, in := range incoming {
-		if i, ok := byKey[in.key()]; ok {
-			if f.Groups[i].fill(&in) {
+		found := -1
+
+		for _, k := range in.keys() {
+			if i, ok := byKey[k]; ok {
+				found = i
+
+				break
+			}
+		}
+
+		if found >= 0 {
+			if f.Groups[found].fill(&in) {
 				changed++
 			}
+
+			index(found)
 
 			continue
 		}
 
 		in.ID = uniqueID(in.ID, ids)
 		ids[in.ID] = true
-		byKey[in.key()] = len(f.Groups)
 		f.Groups = append(f.Groups, in)
+		index(len(f.Groups) - 1)
 		added++
 	}
 

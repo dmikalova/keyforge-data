@@ -72,11 +72,14 @@ func (im Import) Parse(page []byte) ([]Group, []string, error) {
 	return im.groups(blocks)
 }
 
-// continents are heading names that are not a country.
+// continents are words of the headings that are not a country, for
+// example "North America, Central America, and The Caribbean".
 var continents = []string{
-	"africa", "asia", "europe", "north america", "south america", "central america",
-	"oceania", "middle east", "latin america", "americas",
+	"africa", "asia", "europe", "america", "oceania", "middle east", "carib",
 }
+
+// continent reports whether a folded heading names a continent.
+func continent(low string) bool { return containsAny(low, continents...) }
 
 // kindWords are heading words that set the kind and are not a place.
 var kindWords = map[string]Kind{
@@ -130,7 +133,7 @@ func (im Import) groups(blocks []block) ([]Group, []string, error) {
 			switch k, ok := kindWords[low]; {
 			case ok:
 				kind, kindAt = k, b.heading
-			case slices.Contains(continents, low), skip:
+			case continent(low), skip:
 			default:
 				levels, place = append(levels, b.heading), append(place, name)
 			}
@@ -151,6 +154,10 @@ func (im Import) groups(blocks []block) ([]Group, []string, error) {
 			continue
 		case b.cells != nil:
 			g = rowGroup(b.cells, cols)
+		case classify(b.links).Empty():
+			// A list item without a web link is a menu or a note of the
+			// wiki, not a group.
+			continue
 		default:
 			g = itemGroup(b.text, b.bold, b.links)
 		}
@@ -306,7 +313,7 @@ func rowGroup(cells []cell, cols map[string]int) Group {
 		"schedule": &g.Schedule, "notes": &g.Notes,
 	} {
 		if c, ok := get(field); ok {
-			*dst = c.text
+			*dst = withoutLinkTexts(c)
 		}
 	}
 
@@ -324,6 +331,30 @@ func rowGroup(cells []cell, cols map[string]int) Group {
 	return g
 }
 
+// linkWords are link texts that only name the kind of the link. The page
+// shows the links as buttons, so the import removes these words from the
+// text: "Chainbound on Mondays. Discord, Facebook" is "Chainbound on
+// Mondays.".
+var linkWords = regexp.MustCompile(
+	`(?i)\b(discord|facebook|instagram|website|meetup|twitter|web site)\b`,
+)
+
+// withoutLinkTexts returns the text of a cell without the texts of its
+// links that are only a link word.
+func withoutLinkTexts(c cell) string {
+	t := c.text
+
+	for _, l := range c.links {
+		if l.text != "" && linkWords.ReplaceAllString(l.text, "") == "" {
+			t = strings.Replace(t, l.text, "", 1)
+		}
+	}
+
+	t = spaces.ReplaceAllString(t, " ")
+
+	return strings.TrimRight(strings.TrimSpace(t), " ,-–—;:")
+}
+
 // kindOf reads a kind cell: "Store", "Club", "Online".
 func kindOf(s string) Kind {
 	s = Fold(s)
@@ -331,7 +362,7 @@ func kindOf(s string) Kind {
 	switch {
 	case containsAny(s, "online", "discord"):
 		return KindOnline
-	case containsAny(s, "store", "shop", "lgs", "venue"):
+	case containsAny(s, "store", "shop", "lgs", "venue", "cafe", "bar", "lounge"):
 		return KindStore
 	case s != "":
 		return KindClub
@@ -397,6 +428,9 @@ func classify(links []link) Links {
 		host := strings.TrimPrefix(strings.ToLower(u.Hostname()), "www.")
 
 		switch host {
+		case "archonarcana.com":
+			// A saved wiki page makes its own links absolute. They are
+			// wiki pages, not links of the group.
 		case "discord.gg", "discord.com", "discordapp.com":
 			setEmpty(&l.Discord, s)
 		case "facebook.com", "fb.com", "m.facebook.com", "fb.me":
@@ -596,43 +630,12 @@ func htmlBlocks(page []byte) ([]block, error) {
 
 	walk = func(n *html.Node) {
 		if n.Type == html.ElementNode {
-			switch n.DataAtom {
-			case atom.H2, atom.H3, atom.H4, atom.H5, atom.H6:
-				text, _ := htmlText(n)
-				text = strings.TrimSuffix(strings.TrimSpace(text), "[edit]")
-				blocks = append(
-					blocks,
-					block{heading: int(n.Data[1] - '0'), text: strings.TrimSpace(text)},
-				)
+			b, done := htmlBlock(n)
+			if b != nil {
+				blocks = append(blocks, *b)
+			}
 
-				return
-			case atom.Li:
-				text, links := htmlText(n)
-				bold := ""
-
-				if b := findTag(n, atom.B, atom.Strong); b != nil {
-					bold, _ = htmlText(b)
-				}
-
-				blocks = append(blocks, block{text: text, bold: bold, links: links})
-
-				return
-			case atom.Tr:
-				var cells []cell
-
-				for c := n.FirstChild; c != nil; c = c.NextSibling {
-					if c.DataAtom == atom.Th || c.DataAtom == atom.Td {
-						text, links := htmlText(c)
-						cells = append(cells, cell{text: text, links: links})
-					}
-				}
-
-				if len(cells) > 0 {
-					blocks = append(blocks, block{cells: cells, header: allTh(n)})
-				}
-
-				return
-			case atom.Script, atom.Style, atom.Nav:
+			if done {
 				return
 			}
 		}
@@ -645,6 +648,50 @@ func htmlBlocks(page []byte) ([]block, error) {
 	walk(root)
 
 	return blocks, nil
+}
+
+// htmlBlock returns the block of one element, or nil. done is true when
+// the walk does not go into the element.
+func htmlBlock(n *html.Node) (b *block, done bool) {
+	switch n.DataAtom {
+	case atom.H2, atom.H3, atom.H4, atom.H5, atom.H6:
+		text, _ := htmlText(n)
+		text = strings.TrimSuffix(strings.TrimSpace(text), "[edit]")
+
+		return &block{heading: int(n.Data[1] - '0'), text: strings.TrimSpace(text)}, true
+	case atom.Li:
+		text, links := htmlText(n)
+		bold := ""
+
+		if b := findTag(n, atom.B, atom.Strong); b != nil {
+			bold, _ = htmlText(b)
+		}
+
+		return &block{text: text, bold: bold, links: links}, true
+	case atom.Tr:
+		var cells []cell
+
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			if c.DataAtom == atom.Th || c.DataAtom == atom.Td {
+				text, links := htmlText(c)
+				cells = append(cells, cell{text: text, links: links})
+			}
+		}
+
+		if len(cells) == 0 {
+			return nil, true
+		}
+
+		return &block{cells: cells, header: allTh(n)}, true
+	case atom.Script, atom.Style, atom.Nav:
+		return nil, true
+	case atom.Table:
+		// The navigation boxes and the footers of the wiki are tables
+		// too, without groups.
+		return nil, containsAny(strings.ToLower(attr(n, "class")), "navbox", "footer")
+	default:
+		return nil, false
+	}
 }
 
 // allTh reports whether every cell of a row is a header cell.

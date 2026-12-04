@@ -1,4 +1,2177 @@
 {
   "updated": "2026-12-04",
-  "groups": []
+  "groups": [
+    {
+      "id": "balboa-s-hobby-games-fortaleza",
+      "name": "Balboa's Hobby Games",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "Ceará",
+      "city": "Fortaleza",
+      "links": {
+        "website": "https://balboas.com.br/",
+        "facebook": "https://www.facebook.com/GoBalboas"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "dicebox-brasil-brasilia",
+      "name": "DICEBOX Brasil",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "Distrito Federal",
+      "city": "Brasília",
+      "links": {
+        "website": "https://www.dicebox.com.br/",
+        "facebook": "https://www.facebook.com/DICEBOXBR"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "inside-games-brasilia",
+      "name": "Inside Games",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "Distrito Federal",
+      "city": "Brasília",
+      "links": {
+        "website": "https://insidegamestore.com/",
+        "facebook": "https://www.facebook.com/InsideGameStore"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "taberna-geek-vitoria",
+      "name": "TABERNA GEEK",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "Espírito Santo",
+      "city": "Vitória",
+      "links": {
+        "website": "https://www.tabernageek.com.br/",
+        "facebook": "https://www.facebook.com/TabernaGeek"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "garagem-do-nerd-belo-horizonte",
+      "name": "GARAGEM DO NERD",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "Minas Gerais",
+      "city": "Belo Horizonte",
+      "links": {
+        "website": "https://garagemdonerd.com.br/",
+        "facebook": "https://www.facebook.com/GaragemdoNerd"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "tabula-ludoplace-sete-lagoas",
+      "name": "Tábula Ludoplace",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "Minas Gerais",
+      "city": "Sete Lagoas",
+      "links": {
+        "website": "https://www.tabulaludoplace.com.br/",
+        "discord": "https://discord.gg/98EFyKqhYK",
+        "facebook": "https://www.facebook.com/tabulaludoplace"
+      },
+      "notes": "(Chainbound online às terças-feiras)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "dominaria-lg-cabo-frio",
+      "name": "Dominária LG",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "Rio de Janeiro",
+      "city": "Cabo Frio",
+      "links": {
+        "website": "https://www.dominarialg.com.br/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "red-jogos-rio-de-janeiro",
+      "name": "RED Jogos",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "Rio de Janeiro",
+      "city": "Rio de Janeiro",
+      "links": {
+        "website": "https://www.redjogos.com.br/",
+        "facebook": "https://www.facebook.com/lojaredjogos"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "dragon-s-house-hobby-store-florianopolis",
+      "name": "Dragon's House Hobby Store",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "Santa Catarina",
+      "city": "Florianópolis",
+      "links": {
+        "website": "https://www.dragonshouse.com.br/",
+        "facebook": "https://www.facebook.com/dragonshousehobbystore"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "dominion-card-games-dracena",
+      "name": "Dominion Card Games",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "São Paulo",
+      "city": "Dracena",
+      "links": {
+        "facebook": "https://www.facebook.com/dominioncardgames"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "store-dg-jaboticabal",
+      "name": "Store DG",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "São Paulo",
+      "city": "Jaboticabal",
+      "links": {
+        "website": "https://www.shopdg.com.br/",
+        "facebook": "https://www.facebook.com/storedgjab"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "bc-jogos-santo-andre",
+      "name": "BC Jogos",
+      "kind": "store",
+      "country": "Brazil",
+      "region": "São Paulo",
+      "city": "Santo André",
+      "links": {
+        "website": "https://www.bcloja.com.br/",
+        "facebook": "https://www.facebook.com/bcjogosdemesa"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-hexagon-board-game-cafe-calgary",
+      "name": "The Hexagon Board Game Cafe",
+      "kind": "store",
+      "country": "Canada",
+      "region": "Alberta",
+      "city": "Calgary",
+      "links": {
+        "website": "https://thehexcafe.com/",
+        "discord": "https://discord.gg/a6f6yVqB6a",
+        "facebook": "https://www.facebook.com/groups/215091022505402"
+      },
+      "notes": "Chainbound mostly, sometimes Sealed (Thursdays)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "wonderland-escape-rooms-and-board-game-lounge-kingston",
+      "name": "Wonderland Escape Rooms and Board Game Lounge",
+      "kind": "store",
+      "country": "Canada",
+      "region": "Ontario",
+      "city": "Kingston",
+      "links": {
+        "website": "https://improbableescapes.com/",
+        "facebook": "https://www.facebook.com/groups/599541410942633"
+      },
+      "notes": "Food and drink available, with liquor license. Archon (Mondays)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "lvlup-games-mississauga",
+      "name": "LVLUP GAMES",
+      "kind": "store",
+      "country": "Canada",
+      "region": "Ontario",
+      "city": "Mississauga",
+      "links": {
+        "website": "https://lvlupgames.ca/",
+        "discord": "https://discord.com/invite/4wxP27bmfm",
+        "facebook": "https://www.facebook.com/lvlupgamesmississauga"
+      },
+      "notes": "Food and drink available. Archon or Sealed (Fridays) based on local interest",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "gobelin-d-argent-silver-goblin-montreal",
+      "name": "Gobelin D'Argent / Silver Goblin",
+      "kind": "store",
+      "country": "Canada",
+      "region": "Quebec",
+      "city": "Montreal",
+      "links": {
+        "website": "https://silvergoblin.cards/",
+        "discord": "https://discord.gg/NWtYwAwndC"
+      },
+      "notes": "Events Tuesdays at 6:30pm. Event fee usually applies. KF Montreal Discord server",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "faraoes-cigarer-copenhagen",
+      "name": "Faraoes Cigarer",
+      "kind": "store",
+      "country": "Denmark",
+      "city": "Copenhagen",
+      "links": {
+        "discord": "https://discord.gg/6nXwFfHj",
+        "facebook": "https://www.facebook.com/groups/243460069644210"
+      },
+      "notes": "Chainbound on Monday Evenings.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "papas-papbar-odense",
+      "name": "Papas Papbar",
+      "kind": "store",
+      "country": "Denmark",
+      "city": "Odense",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/352058518845497"
+      },
+      "notes": "Chainbound on Sunday Evenings.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "keyforge-france",
+      "name": "KeyForge France",
+      "kind": "club",
+      "country": "France",
+      "links": {
+        "discord": "https://discord.gg/3UAnRUckVZ"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "a-jogar-e-que-a-gente-se-entende-vila-do-conde",
+      "name": "A Jogar é que a gente se entende",
+      "kind": "store",
+      "country": "Portugal",
+      "city": "Vila do Conde",
+      "links": {
+        "website": "https://www.ajogar.com/"
+      },
+      "notes": "Chainbound (Monday, Thursday), Online tournaments (Tuesday), Longer Tournaments (Saturdays)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "keyforge-singapore",
+      "name": "KeyForge Singapore",
+      "kind": "club",
+      "country": "Singapore",
+      "city": "Singapore",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/KeyForgeSingapore"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "comunidad-keyforge-espana",
+      "name": "Comunidad KeyForge España",
+      "kind": "club",
+      "country": "Spain",
+      "links": {
+        "website": "https://twitter.com/ComunidadKFE",
+        "facebook": "https://www.facebook.com/Comunidad-Keyforge-Espa%C3%B1a-105374934794958"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "stockholm-keyforge",
+      "name": "Stockholm KeyForge",
+      "kind": "club",
+      "country": "Sweden",
+      "city": "Stockholm",
+      "links": {
+        "website": "https://stockholm.keyforge.se/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "keyforge-scotland",
+      "name": "Keyforge Scotland",
+      "kind": "club",
+      "country": "United Kingdom",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/273837473414568"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "london-keyforge",
+      "name": "London KeyForge",
+      "kind": "club",
+      "country": "United Kingdom",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/1781656971960683/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "south-wales-sneklifters",
+      "name": "South Wales Sneklifters",
+      "kind": "club",
+      "country": "United Kingdom",
+      "links": {
+        "facebook": "https://www.facebook.com/SouthWalesSneklifters/?hc_location=ufi"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "team-exalted",
+      "name": "Team Exalted",
+      "kind": "club",
+      "country": "United Kingdom",
+      "links": {
+        "website": "https://teamexalted.com/",
+        "facebook": "https://www.facebook.com/teamexaltedKf/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-gaming-den-basingstoke",
+      "name": "The Gaming Den",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Basingstoke",
+      "links": {
+        "website": "https://www.thegamingden.co.uk/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "birmingham-keyforge",
+      "name": "Birmingham KeyForge",
+      "kind": "club",
+      "country": "United Kingdom",
+      "city": "Birmingham",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/664533467418178/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "chance-counters-birmingham",
+      "name": "Chance & Counters Birmingham",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Birmingham",
+      "links": {
+        "website": "https://www.chanceandcounters.com/birmingham/"
+      },
+      "notes": "Food and drink served.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "brighton-crucible",
+      "name": "Brighton Crucible",
+      "kind": "club",
+      "country": "United Kingdom",
+      "city": "Brighton",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/713656949000766/?hc_location=ufi"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "dice-saloon-brighton",
+      "name": "Dice Saloon",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Brighton",
+      "links": {
+        "website": "https://www.dicesaloon.com/pages"
+      },
+      "notes": "Chainbound on Tuesday evenings.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "excelsior-comics-bristol",
+      "name": "Excelsior! Comics",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Bristol",
+      "links": {
+        "website": "https://excelsiorgamesandcomics.co.uk/"
+      },
+      "notes": "Chainbound on alternating Thursday evenings.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "keyforge-bristol",
+      "name": "KeyForge Bristol",
+      "kind": "club",
+      "country": "United Kingdom",
+      "city": "Bristol",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/keyforgebristol/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "spirit-games-burton-on-trent",
+      "name": "Spirit Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Burton on Trent",
+      "links": {
+        "website": "https://www.spiritgames.co.uk/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "firestorm-games-cardiff",
+      "name": "Firestorm Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Cardiff",
+      "links": {
+        "website": "https://www.firestormgames.co.uk/location-opening-times",
+        "facebook": "https://www.facebook.com/groups/SWGCLCG"
+      },
+      "notes": "FFG Games at Firestorm Games Facebook",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "osiris-games-cheltenham",
+      "name": "Osiris Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Cheltenham",
+      "links": {
+        "website": "https://osiris.games/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "geeks-headquarters-chesterfield",
+      "name": "Geeks Headquarters",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Chesterfield",
+      "links": {
+        "website": "https://www.google.com/maps/place/Geeks+Headquarters/@53.2368642,-1.4321747,17z/data=!3m1!4b1!4m5!3m4!1s0x4879853a0754afc9:0x8478384ccf048be3!8m2!3d53.236861!4d-1.429986",
+        "facebook": "https://www.facebook.com/geeksheadquarters/"
+      },
+      "notes": ", GHQ Keyforge Facebook",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-ludoquist-croydon",
+      "name": "The Ludoquist",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Croydon",
+      "links": {
+        "website": "https://www.theludoquist.com/",
+        "discord": "https://discord.gg/Beu2xrg"
+      },
+      "notes": "Food and drink served.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "boards-swords-derby",
+      "name": "Boards & Swords",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Derby",
+      "links": {
+        "website": "https://www.boardsandswords.co.uk/pages/visit-us"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "red-dice-games-edinburgh",
+      "name": "Red Dice Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Edinburgh",
+      "links": {
+        "website": "https://www.reddicegames.com/",
+        "facebook": "https://www.facebook.com/reddicegames/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "leisure-games-finchley",
+      "name": "Leisure Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Finchley",
+      "links": {
+        "website": "https://leisuregames.com/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "midlam-miniatures-gateshead",
+      "name": "Midlam Miniatures",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Gateshead",
+      "links": {
+        "website": "https://www.midlamminiatures.co.uk/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "calamity-comics-hatfield",
+      "name": "Calamity Comics Hatfield",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Hatfield",
+      "links": {
+        "website": "https://www.google.com/maps/place/Calamity+Comics/@51.7577644,-0.2346444,13.88z/data=!4m5!3m4!1s0x48763c833c597f7b:0xc2c69672096d4705!8m2!3d51.764269!4d-0.226408",
+        "facebook": "https://www.facebook.com/Calamity-Comics-Hatfield-1754376134806335/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "keyforge-hull",
+      "name": "Keyforge Hull",
+      "kind": "club",
+      "country": "United Kingdom",
+      "city": "Hull",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/413647409406188/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "stronghold-games-hull",
+      "name": "Stronghold Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Hull",
+      "links": {
+        "website": "https://www.google.com/maps/place/Stronghold+Games/@53.7363334,-0.3621196,17z/data=!3m1!4b1!4m5!3m4!1s0x4878957fd7cb8d0d:0x988332ee0319251d!8m2!3d53.7363302!4d-0.3599309",
+        "facebook": "https://www.facebook.com/strongholdgamesLTD/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "ellerium-games-inverness",
+      "name": "Ellerium Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Inverness",
+      "links": {
+        "website": "https://elleriumgames.co.uk/",
+        "facebook": "https://www.facebook.com/Elleriumgames/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "geek-retreat-leeds",
+      "name": "Geek Retreat Leeds",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Leeds",
+      "links": {
+        "website": "https://www.google.com/maps/place/Geek+Retreat+Leeds/@53.7963387,-1.5436191,17z/data=!3m1!4b1!4m5!3m4!1s0x48795c199e9d3245:0xfb5210f733282ecb!8m2!3d53.7963356!4d-1.5414304",
+        "facebook": "https://www.facebook.com/GeekRetreatLeeds"
+      },
+      "notes": "Chainbound on Thursday evenings. Food and drink served.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "keyforge-leeds",
+      "name": "KeyForge Leeds",
+      "kind": "club",
+      "country": "United Kingdom",
+      "city": "Leeds",
+      "links": {
+        "website": "https://twitter.com/KeyforgeLeeds",
+        "facebook": "https://www.facebook.com/groups/2445756608786197/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-games-store-lincoln",
+      "name": "The Games Store",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Lincoln",
+      "links": {
+        "website": "https://www.thegamesstore.com/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "justplay-liverpool",
+      "name": "JustPlay",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Liverpool",
+      "links": {
+        "website": "https://justplaygames.uk/",
+        "facebook": "https://www.facebook.com/groups/358486381585644/"
+      },
+      "notes": "JustPlay: Keyforge Facebook",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "fan-boy-three-manchester",
+      "name": "Fan Boy Three",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Manchester",
+      "links": {
+        "website": "https://www.fanboy3.co.uk/",
+        "discord": "https://discord.gg/fvX6g2g",
+        "facebook": "https://www.facebook.com/groups/2012442305509605/?hc_location=group"
+      },
+      "notes": "Chainbound on Friday evenings. Fan Boy Three Keyforge Facebook",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "manchester-mavericks",
+      "name": "Manchester Mavericks",
+      "kind": "club",
+      "country": "United Kingdom",
+      "city": "Manchester",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/2261920537456081/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-dice-cup-nottingham",
+      "name": "The Dice Cup",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Nottingham",
+      "links": {
+        "website": "https://dicecupcafe.co.uk/",
+        "facebook": "https://www.facebook.com/groups/KeyforgeDiceCup/?hc_location=ufi"
+      },
+      "notes": "Chainbound on Wednesday evenings. Food and drink served. Keyforge @ The Dice Cup Facebook",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "bastion-gaming-church-oldham",
+      "name": "Bastion Gaming Church",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Oldham",
+      "links": {
+        "website": "https://bastion-gaming.org.uk/home",
+        "discord": "https://discord.gg/W2UKre2G5s",
+        "facebook": "https://www.facebook.com/bastiongamingchurch/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "a-fistful-of-dice-portsmouth",
+      "name": "A Fistful of Dice",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Portsmouth",
+      "links": {
+        "website": "https://www.afistfulofdice.co.uk/"
+      },
+      "notes": "Chainbound on Friday evenings.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "dice-portsmouth",
+      "name": "Dice Portsmouth",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Portsmouth",
+      "links": {
+        "website": "https://diceportsmouth.com/"
+      },
+      "notes": "Chainbound on Wednesday evenings.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "harlequins-gaming-store-preston",
+      "name": "Harlequins Gaming Store",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Preston",
+      "links": {
+        "website": "https://harlequins-games.co.uk/"
+      },
+      "notes": "Chainbound on Sundays.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "preston-keyforgers",
+      "name": "Preston Keyforgers",
+      "kind": "club",
+      "country": "United Kingdom",
+      "city": "Preston",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/2441414512536794/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "eclectic-games-reading",
+      "name": "Eclectic Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Reading",
+      "links": {
+        "website": "https://www.eclecticgames.co.uk/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "patriot-games-sheffield",
+      "name": "Patriot Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Sheffield",
+      "links": {
+        "website": "https://www.patriotgames.ltd.uk/about-us.php"
+      },
+      "notes": "Chainbound on Monday evenings.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-howling-pit-sheffield",
+      "name": "The Howling Pit",
+      "kind": "club",
+      "country": "United Kingdom",
+      "city": "Sheffield",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/2395116027240646/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "board-in-the-city-cic-southampton",
+      "name": "Board in the City CIC",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Southampton",
+      "links": {
+        "website": "https://www.boardinthecity.co.uk/"
+      },
+      "notes": "Chainbound on Monday evenings.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "stevenage-keyforge",
+      "name": "Stevenage KeyForge",
+      "kind": "club",
+      "country": "United Kingdom",
+      "city": "Stevenage",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/432312594304713/?hc_location=ufi"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "beanie-games-stockton-on-tees",
+      "name": "Beanie Games",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Stockton-on-Tees",
+      "links": {
+        "website": "https://www.beaniegames.co.uk/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "rule-zero-games-bar-stratford",
+      "name": "Rule Zero Games Bar",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Stratford",
+      "links": {
+        "website": "https://www.rulezero.co.uk/",
+        "discord": "https://discord.gg/utCBXnKjta"
+      },
+      "notes": "Chainbound on Saturdays.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "sanctuary-gaming-centre-sutton-in-ashfield",
+      "name": "Sanctuary Gaming Centre",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Sutton-in-Ashfield",
+      "links": {
+        "website": "https://sanctuarygamingcentre.co.uk/how-to-find-us/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-gamers-emporium-swansea",
+      "name": "The Gamers' Emporium",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Swansea",
+      "links": {
+        "website": "https://www.thegamersemporium.co.uk/",
+        "facebook": "https://www.facebook.com/groups/1109314515917073"
+      },
+      "notes": "KeyForge at The Gamers' Emporium Facebook",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "dark-sphere-waterloo",
+      "name": "Dark Sphere Waterloo",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Waterloo",
+      "links": {
+        "website": "https://www.darksphere.co.uk/shop.php"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "d20-board-game-cafe-watford",
+      "name": "d20 Board Game Cafe",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Watford",
+      "links": {
+        "website": "https://www.d20cafe.co.uk/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-board-game-hut-westcliff-on-sea",
+      "name": "The Board Game Hut",
+      "kind": "store",
+      "country": "United Kingdom",
+      "city": "Westcliff-on-Sea",
+      "links": {
+        "website": "https://www.theboardgamehut.co.uk/store-location/",
+        "discord": "https://discord.gg/CyB24sW"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "game-goblins-little-rock",
+      "name": "Game Goblins",
+      "kind": "store",
+      "country": "United States",
+      "region": "Arkansas",
+      "city": "Little Rock",
+      "links": {
+        "website": "https://gamegoblins.com/"
+      },
+      "notes": "Wednesdays",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "los-angeles-keyforgers",
+      "name": "Los Angeles Keyforgers",
+      "kind": "club",
+      "country": "United States",
+      "region": "California",
+      "city": "Los Angeles",
+      "links": {
+        "discord": "https://discord.gg/6SkkdjUTuv"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "it-s-game-time-los-angeles-west",
+      "name": "It's Game Time",
+      "kind": "store",
+      "country": "United States",
+      "region": "California",
+      "city": "Los Angeles (West)",
+      "links": {
+        "website": "https://www.itsgametimela.com/",
+        "discord": "https://discord.gg/pqR5uHhS66"
+      },
+      "notes": "Weekly casual (Monday - 7PM to close).",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "game-nights-pomona",
+      "name": "Game Nights",
+      "kind": "store",
+      "country": "United States",
+      "region": "California",
+      "city": "Pomona",
+      "links": {
+        "website": "https://www.instagram.com/gamenightscafe/",
+        "discord": "https://discord.gg/jSFwAawh59",
+        "facebook": "https://www.facebook.com/gamenightscafe/"
+      },
+      "notes": "Weekly casual (Wednesdays - 6PM to close).",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "a-g-collectibles-rancho-cucamonga",
+      "name": "A.G. Collectibles",
+      "kind": "store",
+      "country": "United States",
+      "region": "California",
+      "city": "Rancho Cucamonga",
+      "links": {
+        "website": "https://www.agcollectibles.com/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "board-game-paradise-redlands",
+      "name": "Board Game Paradise",
+      "kind": "store",
+      "country": "United States",
+      "region": "California",
+      "city": "Redlands",
+      "links": {
+        "website": "https://www.boardgameparadise.shop/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "ancient-bear-republic",
+      "name": "Ancient Bear Republic",
+      "kind": "club",
+      "country": "United States",
+      "region": "California",
+      "city": "Santa Clara",
+      "links": {
+        "website": "https://ancientbearrepublic/",
+        "discord": "https://discord.gg/xgYruhFKRh"
+      },
+      "notes": "Tuesdays 6pm. (Most coordination happens in the ABR Discord).",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "pair-a-dice-games-vista",
+      "name": "Pair a Dice Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "California",
+      "city": "Vista",
+      "links": {
+        "website": "https://pairadicegames.com/",
+        "discord": "https://discord.gg/9SXMkvjPzZ"
+      },
+      "notes": "Weekly casual (Wednesdays - 7PM to close).",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "colorado-keyforge",
+      "name": "Colorado KeyForge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Colorado",
+      "links": {
+        "discord": "https://discord.com/invite/qcVbcXNWfQ"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "connecticut-keyforge",
+      "name": "Connecticut KeyForge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Connecticut",
+      "links": {
+        "discord": "https://discord.gg/FYYuP3gTEc"
+      },
+      "notes": "Info and discussion group for Connecticut KeyForge events.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "upper-crust-games-monroe",
+      "name": "Upper Crust Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Connecticut",
+      "city": "Monroe",
+      "links": {
+        "website": "https://uppercrust.games/",
+        "discord": "https://discord.gg/NxuwQzwtVn"
+      },
+      "notes": "Weekly OP Wednesdays @ 6:30pm — Variety of formats each month. Each monthly typically includes 2 Sealed weeks, 1 Archon week, and 1 wildcard week.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "cozy-dragon-games-clermont",
+      "name": "Cozy Dragon Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Florida",
+      "city": "Clermont",
+      "links": {
+        "website": "https://www.cozy-dragon.com/"
+      },
+      "source": {
+        "name": "Community card 051",
+        "url": "https://archonarcana.com/Community"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "house-rules-gaming-kissimmee",
+      "name": "House Rules Gaming",
+      "kind": "store",
+      "country": "United States",
+      "region": "Florida",
+      "city": "Kissimmee",
+      "links": {
+        "website": "https://www.houserulesgaming.com/about"
+      },
+      "notes": "Saturdays 6pm and 9 pm",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "athens-forgemasters",
+      "name": "Athens Forgemasters",
+      "kind": "club",
+      "country": "United States",
+      "region": "Georgia",
+      "city": "Athens",
+      "links": {
+        "website": "https://www.athensforgemasters.com/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "level-up-games-athens",
+      "name": "Level Up Games (Athens)",
+      "kind": "store",
+      "country": "United States",
+      "region": "Georgia",
+      "city": "Athens",
+      "links": {
+        "website": "https://levelupgamesatl.com/",
+        "discord": "https://discord.com/invite/DDpnkgfpQa"
+      },
+      "notes": "Weekly events (Monday)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "titan-games-comics-smyrna",
+      "name": "Titan Games & Comics",
+      "kind": "store",
+      "country": "United States",
+      "region": "Georgia",
+      "city": "Smyrna",
+      "links": {
+        "website": "https://titangamesandcomics.com/",
+        "facebook": "https://www.facebook.com/TitanGamesandComicsSmyrna/"
+      },
+      "notes": "Chainbound (Tuesdays)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "chicagoland-keyforge",
+      "name": "Chicagoland KeyForge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Illinois",
+      "city": "Chicago",
+      "links": {
+        "discord": "https://discord.com/invite/Yjt8ahey"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "archons-of-indy",
+      "name": "Archons of Indy",
+      "kind": "club",
+      "country": "United States",
+      "region": "Indiana",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/501124220334579/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-gaming-guild-evansville",
+      "name": "The Gaming Guild",
+      "kind": "store",
+      "country": "United States",
+      "region": "Indiana",
+      "city": "Evansville",
+      "links": {
+        "website": "https://www.evvgamingguild.com/",
+        "discord": "https://discord.gg/sHUZcszd"
+      },
+      "notes": "Weekly events (Saturdays @ 1:00PM)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "canton-games-baltimore",
+      "name": "Canton Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Maryland",
+      "city": "Baltimore",
+      "links": {
+        "website": "https://cantongames.com/"
+      },
+      "notes": "Monthly KeyForge events",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "keyforge-baltimore",
+      "name": "KeyForge Baltimore",
+      "kind": "club",
+      "country": "United States",
+      "region": "Maryland",
+      "city": "Baltimore",
+      "links": {
+        "discord": "https://discord.gg/3mY6VQJPKA",
+        "facebook": "https://www.facebook.com/groups/293097797938145"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "games-and-stuff-glen-burnie",
+      "name": "Games and Stuff",
+      "kind": "store",
+      "country": "United States",
+      "region": "Maryland",
+      "city": "Glen Burnie",
+      "links": {
+        "website": "https://gamesandstuff.com/",
+        "facebook": "https://www.facebook.com/gamesandstuff"
+      },
+      "notes": "KeyForge on Mondays.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "michigan-keyforge-den",
+      "name": "Michigan KeyForge Den",
+      "kind": "club",
+      "country": "United States",
+      "region": "Michigan",
+      "links": {
+        "website": "https://mi.mortiv.as",
+        "discord": "https://discord.gg/e9SJ89M"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "homebrew-tabletop-grand-ledge",
+      "name": "Homebrew Tabletop",
+      "kind": "store",
+      "country": "United States",
+      "region": "Michigan",
+      "city": "Grand Ledge",
+      "links": {
+        "website": "https://www.homebrewgamelounge.com/"
+      },
+      "notes": "Weekly (Thursday 6-10p), Monthly events on Saturdays",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "riw-hobbies-and-games-livonia",
+      "name": "RIW Hobbies and Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Michigan",
+      "city": "Livonia",
+      "links": {
+        "website": "https://riwhobbies.com/events/"
+      },
+      "notes": "Weekly (Wednesday 6-10p) plus other events",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "modern-explorers-guild-midland",
+      "name": "Modern Explorers Guild",
+      "kind": "store",
+      "country": "United States",
+      "region": "Michigan",
+      "city": "Midland",
+      "links": {
+        "website": "https://meguild.com/"
+      },
+      "notes": "Monthly events (2nd Saturday, 1PM, 222 E Main St location)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "gamezenter-roseville",
+      "name": "Gamezenter",
+      "kind": "store",
+      "country": "United States",
+      "region": "Minnesota",
+      "city": "Roseville",
+      "links": {
+        "website": "https://gamezenter.com/"
+      },
+      "source": {
+        "name": "Community card 044",
+        "url": "https://archonarcana.com/Community"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "midwest-mavericks",
+      "name": "Midwest Mavericks",
+      "kind": "club",
+      "country": "United States",
+      "region": "Missouri",
+      "links": {
+        "discord": "https://discord.gg/zpm882P6"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "mokan-keyforge",
+      "name": "MOKAN KeyForge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Missouri",
+      "links": {
+        "facebook": "https://www.facebook.com/share/Rc6bkTNE5CAroSxz/?mibextid=K35XfP"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "peculiar-games-and-hobbies",
+      "name": "Peculiar Games and Hobbies",
+      "kind": "store",
+      "country": "United States",
+      "region": "Missouri",
+      "links": {
+        "website": "https://www.peculiargamesandhobbies.com/events/"
+      },
+      "notes": "Tournaments the First Saturday every month 7 PM, Learn to play and casual play third Saturdays 5 PM.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "fortress-of-gaming-albany",
+      "name": "Fortress of Gaming",
+      "kind": "store",
+      "country": "United States",
+      "region": "New York",
+      "city": "Albany",
+      "links": {
+        "website": "https://www.fortressofgaming.com/",
+        "discord": "https://discord.gg/Z8jrk7Ey"
+      },
+      "notes": "Weekly Events (Tuesday)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "meeple-professionals-new-york-city",
+      "name": "Meeple Professionals",
+      "kind": "club",
+      "country": "United States",
+      "region": "New York",
+      "city": "New York City",
+      "links": {
+        "discord": "https://discord.gg/yHSNcPJq4x"
+      },
+      "notes": "Twice a month (Sunday)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "carolina-reapers",
+      "name": "Carolina Reapers",
+      "kind": "club",
+      "country": "United States",
+      "region": "North Carolina",
+      "links": {
+        "discord": "https://discord.gg/35FxvPbDJw"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "central-ohio-keyforge",
+      "name": "Central Ohio Keyforge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Ohio",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/2059432707449347/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "dayton-keyforge",
+      "name": "Dayton Keyforge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Ohio",
+      "links": {
+        "discord": "https://discord.gg/4Vvgr22"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "ne-ohio-keyforge",
+      "name": "NE Ohio Keyforge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Ohio",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/514584405667762/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "gold-and-glory-gaming-broadview-heights",
+      "name": "Gold and Glory Gaming",
+      "kind": "store",
+      "country": "United States",
+      "region": "Ohio",
+      "city": "Broadview Heights",
+      "links": {
+        "discord": "https://discord.com/invite/rPg4kVn3",
+        "facebook": "https://www.facebook.com/profile.php?id=100083714214002&mibextid=ZbWKwL"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "epic-loot-games-dayton",
+      "name": "Epic Loot Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Ohio",
+      "city": "Dayton",
+      "links": {
+        "website": "https://www.epiclootgames.com/",
+        "facebook": "https://www.facebook.com/epiclootgames"
+      },
+      "notes": "Weekly Events",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "deepwaters-keyforge-youngstown",
+      "name": "Deepwaters Keyforge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Ohio",
+      "city": "Youngstown",
+      "links": {
+        "discord": "https://discord.com/invite/mZ4gBU9sw8"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "red-castle-games-portland",
+      "name": "Red Castle Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Oregon",
+      "city": "Portland",
+      "links": {
+        "website": "https://redcastlegames.com/",
+        "facebook": "https://facebook.com/redcastlegames"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "six-feet-under-games-gap",
+      "name": "Six Feet Under Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Pennsylvania",
+      "city": "Gap",
+      "links": {
+        "website": "https://www.sixfeetundergames.com/",
+        "discord": "https://discord.gg/247GE4sej"
+      },
+      "notes": "Bi-weeklies on Saturdays. Host store of the Northeast KeyForge Open (NEKO) annual regional tournament.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "game-masters-pittsburgh",
+      "name": "Game Masters",
+      "kind": "store",
+      "country": "United States",
+      "region": "Pennsylvania",
+      "city": "Pittsburgh",
+      "links": {
+        "website": "https://gamemasterspgh.com/",
+        "discord": "https://discord.gg/3jzvbhkcBG"
+      },
+      "notes": "Weekly (Fridays)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "yinzforge-pittsburgh",
+      "name": "YinzForge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Pennsylvania",
+      "city": "Pittsburgh",
+      "links": {
+        "discord": "https://discord.gg/XKMdZcZeA8"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "the-games-keep-west-chester",
+      "name": "The Games Keep",
+      "kind": "store",
+      "country": "United States",
+      "region": "Pennsylvania",
+      "city": "West Chester",
+      "links": {
+        "discord": "https://discord.gg/gYPzTCh4x"
+      },
+      "notes": "Bi-weeklies on Thursdays and Sundays.",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "mechanical-keyboards-fairview",
+      "name": "Mechanical Keyboards",
+      "kind": "store",
+      "country": "United States",
+      "region": "Tennessee",
+      "city": "Fairview",
+      "links": {
+        "website": "https://mechanicalkeyboards.com/search?q=keyforge&options%5Bprefix%5D=last",
+        "discord": "https://discord.gg/7uwKbMMZ"
+      },
+      "notes": "Monthly Events (Saturdays)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "game-point-cafe-nashville",
+      "name": "Game Point Cafe",
+      "kind": "store",
+      "country": "United States",
+      "region": "Tennessee",
+      "city": "Nashville",
+      "links": {
+        "website": "https://gamepointcafe.com/events/",
+        "discord": "https://discord.com/invite/qdgCtqfk"
+      },
+      "notes": "Weekly Events (Thursdays)",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "houston-keyforgers",
+      "name": "Houston KeyForgers",
+      "kind": "club",
+      "country": "United States",
+      "region": "Texas",
+      "city": "Houston",
+      "links": {
+        "discord": "https://discord.gg/6S5bxSKhWC"
+      },
+      "source": {
+        "name": "Community card 059",
+        "url": "https://archonarcana.com/Community"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "cole-street-game-vault-enumclaw",
+      "name": "Cole Street Game Vault",
+      "kind": "store",
+      "country": "United States",
+      "region": "Washington",
+      "city": "Enumclaw",
+      "links": {
+        "website": "https://www.colestreetgamevault.com/"
+      },
+      "notes": "Weekly in-person tournaments",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "kitsap-keyforge-discord-kitsap-county",
+      "name": "Kitsap Keyforge Discord",
+      "kind": "club",
+      "country": "United States",
+      "region": "Washington",
+      "city": "Kitsap County",
+      "links": {
+        "discord": "https://discord.gg/QX9p9ZPmU4"
+      },
+      "notes": "Semimonthly in-person casual open play",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "around-the-table-lynnwood",
+      "name": "Around the Table",
+      "kind": "store",
+      "country": "United States",
+      "region": "Washington",
+      "city": "Lynnwood",
+      "links": {
+        "website": "https://www.attgamepub.com/"
+      },
+      "notes": "Weekly in-person tournaments",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "uncle-s-games-redmond",
+      "name": "Uncle's Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Washington",
+      "city": "Redmond",
+      "links": {
+        "website": "https://www.unclesgames.com/"
+      },
+      "notes": "Weekly in-person casual open play",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "blue-highway-games-seattle",
+      "name": "Blue Highway Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Washington",
+      "city": "Seattle",
+      "links": {
+        "website": "https://www.bluehighwaygames.com/"
+      },
+      "notes": "Monthly in-person tournaments",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "phoenix-comics-and-games-seattle",
+      "name": "Phoenix Comics and Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Washington",
+      "city": "Seattle",
+      "links": {
+        "website": "https://shop.phoenixseattle.com/"
+      },
+      "notes": "Weekly in-person casual open play",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "seattle-keyforge",
+      "name": "Seattle KeyForge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Washington",
+      "city": "Seattle",
+      "links": {
+        "discord": "https://discord.gg/83gnXzhHZn"
+      },
+      "source": {
+        "name": "Community card 069",
+        "url": "https://archonarcana.com/Community"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "seattle-keyforge-discord",
+      "name": "Seattle Keyforge Discord",
+      "kind": "club",
+      "country": "United States",
+      "region": "Washington",
+      "city": "Seattle",
+      "links": {
+        "discord": "https://discord.com/invite/fxRgEBz"
+      },
+      "notes": "Weekly TCO tournaments and local events calendar",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "dice-city-dc",
+      "name": "Dice City",
+      "kind": "store",
+      "country": "United States",
+      "region": "Washington, DC",
+      "city": "DC",
+      "links": {
+        "facebook": "https://www.facebook.com/dicecity/"
+      },
+      "notes": "KeyForge on Mondays",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "labrynth-game-shop-dc",
+      "name": "Labrynth Game Shop",
+      "kind": "store",
+      "country": "United States",
+      "region": "Washington, DC",
+      "city": "DC",
+      "links": {
+        "website": "https://www.labyrinthgameshop.com/"
+      },
+      "notes": "Occasional KeyForge Events",
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "keyforge-wisconsin",
+      "name": "Keyforge Wisconsin",
+      "kind": "club",
+      "country": "United States",
+      "region": "Wisconsin",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/Keyforge.WI"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "kryptonite-kollectibles-janesville",
+      "name": "Kryptonite Kollectibles",
+      "kind": "store",
+      "country": "United States",
+      "region": "Wisconsin",
+      "city": "Janesville",
+      "links": {
+        "discord": "https://discord.gg/7PeDh252th"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "colosseum-games-kenosha",
+      "name": "Colosseum Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Wisconsin",
+      "city": "Kenosha",
+      "links": {
+        "discord": "https://discord.gg/Cp96VcCpvS"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "games-universe-franklin-milwaukee",
+      "name": "Games Universe Franklin",
+      "kind": "store",
+      "country": "United States",
+      "region": "Wisconsin",
+      "city": "Milwaukee",
+      "links": {
+        "website": "https://www.game-universe.com/"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    },
+    {
+      "id": "keyforge-milwaukee",
+      "name": "Keyforge Milwaukee",
+      "kind": "club",
+      "country": "United States",
+      "region": "Wisconsin",
+      "city": "Milwaukee",
+      "links": {
+        "facebook": "https://www.facebook.com/groups/415789268962139"
+      },
+      "source": {
+        "name": "Archon Arcana",
+        "url": "https://archonarcana.com/Local_Groups_and_Shops"
+      },
+      "checked": "2026-12-04"
+    }
+  ]
 }

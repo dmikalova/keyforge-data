@@ -24,6 +24,7 @@ commands:
   check [-file f]                       validate the groups file
   import -in page [-file f] [-source name] [-source-url url] [-checked day]
                                         merge the groups of a saved wiki page (HTML or wikitext)
+  merge -in other.json [-file f]      merge the groups of another groups file (reviewed submissions)
   qr <image...>                         print the QR code text of each image (Community cards)
 `
 
@@ -41,6 +42,8 @@ func groupsCmd(args []string, stdout io.Writer) error {
 		return groupsCheck(args[1:], stdout)
 	case "import":
 		return groupsImport(args[1:], stdout)
+	case "merge":
+		return groupsMerge(args[1:], stdout)
 	case "qr":
 		return groupsQR(args[1:], stdout)
 	default:
@@ -176,4 +179,47 @@ func readQRFile(path string) (string, error) {
 	}
 
 	return groups.ReadQR(img)
+}
+
+// groupsMerge merges the groups of another groups file, for example the
+// reviewed group submissions or the groups of the Community card QR codes.
+func groupsMerge(args []string, stdout io.Writer) error {
+	fs := flag.NewFlagSet("groups merge", flag.ContinueOnError)
+	in := fs.String("in", "", "the groups file to merge from")
+	file := fs.String("file", groupsFile, "groups file to merge into")
+
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+
+	other, err := groups.Load(*in)
+	if err != nil {
+		return err
+	}
+
+	if err := other.Validate(); err != nil {
+		return fmt.Errorf("%s: %w", *in, err)
+	}
+
+	f, err := groups.Load(*file)
+	if err != nil {
+		return err
+	}
+
+	added, changed := f.Merge(other.Groups)
+	if added+changed > 0 && other.Updated > f.Updated {
+		f.Updated = other.Updated
+	}
+
+	if err := f.Validate(); err != nil {
+		return err
+	}
+
+	if err := f.Save(*file); err != nil {
+		return err
+	}
+
+	_, err = fmt.Fprintf(stdout, "%s: %d new, %d changed. Check the diff.\n", *file, added, changed)
+
+	return err
 }
