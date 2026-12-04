@@ -15,7 +15,11 @@ enhanced card, with perfect crops.
 - **Scans:** 28 cards from 21 of your decks cover every bonus kind,
   every house bonus that your decks have, the stack sizes 1 to 4, printed
   Æmber 1 to 4 under enhancements, and 4 frame eras. 4 more cards from 1 deck
-  (in the 28) give clean printed Æmber columns. See [Scan list](#scan-list).
+  (in the 28) give clean printed Æmber columns. 22 more cards from 15 decks
+  (8 of them new) give the house ribbons: a clean ribbon for each of the 18
+  houses in your decks, and the maverick, anomaly, evil twin and gigantic
+  variations. Total: 50 cards from 29 decks, on 7 scanner beds. See
+  [Scan list](#scan-list).
 - **KeyForge Adventures:** we do not have these cards anywhere. Master Vault
   does not have them. The Archon Arcana sheets give the card lists: 29 card
   fronts for Rise of the Keyraken and 34 for Abyssal Conspiracy. See
@@ -283,7 +287,68 @@ One deck has a non-enhanced card for each printed Æmber count:
 | 27 | Strange Ordination | 3 |
 | 28 | Fertility Chant | 4 |
 
-Total: 28 cards from 21 decks. That is 4 scanner beds of 8 cards.
+### House ribbons
+
+Decision 3 adds the house ribbons. The cards below have printed Æmber and no
+enhancement, so the ribbon is clean. Cards 25 (Sanctum) and 26 (Untamed)
+already give a clean ribbon for those 2 houses.
+
+| # | Deck | Card | Set | House | Printed Æmber |
+| --- | --- | --- | --- | --- | --- |
+| 29 | [Extavour, the Borrower of Earthkenny](https://decks.keyforge.cards/d/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Cacophonous Riot | AS | Brobnar | 1 |
+| 30 | [Björk of Noctistore Aqueduct](https://decks.keyforge.cards/d/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Clipped Wings | AS | Dis | 1 |
+| 31 | [Extavour, the Borrower of Earthkenny](https://decks.keyforge.cards/d/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Fortune Reverser | AS | Ekwidon | 1 |
+| 32 | [Greasy Elder Logician](https://decks.keyforge.cards/d/712d857c-7c7d-4558-8e7b-8001d08821bd) | Deep Probe | MCW | Elders | 1 |
+| 33 | [The Judge that Stands on Notion](https://decks.keyforge.cards/d/0425f414-d82c-46cc-8ef9-66f4eccb8d71) | Crepuscular Rays | DM | Geistoid | 1 |
+| 34 | [The Ironyx Rookie of Capital](https://decks.keyforge.cards/d/a05f08bd-9d17-4626-83c9-afe27778ba15) | Ironyx Propaganda (upgrade) | MCW | Ironyx Rebels | 1 |
+| 35 | [Marino R. Hammerglare, Junior](https://decks.keyforge.cards/d/42f7a620-5ce3-404e-bb45-41fae9de78a1) | Defend the Keyraken! | Men | Keyraken | 1 |
+| 36 | [Björk of Noctistore Aqueduct](https://decks.keyforge.cards/d/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Connectome Transfer | AS | Logos | 1 |
+| 37 | [The Judge that Stands on Notion](https://decks.keyforge.cards/d/0425f414-d82c-46cc-8ef9-66f4eccb8d71) | Orbital Bombardment | DM | Mars | 1 |
+| 38 | same deck | Arcane Relief | DM | Ouboros | 1 |
+| 39 | [The Armored Champion of Bournestore](https://decks.keyforge.cards/d/76adf938-78eb-4bcb-ae86-d1667f832065) | Corrode | PV | Redemption | 1 |
+| 40 | [A. Blaze, Skullchapel’s Solid Mutant](https://decks.keyforge.cards/d/8714a879-58e9-4eee-9a80-33979de7d70a) | Exile | MM | Saurian | 1 |
+| 41 | [Wolf Stanley Ruingust](https://decks.keyforge.cards/d/c4b7a131-03c9-4814-8fb8-dbca5f8804c5) | Blank Check | DM | Shadows | 1 |
+| 42 | [Björk of Noctistore Aqueduct](https://decks.keyforge.cards/d/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Seeker Missiles | AS | Skyborn | 1 |
+| 43 | [Lifesculptor David Mikalova](https://decks.keyforge.cards/d/c72d9dad-a5e9-4edc-919b-83246544aa82) | Survey | GR | Star Alliance | 1 |
+| 44 | [Wolf Stanley Ruingust](https://decks.keyforge.cards/d/c4b7a131-03c9-4814-8fb8-dbca5f8804c5) | Brackish Shoreline | DM | Unfathomable | 1 |
+
+With cards 25 and 26, this gives a clean ribbon for all 18 houses in your
+decks.
+
+### Ribbon variations
+
+| # | Deck | Card | Set | House | Printed Æmber | Icons | Variation |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 45 | [Hagfhy Mora-Garcia, Harrier](https://decks.keyforge.cards/d/0b86f8f4-818c-465f-90a8-055029e17a54) | Hock | ToC | Untamed | 1 | none | Maverick (a Shadows card) |
+| 46 | [Rivas the Terrible, the Mistress Abject](https://decks.keyforge.cards/d/5f451d64-b29c-4290-b09a-fc6a0823c100) | Caught You Napping | DM | Mars | 1 | damage | Maverick (a Shadows card), enhanced |
+| 47 | [Papon of Wickermoor Steeple](https://decks.keyforge.cards/d/9cdda99e-a48a-4c49-a280-d9821ecd38a3) | Timequake | WoE | Ekwidon | 1 | none | Anomaly, legacy |
+| 48 | [Evil Twin of Creeptoro Cyricallus, Rhetor](https://decks.keyforge.cards/d/169f7bbb-3ce3-4311-a695-de9c6bcdedd2) | Hobnobber – Evil Twin | DT | Shadows | 0 | capture | Evil twin frame, enhanced |
+| 49 | [The Spirit who Angrily Fumes at Freedom](https://decks.keyforge.cards/d/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Bawretchadontius (top half) | MoMu | Saurian | 0 | draw (on one half) | Gigantic, enhanced |
+| 50 | same deck | Bawretchadontius (bottom half) | MoMu | Saurian | 0 | see card 49 | Gigantic |
+
+- The ribbon under an enhancement is already in the list. Cards 1, 2, 4, 5, 6,
+  8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 22, 23 and 24 have printed Æmber and
+  enhancement icons. They show it on 8 houses: Dis, Ekwidon, Geistoid, Logos,
+  Mars, Saurian, Star Alliance and Untamed.
+- Cards 48 to 50 have no printed Æmber, so they have no ribbon. They show
+  the enhancement plate on the evil twin frame and on a gigantic card.
+  Keyteki turns the plate on the gigantic halves. Pull both halves, because
+  the deck data does not tell which half has the icon.
+- We found no token creatures in the deck data. Token cards are not deck
+  cards.
+
+**After the scans:** make sure that the scans have each ribbon variation:
+
+- the clean ribbon of each of the 18 houses,
+- the ribbon under an enhancement,
+- the maverick ribbon, without and with an enhancement,
+- the anomaly ribbon,
+- the enhancement plate on the evil twin frame and on a gigantic card.
+
+If a variation is missing or is not clear, pull another card for it.
+
+Total: 50 cards from 29 decks. That is 7 scanner beds of 8 cards. Bed 7 has
+only cards 49 and 50.
 
 ### How we picked the cards
 
@@ -291,8 +356,13 @@ Total: 28 cards from 21 decks. That is 4 scanner beds of 8 cards.
   with `{"owner": "dmikalova"}`. It needs no login. It gave 1678 decks in 17
   pages of 100. The response gives the bonus counts of each copy, but not the
   order.
-- We left out mavericks and anomalies. Their house corner is different.
+- For cards 1 to 28, we left out mavericks and anomalies. Their house corner
+  is different. Cards 45 to 47 add them on purpose, for the ribbons.
 - The printed Æmber is from our dataset.
+- For the ribbon cards (29 to 50), we used the same 17 pages. We took a
+  copy without enhancement, maverick, anomaly or legacy marks for the clean
+  ribbons. Where we could, we took the card from a deck that is already in
+  the list.
 
 ## KeyForge Adventures
 
@@ -350,7 +420,7 @@ Total: 28 cards from 21 decks. That is 4 scanner beds of 8 cards.
   then down): bed 1 has #1 to #8, bed 2 has #9 to #16, and so on.
 - **Check card:** put the same check card on each bed as a 9th card if it
   fits, so we can compare the color of the beds.
-- **File names:** `enhanced-bed-01.png` to `enhanced-bed-04.png`. For
+- **File names:** `enhanced-bed-01.png` to `enhanced-bed-07.png`. For
   Adventures: `kfa001-bed-01.png` and so on, with the cards in card number
   order. Put the files in `tmp/scans/` of keyforge-data, or tell us where they
   are.
