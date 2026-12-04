@@ -221,10 +221,17 @@ var (
 	// wasRe finds the houses in "belonged to house Sanctum prior to being in
 	// house Redemption".
 	wasRe = regexp.MustCompile(`belonged to house (.+?) prior to being in house (.+?)\.?$`)
+	// skipRe finds the notes that the gallery does not show: the set where an
+	// Anomaly first appeared, and "can appear in any house".
+	skipRe = regexp.MustCompile(`first appeared as an Anomaly|can appear in any house`)
 )
 
-// noteText returns the short text of a note from the sheet note.
+// noteText returns the short text of a note from the sheet note. It returns
+// "" for a note that the gallery does not show.
 func noteText(kind, note string) string {
+	if skipRe.MatchString(note) {
+		return ""
+	}
 	note = strings.TrimRight(strings.TrimSpace(note), ".: ")
 	switch {
 	case kind == "copies" && copiesRe.MatchString(note):

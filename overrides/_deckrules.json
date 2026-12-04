@@ -1316,11 +1316,6 @@
     },
     {
       "kind": "house",
-      "title": "Dark Æmber Vault",
-      "text": "Can appear in any house in Mass Mutation"
-    },
-    {
-      "kind": "house",
       "title": "Brobnar Plant",
       "text": "Always in a deck with Brobnar"
     },
@@ -1386,18 +1381,8 @@
     },
     {
       "kind": "anomaly",
-      "title": "Orb of Wonder",
-      "text": "First appeared as an Anomaly in Worlds Collide"
-    },
-    {
-      "kind": "anomaly",
       "title": "Orb of Wonder (Anomaly)",
       "text": "Appears in house Sanctum in Mass Mutation"
-    },
-    {
-      "kind": "anomaly",
-      "title": "Valoocanth",
-      "text": "First appeared as an Anomaly in Worlds Collide"
     },
     {
       "kind": "anomaly",
@@ -1423,11 +1408,6 @@
       "kind": "special",
       "title": "Frost Giant",
       "text": "Always with at least 2 cards that ready a creature"
-    },
-    {
-      "kind": "anomaly",
-      "title": "Curse of Forgetfulness",
-      "text": "First appeared as an Anomaly in Winds of Exchange"
     },
     {
       "kind": "anomaly",

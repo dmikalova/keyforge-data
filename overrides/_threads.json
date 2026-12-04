@@ -295,11 +295,6 @@
     },
     {
       "kind": "anomaly",
-      "title": "Curse of Forgetfulness",
-      "text": "First appeared as an Anomaly in Winds of Exchange"
-    },
-    {
-      "kind": "anomaly",
       "title": "Curse of Forgetfulness (Anomaly)",
       "text": "Appears in house Geistoid in Grim Reminders"
     }
