@@ -841,6 +841,39 @@ cards in the browser. It has a noindex, and robots.txt disallows `/lab/`.
   - The exact shape of the plate ends and of the lightning. The page
     draws an approximate shape.
 
+## Raster parts
+
+The drawn plate of Composer v1 looks dull. The next composer uses raster parts. A raster part is
+a PNG master at 4 x the card size (1200 x 1680). The first proof has 2 parts: the plate of 3
+bonus icons without printed Æmber (`plate-0-3`) and the ribbon of 1 printed Æmber (`ribbon-1`).
+
+1. Run `kfdata raster-parts`. The command cuts the box of each part from the clean scan crops
+   and scales it to 4 x.
+   - Plate: the median of all scans of the combination (0 printed Æmber and 3 bonus icons).
+     The alpha is where the scan differs from the Master Vault image. The command fills the
+     icon discs with the plate color, because the composer draws the icons over them.
+   - Ribbon: the command turns each scan into gray shades of its own house color (the
+     inverse of overlay). The median of the shades is the gray master. The mask is the part
+     where the shades of the scans agree.
+2. The command writes a Gemini pack for each part in `tmp/gemini/<part>/`: the outline mask
+   (`mask.png`), the master, 3 scan crops, the print-and-play crops, the clean icon assets
+   and `prompt.md`.
+3. Paste the prompt into Gemini with the files. Gemini paints the part on magenta (#FF00FF).
+4. Run `kfdata raster-import -part <part> -in <result.png>`. The command checks the size,
+   keys out the magenta, applies the mask and writes `tmp/raster/painted/<part>.png`. Use
+   `-fit` if the result has another size with the same aspect ratio.
+5. The command also writes a proof: `tmp/raster/proof/sheet.png` and `index.html`. The proof
+   shows the masters and the composed cards at 1 x and 2 x next to the scans.
+
+- The composer tints the gray ribbon with overlay. It reads the house color from the Master
+  Vault image. This fails if the Master Vault image has a gray ribbon, for example Digging Up
+  the Monster (Mars, DM).
+- `assets/icons/stat/aember.png` has the same art as the scanned bonus Æmber. Its gem is about
+  30 reference pixels wide.
+- The scans, the print-and-play crops, the packs and the proofs stay in `tmp/` and in the
+  private bucket. Keyteki is AGPL-3.0: the proof can show its plate from a local copy, but
+  the repo does not keep it.
+
 ## Decisions
 
 Decided on 2026-12-04.

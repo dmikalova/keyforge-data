@@ -82,6 +82,10 @@ commands:
                                         find, identify, align and clean the cards of bed scans
   scan-sprites [-manifest f] [-upload gs://bucket/prefix]
                                         cut the enhancement sprites and the layout from the scans
+  raster-parts [-pnp-plate f,...] [-pnp-ribbon f,...] [-keyteki dir]
+                                        build the raster part masters, the Gemini packs and the proof
+  raster-import -part name -in file [-fit]
+                                        import a Gemini result as a raster part master
   threads <todo|add|rules> ...           list and edit the curated threads of related cards
   overrides lint [-dataset f]            check the override files against the dataset
   feed [-dataset f] [-old f] [-old-feed f]
@@ -203,6 +207,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return scanCards(ctx, log, rest, stdout)
 	case "scan-sprites":
 		return scanSprites(ctx, log, rest, stdout)
+	case "raster-parts":
+		return rasterParts(log, rest, stdout)
+	case "raster-import":
+		return rasterImport(rest, stdout)
 	case "threads":
 		return threadsCmd(rest, stdout)
 	case "overrides":
