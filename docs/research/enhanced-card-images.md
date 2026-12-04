@@ -12,10 +12,10 @@ enhanced card, with perfect crops.
 - **Recommended approach:** compose the image in Go on the server, with one
   sprite sheet and one layout table. Cache the result by card image and icon
   signature. See [Approach](#approach).
-- **Scans:** 24 enhanced cards from 20 of your decks cover every bonus kind,
+- **Scans:** 28 cards from 21 of your decks cover every bonus kind,
   every house bonus that your decks have, the stack sizes 1 to 4, printed
   Æmber 1 to 4 under enhancements, and 4 frame eras. 4 more cards from 1 deck
-  give clean printed Æmber columns. See [Scan list](#scan-list).
+  (in the 28) give clean printed Æmber columns. See [Scan list](#scan-list).
 - **KeyForge Adventures:** we do not have these cards anywhere. Master Vault
   does not have them. The Archon Arcana sheets give the card lists: 29 card
   fronts for Rise of the Keyraken and 34 for Abyssal Conspiracy. See
@@ -140,10 +140,12 @@ The results:
 
 - In your 1678 decks, 7026 card copies are enhanced. The largest number of
   enhancement icons on one copy is 4 (9 copies).
-- Printed Æmber goes up to 4. A copy can have 4 printed Æmber and 1 or more
-  enhancements (Fertility Chant), so the column can hold 5 or more icons.
-- At the 32 px step, 8 icons reach y = 304. That is in the text area of a
-  creature. Plan the layout for up to 8 and test the long columns on scans.
+- Printed Æmber goes up to 4.
+- A card has at most 5 bonus icons in its column. The printed Æmber and the
+  enhancement icons count together. For example, Fertility Chant has 4
+  printed Æmber, so it can have only 1 enhancement icon.
+- At the 32 px step, the fifth icon centre is at y = 208. Plan the layout
+  for up to 5 icons. Treat data with more than 5 icons as an error.
 
 ### Bonus kinds
 
