@@ -295,15 +295,15 @@ deck one time.
 | 34 | 4/8 | [The Spirit who Angrily Fumes at Freedom](https://decksofkeyforge.com/decks/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Bawretchadontius (top half) | MoMu | 0 | draw (on one half) | Plate on a gigantic card |
 | 35 | 4/9 | same deck | Bawretchadontius (bottom half) | MoMu | 0 | see card 34 | Plate on a gigantic card |
 | 36 | 4/10 | [Arturo the Microscopic](https://decksofkeyforge.com/decks/d2182396-291c-44ee-870a-72ad6b072207) | Pax Sauriana | WoE | 2 | damage | 1 icon under 2 Æmber |
-| 37 | 5/2 | [Gordon, the Mercenary of Unusual](https://decksofkeyforge.com/decks/85b3f3d5-349e-442f-bf17-c1b8a351d50e) | Memette | DM | 0 | Unfathomable | Unfathomable house icon |
+| 37 | 5/2 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Agent Buuff | DM | 0 | damage, draw, power, power | Stack of 4 with power |
 | 38 | 5/3 | same deck | Brine Reckoning | DM | 1 | power | Power icon under 1 Æmber, Unfathomable ribbon under an enhancement |
-| 39 | 5/4 | same deck | Abyssal Sight | DM | 1 | none | Unfathomable clean ribbon |
+| 39 | 5/4 | same deck | Flash Freeze | DM | 1 | none | Unfathomable clean ribbon |
 | 40 | 5/5 | same deck | Ecto-Charge | DM | 1 | none | Geistoid clean ribbon |
-| 41 | 5/6 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Agent Buuff | DM | 0 | damage, draw, power, power | Stack of 4 with power |
-| 42 | 5/7 | [Telemyth, the Jarl of The Void](https://decksofkeyforge.com/decks/d6036413-77a5-4c55-8b9d-6ab2718eff05) | Grammy Taps | DM | 0 | Ouboros | Ouboros house icon |
-| 43 | 5/8 | same deck | Arcane Relief | DM | 1 | none | Ouboros clean ribbon |
-| 44 | 5/9 | same deck | Digital Manipulation | DM | 1 | none | Mars clean ribbon |
-| 45 | 5/10 | same deck | Counterfeit Controversy | DM | 1 | none | Shadows clean ribbon |
+| 41 | 5/6 | same deck | Digging Up the Monster | DM | 1 | none | Mars clean ribbon |
+| 42 | 5/7 | [Wintery Bell of the River](https://decksofkeyforge.com/decks/4bb8ac62-1c88-486e-8ba0-7d8859e396fe) | Ley Lines | DM | 1 | none | Ouboros clean ribbon |
+| 43 | 5/8 | same deck | Subtle Chain | DM | 1 | none | Shadows clean ribbon |
+| 44 | 5/9 | [Gordon, the Mercenary of Unusual](https://decksofkeyforge.com/decks/85b3f3d5-349e-442f-bf17-c1b8a351d50e) | Memette | DM | 0 | Unfathomable | Unfathomable house icon. Optional: Dragonscale border. Use the icon only |
+| 45 | 5/10 | – | (empty, or #54 Ritual of Tognath if you find Bookworm Xo Jeckeax) | – | – | – | – |
 | 46 | 6/2 | [Arnkatla “Hornnose” Xieen](https://decksofkeyforge.com/decks/f75fc512-afbe-45cc-bcc6-2042ba43cd46) | Lifeward (artifact) | PV | 1 | Star Alliance, damage | Star Alliance house icon, artifact |
 | 47 | 6/3 | same deck | Into the Warp | PV | 0 | Sanctum | Sanctum house icon |
 | 48 | 6/4 | [Arnvid, the Lord of Canggrave](https://decksofkeyforge.com/decks/ad662afe-642e-47cc-b6f5-ebd5d6176915) | Sedimentary Nap | PV | 1 | Redemption, discard | Redemption house icon |
@@ -333,8 +333,8 @@ deck one time.
 | 72 | 8/10 | [The Advanced Seneschal of Inneruk](https://decksofkeyforge.com/decks/847ad6d8-78fd-4280-a64d-33a846d9f94a) | Card back | CC | – | – | Back: Dis, Skyborn, Untamed |
 | 73 | 9/2 | [The Spirit who Angrily Fumes at Freedom](https://decksofkeyforge.com/decks/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Card back | MoMu | – | – | Back: Saurian, Shadows, Star Alliance |
 | 74 | 9/3 | [“Ninja” Fridgerdr, Canal Warleader](https://decksofkeyforge.com/decks/62415780-0e7f-46a0-b7fa-bc7d8ea63fd8) | Card back | PV | – | – | Back: Redemption, Shadows, Star Alliance |
-| 75 | 9/4 | [Gordon, the Mercenary of Unusual](https://decksofkeyforge.com/decks/85b3f3d5-349e-442f-bf17-c1b8a351d50e) | Card back | DM | – | – | Back: Geistoid, Mars, Unfathomable |
-| 76 | 9/5 | [Telemyth, the Jarl of The Void](https://decksofkeyforge.com/decks/d6036413-77a5-4c55-8b9d-6ab2718eff05) | Card back | DM | – | – | Back: Mars, Ouboros, Shadows |
+| 75 | 9/4 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Card back | DM | – | – | Back: Geistoid, Mars, Unfathomable |
+| 76 | 9/5 | [Wintery Bell of the River](https://decksofkeyforge.com/decks/4bb8ac62-1c88-486e-8ba0-7d8859e396fe) | Card back | DM | – | – | Back: Ouboros, Shadows, Skyborn |
 | 77 | 9/6 | [Greasy Elder Logician](https://decksofkeyforge.com/decks/712d857c-7c7d-4558-8e7b-8001d08821bd) | Card back | MCW | – | – | Back: Elders |
 | 78 | 9/7 | [The Ironyx Rookie of Capital](https://decksofkeyforge.com/decks/a05f08bd-9d17-4626-83c9-afe27778ba15) | Card back | MCW | – | – | Back: Ironyx Rebels |
 | 79 | 9/8 | [Marino R. Hammerglare, Junior](https://decksofkeyforge.com/decks/42f7a620-5ce3-404e-bb45-41fae9de78a1) | Card back | Men | – | – | Back: Ekwidon, Keyraken, Shadows |
@@ -378,7 +378,20 @@ same variation from another deck.
 
 ### No replacement
 
-None. Each variation of the removed cards has a new card or a scanned card.
+The user also cannot find Telemyth and Bookworm Xo Jeckeax. Gordon has a
+Dragonscale border, which can confuse the frame alignment. Bed 5 now uses
+Crius and Wintery Bell of the River.
+
+- **Ouboros house icon:** only Telemyth and The Judge have it, and the user
+  cannot find either deck. Make the sprite from parts: the orange circle of
+  the other house icons and the Ouboros glyph from a card or a card back.
+- **Unfathomable house icon:** only Gordon and Wolf Stanley have it. Scan
+  Memette from Gordon for the icon only. Do not use it for the frame
+  alignment.
+- **3 printed Æmber under a house icon:** only Ritual of Tognath from
+  Bookworm Xo Jeckeax has it. It is optional. The push-down uses a fixed
+  step, so the scans with 1 printed Æmber under a house icon show the rule.
+  The card checks a long column of 4 icons.
 
 ### Card backs
 
