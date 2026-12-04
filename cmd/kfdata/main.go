@@ -6,6 +6,7 @@
 //	kfdata [-root dir] crawl-sets [-crawl id] <set...|all>
 //	kfdata [-root dir] crawl-decks [-crawl id] [-seed id] [-tail 10m]
 //	kfdata [-root dir] build-index -out gs://bucket/prefix [-dataset url] [-every 1h]
+//	kfdata diff-index a.kfdi.zst b.kfdi.zst
 //	kfdata [-root dir] cover -crawl id <set...|all>
 //	kfdata [-root dir] refresh [-crawl id] [-locales en,de,...] <set...|all>
 //	kfdata [-root dir] status [-crawl id]
@@ -178,6 +179,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return buildIndex(ctx, log, store, rest)
 	case "query-index":
 		return queryIndex(ctx, log, rest)
+	case "diff-index":
+		return diffIndex(rest)
 	case "cover":
 		return cover(log, store, rest)
 	case "refresh":

@@ -5,11 +5,12 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"io"
+	"maps"
 	"slices"
 	"strings"
 	"time"
-	"unique"
 
 	"github.com/RoaringBitmap/roaring/v2"
 
@@ -37,17 +38,73 @@ const (
 
 // Builder makes an index from decks. Add keeps one copy of each deck: the
 // newest fetch. The first fetch is the time the deck was first seen.
+//
+// A build holds millions of decks, so the builder keeps each one packed: the
+// strings of the deck (card IDs, houses, accolades, bonus icons) are numbers
+// in one string table, and the times are numbers. Build unpacks one deck at
+// a time. A packed deck is about 300 bytes; a Deck with its strings was
+// about 2.2 KB.
 type Builder struct {
 	ds        *card.Dataset
 	mvCards   map[string]MVCard
 	accolades map[string]Accolade
-	decks     map[[16]byte]*buildDeck
+	decks     map[[16]byte]packedDeck
+	strs      strTable
+	built     bool
 }
 
-type buildDeck struct {
-	Deck
-	seen time.Time
+// packedDeck is one deck in the builder. words holds the string lists of
+// the deck as numbers of the string table (Builder.pack).
+type packedDeck struct {
+	name      string
+	words     []uint32
+	fetched   int64
+	seen      int64
+	fetchedNs int32
+	seenNs    int32
+	expansion int32
+	rebuilt   bool
 }
+
+func (p *packedDeck) fetchedTime() time.Time { return time.Unix(p.fetched, int64(p.fetchedNs)) }
+
+func (p *packedDeck) seenTime() time.Time { return time.Unix(p.seen, int64(p.seenNs)) }
+
+func (p *packedDeck) setSeen(t time.Time) {
+	p.seen, p.seenNs = t.Unix(), int32(t.Nanosecond())
+}
+
+// strTable numbers the strings of the decks. Each string is stored once.
+type strTable struct {
+	idx  map[string]uint32
+	strs []string
+}
+
+func (t *strTable) id(s string) uint32 {
+	if i, ok := t.idx[s]; ok {
+		return i
+	}
+	if t.idx == nil {
+		t.idx = map[string]uint32{}
+	}
+	i := uint32(len(t.strs))
+	t.strs = append(t.strs, s)
+	t.idx[s] = i
+	return i
+}
+
+// The words of a packed deck start with one count for each list, in this
+// order. The bonus list has, for each bonus, the card ID, the icon count,
+// and the icons.
+const (
+	wordHouses = iota
+	wordCards
+	wordLegacy
+	wordAccolades
+	wordAccoladeNames
+	wordBonus
+	wordLists
+)
 
 // NewBuilder returns a builder. mvCards are the Master Vault card objects
 // by ID, and accolades are the Master Vault accolades by ID.
@@ -60,8 +117,84 @@ func NewBuilder(
 		ds:        ds,
 		mvCards:   mvCards,
 		accolades: accolades,
-		decks:     map[[16]byte]*buildDeck{},
+		decks:     map[[16]byte]packedDeck{},
 	}
+}
+
+// pack returns the packed form of a deck. Its first fetch is its fetch.
+func (b *Builder) pack(d Deck) packedDeck {
+	n := wordLists + len(d.Houses) + len(d.Cards) + len(d.Legacy) + len(d.Accolades) +
+		len(d.AccoladeNames)
+	for _, bo := range d.Bonus {
+		n += 2 + len(bo.Icons)
+	}
+	w := make([]uint32, wordLists, n)
+	w[wordHouses] = uint32(len(d.Houses))
+	w[wordCards] = uint32(len(d.Cards))
+	w[wordLegacy] = uint32(len(d.Legacy))
+	w[wordAccolades] = uint32(len(d.Accolades))
+	w[wordAccoladeNames] = uint32(len(d.AccoladeNames))
+	w[wordBonus] = uint32(len(d.Bonus))
+	for _, list := range [][]string{d.Houses, d.Cards, d.Legacy, d.Accolades, d.AccoladeNames} {
+		for _, s := range list {
+			w = append(w, b.strs.id(s))
+		}
+	}
+	for _, bo := range d.Bonus {
+		w = append(w, b.strs.id(bo.CardID), uint32(len(bo.Icons)))
+		for _, ic := range bo.Icons {
+			w = append(w, b.strs.id(ic))
+		}
+	}
+	p := packedDeck{
+		name:      d.Name,
+		words:     w,
+		fetched:   d.Fetched.Unix(),
+		fetchedNs: int32(d.Fetched.Nanosecond()),
+		expansion: int32(d.Expansion),
+		rebuilt:   d.Rebuilt,
+	}
+	p.setSeen(d.Fetched)
+	return p
+}
+
+// unpack returns the deck of a packed deck.
+func (b *Builder) unpack(id [16]byte, p packedDeck) Deck {
+	w := p.words
+	at := wordLists
+	list := func(n uint32) []string {
+		if n == 0 {
+			return nil
+		}
+		out := make([]string, n)
+		for i := range out {
+			out[i] = b.strs.strs[w[at]]
+			at++
+		}
+		return out
+	}
+	d := Deck{
+		ID:        FormatID(id),
+		Name:      p.name,
+		Expansion: int(p.expansion),
+		Fetched:   p.fetchedTime(),
+		Rebuilt:   p.rebuilt,
+	}
+	d.Houses = list(w[wordHouses])
+	d.Cards = list(w[wordCards])
+	d.Legacy = list(w[wordLegacy])
+	d.Accolades = list(w[wordAccolades])
+	d.AccoladeNames = list(w[wordAccoladeNames])
+	if n := w[wordBonus]; n > 0 {
+		d.Bonus = make([]Bonus, n)
+		for i := range d.Bonus {
+			d.Bonus[i].CardID = b.strs.strs[w[at]]
+			k := w[at+1]
+			at += 2
+			d.Bonus[i].Icons = list(k)
+		}
+	}
+	return d
 }
 
 // Add adds one fetch of a deck.
@@ -70,67 +203,57 @@ func (b *Builder) Add(d Deck) {
 	if !ok {
 		return
 	}
-	intern(&d)
-	cur := b.decks[id]
-	if cur == nil {
-		b.decks[id] = &buildDeck{Deck: d, seen: d.Fetched}
+	cur, ok := b.decks[id]
+	if !ok {
+		b.decks[id] = b.pack(d)
 		return
 	}
-	if d.Fetched.Before(cur.seen) {
-		cur.seen = d.Fetched
+	if d.Fetched.Before(cur.seenTime()) {
+		cur.setSeen(d.Fetched)
 	}
 	// A Master Vault fetch replaces a rebuilt deck, and a rebuilt deck never
 	// replaces a Master Vault fetch, at any fetch time.
-	replace := !d.Fetched.Before(cur.Fetched)
-	if d.Rebuilt != cur.Rebuilt {
-		replace = cur.Rebuilt
+	replace := !d.Fetched.Before(cur.fetchedTime())
+	if d.Rebuilt != cur.rebuilt {
+		replace = cur.rebuilt
 	}
 	if replace {
 		// A fetch that does not show the accolade names keeps the names of
 		// an older fetch with the same accolades.
-		if len(d.AccoladeNames) == 0 && slices.Equal(d.Accolades, cur.Accolades) {
-			d.AccoladeNames = cur.AccoladeNames
+		if len(d.AccoladeNames) == 0 {
+			old := b.unpack(id, cur)
+			if slices.Equal(d.Accolades, old.Accolades) {
+				d.AccoladeNames = old.AccoladeNames
+			}
 		}
-		seen := cur.seen
-		cur.Deck = d
-		cur.seen = seen
+		p := b.pack(d)
+		p.seen, p.seenNs = cur.seen, cur.seenNs
+		cur = p
 	}
-}
-
-// intern makes the repeated strings of a deck share one copy: the card
-// IDs, the houses, and the accolades. A build of millions of decks holds
-// each card ID millions of times, and a copy for each took most of the
-// build memory.
-func intern(d *Deck) {
-	in := func(list []string) {
-		for i, s := range list {
-			list[i] = unique.Make(s).Value()
-		}
-	}
-	in(d.Houses)
-	in(d.Cards)
-	in(d.Legacy)
-	in(d.Accolades)
-	in(d.AccoladeNames)
-	for i := range d.Bonus {
-		d.Bonus[i].CardID = unique.Make(d.Bonus[i].CardID).Value()
-		in(d.Bonus[i].Icons)
-	}
+	b.decks[id] = cur
 }
 
 // Len returns the number of decks.
 func (b *Builder) Len() int { return len(b.decks) }
 
+// errBuilt is the error of a second Build: Build frees the packed decks.
+var errBuilt = errors.New("deckindex: the builder was built")
+
 // Build makes the index. The decks are in the order of their first fetch,
-// so the newest deck has the highest index.
+// so the newest deck has the highest index. Build frees the decks of the
+// builder as it adds them to the index, so a builder builds once.
 func (b *Builder) Build(deltaSeq int64) (*Index, error) {
+	if b.built {
+		return nil, errBuilt
+	}
+	b.built = true
 	ids := make([][16]byte, 0, len(b.decks))
 	for id := range b.decks {
 		ids = append(ids, id)
 	}
 	slices.SortFunc(ids, func(a, c [16]byte) int {
 		da, dc := b.decks[a], b.decks[c]
-		if r := da.seen.Compare(dc.seen); r != 0 {
+		if r := da.seenTime().Compare(dc.seenTime()); r != 0 {
 			return r
 		}
 		return slices.Compare(a[:], c[:])
@@ -162,12 +285,16 @@ func (b *Builder) Build(deltaSeq int64) (*Index, error) {
 		return nil, err
 	}
 	for _, id := range ids {
-		d := b.decks[id]
+		p := b.decks[id]
+		d := b.unpack(id, p)
+		// The packed words are not needed again: let the GC take them.
+		p.words, p.name = nil, ""
+		b.decks[id] = p
 		hash.Write(id[:])
 		var ts [8]byte
 		binary.LittleEndian.PutUint64(ts[:], uint64(d.Fetched.Unix()))
 		hash.Write(ts[:])
-		x.appendDeck(id, d.Deck, d.seen, pb, b.accolades)
+		x.appendDeck(id, d, p.seenTime(), pb, b.accolades)
 	}
 	x.s.Cards, x.s.Prints = pb.cards, pb.prints
 	x.s.Header.Version = hex.EncodeToString(hash.Sum(nil))[:12]
@@ -175,10 +302,10 @@ func (b *Builder) Build(deltaSeq int64) (*Index, error) {
 }
 
 // usedSets returns the sets that the decks use, oldest first.
-func usedSets(ds *card.Dataset, decks map[[16]byte]*buildDeck) []sets.Set {
+func usedSets(ds *card.Dataset, decks map[[16]byte]packedDeck) []sets.Set {
 	used := map[int]bool{}
 	for _, d := range decks {
-		used[d.Expansion] = true
+		used[int(d.expansion)] = true
 	}
 	var out []sets.Set
 	known := ds.Sets
@@ -191,7 +318,9 @@ func usedSets(ds *card.Dataset, decks map[[16]byte]*buildDeck) []sets.Set {
 			delete(used, s.Expansion)
 		}
 	}
-	for exp := range used {
+	// The sets that the dataset does not list, in expansion order: a map
+	// gives a random order, and the snapshot would change between builds.
+	for _, exp := range slices.Sorted(maps.Keys(used)) {
 		if s, ok := sets.ByExpansion(exp); ok {
 			out = append(out, s)
 		}

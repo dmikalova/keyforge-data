@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"runtime"
 	"runtime/debug"
 	"strings"
 	"time"
@@ -167,13 +168,28 @@ func buildOnce(
 	if err != nil {
 		return err
 	}
+	log.Info("records read", "records", records, "decks", b.Len(), "heapMiB", liveHeapMiB(),
+		"took", time.Since(start).Round(time.Millisecond))
 	x, err := b.Build(seq)
 	if err != nil {
 		return err
 	}
 	h := x.Header()
-	log.Info("index built", "decks", h.Decks, "records", records, "version", h.Version,
-		"deltaSeq", seq, "took", time.Since(start).Round(time.Millisecond))
+	log.Info(
+		"index built",
+		"decks",
+		h.Decks,
+		"records",
+		records,
+		"version",
+		h.Version,
+		"deltaSeq",
+		seq,
+		"heapMiB",
+		liveHeapMiB(),
+		"took",
+		time.Since(start).Round(time.Millisecond),
+	)
 	if err := publish(ctx, log, x, out); err != nil {
 		return err
 	}
@@ -341,4 +357,13 @@ func eachDeckIn(stores []*raw.Store, fn func(raw.Record) error) error {
 		}
 	}
 	return nil
+}
+
+// liveHeapMiB returns the live heap after a collection, in MiB. The build
+// logs it, to follow the build memory (ADR 0009).
+func liveHeapMiB() uint64 {
+	runtime.GC()
+	var ms runtime.MemStats
+	runtime.ReadMemStats(&ms)
+	return ms.HeapAlloc >> 20
 }
