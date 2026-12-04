@@ -156,7 +156,7 @@ The Master Vault calls them `card_rarity` too.
 | `type/tokencreature.svg` | `card_type/token_creature.svg` | Copied, made single-color | |
 | `type/archonpower.svg` | `card_type/archon_power.svg` | Copied, made single-color | New. The original is a font glyph. |
 | `type/prophecy.svg` | `card_type/prophecy.svg` | Copied, made single-color | New. The original is a font glyph. |
-| `type/tide.svg` | `card_type/tide.svg` | Copied, made single-color | New. The Tide card. `stat/tide.svg` is the same file. |
+| `type/tide.svg` | `card_type/tide.svg` | Copied, made single-color | New. The Tide card. `stat/tide.svg` is the same shape in color. |
 
 ### Bonus
 
@@ -184,7 +184,7 @@ The Master Vault calls them `card_rarity` too.
 | `stat/aember.png` | KeyForge Master Rulebook v18.4 (<https://keyforging.com/mrb>, which goes to <https://keyforging.com/wp-content/uploads/2026/06/KeyForge-Master-Rulebook-v18-4.pdf>), page 7 image `Fm3.Im0` | Copied, then the white background made transparent | Official full-color aember gem, 160 x 134 px. The white background was removed with an edge flood fill. A copy is in `_refs/rulebook/aember-mrb-p07.png`. It is not single-color. |
 | `stat/power.svg` | The power badge on printed cards, for example General Xalvador (CC 157), and the Master Vault `card_bonus/power.png` (visual reference only) | Drawn | Our own power shape: a square and the same square turned 45 degrees, as one eight-point outline. The points and the notches are round, as on the card. Redrawn on 2026-12-04. The old shape was a 12-point burst. |
 | `stat/armor.svg` | The armor badge on printed cards, for example Bulwark (CotA 238) and General Xalvador (CC 157) (visual reference only) | Drawn | Our own shield: the top edge rises to a low point in the middle, and the sides curve in to the point at the bottom, as on the card. Redrawn on 2026-12-04. |
-| `stat/tide.svg` | Master Vault `card_type/tide.svg` | Copied, made single-color | The same file as `type/tide.svg`. It replaced our own wave drawing on 2026-12-04, so the tide icon matches Master Vault. |
+| `stat/tide.svg` | Master Vault `card_type/tide.svg`, and the tide icon in the card text of Dark Tidings cards, for example Hydrocataloguer (DT 053) (visual reference only) | Copied, then colored | The path of `type/tide.svg`. Colored on 2026-12-04 as on the cards: a dark teal outline (`#163a38`), a teal outer crescent (`#3d8f88`) and a light teal inner crescent (`#7cc8c2`). A clip circle gives the inner crescent its color. The colors are samples of the card image, because the PnP tide cards show the icon only as a pale mark in the text box. |
 | `stat/aember.svg` | `bonus/aember.svg` | Copy | The same file as `bonus/aember.svg`: the Master Vault Æmber bonus icon. It replaced our own gem drawing on 2026-12-04. |
 | `stat/capture.svg` | `bonus/capture.svg` | Copy | The same file as `bonus/capture.svg`. It replaced our own drawing on 2026-12-04. |
 | `stat/damage.svg` | `bonus/damage.svg` | Copy | The same file as `bonus/damage.svg`. It replaced our own drawing on 2026-12-04. |
@@ -195,45 +195,77 @@ The Master Vault calls them `card_rarity` too.
 
 ## Tokens
 
+### Punchboard tokens
+
+The official print-and-play punchboard of the KeyForge 1.1 starter set has the token art as raster images.
+The files are `kf11_punchboard_sidea_eng.pdf` and `kf11_punchboard_sideb_eng.pdf` (FFG, 2020).
+Each token is one image with a soft mask (the cut line).
+We got each image with `mutool extract -r -a <pdf> <object>`: the CMYK image goes to RGB with the ICC profile, and the soft mask becomes the alpha channel.
+Then a scratch Go program cut each image to its alpha box and cleared the color of the transparent pixels.
+The images are not changed in other ways. These files replaced the small token images of 2026-12-01 on 2026-12-04.
+The PDF files are not in the repository.
+
+| File | Size (px) | Source image | Notes |
+| --- | --- | --- | --- |
+| `token/key-blue-forged.png` | 615 x 616 | Side A, object 750 | A forged key. |
+| `token/key-red-forged.png` | 615 x 616 | Side A, object 770 | A forged key. |
+| `token/key-yellow-forged.png` | 615 x 616 | Side A, object 774 | A forged key. |
+| `token/key-blue-unforged.png` | 615 x 616 | Side B, object 746 | An unforged key: the back of the blue key. |
+| `token/key-red-unforged.png` | 615 x 616 | Side B, object 766 | An unforged key: the back of the red key. |
+| `token/key-yellow-unforged.png` | 615 x 616 | Side B, object 770 | An unforged key: the back of the yellow key. |
+| `token/aember.png` | 334 x 281 | Side A, object 746 | One Æmber token. The same shape as the old file. |
+| `token/aember-alt-1.png` | 334 x 290 | Side A, object 754 | One Æmber token, a different shape. |
+| `token/aember-alt-2.png` | 334 x 330 | Side A, object 758 | One Æmber token, a different shape. |
+| `token/aember-alt-3.png` | 339 x 290 | Side A, object 762 | One Æmber token, a different shape. |
+| `token/aember-alt-4.png` | 347 x 281 | Side A, object 766 | One Æmber token, a different shape. |
+| `token/damage-1.png` | 283 x 282 | Side A, object 718 | A damage token with the value 1. |
+| `token/damage-3.png` | 327 x 327 | Side A, object 738 | A damage token with the value 3. |
+| `token/damage-5.png` | 360 x 360 | Side A, object 742 | A damage token with the value 5. |
+| `token/power.png` | 285 x 285 | Side A, object 446 | The +1 power counter. The sheet turns it 45 degrees. The file keeps the image as it is, with the "+1" upright. |
+| `token/enrage.png` | 349 x 333 | Side A, object 719 | The enrage status counter. |
+| `token/stun.png` | 370 x 340 | Side A, object 454 | The stun status counter. |
+| `token/ward.png` | 338 x 338 | Side A, object 458 | The ward status counter. Objects 462 (side A) and 456 (side B) are the same art with a different cut. |
+| `token/chain-marker.png` | 319 x 319 | Side A, object 734 | The round marker of the chain track. Not sure: the sheet has two, one for each player. |
+
+The sheets also have the chain track board (objects 442 and 450, 1135 x 825 px).
+We did not cut it, because its numbers are text in the PDF and not part of the image.
+The power counter and the Æmber tokens are on both sides of the sheet. Side B has the same images.
+
+### Other token images
+
 The user collected these official token images on 2026-12-01 (ADR 0010). Each file is the original PNG, renamed. `token/aember-6.png` was shrunk from 512 px to 256 px.
 
 | File | Original | Notes |
 | --- | --- | --- |
-| `token/aember.png` | `kf-token-aember.png` | One Æmber token. |
 | `token/aember-6.png` | `kf-token-aember-6.png` | Six Æmber tokens. |
 | `token/armor.png` | `kf-token-armor.png` | The armor status card shield. |
 | `token/chain-tracker.png` | `kf-token-chain-tracker.png` | The chain tracker dial. |
-| `token/damage-1.png` | `kf-token-damage-1.png` | A damage token with the value 1. |
-| `token/damage-3.png` | `kf-token-damage-3.png` | A damage token with the value 3. |
-| `token/damage-5.png` | `kf-token-damage-5.png` | A damage token with the value 5. |
-| `token/enrage.png` | `kf-token-enrage.png` | The enrage status counter. |
-| `token/stun.png` | `kf-token-stun.png` | The stun status counter. |
-| `token/ward.png` | `kf-token-ward.png` | The ward status counter. |
 | `token/generic-green.png` | `kf-token-generic-green.png` | A blank status counter. |
 | `token/generic-red.png` | `kf-token-generic-red.png` | A blank status counter. |
 | `token/keys-curve.png` | `kf-token-keys-curve.png` | The three keys, forged. |
 | `token/keys-line.png` | `kf-token-keys-line.png` | The three keys, forged. |
-| `token/key-blue-forged.png` | `kf-token-key-blue-forged.png` | A forged key. |
-| `token/key-blue-unforged.png` | `kf-token-key-blue-unforged.png` | An unforged key. |
-| `token/key-red-forged.png` | `kf-token-key-red-forged.png` | A forged key. |
-| `token/key-red-unforged.png` | `kf-token-key-red-unforged.png` | An unforged key. |
-| `token/key-yellow-forged.png` | `kf-token-key-yellow-forged.png` | A forged key. |
-| `token/key-yellow-unforged.png` | `kf-token-key-yellow-unforged.png` | An unforged key. |
-| `token/power.png` | `kf-token-power-1.png` | The +1 power counter. |
-
 | `token/aember-gem-1.webp` … `token/aember-gem-6.webp` | keyforge-bingo `internal/web/static/img/bg/aember1.webp` … `aember6.webp` at commit 1d059e4 | Six single Æmber gems, each drawn a little differently. Copied as webp, 152 to 166 px. |
 
-The SVG tokens are our own drawings of the official tokens, a little simplified: flat colors, no texture and no shine.
-The references are the token images in the KeyForge Master Rulebook v18.4, which we got with `pdfcpu extract -m image`.
-They are larger than the PNG files above (150 to 223 px).
+### Token SVG files
+
+The status counter SVG files are traces of the punchboard cut-outs above.
+They keep the shapes of the token: the dark cut shape, the colored badge with its points and its dark lower edge, and the white mark with its dark outline and its shadow.
+Only the texture is removed: the facets of the dark area, the shine and the rays of the badge.
+Each shape has one flat color.
+The tracer is a scratch Go program with github.com/dennwc/gotrace.
+It sorts each pixel by saturation and brightness into white, grey, bright color, dark color and dark.
+It looks for the badge only in a circle around the badge, so the facets of the dark area stay dark.
+It blurs each mask a little, cuts it at the half value, and traces it at three times the size.
 
 | File | Reference | Notes |
 | --- | --- | --- |
-| `token/ward.svg` | Rulebook page 11 (`_refs/rulebook/ward-mrb-p11.png`) | A dark octagon, a blue octagon, and the white ward mark: four rings with arrows around a square. |
-| `token/stun.svg` | Rulebook page 11 (`_refs/rulebook/stun-mrb-p11.png`) | A dark triangle, a yellow triangle, and a white burst with a dark lightning bolt. |
-| `token/enrage.svg` | Rulebook page 11 (`_refs/rulebook/enrage-mrb-p11.png`) | A dark pentagon, an orange pentagon, and a white burst with two angry eyes. |
-| `token/key-forged.svg` | Rulebook page 17 (`_refs/rulebook/key-forged-mrb-p17.png`) | A yellow key: a rough round rim, three swirl blades, a center ring and five glowing orbs. |
+| `token/ward.svg` | `token/ward.png` | Traced on 2026-12-04. The old file was our own simple drawing of the rulebook image. |
+| `token/stun.svg` | `token/stun.png` | Traced on 2026-12-04. The grey shadow of the bolt stays. The old file was our own simple drawing. |
+| `token/enrage.svg` | `token/enrage.png` | Traced on 2026-12-04. The old file was our own simple drawing. |
+| `token/key-forged.svg` | Rulebook page 17 (`_refs/rulebook/key-forged-mrb-p17.png`) | Our own drawing: a yellow key with a rough round rim, three swirl blades, a center ring and five glowing orbs. |
 | `token/key-unforged.svg` | Rulebook page 17 (`_refs/rulebook/key-unforged-mrb-p17.png`) | The same key in grey, with dark orbs. |
+
+The rulebook references are the token images in the KeyForge Master Rulebook v18.4, which we got with `pdfcpu extract -m image`.
 
 ## Bonus icons
 
@@ -261,7 +293,7 @@ Use the SVG files. The PNG files stay for the sites that draw raster icons, for 
 | `bonus/damage.svg` | `bonus/damage.png` | Traced, 2 colors, smoothed |
 | `bonus/discard.svg` | `bonus/discard.png` | Traced, 2 colors, smoothed |
 | `bonus/draw.svg` | `bonus/draw.png` | Traced, 2 colors, smoothed |
-| `bonus/power.svg` | `bonus/power.png` (Master Vault, 100 px, visual reference only) | Drawn on 2026-12-04: an eight-point star (a square and the same square turned 45 degrees) with round points, a dark rim, a red face, and a white "+1" with a dark outline. The old trace of the 100 px image followed the pixels. |
+| `bonus/power.svg` | The +1 power counter of the KeyForge 1.1 punchboard (`token/power.png`, visual reference only) | Drawn on 2026-12-04: the power badge with a dark rim, a red face, and a white "+1" with a dark outline. The badge is a diamond (the straight points) on a square (the diagonal points), as on the counter. We measured the outline of the counter: the straight points are 61 px from the center, the diagonal points 57.8 px, and the notches 49.5 px, 31 degrees from the straight points. So the diagonal points are shorter and narrower than the straight points. The straight points are round, and the diagonal points are almost sharp. The old drawing was a regular eight-point star. |
 
 ## References
 
