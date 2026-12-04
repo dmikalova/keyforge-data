@@ -330,7 +330,11 @@ Total: 28 cards from 21 decks. That is 4 scanner beds of 8 cards.
 
 - **Resolution:** 600 dpi. A card (63 x 88 mm) becomes about 1490 x 2080 px.
   That is 5 times the 300 x 420 card images. Do not scan at a lower value.
-  1200 dpi gives no better crops after we scale them down.
+  1200 dpi gives no better crops after we scale them down. A 600 dpi scan is
+  about 2.5 times a 2x upscale (600 x 840) of the card images, so it is also
+  enough as an upscaler reference. At 1200 dpi most flatbed scanners do not
+  resolve more real detail. The scan then shows the print dot pattern, and
+  the files are 4 times as large.
 - **Color:** 24-bit color (48-bit if the scanner offers it). Use the same
   settings for every bed.
 - **Turn off** auto exposure, auto color correction, sharpening, descreen,
@@ -352,22 +356,30 @@ Total: 28 cards from 21 decks. That is 4 scanner beds of 8 cards.
   are.
 - **Do not edit** the scans. We crop and straighten them in a script.
 
-## Decisions for you
+## Decisions
 
-1. **Where to compose.**
-   - A: server-side Go, cached (recommended).
-   - B: browser canvas in `decks.js`.
-2. **Order of the non-house pips.**
-   - A: use the Master Vault order. The deck index must then keep the order
-     of each copy.
-   - B: use a fixed kind order (Æmber, capture, damage, draw, discard, power)
-     if the scans show that the print uses it.
-   - The scans 18 to 21 decide between A and B.
-3. **Ribbon source.**
-   - A: crop the house ribbons from the 300 x 420 base images. No extra scans.
-   - B: scan 1 printed-Æmber card for each house (15 more cards) for sharper
-     ribbons. This only helps if we show the hover larger than 300 x 420.
-4. **Adventures.**
-   - A: scan the 63 card fronts and add an `adventures` set to our bucket
-     only (not the Master Vault dataset).
-   - B: wait until a source gives permission to use its images.
+Decided on 2026-12-04.
+
+1. **Where to compose:** in the browser. The number of bonus icon
+   combinations has no practical limit, so a server cache does not help.
+   The browser draws the sprites on the base card image.
+2. **Order of the pips:** use the Master Vault order, because the order of
+   the bonus icons matters. The house icon is always first, then the printed
+   Æmber, then the other bonus icons. The deck index keeps the order of each
+   copy.
+3. **Ribbons:** scan the ribbons too. Add 1 card for each house to the scan
+   list. After the scans, make sure that we have each ribbon variation, for
+   example the maverick ribbon and the ribbon under an enhancement.
+4. **Adventures:** the user scans the 63 card fronts. We add an `adventures`
+   set to our bucket only (not the Master Vault dataset).
+5. **Storage of the scans:** keep the scans in the bucket, not in the repo.
+   - Put the full bed scans in `scans/raw/` and the cropped cards in
+     `scans/cards/`. Do not make these paths public.
+   - Keep a manifest in the repo: the card, the scan file and the crop box.
+   - Publish only the small sprite sheet and its layout file to the public
+     image paths.
+   - Reason: the scans are large binary files (about 5 to 10 MB for each card
+     as PNG). Git keeps each version forever, so the repo grows with each
+     rescan.
+6. **Resolution:** 600 dpi. This is also enough as a reference for the
+   upscaler. See [Scanning guidance](#scanning-guidance).
