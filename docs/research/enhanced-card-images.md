@@ -683,6 +683,18 @@ Decided on 2026-12-04.
 1. **Where to compose:** in the browser. The number of bonus icon
    combinations has no practical limit, so a server cache does not help.
    The browser draws the sprites on the base card image.
+   - Draw on a canvas, then show the result as a PNG blob in a normal
+     `<img>`. Save, copy, drag and long press then work as for any image.
+   - Add a Download button (`<a download>` on the same blob) and the share
+     sheet on phones (`navigator.share` with the file).
+   - Second step: a service worker answers `/enhanced/<card>/<icons>.png`
+     and draws the image in the browser. Open in a new tab, reload and
+     bookmarks then work for visitors who loaded the site once.
+   - The bucket must send CORS headers for the card images and the sprites,
+     and the page loads them with `crossOrigin = "anonymous"`. Else the
+     canvas cannot export.
+   - Link previews (Discord, search engines) cannot run our code. They keep
+     the server-made deck image.
 2. **Order of the pips:** use the Master Vault order, because the order of
    the bonus icons matters. The house icon is always first, then the printed
    Æmber, then the other bonus icons. The deck index keeps the order of each
