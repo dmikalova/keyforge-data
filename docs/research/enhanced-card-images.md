@@ -481,3 +481,35 @@ Decided on 2026-12-04.
    printed frame and house icon, not the card edge. Find the offset with
    template matching, store it in the manifest, and check the crops in an
    overlay. See [Crop normalization](#crop-normalization-required).
+
+## Second pass: card fonts and new card text
+
+Do this after the scan pipeline works. It is not part of the enhanced card
+images.
+
+- **Goal:** blank the text box of a card image and write new text in the
+  original look. Example use: show the regenerated text of Vex cards, or
+  errata, on the card image.
+- **Find the fonts:**
+  - Use the cleaned (descreened) scans. The halftone dots make the glyph
+    edges unclear on the raw scans.
+  - Collect the font families that the Master Vault website loads (its CSS
+    `@font-face` rules). The website fonts are not always the print fonts,
+    so compare them against the scans.
+  - Compare glyph shapes from the scans (title, type line, traits, body
+    text, bold keywords, italic flavor text, power and armor numbers)
+    against the candidate fonts. A font matching tool can help to find
+    candidates.
+  - Record the font, size, leading and color for each text role and each
+    frame era.
+  - Check the license of each font before we use it on the sites.
+- **Blank the text box:**
+  - The text box is a flat or lightly textured area, so fill it from the
+    clean background of other cards with the same frame and house.
+  - Keep the inline icons (Æmber, damage, capture) as sprites, so the new
+    text can place them.
+- **Render the text:** lay out the text in the text box with the same
+  rules as the print: bold keywords, line breaks, inline icons, and a
+  smaller size when the text is long.
+- **Check:** render the original text of scanned cards and overlay it on
+  the scans. The two must match before we render new text.
