@@ -62,44 +62,93 @@ All set references are Archon Arcana images. The files are in `_refs/archonarcan
 | `set/vaultmasters2025.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/939.png> (visual reference only) | Drawn | Our own drawing: a double triangle with a circle and "25". We drew the shapes as geometry and traced them into one path. We did not copy keyteki path data. |
 | `set/vaultmasters2026.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/964.png> (visual reference only) | Drawn | Our own drawing: a double triangle with a circle and "26". We drew the shapes as geometry and traced them into one path. We did not copy keyteki path data. |
 
-## Rarity
+The Archon Arcana wiki uses one Vault Masters icon for every year (`_refs/archonarcana/VM23.png` and `VM24.png` are the same image): a double triangle that points down, with a thick oval ring.
+Our Vault Masters icons keep the double triangle and put the year in a filled circle, so each year has its own icon.
+On 2026-12-04 the Archon Arcana Sets page (<https://www.archonarcana.com/wiki/Sets>) went to a human check, so we could not compare its set list with ours.
+Our set icons cover every set in the dataset, and the Anomaly and Unchained 2022 symbols.
 
-The reference is the deck list cards in `_refs/decklist/1.png` and `_refs/decklist/2.png`.
+## Master Vault icons
+
+These files are the official icons of the Master Vault deck page
+(<https://www.keyforgegame.com/deck-details/a43bbbd5-c5b1-417f-ab7d-aa1df7f5cdbc>), got on 2026-12-04.
+The SVG icons are inline data URIs in the chunk `https://www.keyforgegame.com/0.app-bundle.9651f77b3ccff36ad962.js`.
+The source map of that chunk (`0.app-bundle.9651f77b3ccff36ad962.js.map`) gives the original file name of each one, for example `~/images/single_deck/card_rarity/maverick.svg`.
+A copy of each original is in `_refs/mastervault/<folder>/<original name>`.
+
+"Copied, made single-color" means: the paths are the original paths, byte for byte.
+A script removed the empty `<defs>`, the clip path (it is the full view box), the style block and the size attributes, and changed the fill `#5a5145` to `currentColor`.
+A group transform stays as it is.
+
+### Rarity
+
+| File | Original | Method | Notes |
+| --- | --- | --- | --- |
+| `rarity/common.svg` | `card_rarity/common.svg` | Copied, made single-color | Filled circle. |
+| `rarity/uncommon.svg` | `card_rarity/uncommon.svg` | Copied, made single-color | Filled diamond. |
+| `rarity/rare.svg` | `card_rarity/rare.svg` | Copied, made single-color | Filled five-point star. |
+| `rarity/special.svg` | `card_rarity/special.svg` | Copied, made single-color | Four-point star with a ring in the center. |
+| `rarity/anomaly.svg` | `card_rarity/anomaly.svg` | Copied, made single-color | Lightning bolt. |
+| `rarity/eviltwin.svg` | `card_rarity/evil-twin.svg` | Copied, made single-color | Horned mask. New. |
+
+### Marks
+
+A mark is a badge that Master Vault shows next to the card name in a deck list.
+The Master Vault calls them `card_rarity` too.
+
+| File | Original | Method | Notes |
+| --- | --- | --- | --- |
+| `mark/maverick.svg` | `card_rarity/maverick.svg` | Copied, made single-color | A maverick card. |
+| `mark/legacy.svg` | `card_rarity/legacy.svg` | Copied, made single-color | A legacy card. |
+| `mark/revenant.svg` | `card_rarity/revenant.svg` | Copied, made single-color | A revenant card. The original is a font glyph. |
+| `mark/skybeast.svg` | `card_rarity/skybeast.svg` | Copied, made single-color | A skybeast card. It keeps `fill-rule="evenodd"`. |
+
+### Card types
+
+| File | Original | Method | Notes |
+| --- | --- | --- | --- |
+| `type/action.svg` | `card_type/action.svg` | Copied, made single-color | |
+| `type/artifact.svg` | `card_type/artifact.svg` | Copied, made single-color | |
+| `type/creature.svg` | `card_type/creature.svg` | Copied, made single-color | |
+| `type/upgrade.svg` | `card_type/upgrade.svg` | Copied, made single-color | |
+| `type/tokencreature.svg` | `card_type/token_creature.svg` | Copied, made single-color | |
+| `type/archonpower.svg` | `card_type/archon_power.svg` | Copied, made single-color | New. The original is a font glyph. |
+| `type/prophecy.svg` | `card_type/prophecy.svg` | Copied, made single-color | New. The original is a font glyph. |
+| `type/tide.svg` | `card_type/tide.svg` | Copied, made single-color | New. The Tide card. `stat/tide.svg` stays for the tide icon in card text. |
+
+### Bonus
 
 | File | Source | Method | Notes |
 | --- | --- | --- | --- |
-| `rarity/common.svg` | `_refs/decklist/1.png` | Drawn from deck list | Circle outline. |
-| `rarity/uncommon.svg` | `_refs/decklist/1.png` | Drawn from deck list | Diamond outline. |
-| `rarity/rare.svg` | `_refs/decklist/1.png` | Drawn from deck list | Five-point star outline. |
-| `rarity/special.svg` | `_refs/decklist/2.png` (Horseman cards) | Drawn from deck list | Four-point star with concave sides, and a dot in the center. |
-| `rarity/anomaly.svg` | The user | Drawn | Lightning bolt outline. The user says the anomaly rarity is a lightning bolt. Check it against a printed anomaly. |
+| `bonus/power.png` | <https://www.keyforgegame.com/images/126b1993a6979df1132a9527c12e80b1.png> (`~/images/single_deck/card_bonus/power.png`) | Copied | The +1 power bonus icon, 100 x 100 px. New. |
 
-## Card types
+### Master Vault files that we did not adopt
 
-| File | Source | Method | Notes |
-| --- | --- | --- | --- |
-| `type/action.svg` | `_refs/decklist/1.png` | Drawn from deck list | Arrow that points right. Its line curves down and back. |
-| `type/artifact.svg` | `_refs/decklist/1.png` | Drawn from deck list | Sword that points up and right. |
-| `type/creature.svg` | `_refs/decklist/1.png` | Drawn from deck list | Mask with two ears. |
-| `type/upgrade.svg` | `_refs/decklist/1.png` | Drawn from deck list | Up arrow. |
-| `type/tokencreature.svg` | `_refs/decklist/1.png` (Merchant) | Drawn from deck list | Card shape with an oval in it. |
+- `card_bonus/{aember,capture,damage,discard,draw}.png`: 109 to 126 px. Our `bonus/*.png` files are the same art at 354 to 502 px.
+- `card_bonus/<house>.png` and the house images at `https://mastervault-storage-prod.s3.amazonaws.com/media/houses/`: 100 px copies of the house icons. Our keyteki copies are 103 to 145 px.
+- `houses/Elders.png`: it is the Mars icon, byte for byte. Master Vault has no Elders icon. `house/elders` stays missing.
+- `common/power-level-icon.png` (32 px) and `common/chains-icon.png`: the deck power level and the chains of a deck. They are too small to use.
+
+| Reference | URL |
+| --- | --- |
+| `_refs/mastervault/card_bonus/<name>.png` | `https://www.keyforgegame.com/images/<hash>.png`. The hashes are 66f2f00f (aember), 18062375 (capture), 4ef12ff9 (damage), 833fdc87 (discard), 2ccf3cd9 (draw), 126b1993 (power). The source map has the full list. |
+| `_refs/mastervault/houses/*.png` | `https://mastervault-storage-prod.s3.amazonaws.com/media/houses/<file name>` |
+| `_refs/mastervault/common/chains-icon.png` | `https://www.keyforgegame.com/images/69a8d09df38a7d57f1164b4d9e5f933c.png` |
 
 ## Stats
 
 | File | Source | Method | Notes |
 | --- | --- | --- | --- |
 | `stat/aember.png` | KeyForge Master Rulebook v18.4 (<https://keyforging.com/mrb>, which goes to <https://keyforging.com/wp-content/uploads/2026/06/KeyForge-Master-Rulebook-v18-4.pdf>), page 7 image `Fm3.Im0` | Copied, then the white background made transparent | Official full-color aember gem, 160 x 134 px. The white background was removed with an edge flood fill. A copy is in `_refs/rulebook/aember-mrb-p07.png`. It is not single-color. |
-| `stat/power.svg` | None | Drawn | Our own burst shape, like the power badge on cards. No official reference. |
+| `stat/power.svg` | The power badge on printed cards, for example General Xalvador (CC 157), and the Master Vault `card_bonus/power.png` (visual reference only) | Drawn | Our own power shape: a square and the same square turned 45 degrees, as one eight-point outline. The points and the notches are round, as on the card. Redrawn on 2026-12-04. The old shape was a 12-point burst. |
+| `stat/armor.svg` | The armor badge on printed cards, for example Bulwark (CotA 238) and General Xalvador (CC 157) (visual reference only) | Drawn | Our own shield: the top edge rises to a low point in the middle, and the sides curve in to the point at the bottom, as on the card. Redrawn on 2026-12-04. |
 | `stat/tide.svg` | The printed tide icon on Dark Tidings cards, for example Bilgewarden (DT 050) (visual reference only) | Drawn | Our own crescent wave that tapers into a curl. It uses currentColor. |
-| `stat/armor.svg` | None | Drawn | Our own shield shape. No official reference. |
 | `stat/aember.svg` | `_refs/rulebook/aember-mrb-p07.png` (visual reference only) | Drawn | Our own faceted gem in full color, with gradients. It is not symmetric: it tilts, with a glossy upper right and a dark lower left, as the printed gem. Use it in place of `stat/aember.png` where an SVG fits. |
 | `stat/capture.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/capture.png> (visual reference only) | Drawn | Our own capture bonus icon in full color: an aember gem with a grey bar across it. |
 | `stat/damage.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/damage.png> (visual reference only) | Drawn | Our own damage bonus icon in full color: a red eight-point burst. |
 | `stat/draw.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/draw.png> (visual reference only) | Drawn | Our own draw bonus icon in full color: a blue card with a plus sign. |
 | `stat/discard.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/enhancements/discard.png> (visual reference only) | Drawn | Our own discard bonus icon in full color: a purple card with a minus sign. |
-
-| `stat/power-badge.svg` | keyforge-gallery `internal/web/static/img/power.svg` at commit 9c2cd6b | Drawn | The power badge of the card frame in full color: a red eight-point outline. A badge shows the number on top of it. |
-| `stat/armor-badge.svg` | keyforge-gallery `internal/web/static/img/armor.svg` at commit 9c2cd6b | Drawn | The armor shield of the card frame in full color. |
+| `stat/power-badge.svg` | The power badge on printed cards, for example General Xalvador (CC 157) (visual reference only) | Drawn | The power badge of the card frame in full color: the `stat/power.svg` outline, a dark red rim, and a lighter red face with a gradient. A badge shows the number on top of it. Redrawn on 2026-12-04. It was the sharp outline of keyforge-gallery `internal/web/static/img/power.svg` at commit 9c2cd6b. |
+| `stat/armor-badge.svg` | The armor badge on printed cards, for example Bulwark (CotA 238) (visual reference only) | Drawn | The armor shield of the card frame in full color: the `stat/armor.svg` outline, a dark grey rim, and a silver face with a gradient. Redrawn on 2026-12-04. It was the flat-top shield of keyforge-gallery `internal/web/static/img/armor.svg` at commit 9c2cd6b. |
 
 ## Tokens
 

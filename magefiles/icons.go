@@ -26,7 +26,7 @@ func (Icons) Publish() error {
 		return err
 	}
 	defer func() { _ = os.RemoveAll(dir) }()
-	groups := []string{"bonus", "house", "rarity", "set", "stat", "token", "type"}
+	groups := []string{"bonus", "house", "mark", "rarity", "set", "stat", "token", "type"}
 	for _, g := range groups {
 		out := filepath.Join(dir, g)
 		if err := os.MkdirAll(out, 0o750); err != nil {

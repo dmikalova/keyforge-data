@@ -1,5 +1,8 @@
 # Own icons, traced from official references
 
+Status: accepted. ADR 0012 replaces the rarity and card type parts, and adds
+the `mark` group.
+
 ## Context
 
 The sites need house, set, rarity, card type, and stat icons. keyteki and
