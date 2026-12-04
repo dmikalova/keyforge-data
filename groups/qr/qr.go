@@ -1,4 +1,7 @@
-package groups
+// Package qr reads the QR code of a card image, for example the link on a
+// Community card. It is apart from package groups, so a site that reads the
+// groups file does not need the QR reader.
+package qr
 
 import (
 	"errors"
@@ -9,12 +12,12 @@ import (
 )
 
 // ErrNoQR is the error of an image without a QR code that the reader finds.
-var ErrNoQR = errors.New("groups: no QR code found")
+var ErrNoQR = errors.New("qr: no QR code found")
 
-// ReadQR returns the text of the QR code in img, for example the URL on a
+// Read returns the text of the QR code in img, for example the URL on a
 // Community card. It tries hard, because a card image is small and the
 // code is only a part of it.
-func ReadQR(img image.Image) (string, error) {
+func Read(img image.Image) (string, error) {
 	bmp, err := gozxing.NewBinaryBitmapFromImage(img)
 	if err != nil {
 		return "", err

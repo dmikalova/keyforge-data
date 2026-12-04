@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/dmikalova/keyforge-data/groups"
+	"github.com/dmikalova/keyforge-data/groups/qr"
 )
 
 // groupsFile is the curated groups file, relative to the repository root.
@@ -182,7 +183,7 @@ func readQRFile(path string) (string, error) {
 		return "", err
 	}
 
-	return groups.ReadQR(img)
+	return qr.Read(img)
 }
 
 // groupsMerge merges the groups of another groups file, for example the

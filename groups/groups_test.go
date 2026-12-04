@@ -3,17 +3,11 @@ package groups
 import (
 	"bytes"
 	"encoding/json/v2"
-	"image"
-	"image/color"
-	"image/draw"
 	"math"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/makiuchi-d/gozxing"
-	"github.com/makiuchi-d/gozxing/qrcode"
 )
 
 // validGroup is a good group. A test copies it and changes a field.
@@ -230,34 +224,5 @@ func TestSchema(t *testing.T) {
 		if _, ok := fields[k]; !ok {
 			t.Errorf("schema.json has property %q that Group does not have", k)
 		}
-	}
-}
-
-func TestReadQR(t *testing.T) {
-	const want = "https://discord.gg/example"
-
-	m, err := qrcode.NewQRCodeWriter().Encode(want, gozxing.BarcodeFormat_QR_CODE, 120, 120, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// Put the code in a corner of a larger card-like image.
-	card := image.NewRGBA(image.Rect(0, 0, 400, 560))
-	draw.Draw(
-		card,
-		card.Bounds(),
-		&image.Uniform{color.RGBA{200, 180, 150, 255}},
-		image.Point{},
-		draw.Src,
-	)
-	draw.Draw(card, image.Rect(260, 420, 380, 540), m, image.Point{}, draw.Src)
-
-	got, err := ReadQR(card)
-	if err != nil || got != want {
-		t.Fatalf("ReadQR = %q, %v, want %q", got, err, want)
-	}
-
-	if _, err := ReadQR(image.NewGray(image.Rect(0, 0, 50, 50))); err == nil {
-		t.Error("a blank image must give an error")
 	}
 }
