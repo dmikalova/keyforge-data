@@ -201,31 +201,37 @@ The official print-and-play punchboard of the KeyForge 1.1 starter set has the t
 The files are `kf11_punchboard_sidea_eng.pdf` and `kf11_punchboard_sideb_eng.pdf` (FFG, 2020).
 Each token is one image with a soft mask (the cut line).
 We got each image with `mutool extract -r -a <pdf> <object>`: the CMYK image goes to RGB with the ICC profile, and the soft mask becomes the alpha channel.
-Then a scratch Go program cut each image to its alpha box and cleared the color of the transparent pixels.
+Each image has a print bleed outside the cut line, and the PDF has no cut line.
+So a scratch Go program moved the edge of the soft mask in by 9 pt (1/8 inch, the usual bleed).
+The program converts 9 pt to pixels with the scale of each image on the sheet: 37.5 to 46.5 px.
+The badge sizes then agree with the older official token images (the badge is the same part of the token).
+Not sure: 9 pt is an estimate. Each estimate from the older images was between 31 and 48 px.
+The new edge has a one-pixel soft step.
+Then the program cut each image to the token with a margin of 4 px on each side, and cleared the color of the transparent pixels.
 The images are not changed in other ways. These files replaced the small token images of 2026-12-01 on 2026-12-04.
 The PDF files are not in the repository.
 
 | File | Size (px) | Source image | Notes |
 | --- | --- | --- | --- |
-| `token/key-blue-forged.png` | 615 x 616 | Side A, object 750 | A forged key. |
-| `token/key-red-forged.png` | 615 x 616 | Side A, object 770 | A forged key. |
-| `token/key-yellow-forged.png` | 615 x 616 | Side A, object 774 | A forged key. |
-| `token/key-blue-unforged.png` | 615 x 616 | Side B, object 746 | An unforged key: the back of the blue key. |
-| `token/key-red-unforged.png` | 615 x 616 | Side B, object 766 | An unforged key: the back of the red key. |
-| `token/key-yellow-unforged.png` | 615 x 616 | Side B, object 770 | An unforged key: the back of the yellow key. |
-| `token/aember.png` | 334 x 281 | Side A, object 746 | One Æmber token. The same shape as the old file. |
-| `token/aember-alt-1.png` | 334 x 290 | Side A, object 754 | One Æmber token, a different shape. |
-| `token/aember-alt-2.png` | 334 x 330 | Side A, object 758 | One Æmber token, a different shape. |
-| `token/aember-alt-3.png` | 339 x 290 | Side A, object 762 | One Æmber token, a different shape. |
-| `token/aember-alt-4.png` | 347 x 281 | Side A, object 766 | One Æmber token, a different shape. |
-| `token/damage-1.png` | 283 x 282 | Side A, object 718 | A damage token with the value 1. |
-| `token/damage-3.png` | 327 x 327 | Side A, object 738 | A damage token with the value 3. |
-| `token/damage-5.png` | 360 x 360 | Side A, object 742 | A damage token with the value 5. |
-| `token/power.png` | 285 x 285 | Side A, object 446 | The +1 power counter. The sheet turns it 45 degrees. The file keeps the image as it is, with the "+1" upright. |
-| `token/enrage.png` | 349 x 333 | Side A, object 719 | The enrage status counter. |
-| `token/stun.png` | 370 x 340 | Side A, object 454 | The stun status counter. |
-| `token/ward.png` | 338 x 338 | Side A, object 458 | The ward status counter. Objects 462 (side A) and 456 (side B) are the same art with a different cut. |
-| `token/chain-marker.png` | 319 x 319 | Side A, object 734 | The round marker of the chain track. Not sure: the sheet has two, one for each player. |
+| `token/key-blue-forged.png` | 531 x 532 | Side A, object 750 | A forged key. |
+| `token/key-red-forged.png` | 531 x 532 | Side A, object 770 | A forged key. |
+| `token/key-yellow-forged.png` | 531 x 532 | Side A, object 774 | A forged key. |
+| `token/key-blue-unforged.png` | 531 x 532 | Side B, object 746 | An unforged key: the back of the blue key. |
+| `token/key-red-unforged.png` | 531 x 532 | Side B, object 766 | An unforged key: the back of the red key. |
+| `token/key-yellow-unforged.png` | 531 x 532 | Side B, object 770 | An unforged key: the back of the yellow key. |
+| `token/aember.png` | 252 x 200 | Side A, object 746 | One Æmber token. The same shape as the old file. |
+| `token/aember-alt-1.png` | 249 x 208 | Side A, object 754 | One Æmber token, a different shape. |
+| `token/aember-alt-2.png` | 250 x 247 | Side A, object 758 | One Æmber token, a different shape. |
+| `token/aember-alt-3.png` | 254 x 208 | Side A, object 762 | One Æmber token, a different shape. |
+| `token/aember-alt-4.png` | 262 x 200 | Side A, object 766 | One Æmber token, a different shape. |
+| `token/damage-1.png` | 203 x 201 | Side A, object 718 | A damage token with the value 1. |
+| `token/damage-3.png` | 253 x 253 | Side A, object 738 | A damage token with the value 3. |
+| `token/damage-5.png` | 286 x 286 | Side A, object 742 | A damage token with the value 5. |
+| `token/power.png` | 217 x 217 | Side A, object 446 | The +1 power counter. The sheet turns it 45 degrees. The file keeps the image as it is, with the "+1" upright. |
+| `token/enrage.png` | 273 x 261 | Side A, object 719 | The enrage status counter. |
+| `token/stun.png` | 302 x 272 | Side A, object 454 | The stun status counter. |
+| `token/ward.png` | 270 x 270 | Side A, object 458 | The ward status counter. Objects 462 (side A) and 456 (side B) are the same art with a different cut. |
+| `token/chain-marker.png` | 253 x 253 | Side A, object 734 | The round marker of the chain track. Not sure: the sheet has two, one for each player. |
 
 The sheets also have the chain track board (objects 442 and 450, 1135 x 825 px).
 We did not cut it, because its numbers are text in the PDF and not part of the image.
@@ -255,7 +261,10 @@ Each shape has one flat color.
 The tracer is a scratch Go program with github.com/dennwc/gotrace.
 It sorts each pixel by saturation and brightness into white, grey, bright color, dark color and dark.
 It looks for the badge only in a circle around the badge, so the facets of the dark area stay dark.
-It blurs each mask a little, cuts it at the half value, and traces it at three times the size.
+It blurs each mask, cuts it at the half value, and traces it at three times the size.
+The outer shape and the badge outline get a stronger blur, so they are smooth.
+The dark outline of the white mark is a band of one width (2.4 px) around the mark, not a trace of the dark pixels.
+In stun and enrage, the dark lines inside the mark (the bolt, the eyes) come from the dark pixels.
 
 | File | Reference | Notes |
 | --- | --- | --- |
