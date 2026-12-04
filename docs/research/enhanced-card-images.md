@@ -12,14 +12,14 @@ enhanced card, with perfect crops.
 - **Recommended approach:** compose the image in Go on the server, with one
   sprite sheet and one layout table. Cache the result by card image and icon
   signature. See [Approach](#approach).
-- **Scans:** 28 cards from 21 of your decks cover every bonus kind,
-  every house bonus that your decks have, the stack sizes 1 to 4, printed
-  Æmber 1 to 4 under enhancements, and 4 frame eras. 4 more cards from 1 deck
-  (in the 28) give clean printed Æmber columns. 22 more cards from 15 decks
-  (8 of them new) give the house ribbons: a clean ribbon for each of the 18
-  houses in your decks, and the maverick, anomaly, evil twin and gigantic
-  variations. Total: 50 cards from 29 decks, on 7 scanner beds. See
-  [Scan list](#scan-list).
+- **Scans:** 50 cards from 29 of your decks, in one table. They cover every
+  bonus kind, every house bonus that your decks have, the stack sizes,
+  printed Æmber 1 to 4 with and without enhancements, a clean ribbon for
+  each of the 18 houses in your decks, and the maverick, anomaly, evil twin
+  and gigantic variations. The scans need 7 A4 beds of 3 x 3 cards: 1 check
+  card and 8 scan cards on each bed. See [Scan list](#scan-list).
+- **Crops:** the card cut is not exact. Crop relative to the printed frame,
+  not the card edge. See [Crop normalization](#crop-normalization-required).
 - **KeyForge Adventures:** we do not have these cards anywhere. Master Vault
   does not have them. The Archon Arcana sheets give the card lists: 29 card
   fronts for Rise of the Keyraken and 34 for Abyssal Conspiracy. See
@@ -222,118 +222,116 @@ use the same data later.
 - The order: if the scans show that the print uses the Master Vault order
   for the non-house pips, the index must keep that order. Today it does not.
 
+### Crop normalization (required)
+
+The cut of the cards is not exact (miscut). The offset of the print to the
+card edge changes from deck to deck and from card to card. A crop from the
+card edge then puts the icon column at a different place on each card.
+
+1. Crop relative to printed features, not to the card edge. Use the frame
+   border and the house icon as anchors.
+2. Find the offset of each scan with template matching against a reference
+   card (for example the frame corner and the house icon of one good scan).
+3. Store the offset of each card in the scan manifest, next to the crop box.
+4. Check the result. Overlay the crops of all cards and make sure that the
+   frame, the house icon and the icon column line up.
+
 ## Scan list
 
-Pull these cards. "Icons" is the enhancement icons of the copy. For a deck
-with more copies of the card, pull the copy with these icons. The `#` gives
-the place on the scanner bed, in reading order.
+Pull these cards. Put each bed together from its decks, so you open each
+deck one time.
 
-### House bonus icons (1 per house)
+- "Bed/slot" is the bed and the place on the bed. Slot 1 is the check card
+  on every bed (see [Check card](#check-card)). Slots 2 to 9 hold the scan
+  cards, in reading order. See [Scanning guidance](#scanning-guidance).
+- "Æ" is the printed Æmber of the card.
+- "Icons" is the enhancement icons of the copy. For a deck with more copies
+  of the card, pull the copy with these icons. "none" means a copy without
+  enhancement.
 
-| # | Deck | Card | Set | Printed Æmber | Icons |
-| --- | --- | --- | --- | --- | --- |
-| 1 | [Extavour, the Borrower of Earthkenny](https://decks.keyforge.cards/d/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Sandwyrm | AS | 2 | Brobnar, capture |
-| 2 | same deck | Wind Shield (upgrade) | AS | 1 | Ekwidon, damage |
-| 3 | same deck | Dreadstarr the Lone | AS | 0 | Mars |
-| 4 | [Björk of Noctistore Aqueduct](https://decks.keyforge.cards/d/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Weigh the Anchor | AS | 1 | Dis, damage, discard |
-| 5 | [Collingwood, the Thegn of Federations](https://decks.keyforge.cards/d/2d30e634-46d6-4013-9b56-6a39fd883949) | Infinity Strop | AS | 1 | Geistoid, capture |
-| 6 | [Stroehmbum, Laboratory Guardian](https://decks.keyforge.cards/d/0b30869e-04d3-4090-9d72-c4cf4a11ebf3) | Haunting Deck | AS | 1 | Logos, discard |
-| 7 | [The Judge that Stands on Notion](https://decks.keyforge.cards/d/0425f414-d82c-46cc-8ef9-66f4eccb8d71) | Empathic Malice | DM | 0 | Ouboros, damage, power |
-| 8 | same deck | Transmutation | DM | 1 | Ouboros |
-| 9 | [Arnvid, the Lord of Canggrave](https://decks.keyforge.cards/d/ad662afe-642e-47cc-b6f5-ebd5d6176915) | Sedimentary Nap | PV | 1 | Redemption, discard |
-| 10 | [The Demon that Preaches for Chains](https://decks.keyforge.cards/d/d532cee7-106e-4ced-8edd-0c3f7e0f6922) | Ritual of Tognath | CC | 3 | Sanctum |
-| 11 | [Bastcrypt of the Merchant’s Heath](https://decks.keyforge.cards/d/903d9e13-6441-430a-bda3-7e1fe6f22866) | Word of Returning | PV | 1 | Saurian, draw |
-| 12 | [Titan Chan of Blankmars](https://decks.keyforge.cards/d/b81c3faa-f3a8-4230-be55-7159fddcebf9) | Further Investigations | PV | 1 | Shadows, damage |
-| 13 | [The Advanced Seneschal of Inneruk](https://decks.keyforge.cards/d/847ad6d8-78fd-4280-a64d-33a846d9f94a) | Radix of Suffering (artifact) | CC | 1 | Skyborn, Æmber |
-| 14 | [Arnkatla “Hornnose” Xieen](https://decks.keyforge.cards/d/f75fc512-afbe-45cc-bcc6-2042ba43cd46) | Lifeward (artifact) | PV | 1 | Star Alliance, damage |
-| 15 | [Wolf Stanley Ruingust](https://decks.keyforge.cards/d/c4b7a131-03c9-4814-8fb8-dbca5f8804c5) | Hoist Operations | DM | 1 | Unfathomable, draw, power |
-| 16 | [Shyxh “Bully” Gutveakh](https://decks.keyforge.cards/d/b76fdd62-736f-4b40-be82-f8df0e1986fa) | Hamstrung | PV | 1 | Untamed, draw |
-
-These 16 cards also show the push-down rule with 0, 1, 2 and 3 printed
-Æmber (cards 3, 8, 1 and 10).
-
-### Bonus kinds, stack sizes and eras
-
-| # | Deck | Card | Set | Printed Æmber | Icons |
-| --- | --- | --- | --- | --- | --- |
-| 17 | [Giselle l'électrique](https://decks.keyforge.cards/d/15b3d524-1348-4bc2-89f4-4638ab9fccd7) | Seeker of Truth | MM | 0 | Æmber, capture, damage |
-| 18 | [Papon of Wickermoor Steeple](https://decks.keyforge.cards/d/9cdda99e-a48a-4c49-a280-d9821ecd38a3) | CPO Zytar | WoE | 0 | Æmber, damage, draw, draw |
-| 19 | [The Bandit that Interests Commitment](https://decks.keyforge.cards/d/65f871b2-4bd9-479e-93ea-9bbd1fc887e9) | The Grim Reaper | GR | 0 | capture, damage, damage, discard |
-| 20 | [M. Trebellius, the Beach Cultist](https://decks.keyforge.cards/d/0ea4e41e-244a-4ac3-9d78-c27424b632f8) | Protective Playmate (the copy with 4 icons) | DM | 0 | capture, draw, draw, power |
-| 21 | [Lifesculptor David Mikalova](https://decks.keyforge.cards/d/c72d9dad-a5e9-4edc-919b-83246544aa82) | Sabotage Mission | GR | 1 | capture, capture, discard, draw |
-| 22 | [A. Blaze, Skullchapel’s Solid Mutant](https://decks.keyforge.cards/d/8714a879-58e9-4eee-9a80-33979de7d70a) | Fertility Chant | MM | 4 | capture |
-| 23 | [Arturo the Microscopic](https://decks.keyforge.cards/d/d2182396-291c-44ee-870a-72ad6b072207) | Pax Sauriana | WoE | 2 | damage |
-| 24 | [Björk of Noctistore Aqueduct](https://decks.keyforge.cards/d/18a20676-67ef-4fc5-bc45-cab75d0522e5) | A Gift of Æmber | AS | 1 | Æmber, discard, draw |
-
-Coverage of cards 1 to 24:
-
-- Every kind on at least 3 houses and 2 eras. This shows if the plate or the
-  pips change with the house or the era.
-- Stack sizes 1, 2, 3 and 4 on 0 printed Æmber (cards 3, 8, 17, 18, 19, 20).
-- Enhancements under 1, 2 and 4 printed Æmber (cards 21, 23, 22).
-- All card types: creature, action, artifact, upgrade.
-- Eras: MM, WoE, GR, AS, PV, CC, DM. DT and ToC are not in the list. Add a
-  card from them only if the eras in the list differ.
-
-### Clean printed Æmber columns
-
-One deck has a non-enhanced card for each printed Æmber count:
-[Lilod, the Only Accountant](https://decks.keyforge.cards/d/40e17a33-a99e-45d4-9e20-7b4c430027db) (DT).
-
-| # | Card | Printed Æmber |
-| --- | --- | --- |
-| 25 | Redhand Registry | 1 |
-| 26 | Deepwater Gruen | 2 |
-| 27 | Strange Ordination | 3 |
-| 28 | Fertility Chant | 4 |
-
-### House ribbons
-
-Decision 3 adds the house ribbons. The cards below have printed Æmber and no
-enhancement, so the ribbon is clean. Cards 25 (Sanctum) and 26 (Untamed)
-already give a clean ribbon for those 2 houses.
-
-| # | Deck | Card | Set | House | Printed Æmber |
-| --- | --- | --- | --- | --- | --- |
-| 29 | [Extavour, the Borrower of Earthkenny](https://decks.keyforge.cards/d/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Cacophonous Riot | AS | Brobnar | 1 |
-| 30 | [Björk of Noctistore Aqueduct](https://decks.keyforge.cards/d/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Clipped Wings | AS | Dis | 1 |
-| 31 | [Extavour, the Borrower of Earthkenny](https://decks.keyforge.cards/d/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Fortune Reverser | AS | Ekwidon | 1 |
-| 32 | [Greasy Elder Logician](https://decks.keyforge.cards/d/712d857c-7c7d-4558-8e7b-8001d08821bd) | Deep Probe | MCW | Elders | 1 |
-| 33 | [The Judge that Stands on Notion](https://decks.keyforge.cards/d/0425f414-d82c-46cc-8ef9-66f4eccb8d71) | Crepuscular Rays | DM | Geistoid | 1 |
-| 34 | [The Ironyx Rookie of Capital](https://decks.keyforge.cards/d/a05f08bd-9d17-4626-83c9-afe27778ba15) | Ironyx Propaganda (upgrade) | MCW | Ironyx Rebels | 1 |
-| 35 | [Marino R. Hammerglare, Junior](https://decks.keyforge.cards/d/42f7a620-5ce3-404e-bb45-41fae9de78a1) | Defend the Keyraken! | Men | Keyraken | 1 |
-| 36 | [Björk of Noctistore Aqueduct](https://decks.keyforge.cards/d/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Connectome Transfer | AS | Logos | 1 |
-| 37 | [The Judge that Stands on Notion](https://decks.keyforge.cards/d/0425f414-d82c-46cc-8ef9-66f4eccb8d71) | Orbital Bombardment | DM | Mars | 1 |
-| 38 | same deck | Arcane Relief | DM | Ouboros | 1 |
-| 39 | [The Armored Champion of Bournestore](https://decks.keyforge.cards/d/76adf938-78eb-4bcb-ae86-d1667f832065) | Corrode | PV | Redemption | 1 |
-| 40 | [A. Blaze, Skullchapel’s Solid Mutant](https://decks.keyforge.cards/d/8714a879-58e9-4eee-9a80-33979de7d70a) | Exile | MM | Saurian | 1 |
-| 41 | [Wolf Stanley Ruingust](https://decks.keyforge.cards/d/c4b7a131-03c9-4814-8fb8-dbca5f8804c5) | Blank Check | DM | Shadows | 1 |
-| 42 | [Björk of Noctistore Aqueduct](https://decks.keyforge.cards/d/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Seeker Missiles | AS | Skyborn | 1 |
-| 43 | [Lifesculptor David Mikalova](https://decks.keyforge.cards/d/c72d9dad-a5e9-4edc-919b-83246544aa82) | Survey | GR | Star Alliance | 1 |
-| 44 | [Wolf Stanley Ruingust](https://decks.keyforge.cards/d/c4b7a131-03c9-4814-8fb8-dbca5f8804c5) | Brackish Shoreline | DM | Unfathomable | 1 |
-
-With cards 25 and 26, this gives a clean ribbon for all 18 houses in your
-decks.
-
-### Ribbon variations
-
-| # | Deck | Card | Set | House | Printed Æmber | Icons | Variation |
+| # | Bed/slot | Deck | Card | Set | Æ | Icons | Covers |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 45 | [Hagfhy Mora-Garcia, Harrier](https://decks.keyforge.cards/d/0b86f8f4-818c-465f-90a8-055029e17a54) | Hock | ToC | Untamed | 1 | none | Maverick (a Shadows card) |
-| 46 | [Rivas the Terrible, the Mistress Abject](https://decks.keyforge.cards/d/5f451d64-b29c-4290-b09a-fc6a0823c100) | Caught You Napping | DM | Mars | 1 | damage | Maverick (a Shadows card), enhanced |
-| 47 | [Papon of Wickermoor Steeple](https://decks.keyforge.cards/d/9cdda99e-a48a-4c49-a280-d9821ecd38a3) | Timequake | WoE | Ekwidon | 1 | none | Anomaly, legacy |
-| 48 | [Evil Twin of Creeptoro Cyricallus, Rhetor](https://decks.keyforge.cards/d/169f7bbb-3ce3-4311-a695-de9c6bcdedd2) | Hobnobber – Evil Twin | DT | Shadows | 0 | capture | Evil twin frame, enhanced |
-| 49 | [The Spirit who Angrily Fumes at Freedom](https://decks.keyforge.cards/d/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Bawretchadontius (top half) | MoMu | Saurian | 0 | draw (on one half) | Gigantic, enhanced |
-| 50 | same deck | Bawretchadontius (bottom half) | MoMu | Saurian | 0 | see card 49 | Gigantic |
+| 1 | 1/2 | [Extavour, the Borrower of Earthkenny](https://decksofkeyforge.com/decks/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Sandwyrm | AS | 2 | Brobnar, capture | Brobnar house icon, push-down of 2 Æmber |
+| 2 | 1/3 | same deck | Wind Shield (upgrade) | AS | 1 | Ekwidon, damage | Ekwidon house icon, upgrade |
+| 3 | 1/4 | same deck | Dreadstarr the Lone | AS | 0 | Mars | Mars house icon, push-down of 0 Æmber |
+| 4 | 1/5 | same deck | Cacophonous Riot | AS | 1 | none | Brobnar clean ribbon |
+| 5 | 1/6 | same deck | Fortune Reverser | AS | 1 | none | Ekwidon clean ribbon |
+| 6 | 1/7 | [Wolf Stanley Ruingust](https://decksofkeyforge.com/decks/c4b7a131-03c9-4814-8fb8-dbca5f8804c5) | Hoist Operations | DM | 1 | Unfathomable, draw, power | Unfathomable house icon |
+| 7 | 1/8 | same deck | Blank Check | DM | 1 | none | Shadows clean ribbon |
+| 8 | 1/9 | same deck | Brackish Shoreline | DM | 1 | none | Unfathomable clean ribbon |
+| 9 | 2/2 | [Björk of Noctistore Aqueduct](https://decksofkeyforge.com/decks/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Weigh the Anchor | AS | 1 | Dis, damage, discard | Dis house icon |
+| 10 | 2/3 | same deck | A Gift of Æmber | AS | 1 | Æmber, discard, draw | 3 icons under 1 Æmber |
+| 11 | 2/4 | same deck | Clipped Wings | AS | 1 | none | Dis clean ribbon |
+| 12 | 2/5 | same deck | Connectome Transfer | AS | 1 | none | Logos clean ribbon |
+| 13 | 2/6 | same deck | Seeker Missiles | AS | 1 | none | Skyborn clean ribbon |
+| 14 | 2/7 | [Lifesculptor David Mikalova](https://decksofkeyforge.com/decks/c72d9dad-a5e9-4edc-919b-83246544aa82) | Sabotage Mission | GR | 1 | capture, capture, discard, draw | 4 icons under 1 Æmber |
+| 15 | 2/8 | same deck | Survey | GR | 1 | none | Star Alliance clean ribbon |
+| 16 | 2/9 | [Collingwood, the Thegn of Federations](https://decksofkeyforge.com/decks/2d30e634-46d6-4013-9b56-6a39fd883949) | Infinity Strop | AS | 1 | Geistoid, capture | Geistoid house icon |
+| 17 | 3/2 | [The Judge that Stands on Notion](https://decksofkeyforge.com/decks/0425f414-d82c-46cc-8ef9-66f4eccb8d71) | Empathic Malice | DM | 0 | Ouboros, damage, power | Ouboros house icon, power icon |
+| 18 | 3/3 | same deck | Transmutation | DM | 1 | Ouboros | Push-down of 1 Æmber |
+| 19 | 3/4 | same deck | Crepuscular Rays | DM | 1 | none | Geistoid clean ribbon |
+| 20 | 3/5 | same deck | Orbital Bombardment | DM | 1 | none | Mars clean ribbon |
+| 21 | 3/6 | same deck | Arcane Relief | DM | 1 | none | Ouboros clean ribbon |
+| 22 | 3/7 | [Papon of Wickermoor Steeple](https://decksofkeyforge.com/decks/9cdda99e-a48a-4c49-a280-d9821ecd38a3) | CPO Zytar | WoE | 0 | Æmber, damage, draw, draw | Stack of 4 |
+| 23 | 3/8 | same deck | Timequake | WoE | 1 | none | Anomaly ribbon (also legacy) |
+| 24 | 3/9 | [Stroehmbum, Laboratory Guardian](https://decksofkeyforge.com/decks/0b30869e-04d3-4090-9d72-c4cf4a11ebf3) | Haunting Deck | AS | 1 | Logos, discard | Logos house icon |
+| 25 | 4/2 | [Lilod, the Only Accountant](https://decksofkeyforge.com/decks/40e17a33-a99e-45d4-9e20-7b4c430027db) | Redhand Registry | DT | 1 | none | Clean column of 1 Æmber, Sanctum clean ribbon |
+| 26 | 4/3 | same deck | Deepwater Gruen | DT | 2 | none | Clean column of 2 Æmber, Untamed clean ribbon |
+| 27 | 4/4 | same deck | Strange Ordination | DT | 3 | none | Clean column of 3 Æmber |
+| 28 | 4/5 | same deck | Fertility Chant | DT | 4 | none | Clean column of 4 Æmber |
+| 29 | 4/6 | [A. Blaze, Skullchapel’s Solid Mutant](https://decksofkeyforge.com/decks/8714a879-58e9-4eee-9a80-33979de7d70a) | Fertility Chant | MM | 4 | capture | 1 icon under 4 Æmber |
+| 30 | 4/7 | same deck | Exile | MM | 1 | none | Saurian clean ribbon |
+| 31 | 4/8 | [The Spirit who Angrily Fumes at Freedom](https://decksofkeyforge.com/decks/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Bawretchadontius (top half) | MoMu | 0 | draw (on one half) | Plate on a gigantic card |
+| 32 | 4/9 | same deck | Bawretchadontius (bottom half) | MoMu | 0 | see card 31 | Plate on a gigantic card |
+| 33 | 5/2 | [Arnvid, the Lord of Canggrave](https://decksofkeyforge.com/decks/ad662afe-642e-47cc-b6f5-ebd5d6176915) | Sedimentary Nap | PV | 1 | Redemption, discard | Redemption house icon |
+| 34 | 5/3 | [The Demon that Preaches for Chains](https://decksofkeyforge.com/decks/d532cee7-106e-4ced-8edd-0c3f7e0f6922) | Ritual of Tognath | CC | 3 | Sanctum | Sanctum house icon, push-down of 3 Æmber |
+| 35 | 5/4 | [Bastcrypt of the Merchant’s Heath](https://decksofkeyforge.com/decks/903d9e13-6441-430a-bda3-7e1fe6f22866) | Word of Returning | PV | 1 | Saurian, draw | Saurian house icon |
+| 36 | 5/5 | [Titan Chan of Blankmars](https://decksofkeyforge.com/decks/b81c3faa-f3a8-4230-be55-7159fddcebf9) | Further Investigations | PV | 1 | Shadows, damage | Shadows house icon |
+| 37 | 5/6 | [The Advanced Seneschal of Inneruk](https://decksofkeyforge.com/decks/847ad6d8-78fd-4280-a64d-33a846d9f94a) | Radix of Suffering (artifact) | CC | 1 | Skyborn, Æmber | Skyborn house icon, artifact |
+| 38 | 5/7 | [Arnkatla “Hornnose” Xieen](https://decksofkeyforge.com/decks/f75fc512-afbe-45cc-bcc6-2042ba43cd46) | Lifeward (artifact) | PV | 1 | Star Alliance, damage | Star Alliance house icon, artifact |
+| 39 | 5/8 | [Shyxh “Bully” Gutveakh](https://decksofkeyforge.com/decks/b76fdd62-736f-4b40-be82-f8df0e1986fa) | Hamstrung | PV | 1 | Untamed, draw | Untamed house icon |
+| 40 | 5/9 | [Giselle l'électrique](https://decksofkeyforge.com/decks/15b3d524-1348-4bc2-89f4-4638ab9fccd7) | Seeker of Truth | MM | 0 | Æmber, capture, damage | Stack of 3, MM era |
+| 41 | 6/2 | [The Bandit that Interests Commitment](https://decksofkeyforge.com/decks/65f871b2-4bd9-479e-93ea-9bbd1fc887e9) | The Grim Reaper | GR | 0 | capture, damage, damage, discard | Stack of 4, GR era |
+| 42 | 6/3 | [M. Trebellius, the Beach Cultist](https://decksofkeyforge.com/decks/0ea4e41e-244a-4ac3-9d78-c27424b632f8) | Protective Playmate (the copy with 4 icons) | DM | 0 | capture, draw, draw, power | Stack of 4 with power |
+| 43 | 6/4 | [Arturo the Microscopic](https://decksofkeyforge.com/decks/d2182396-291c-44ee-870a-72ad6b072207) | Pax Sauriana | WoE | 2 | damage | 1 icon under 2 Æmber |
+| 44 | 6/5 | [Greasy Elder Logician](https://decksofkeyforge.com/decks/712d857c-7c7d-4558-8e7b-8001d08821bd) | Deep Probe | MCW | 1 | none | Elders clean ribbon |
+| 45 | 6/6 | [The Ironyx Rookie of Capital](https://decksofkeyforge.com/decks/a05f08bd-9d17-4626-83c9-afe27778ba15) | Ironyx Propaganda (upgrade) | MCW | 1 | none | Ironyx Rebels clean ribbon |
+| 46 | 6/7 | [Marino R. Hammerglare, Junior](https://decksofkeyforge.com/decks/42f7a620-5ce3-404e-bb45-41fae9de78a1) | Defend the Keyraken! | Men | 1 | none | Keyraken clean ribbon |
+| 47 | 6/8 | [The Armored Champion of Bournestore](https://decksofkeyforge.com/decks/76adf938-78eb-4bcb-ae86-d1667f832065) | Corrode | PV | 1 | none | Redemption clean ribbon |
+| 48 | 6/9 | [Hagfhy Mora-Garcia, Harrier](https://decksofkeyforge.com/decks/0b86f8f4-818c-465f-90a8-055029e17a54) | Hock | ToC | 1 | none | Maverick ribbon (a Shadows card in Untamed) |
+| 49 | 7/2 | [Rivas the Terrible, the Mistress Abject](https://decksofkeyforge.com/decks/5f451d64-b29c-4290-b09a-fc6a0823c100) | Caught You Napping | DM | 1 | damage | Maverick ribbon with an enhancement (a Shadows card in Mars) |
+| 50 | 7/3 | [Evil Twin of Creeptoro Cyricallus, Rhetor](https://decksofkeyforge.com/decks/169f7bbb-3ce3-4311-a695-de9c6bcdedd2) | Hobnobber – Evil Twin | DT | 0 | capture | Plate on the evil twin frame |
 
-- The ribbon under an enhancement is already in the list. Cards 1, 2, 4, 5, 6,
-  8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 22, 23 and 24 have printed Æmber and
-  enhancement icons. They show it on 8 houses: Dis, Ekwidon, Geistoid, Logos,
-  Mars, Saurian, Star Alliance and Untamed.
-- Cards 48 to 50 have no printed Æmber, so they have no ribbon. They show
-  the enhancement plate on the evil twin frame and on a gigantic card.
-  Keyteki turns the plate on the gigantic halves. Pull both halves, because
-  the deck data does not tell which half has the icon.
+Total: 50 cards from 29 decks, on 7 beds. Beds 1 to 6 are full. Bed 7 holds
+only the check card and cards 49 and 50.
+
+### Coverage
+
+- **House bonus icons:** 1 for each of the 15 houses with a house bonus in
+  your decks.
+- **Push-down rule:** 0, 1, 2 and 3 printed Æmber (cards 3, 18, 1 and 34).
+- **Bonus kinds:** every kind on at least 3 houses and 2 eras. This shows if
+  the plate or the pips change with the house or the era.
+- **Stack sizes:** 1, 3 and 4 icons on 0 printed Æmber (cards 3, 17, 40,
+  22, 41 and 42).
+- **Icons under printed Æmber:** 1, 2 and 4 printed Æmber (cards 14, 43 and
+  29).
+- **Clean printed Æmber columns:** 1 to 4 (cards 25 to 28).
+- **Clean house ribbons:** all 18 houses in your decks.
+- **Ribbon under an enhancement:** the cards with printed Æmber and icons.
+  They show it on 8 houses: Dis, Ekwidon, Geistoid, Logos, Mars, Saurian,
+  Star Alliance and Untamed.
+- **Other ribbons and frames:** maverick (48), maverick with an enhancement
+  (49), anomaly (23), evil twin (50) and gigantic (31 and 32).
+- **Card types:** creature, action, artifact, upgrade.
+- **Eras:** MM, DT, WoE, GR, AS, ToC, PV, CC, DM, MCW, Men and MoMu.
+
+### Why we picked these cards
+
+- Cards 31 and 32: pull both halves. The deck data does not tell which half
+  has the icon. Keyteki turns the plate on the gigantic halves.
+- Cards 31, 32 and 50 have no printed Æmber, so they have no ribbon. They
+  show the enhancement plate on other frames.
 - We found no token creatures in the deck data. Token cards are not deck
   cards.
 
@@ -347,8 +345,20 @@ decks.
 
 If a variation is missing or is not clear, pull another card for it.
 
-Total: 50 cards from 29 decks. That is 7 scanner beds of 8 cards. Bed 7 has
-only cards 49 and 50.
+### Check card
+
+Put the same card in slot 1 (top left) of every bed: **Virtuous Works**
+(CotA, Sanctum) from
+[Breaker P. Dimmancer, the Hidden](https://decksofkeyforge.com/decks/851e1970-1bd5-4d08-af81-6bd79a2f751f).
+
+- The card has large flat areas: a pale cream text box with little text and
+  a saturated blue title banner.
+- It has black (the frame and the text) and gold (3 printed Æmber pips on a
+  blue ribbon).
+- The deck is not in the scan list. So the check card never moves between
+  beds, and you never pull it by mistake as a scan card.
+- Use the same physical card for all beds. We compare its color on each bed
+  to correct the color differences between beds.
 
 ### How we picked the cards
 
@@ -356,13 +366,13 @@ only cards 49 and 50.
   with `{"owner": "dmikalova"}`. It needs no login. It gave 1678 decks in 17
   pages of 100. The response gives the bonus counts of each copy, but not the
   order.
-- For cards 1 to 28, we left out mavericks and anomalies. Their house corner
-  is different. Cards 45 to 47 add them on purpose, for the ribbons.
+- For the bonus icon cards, we left out mavericks and anomalies, because
+  their house corner is different. Cards 23, 48 and 49 add them on purpose,
+  for the ribbons.
+- For the clean ribbons, we took a copy without enhancement, maverick,
+  anomaly or legacy marks. Where we could, we took the card from a deck that
+  is already in the list.
 - The printed Æmber is from our dataset.
-- For the ribbon cards (29 to 50), we used the same 17 pages. We took a
-  copy without enhancement, maverick, anomaly or legacy marks for the clean
-  ribbons. Where we could, we took the card from a deck that is already in
-  the list.
 
 ## KeyForge Adventures
 
@@ -413,17 +423,28 @@ only cards 49 and 50.
 - **File format:** PNG or TIFF. Do not use JPEG.
 - **Cards:** take them out of the sleeves. Clean the glass. Put a heavy book
   on the lid if a card curls.
-- **Layout:** 8 cards in 2 columns of 4, upright, face down, with about 5 mm
-  between cards. Put the cards square to the edge of the glass. Put white
-  paper behind them, because the card edges are dark.
-- **Order:** put the cards in `#` order, in reading order (left to right,
-  then down): bed 1 has #1 to #8, bed 2 has #9 to #16, and so on.
-- **Check card:** put the same check card on each bed as a 9th card if it
-  fits, so we can compare the color of the beds.
-- **File names:** `enhanced-bed-01.png` to `enhanced-bed-07.png`. For
-  Adventures: `kfa001-bed-01.png` and so on, with the cards in card number
-  order. Put the files in `tmp/scans/` of keyforge-data, or tell us where they
-  are.
+- **Bed:** the scanner glass is A4 (210 x 297 mm). 4 cards in a column
+  (4 x 88 mm = 352 mm) do not fit.
+- **Layout:** 9 cards in 3 columns and 3 rows, upright, face down, with
+  5 mm between cards. The grid is 199 x 274 mm (3 x 63 + 2 x 5 mm wide,
+  3 x 88 + 2 x 5 mm high).
+  - Leave a margin of about 5 mm at the left and right edges, and about
+    11 mm at the top and bottom edges.
+  - Put the cards square to the edge of the glass.
+  - Put white paper behind the cards, because the card edges are dark.
+- **Order:** put the cards in reading order (left to right, then down).
+  - Slot 1 (top left) is the check card on every bed.
+  - Slots 2 to 9 are the scan cards in `#` order: bed 1 has #1 to #8, bed 2
+    has #9 to #16, and so on. The "Bed/slot" column of the
+    [Scan list](#scan-list) gives the place of each card.
+- **Check card:** Virtuous Works, see [Check card](#check-card). Use the
+  same physical card on every bed, also for the Adventures beds.
+- **File names:** `enhanced-bed-01.png` to `enhanced-bed-07.png`.
+  - Adventures: `kfa001-bed-01.png` to `kfa001-bed-04.png` (29 cards) and
+    `kfa002-bed-01.png` to `kfa002-bed-05.png` (34 cards). Put the cards in
+    card number order, 8 for each bed after the check card.
+  - Put the files in `tmp/scans/` of keyforge-data, or tell us where they
+    are.
 - **Do not edit** the scans. We crop and straighten them in a script.
 
 ## Decisions
@@ -453,3 +474,10 @@ Decided on 2026-12-04.
      rescan.
 6. **Resolution:** 600 dpi. This is also enough as a reference for the
    upscaler. See [Scanning guidance](#scanning-guidance).
+7. **Bed layout:** the scanner is A4. Scan 3 x 3 cards for each bed: the
+   check card in slot 1 and 8 scan cards. Keep the cards of one deck
+   together, on one bed where possible.
+8. **Crop normalization:** this step is required. Crop relative to the
+   printed frame and house icon, not the card edge. Find the offset with
+   template matching, store it in the manifest, and check the crops in an
+   overlay. See [Crop normalization](#crop-normalization-required).
