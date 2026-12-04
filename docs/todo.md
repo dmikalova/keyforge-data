@@ -89,6 +89,22 @@ at a time, before the feed backfill.
   `kfdata fix-art` and the art of another printing. Add the collector number
   to `blankArt` in the set file, so `kfdata mv-report` keeps the error.
 
+## Community cards and local groups
+
+The research is in
+[research/community-and-local-groups.md](research/community-and-local-groups.md).
+No source allows a script now. Do not build a fetcher before a source owner
+says yes.
+
+- Ask the Archon Arcana team for bot access to the `Community` and
+  `Local_Groups_and_Shops` pages, and for the content license.
+- Ask Bad Penny Press for permission to show the Community card images in
+  the gallery, and for the QR code targets.
+- Ask Playstile for a feed of the KeyForge venues. Until then, link to the
+  venues page.
+- After a yes: build `kfdata community`, the weekly workflow, and the
+  `kfdata-publish` service account of the infrastructure plan.
+
 ## Later
 
 - Set release dates: check the dates in `sets.All` that the sources do not
