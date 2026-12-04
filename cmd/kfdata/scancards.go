@@ -74,11 +74,29 @@ type cardEntry struct {
 	Column        *scan.ColumnResult `json:"column,omitempty"`
 	Raw           string             `json:"raw,omitempty"`
 	Clean         string             `json:"clean,omitempty"`
+	Back          *backInfo          `json:"back,omitempty"`
+	Unknown       *unknownInfo       `json:"unknown,omitempty"`
 	Problem       string             `json:"problem,omitempty"`
 }
 
-// The match score below which a card counts as not identified.
-const minMatch = 0.5
+// The match score below which a card counts as not identified. On the 12
+// beds of 2026-12-04 the fronts scored 0.89 or more, and the backs 0.77 or less.
+const minMatch = 0.8
+
+// minGap is the gap to the second card below which a card counts as not
+// identified. The fronts of the first 12 beds had a gap of 0.038 or more.
+// The cards of Certain Darkness, which Master Vault does not have, had a
+// gap of 0.017 or less.
+const minGap = 0.025
+
+// A card with a match score below backMatch, or a gap to the second card
+// below backGap, can be a card back. On beds 1 to 3 the fronts scored 0.91
+// or more with a gap of 0.06 or more. The backs scored 0.6 to 0.73 with a
+// gap below 0.01.
+const (
+	backMatch = 0.85
+	backGap   = 0.03
+)
 
 type scanJob struct {
 	log      *slog.Logger
@@ -91,6 +109,8 @@ type scanJob struct {
 	uploader *scanUploader
 	overlay  *cropMean
 	blur     float64
+	ocr      string
+	bedNum   int
 }
 
 func scanCards(ctx context.Context, log *slog.Logger, args []string, stdout io.Writer) error {
@@ -107,6 +127,11 @@ func scanCards(ctx context.Context, log *slog.Logger, args []string, stdout io.W
 		"blur",
 		0,
 		"sigma in pixels of a Gaussian low-pass after the notch filter, 0 for none",
+	)
+	ocr := fs.String(
+		"ocr",
+		"tmp/textocr",
+		"textocr binary for the deck name on a card back (swiftc -O tools/textocr/main.swift -o tmp/textocr)",
 	)
 	reportOnly := fs.Bool(
 		"report-only",
@@ -130,6 +155,7 @@ func scanCards(ctx context.Context, log *slog.Logger, args []string, stdout io.W
 	}
 	job.out, job.preview = *out, *preview
 	job.blur = *blur
+	job.ocr = *ocr
 	if *upload != "" {
 		if job.uploader, err = newScanUploader(ctx, *upload); err != nil {
 			return err
@@ -215,6 +241,7 @@ func (j *scanJob) bed(ctx context.Context, file string) (bedEntry, []cardEntry, 
 	bed := scan.NewBed(img)
 	boxes := scan.Detect(bed)
 	name := bedName(file)
+	j.bedNum = bedNumber(file)
 	j.log.Info("bed", "file", file, "cards", len(boxes))
 	entry := bedEntry{File: filepath.Base(file), Width: bed.W, Height: bed.H,
 		Cards: len(boxes), PNGBytes: st.Size()}
@@ -247,9 +274,13 @@ func (j *scanJob) card(
 	m := scan.Identify(bed, box, candidatesOf(j.cands))
 	e.Rotation, e.Match = m.Rotation, round(m.Score)
 	e.Second, e.Flipped = round(m.Second), round(m.Flipped)
-	if m.Candidate == nil || m.Score < minMatch {
-		e.Problem = "not identified"
-		return e, nil
+	if m.Candidate == nil || m.Score < backMatch || m.Score-m.Second < backGap {
+		if ok, err := j.back(ctx, bed, name, box, &e); err != nil || ok {
+			return e, err
+		}
+	}
+	if m.Candidate == nil || m.Score < minMatch || m.Score-m.Second < minGap {
+		return e, j.unknown(ctx, bed, name, box, &e)
 	}
 	cand := j.describe(&e, j.byKey[m.Candidate.Key])
 	frame := box.Upright(m.Rotation)
@@ -321,11 +352,21 @@ func candidatesOf(cs []*candidate) []*scan.Candidate {
 // deck.
 func (j *scanJob) describe(e *cardEntry, cand *candidate) *candidate {
 	deck := cand.Decks[0]
-	for _, r := range j.rows {
+	place := fmt.Sprintf("%d/%d", j.bedNum, e.Slot)
+	rows := slices.Clone(j.rows)
+	// The row of this bed and slot comes first: two copies of a card from
+	// two decks then get their own decks.
+	slices.SortStableFunc(rows, func(a, b scanRow) int {
+		return boolRank(b.Bed == place) - boolRank(a.Bed == place)
+	})
+	for _, r := range rows {
 		if foldTitle(r.Card) != cand.C.Group {
 			continue
 		}
-		for _, other := range j.cands {
+		// The matched image itself comes first: the two halves of a
+		// gigantic card have one title and two images.
+		others := append([]*candidate{cand}, j.cands...)
+		for _, other := range others {
 			if other.C.Group == cand.C.Group && contains(other.Decks, r.DeckID) {
 				cand, deck, e.Row = other, r.DeckID, r.Num
 				break
@@ -537,4 +578,25 @@ func (j *scanJob) badgeHouse(badge *scan.RGB) (string, float64) {
 		}
 	}
 	return house, round(best)
+}
+
+func boolRank(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// bedNumber returns the bed number of a bed file: "Scan.png" is bed 1 and
+// "Scan 3.png" is bed 4. Other names get 0.
+func bedNumber(file string) int {
+	base := strings.TrimSuffix(filepath.Base(file), filepath.Ext(file))
+	if base == "Scan" {
+		return 1
+	}
+	var n int
+	if _, err := fmt.Sscanf(base, "Scan %d", &n); err != nil {
+		return 0
+	}
+	return n + 1
 }

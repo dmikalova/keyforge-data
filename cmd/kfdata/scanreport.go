@@ -91,7 +91,7 @@ func reportCards(b *strings.Builder, m scanManifest) {
 			name = c.Problem
 		}
 		fmt.Fprintf(b, "| %s | %d | %s | %s | %s | %d | %.3f | %.3f | %s | %.0f, %.0f | %s |\n",
-			c.Bed, c.Slot, row, name, c.Deck, c.Rotation, c.Match, c.Second, fit,
+			c.Bed, c.Slot, row, name, orDash(c.Deck), c.Rotation, c.Match, c.Second, fit,
 			c.Fit.OX, c.Fit.OY, col)
 	}
 	b.WriteString("\n")
@@ -133,7 +133,7 @@ func reportColumns(b *strings.Builder, m scanManifest) {
 			icons = "none"
 		}
 		fmt.Fprintf(b, "| %s | %s | %s | %s | %s |\n", c.Card, icons,
-			strings.Join(want, ", "), strings.Join(read, ", "), order)
+			orDash(strings.Join(want, ", ")), orDash(strings.Join(read, ", ")), order)
 	}
 	b.WriteString("\n")
 	reportLightning(b, m)
@@ -325,4 +325,12 @@ func wrapText(s string, width int) string {
 		out.WriteString(cur + "\n")
 	}
 	return strings.TrimSuffix(out.String(), "\n")
+}
+
+// orDash returns "–" for an empty table cell, as the Markdown lint wants.
+func orDash(s string) string {
+	if s == "" {
+		return "–"
+	}
+	return s
 }

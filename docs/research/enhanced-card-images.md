@@ -12,15 +12,12 @@ enhanced card, with perfect crops.
 - **Recommended approach:** compose the image in Go on the server, with one
   sprite sheet and one layout table. Cache the result by card image and icon
   signature. See [Approach](#approach).
-- **Scans:** 81 rows from 28 of your decks, in one table: 64 card fronts and
-  17 card backs. They cover every bonus kind, every house bonus that your
-  decks have, the stack sizes, printed Æmber 1 to 4 with and without
-  enhancements, a clean ribbon for each of the 18 houses in your decks, and
-  the maverick, anomaly, evil twin and gigantic variations. The backs give a
-  clean generic back and each house circle. The scanner bed is US legal
-  size. It holds 10 cards: 1 check card and 9 scan cards. You scanned 27
-  fronts on beds 1 to 3. Beds 4 to 9 hold the other 54 rows. See
-  [Scan list](#scan-list).
+- **Scans: done.** 14 beds, 136 cards: 80 card fronts of your decks, 34
+  card backs, 10 Certain Darkness cards and 12 check cards. The pipeline
+  identified all cards that Master Vault has. See [Scan list](#scan-list) and
+  [Results of beds 1 to 14](#results-of-beds-1-to-14).
+- **Composer v1:** a lab page draws enhanced cards in the browser from
+  generated parts. See [Composer v1](#composer-v1).
 - **Crops:** the card cut is not exact. Crop relative to the printed frame,
   not the card edge. See [Crop normalization](#crop-normalization-required).
 - **KeyForge Adventures:** we do not have these cards anywhere. Master Vault
@@ -259,112 +256,148 @@ normal frame.
 
 ## Scan list
 
-Pull these cards. Put each bed together from its decks, so you open each
-deck one time.
+All the cards in this table are scanned (2026-12-04). The rows are in the
+order of the beds and the slots.
 
-- "Bed/slot" is the bed and the place on the bed. Slot 1 is the check card
-  on every bed (see [Check card](#check-card)). Slots 2 to 10 hold the scan
-  cards, in reading order. See [Scanning guidance](#scanning-guidance).
-- "scanned" in the "Bed/slot" column marks a card that you scanned on
-  2026-12-04. These cards are in the raw files `Scan.png`, `Scan 1.png` and
-  `Scan 2.png` (beds 1 to 3). They stay in the table because they give
-  coverage. Do not scan them again.
-- "Æ" is the printed Æmber of the card.
-- "Icons" is the enhancement icons of the copy. For a deck with more copies
-  of the card, pull the copy with these icons. "none" means a copy without
-  enhancement.
-- Rows 65 to 81 are card backs. See [Card backs](#card-backs).
+- "Bed/slot" is the bed and the place on the bed. Bed 1 is `Scan.png`, and
+  bed N is `Scan N-1.png`. Slot 1 is the check card on beds 1 to 12 (see
+  [Check card](#check-card)). The other slots are in reading order: left,
+  right, then the next row.
+- "Set" is the set of the card image. "Æ" is the printed Æmber of the card.
+- "Icons" is the bonus icons of the scanned copy, in the Master Vault order.
+- "Covers" says what the card gives to the composer.
+- Rows with "Card back" are card backs. See [Card backs](#card-backs).
+- Rows 109 to 118 are Certain Darkness cards. Master Vault does not have
+  this set.
 
 | # | Bed/slot | Deck | Card | Set | Æ | Icons | Covers |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | scanned | [Extavour, the Borrower of Earthkenny](https://decksofkeyforge.com/decks/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Sandwyrm | AS | 2 | Brobnar, capture | Brobnar house icon, push-down of 2 Æmber |
-| 2 | scanned | same deck | Wind Shield (upgrade) | AS | 1 | Ekwidon, damage | Ekwidon house icon, upgrade |
-| 3 | scanned | same deck | Dreadstarr the Lone | AS | 0 | Mars | Mars house icon, push-down of 0 Æmber |
-| 4 | scanned | same deck | Cacophonous Riot | AS | 1 | none | Brobnar clean ribbon |
-| 5 | scanned | same deck | Fortune Reverser (upgrade) | AS | 1 | none | Ekwidon clean ribbon |
-| 6 | scanned | [Björk of Noctistore Aqueduct](https://decksofkeyforge.com/decks/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Weigh the Anchor | AS | 1 | Dis, damage, discard | Dis house icon, push-down of 1 Æmber |
-| 7 | scanned | same deck | A Gift of Æmber | AS | 1 | Æmber, discard, draw | 3 icons under 1 Æmber |
-| 8 | scanned | same deck | Placeholder | AS | 1 | draw | 1 icon under 1 Æmber |
-| 9 | scanned | same deck | Library of the Damned (artifact) | AS | 0 | Logos | Logos house icon, artifact |
-| 10 | scanned | same deck | Quantum Fingertrap (artifact) | AS | 1 | capture | Logos artifact with an icon |
-| 11 | scanned | same deck | Quantum Compass (artifact) | AS | 1 | Æmber | Logos artifact, plate color pair with card 14 |
-| 12 | scanned | same deck | Efficient Æmber Burner (upgrade) | AS | 0 | damage, damage | Stack of 2 of one kind |
-| 13 | scanned | same deck | Clipped Wings | AS | 1 | none | Dis clean ribbon |
-| 14 | scanned | same deck | Connectome Transfer | AS | 1 | none | Logos clean ribbon |
-| 15 | scanned | same deck | Seeker Missiles | AS | 1 | none | Skyborn clean ribbon |
-| 16 | scanned | [Lifesculptor David Mikalova](https://decksofkeyforge.com/decks/c72d9dad-a5e9-4edc-919b-83246544aa82) | Sabotage Mission | GR | 1 | capture, capture, discard, draw | 4 icons under 1 Æmber |
-| 17 | scanned | same deck | Mating Season | GR | 1 | capture | Mars ribbon under an enhancement |
-| 18 | scanned | same deck | Lieutenant Halasta | GR | 0 | capture or discard (2 enhanced copies) | 1 icon on 0 Æmber |
-| 19 | scanned | same deck | Survey | GR | 1 | none | Star Alliance clean ribbon |
-| 20 | scanned | [Papon of Wickermoor Steeple](https://decksofkeyforge.com/decks/9cdda99e-a48a-4c49-a280-d9821ecd38a3) | CPO Zytar | WoE | 0 | Æmber, damage, draw, draw | Stack of 4 |
-| 21 | scanned | same deck | Photon Blast | WoE | 0 | Æmber, draw | Stack of 2 |
-| 22 | scanned | same deck | Scout Chief Korijir | WoE | 0 | damage, or none | 1 icon on 0 Æmber |
-| 23 | scanned | same deck | Request Donations | WoE | 0 | draw, or none | 1 icon on 0 Æmber |
-| 24 | scanned | same deck | Ornate Talking Tray (artifact) | WoE | 1 | none | Ekwidon artifact ribbon, plate color pair with card 64 |
-| 25 | scanned | same deck | Absolve | WoE | 1 | none | Sanctum clean ribbon |
-| 26 | scanned | same deck | Stronger Together | WoE | 1 | none | Star Alliance clean ribbon |
-| 27 | scanned | same deck | Timequake | WoE | 1 | none | Anomaly ribbon (also legacy) |
-| 28 | 4/2 | [Lilod, the Only Accountant](https://decksofkeyforge.com/decks/40e17a33-a99e-45d4-9e20-7b4c430027db) | Redhand Registry | DT | 1 | none | Clean column of 1 Æmber, Sanctum clean ribbon, artifact |
-| 29 | 4/3 | same deck | Deepwater Gruen | DT | 2 | none | Clean column of 2 Æmber, Untamed clean ribbon |
-| 30 | 4/4 | same deck | Strange Ordination | DT | 3 | none | Clean column of 3 Æmber |
-| 31 | 4/5 | same deck | Fertility Chant | DT | 4 | none | Clean column of 4 Æmber |
-| 32 | 4/6 | [A. Blaze, Skullchapel’s Solid Mutant](https://decksofkeyforge.com/decks/8714a879-58e9-4eee-9a80-33979de7d70a) | Fertility Chant | MM | 4 | capture | 1 icon under 4 Æmber |
-| 33 | 4/7 | same deck | Exile | MM | 1 | none | Saurian clean ribbon |
-| 34 | 4/8 | [The Spirit who Angrily Fumes at Freedom](https://decksofkeyforge.com/decks/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Bawretchadontius (top half) | MoMu | 0 | draw (on one half) | Plate on a gigantic card |
-| 35 | 4/9 | same deck | Bawretchadontius (bottom half) | MoMu | 0 | see card 34 | Plate on a gigantic card |
-| 36 | 4/10 | [Arturo the Microscopic](https://decksofkeyforge.com/decks/d2182396-291c-44ee-870a-72ad6b072207) | Pax Sauriana | WoE | 2 | damage | 1 icon under 2 Æmber |
-| 37 | 5/2 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Agent Buuff | DM | 0 | damage, draw, power, power | Stack of 4 with power |
-| 38 | 5/3 | same deck | Brine Reckoning | DM | 1 | power | Power icon under 1 Æmber, Unfathomable ribbon under an enhancement |
-| 39 | 5/4 | same deck | Flash Freeze | DM | 1 | none | Unfathomable clean ribbon |
-| 40 | 5/5 | same deck | Ecto-Charge | DM | 1 | none | Geistoid clean ribbon |
-| 41 | 5/6 | same deck | Digging Up the Monster | DM | 1 | none | Mars clean ribbon |
-| 42 | 5/7 | [Wintery Bell of the River](https://decksofkeyforge.com/decks/4bb8ac62-1c88-486e-8ba0-7d8859e396fe) | Ley Lines | DM | 1 | none | Ouboros clean ribbon |
-| 43 | 5/8 | same deck | Subtle Chain | DM | 1 | none | Shadows clean ribbon |
-| 44 | 5/9 | [Gordon, the Mercenary of Unusual](https://decksofkeyforge.com/decks/85b3f3d5-349e-442f-bf17-c1b8a351d50e) | Memette | DM | 0 | Unfathomable | Unfathomable house icon. Optional: Dragonscale border. Use the icon only |
-| 45 | 5/10 | – | (empty, or #54 Ritual of Tognath if you find Bookworm Xo Jeckeax) | – | – | – | – |
-| 46 | 6/2 | [Arnkatla “Hornnose” Xieen](https://decksofkeyforge.com/decks/f75fc512-afbe-45cc-bcc6-2042ba43cd46) | Lifeward (artifact) | PV | 1 | Star Alliance, damage | Star Alliance house icon, artifact |
-| 47 | 6/3 | same deck | Into the Warp | PV | 0 | Sanctum | Sanctum house icon |
-| 48 | 6/4 | [Arnvid, the Lord of Canggrave](https://decksofkeyforge.com/decks/ad662afe-642e-47cc-b6f5-ebd5d6176915) | Sedimentary Nap | PV | 1 | Redemption, discard | Redemption house icon |
-| 49 | 6/5 | [Bastcrypt of the Merchant’s Heath](https://decksofkeyforge.com/decks/903d9e13-6441-430a-bda3-7e1fe6f22866) | Word of Returning | PV | 1 | Saurian, draw | Saurian house icon |
-| 50 | 6/6 | [Shyxh “Bully” Gutveakh](https://decksofkeyforge.com/decks/b76fdd62-736f-4b40-be82-f8df0e1986fa) | Hamstrung | PV | 1 | Untamed, draw | Untamed house icon |
-| 51 | 6/7 | [“Ninja” Fridgerdr, Canal Warleader](https://decksofkeyforge.com/decks/62415780-0e7f-46a0-b7fa-bc7d8ea63fd8) | Strategic Feint | PV | 1 | Shadows | Shadows house icon |
-| 52 | 6/8 | same deck | Vial of Mutation | PV | 1 | none | Redemption clean ribbon |
-| 53 | 6/9 | [The Advanced Seneschal of Inneruk](https://decksofkeyforge.com/decks/847ad6d8-78fd-4280-a64d-33a846d9f94a) | Radix of Suffering (artifact) | CC | 1 | Skyborn, Æmber | Skyborn house icon, artifact |
-| 54 | 6/10 | [Bookworm Xo Jeckeax](https://decksofkeyforge.com/decks/3de473af-6354-4861-aa24-538daf09473c) | Ritual of Tognath | CC | 3 | Untamed | Push-down of 3 Æmber |
-| 55 | 7/2 | [Stroehmbum, Laboratory Guardian](https://decksofkeyforge.com/decks/0b30869e-04d3-4090-9d72-c4cf4a11ebf3) | Vĕsted Harŏld | AS | 0 | Geistoid, capture | Geistoid house icon |
-| 56 | 7/3 | [The Bandit that Interests Commitment](https://decksofkeyforge.com/decks/65f871b2-4bd9-479e-93ea-9bbd1fc887e9) | The Grim Reaper | GR | 0 | capture, damage, damage, discard | Stack of 4, GR era |
-| 57 | 7/4 | [Kiki, Firefighter of the Evolved Domicile](https://decksofkeyforge.com/decks/ea55e00d-5ab6-4ba6-b6dd-cb3d0b2a1120) | Sacro-Alien | MM | 0 | capture, capture, draw | Stack of 3, MM era |
-| 58 | 7/5 | [Greasy Elder Logician](https://decksofkeyforge.com/decks/712d857c-7c7d-4558-8e7b-8001d08821bd) | Deep Probe | MCW | 1 | none | Elders clean ribbon |
-| 59 | 7/6 | [The Ironyx Rookie of Capital](https://decksofkeyforge.com/decks/a05f08bd-9d17-4626-83c9-afe27778ba15) | Ironyx Propaganda (upgrade) | MCW | 1 | none | Ironyx Rebels clean ribbon |
-| 60 | 7/7 | [Marino R. Hammerglare, Junior](https://decksofkeyforge.com/decks/42f7a620-5ce3-404e-bb45-41fae9de78a1) | Defend the Keyraken! | Men | 1 | none | Keyraken clean ribbon |
-| 61 | 7/8 | [Hagfhy Mora-Garcia, Harrier](https://decksofkeyforge.com/decks/0b86f8f4-818c-465f-90a8-055029e17a54) | Hock | ToC | 1 | none | Maverick ribbon (a Shadows card in Untamed) |
-| 62 | 7/9 | [V. Mowbray, the Deep Mutant](https://decksofkeyforge.com/decks/6cfaf3bc-c419-4898-b054-083f10f54f66) | Life for a Life | ToC | 1 | discard | Maverick ribbon with an enhancement (a Shadows card in Skyborn) |
-| 63 | 7/10 | [Evil Twin of Creeptoro Cyricallus, Rhetor](https://decksofkeyforge.com/decks/169f7bbb-3ce3-4311-a695-de9c6bcdedd2) | Hobnobber – Evil Twin | DT | 0 | capture | Plate on the evil twin frame |
-| 64 | 8/2 | [Extavour, the Borrower of Earthkenny](https://decksofkeyforge.com/decks/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Hoist Operations | AS | 1 | none | Ekwidon action, plate color pair with card 24 |
-| 65 | 8/3 | same deck | Card back | AS | – | – | Back: Brobnar, Ekwidon, Mars |
-| 66 | 8/4 | [Björk of Noctistore Aqueduct](https://decksofkeyforge.com/decks/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Card back | AS | – | – | Back: Dis, Logos, Skyborn |
-| 67 | 8/5 | [A. Blaze, Skullchapel’s Solid Mutant](https://decksofkeyforge.com/decks/8714a879-58e9-4eee-9a80-33979de7d70a) | Card back | MM | – | – | Back: Logos, Saurian, Untamed |
-| 68 | 8/6 | [Lilod, the Only Accountant](https://decksofkeyforge.com/decks/40e17a33-a99e-45d4-9e20-7b4c430027db) | Card back | DT | – | – | Back: Logos, Sanctum, Untamed |
-| 69 | 8/7 | [Papon of Wickermoor Steeple](https://decksofkeyforge.com/decks/9cdda99e-a48a-4c49-a280-d9821ecd38a3) | Card back | WoE | – | – | Back: Ekwidon, Sanctum, Star Alliance |
-| 70 | 8/8 | [Lifesculptor David Mikalova](https://decksofkeyforge.com/decks/c72d9dad-a5e9-4edc-919b-83246544aa82) | Card back | GR | – | – | Back: Geistoid, Mars, Star Alliance |
-| 71 | 8/9 | [Hagfhy Mora-Garcia, Harrier](https://decksofkeyforge.com/decks/0b86f8f4-818c-465f-90a8-055029e17a54) | Card back | ToC | – | – | Back: Logos, Skyborn, Untamed |
-| 72 | 8/10 | [The Advanced Seneschal of Inneruk](https://decksofkeyforge.com/decks/847ad6d8-78fd-4280-a64d-33a846d9f94a) | Card back | CC | – | – | Back: Dis, Skyborn, Untamed |
-| 73 | 9/2 | [The Spirit who Angrily Fumes at Freedom](https://decksofkeyforge.com/decks/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Card back | MoMu | – | – | Back: Saurian, Shadows, Star Alliance |
-| 74 | 9/3 | [“Ninja” Fridgerdr, Canal Warleader](https://decksofkeyforge.com/decks/62415780-0e7f-46a0-b7fa-bc7d8ea63fd8) | Card back | PV | – | – | Back: Redemption, Shadows, Star Alliance |
-| 75 | 9/4 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Card back | DM | – | – | Back: Geistoid, Mars, Unfathomable |
-| 76 | 9/5 | [Wintery Bell of the River](https://decksofkeyforge.com/decks/4bb8ac62-1c88-486e-8ba0-7d8859e396fe) | Card back | DM | – | – | Back: Ouboros, Shadows, Skyborn |
-| 77 | 9/6 | [Greasy Elder Logician](https://decksofkeyforge.com/decks/712d857c-7c7d-4558-8e7b-8001d08821bd) | Card back | MCW | – | – | Back: Elders |
-| 78 | 9/7 | [The Ironyx Rookie of Capital](https://decksofkeyforge.com/decks/a05f08bd-9d17-4626-83c9-afe27778ba15) | Card back | MCW | – | – | Back: Ironyx Rebels |
-| 79 | 9/8 | [Marino R. Hammerglare, Junior](https://decksofkeyforge.com/decks/42f7a620-5ce3-404e-bb45-41fae9de78a1) | Card back | Men | – | – | Back: Ekwidon, Keyraken, Shadows |
-| 80 | 9/9 | [Evil Twin of Creeptoro Cyricallus, Rhetor](https://decksofkeyforge.com/decks/169f7bbb-3ce3-4311-a695-de9c6bcdedd2) | Card back | DT | – | – | Evil twin back: Logos, Saurian, Shadows |
-| 81 | 9/10 | [Steward Yuuma Lavawash’s Evil Twin](https://decksofkeyforge.com/decks/607aee2c-83d9-4205-a1aa-c53498557fdf) | Card back | DT | – | – | Evil twin back: Sanctum, Shadows, Unfathomable |
+| 1 | 1/2 | [Extavour, the Borrower of Earthkenny](https://decksofkeyforge.com/decks/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Fortune Reverser (upgrade) | AS | 1 | none | Ekwidon, clean ribbon |
+| 2 | 1/3 | same deck | Sandwyrm | AS | 2 | brobnar, capture | Ekwidon, push-down, icons |
+| 3 | 1/4 | [Lifesculptor David Mikalova](https://decksofkeyforge.com/decks/c72d9dad-a5e9-4edc-919b-83246544aa82) | Sabotage Mission | GR | 1 | capture, capture, draw, discard | Star Alliance, icons |
+| 4 | 1/5 | [Extavour, the Borrower of Earthkenny](https://decksofkeyforge.com/decks/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Wind Shield (upgrade) | AS | 1 | ekwidon, damage | Mars, push-down, icons |
+| 5 | 1/6 | [Lifesculptor David Mikalova](https://decksofkeyforge.com/decks/c72d9dad-a5e9-4edc-919b-83246544aa82) | Mating Season | GR | 1 | capture | Mars, icons |
+| 6 | 1/7 | [Extavour, the Borrower of Earthkenny](https://decksofkeyforge.com/decks/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Dreadstarr the Lone | AS | 0 | mars | Brobnar, icons |
+| 7 | 1/8 | [Lifesculptor David Mikalova](https://decksofkeyforge.com/decks/c72d9dad-a5e9-4edc-919b-83246544aa82) | Survey | GR | 1 | none | Star Alliance, clean ribbon |
+| 8 | 1/9 | [Extavour, the Borrower of Earthkenny](https://decksofkeyforge.com/decks/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Cacophonous Riot | AS | 1 | none | Brobnar, clean ribbon |
+| 9 | 1/10 | [Lifesculptor David Mikalova](https://decksofkeyforge.com/decks/c72d9dad-a5e9-4edc-919b-83246544aa82) | Lieutenant Halasta | GR | 0 | discard | Star Alliance, icons |
+| 10 | 2/2 | [Björk of Noctistore Aqueduct](https://decksofkeyforge.com/decks/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Seeker Missiles | AS | 1 | none | Skyborn, clean ribbon |
+| 11 | 2/3 | same deck | Weigh the Anchor | AS | 1 | dis, damage, discard | Logos, push-down, icons |
+| 12 | 2/4 | same deck | Placeholder | AS | 1 | draw | Logos, icons |
+| 13 | 2/5 | same deck | A Gift of Æmber | AS | 1 | amber, draw, discard | Dis, icons |
+| 14 | 2/6 | same deck | Library of the Damned (artifact) | AS | 0 | logos | Dis, icons |
+| 15 | 2/7 | same deck | Clipped Wings | AS | 1 | none | Dis, clean ribbon |
+| 16 | 2/8 | same deck | Quantum Fingertrap (artifact) | AS | 1 | capture | Logos, icons |
+| 17 | 2/9 | same deck | Connectome Transfer | AS | 1 | none | Logos, clean ribbon |
+| 18 | 2/10 | same deck | Quantum Compass (artifact) | AS | 1 | amber | Logos, icons |
+| 19 | 3/2 | [Papon of Wickermoor Steeple](https://decksofkeyforge.com/decks/9cdda99e-a48a-4c49-a280-d9821ecd38a3) | Absolve | WoE | 1 | none | Sanctum, clean ribbon |
+| 20 | 3/3 | [Björk of Noctistore Aqueduct](https://decksofkeyforge.com/decks/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Efficient Æmber Burner (upgrade) | AS | 0 | damage, damage | Skyborn, icons |
+| 21 | 3/4 | [Papon of Wickermoor Steeple](https://decksofkeyforge.com/decks/9cdda99e-a48a-4c49-a280-d9821ecd38a3) | CPO Zytar | WoE | 0 | amber, damage, draw, draw | Star Alliance, icons |
+| 22 | 3/5 | same deck | Ornate Talking Tray (artifact) | WoE | 1 | none | Ekwidon, clean ribbon |
+| 23 | 3/6 | same deck | Photon Blast | WoE | 0 | amber, draw | Star Alliance, icons |
+| 24 | 3/7 | same deck | Stronger Together | WoE | 1 | none | Star Alliance, clean ribbon |
+| 25 | 3/8 | same deck | Timequake | WC | 1 | none | Ekwidon, anomaly, clean ribbon |
+| 26 | 3/9 | same deck | Scout Chief Korijir | WoE | 0 | damage | Star Alliance, icons |
+| 27 | 3/10 | same deck | Request Donations | WoE | 0 | draw | Sanctum, icons |
+| 28 | 4/2 | [A. Blaze, Skullchapel’s Solid Mutant](https://decksofkeyforge.com/decks/8714a879-58e9-4eee-9a80-33979de7d70a) | Fertility Chant | MM | 4 | capture | Untamed, icons |
+| 29 | 4/3 | [Lilod, the Only Accountant](https://decksofkeyforge.com/decks/40e17a33-a99e-45d4-9e20-7b4c430027db) | Redhand Registry (artifact) | DT | 1 | none | Sanctum, clean ribbon |
+| 30 | 4/4 | [A. Blaze, Skullchapel’s Solid Mutant](https://decksofkeyforge.com/decks/8714a879-58e9-4eee-9a80-33979de7d70a) | Exile | MM | 1 | none | Saurian, clean ribbon |
+| 31 | 4/5 | [Lilod, the Only Accountant](https://decksofkeyforge.com/decks/40e17a33-a99e-45d4-9e20-7b4c430027db) | Deepwater Gruen | DT | 2 | none | Untamed, clean ribbon |
+| 32 | 4/6 | [The Spirit who Angrily Fumes at Freedom](https://decksofkeyforge.com/decks/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Bawretchadontius (top half) | MoMu | 0 | none | Saurian, gigantic |
+| 33 | 4/7 | [Lilod, the Only Accountant](https://decksofkeyforge.com/decks/40e17a33-a99e-45d4-9e20-7b4c430027db) | Strange Ordination | DT | 3 | none | Sanctum, clean ribbon |
+| 34 | 4/8 | [The Spirit who Angrily Fumes at Freedom](https://decksofkeyforge.com/decks/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Bawretchadontius (bottom half) | MoMu | 0 | none | Saurian, gigantic |
+| 35 | 4/9 | [Lilod, the Only Accountant](https://decksofkeyforge.com/decks/40e17a33-a99e-45d4-9e20-7b4c430027db) | Fertility Chant | DT | 4 | none | Untamed, clean ribbon |
+| 36 | 4/10 | [Arturo the Microscopic](https://decksofkeyforge.com/decks/d2182396-291c-44ee-870a-72ad6b072207) | Pax Sauriana | WoE | 2 | damage | Saurian, icons |
+| 37 | 5/2 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Digging Up the Monster | DM | 1 | none | Mars, clean ribbon |
+| 38 | 5/3 | same deck | Agent Buuff | DM | 0 | damage, draw, power, power | Mars, icons |
+| 39 | 5/4 | [Wintery Bell of the River](https://decksofkeyforge.com/decks/4bb8ac62-1c88-486e-8ba0-7d8859e396fe) | Ley Lines | DM | 1 | none | Ouboros, clean ribbon |
+| 40 | 5/5 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Brine Reckoning | DM | 1 | power | Unfathomable, icons |
+| 41 | 5/6 | [Wintery Bell of the River](https://decksofkeyforge.com/decks/4bb8ac62-1c88-486e-8ba0-7d8859e396fe) | Subtle Chain | DM | 1 | none | Shadows, clean ribbon |
+| 42 | 5/7 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Flash Freeze | DM | 1 | none | Unfathomable, clean ribbon |
+| 43 | 5/8 | [Gordon, the Mercenary of Unusual](https://decksofkeyforge.com/decks/85b3f3d5-349e-442f-bf17-c1b8a351d50e) | Memette | DM | 0 | unfathomable | Geistoid, icons |
+| 44 | 5/9 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Ecto-Charge | DM | 1 | none | Geistoid, clean ribbon |
+| 45 | 5/10 | [Bookworm Xo Jeckeax](https://decksofkeyforge.com/decks/3de473af-6354-4861-aa24-538daf09473c) | Ritual of Tognath | CC | 3 | untamed | Dis, push-down, icons |
+| 46 | 6/2 | [Shyxh “Bully” Gutveakh](https://decksofkeyforge.com/decks/b76fdd62-736f-4b40-be82-f8df0e1986fa) | Hamstrung | PV | 1 | untamed, draw | Dis, push-down, icons |
+| 47 | 6/3 | [Arnkatla “Hornnose” Xieen](https://decksofkeyforge.com/decks/f75fc512-afbe-45cc-bcc6-2042ba43cd46) | Lifeward (artifact) | PV | 1 | star alliance, damage | Dis, push-down, icons |
+| 48 | 6/4 | [“Ninja” Fridgerdr, Canal Warleader](https://decksofkeyforge.com/decks/62415780-0e7f-46a0-b7fa-bc7d8ea63fd8) | Strategic Feint | PV | 1 | shadows | Star Alliance, push-down, icons |
+| 49 | 6/5 | [Arnkatla “Hornnose” Xieen](https://decksofkeyforge.com/decks/f75fc512-afbe-45cc-bcc6-2042ba43cd46) | Into the Warp | PV | 0 | sanctum | Star Alliance, icons |
+| 50 | 6/6 | [“Ninja” Fridgerdr, Canal Warleader](https://decksofkeyforge.com/decks/62415780-0e7f-46a0-b7fa-bc7d8ea63fd8) | Vial of Mutation | PV | 1 | none | Redemption, clean ribbon |
+| 51 | 6/7 | [Arnvid, the Lord of Canggrave](https://decksofkeyforge.com/decks/ad662afe-642e-47cc-b6f5-ebd5d6176915) | Sedimentary Nap | PV | 1 | redemption, discard | Saurian, push-down, icons |
+| 52 | 6/8 | [The Advanced Seneschal of Inneruk](https://decksofkeyforge.com/decks/847ad6d8-78fd-4280-a64d-33a846d9f94a) | Radix of Suffering (artifact) | CC | 1 | skyborn, amber | Dis, push-down, icons |
+| 53 | 6/9 | [Bastcrypt of the Merchant’s Heath](https://decksofkeyforge.com/decks/903d9e13-6441-430a-bda3-7e1fe6f22866) | Word of Returning | PV | 1 | saurian, draw | Untamed, push-down, icons |
+| 54 | 6/10 | [The Advanced Seneschal of Inneruk](https://decksofkeyforge.com/decks/847ad6d8-78fd-4280-a64d-33a846d9f94a) | Offering to Invidius | CC | 1 | untamed | Dis, push-down, icons |
+| 55 | 7/2 | [The Ironyx Rookie of Capital](https://decksofkeyforge.com/decks/a05f08bd-9d17-4626-83c9-afe27778ba15) | Ironyx Propaganda (upgrade) | MCW | 1 | none | Ironyx Rebels, clean ribbon |
+| 56 | 7/3 | [Stroehmbum, Laboratory Guardian](https://decksofkeyforge.com/decks/0b30869e-04d3-4090-9d72-c4cf4a11ebf3) | Vĕsted Harŏld | AS | 0 | geistoid, capture | Ekwidon, icons |
+| 57 | 7/4 | [Marino R. Hammerglare, Junior](https://decksofkeyforge.com/decks/42f7a620-5ce3-404e-bb45-41fae9de78a1) | Defend the Keyraken! | Men | 1 | none | Keyraken, clean ribbon |
+| 58 | 7/5 | [The Bandit that Interests Commitment](https://decksofkeyforge.com/decks/65f871b2-4bd9-479e-93ea-9bbd1fc887e9) | The Grim Reaper | GR | 0 | capture, damage, damage, discard | Geistoid, icons |
+| 59 | 7/6 | [Hagfhy Mora-Garcia, Harrier](https://decksofkeyforge.com/decks/0b86f8f4-818c-465f-90a8-055029e17a54) | Hock | ToC | 1 | none | Untamed, maverick, clean ribbon |
+| 60 | 7/7 | [Kiki, Firefighter of the Evolved Domicile](https://decksofkeyforge.com/decks/ea55e00d-5ab6-4ba6-b6dd-cb3d0b2a1120) | Sacro-Alien | MM | 0 | capture, capture, draw | Star Alliance, icons |
+| 61 | 7/8 | [V. Mowbray, the Deep Mutant](https://decksofkeyforge.com/decks/6cfaf3bc-c419-4898-b054-083f10f54f66) | Life for a Life | ToC | 1 | discard | Skyborn, maverick, icons |
+| 62 | 7/9 | [Greasy Elder Logician](https://decksofkeyforge.com/decks/712d857c-7c7d-4558-8e7b-8001d08821bd) | Deep Probe | MCW | 1 | none | Elders, clean ribbon |
+| 63 | 7/10 | [Evil Twin of Creeptoro Cyricallus, Rhetor](https://decksofkeyforge.com/decks/169f7bbb-3ce3-4311-a695-de9c6bcdedd2) | Hobnobber (Evil Twin) | DT | 0 | capture | Shadows, icons |
+| 64 | 8/2 | [Bastcrypt of the Merchant’s Heath](https://decksofkeyforge.com/decks/903d9e13-6441-430a-bda3-7e1fe6f22866) | Æmberfly | PV | 0 | star alliance | Untamed, icons |
+| 65 | 8/3 | [Extavour, the Borrower of Earthkenny](https://decksofkeyforge.com/decks/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Hoist Operations | AS | 1 | none | Ekwidon, clean ribbon |
+| 66 | 8/4 | [Bastcrypt of the Merchant’s Heath](https://decksofkeyforge.com/decks/903d9e13-6441-430a-bda3-7e1fe6f22866) | Break of Dawn | PV | 1 | saurian | Untamed, push-down, icons |
+| 67 | 8/5 | [Stroehmbum, Laboratory Guardian](https://decksofkeyforge.com/decks/0b30869e-04d3-4090-9d72-c4cf4a11ebf3) | Echofly | AS | 0 | logos, capture | Geistoid, icons |
+| 68 | 8/6 | [Bastcrypt of the Merchant’s Heath](https://decksofkeyforge.com/decks/903d9e13-6441-430a-bda3-7e1fe6f22866) | Sedimentary Nap | PV | 1 | star alliance | Saurian, push-down, icons |
+| 69 | 8/7 | [“Ninja” Fridgerdr, Canal Warleader](https://decksofkeyforge.com/decks/62415780-0e7f-46a0-b7fa-bc7d8ea63fd8) | Odd Clawde | PV | 0 | star alliance, damage | Redemption, icons |
+| 70 | 8/8 | [Umbertally, Paradise Vassal](https://decksofkeyforge.com/decks/91e04576-df34-4dc9-8a8f-336b9e830a24) | Zomok (top half) | DM | 0 | none | Skyborn, gigantic |
+| 71 | 8/9 | [“Ninja” Fridgerdr, Canal Warleader](https://decksofkeyforge.com/decks/62415780-0e7f-46a0-b7fa-bc7d8ea63fd8) | Ruthless Avenger | PV | 0 | damage, damage | Redemption, icons |
+| 72 | 8/10 | [Umbertally, Paradise Vassal](https://decksofkeyforge.com/decks/91e04576-df34-4dc9-8a8f-336b9e830a24) | Recyclops | DM | 0 | capture, discard, power | Geistoid, icons |
+| 73 | 9/2 | [Papon of Wickermoor Steeple](https://decksofkeyforge.com/decks/9cdda99e-a48a-4c49-a280-d9821ecd38a3) | Card back | WoE | – | – | back: white ring, token circle |
+| 74 | 9/3 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Dammater | DM | 0 | capture, power | Geistoid, icons |
+| 75 | 9/4 | [Hagfhy Mora-Garcia, Harrier](https://decksofkeyforge.com/decks/0b86f8f4-818c-465f-90a8-055029e17a54) | Card back | ToC | – | – | back: blue ring, token circle |
+| 76 | 9/5 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Dreamcall | DM | 1 | capture, capture | Unfathomable, icons |
+| 77 | 9/6 | [Arturo the Microscopic](https://decksofkeyforge.com/decks/d2182396-291c-44ee-870a-72ad6b072207) | Card back | WoE | – | – | back: yellow ring, token circle |
+| 78 | 9/7 | [The Ironyx Rookie of Capital](https://decksofkeyforge.com/decks/a05f08bd-9d17-4626-83c9-afe27778ba15) | Card back | MCW | – | – | back: blue ring, token circle |
+| 79 | 9/8 | [Marino R. Hammerglare, Junior](https://decksofkeyforge.com/decks/42f7a620-5ce3-404e-bb45-41fae9de78a1) | Card back | Men | – | – | back: orange ring, token circle, menagerie |
+| 80 | 9/9 | [Greasy Elder Logician](https://decksofkeyforge.com/decks/712d857c-7c7d-4558-8e7b-8001d08821bd) | Card back | MCW | – | – | back: white ring, token circle |
+| 81 | 9/10 | [V. Mowbray, the Deep Mutant](https://decksofkeyforge.com/decks/6cfaf3bc-c419-4898-b054-083f10f54f66) | Card back | ToC | – | – | back: red ring, token circle |
+| 82 | 10/2 | [Lifesculptor David Mikalova](https://decksofkeyforge.com/decks/c72d9dad-a5e9-4edc-919b-83246544aa82) | Card back | GR | – | – | back: green ring |
+| 83 | 10/3 | [Evil Twin of Creeptoro Cyricallus, Rhetor](https://decksofkeyforge.com/decks/169f7bbb-3ce3-4311-a695-de9c6bcdedd2) | Card back | DT | – | – | back: red ring, evil twin |
+| 84 | 10/4 | [Lilod, the Only Accountant](https://decksofkeyforge.com/decks/40e17a33-a99e-45d4-9e20-7b4c430027db) | Card back | DT | – | – | back: green ring |
+| 85 | 10/5 | [Gordon, the Mercenary of Unusual](https://decksofkeyforge.com/decks/85b3f3d5-349e-442f-bf17-c1b8a351d50e) | Card back | DM | – | – | back: yellow ring, special border |
+| 86 | 10/6 | [“Ninja” Fridgerdr, Canal Warleader](https://decksofkeyforge.com/decks/62415780-0e7f-46a0-b7fa-bc7d8ea63fd8) | Card back | PV | – | – | back: green ring |
+| 87 | 10/7 | [Arnkatla “Hornnose” Xieen](https://decksofkeyforge.com/decks/f75fc512-afbe-45cc-bcc6-2042ba43cd46) | Card back | PV | – | – | back: purple ring, special border |
+| 88 | 10/8 | [Bastcrypt of the Merchant’s Heath](https://decksofkeyforge.com/decks/903d9e13-6441-430a-bda3-7e1fe6f22866) | Card back | PV | – | – | back: orange ring |
+| 89 | 10/9 | [The Bandit that Interests Commitment](https://decksofkeyforge.com/decks/65f871b2-4bd9-479e-93ea-9bbd1fc887e9) | Card back | GR | – | – | back: green ring |
+| 90 | 10/10 | [Damlip, Spawn of Hurvhowh](https://decksofkeyforge.com/decks/a2adaedc-e645-4b5b-a652-34a2275d5412) | Card back | Disc | – | – | back: orange ring |
+| 91 | 11/2 | [Wintery Bell of the River](https://decksofkeyforge.com/decks/4bb8ac62-1c88-486e-8ba0-7d8859e396fe) | Card back | DM | – | – | back: purple ring |
+| 92 | 11/3 | [Stroehmbum, Laboratory Guardian](https://decksofkeyforge.com/decks/0b30869e-04d3-4090-9d72-c4cf4a11ebf3) | Card back | AS | – | – | back: orange ring |
+| 93 | 11/4 | [The Spirit who Angrily Fumes at Freedom](https://decksofkeyforge.com/decks/431a8b35-ece5-4704-94e0-ba1c19866c3f) | Card back | MoMu | – | – | back: purple ring |
+| 94 | 11/5 | [Ricardo, Temple Admiral](https://decksofkeyforge.com/decks/ad61b44b-699a-41c9-8c54-a70bdee159ca) | Card back | MM | – | – | back: white ring |
+| 95 | 11/6 | [Shyxh “Bully” Gutveakh](https://decksofkeyforge.com/decks/b76fdd62-736f-4b40-be82-f8df0e1986fa) | Card back | PV | – | – | back: purple ring |
+| 96 | 11/7 | [Extavour, the Borrower of Earthkenny](https://decksofkeyforge.com/decks/6a7e09a7-c1dd-43d6-a234-93101ef777d8) | Card back | AS | – | – | back: white ring |
+| 97 | 11/8 | [Björk of Noctistore Aqueduct](https://decksofkeyforge.com/decks/18a20676-67ef-4fc5-bc45-cab75d0522e5) | Card back | AS | – | – | back: purple ring |
+| 98 | 11/9 | [Bookworm Xo Jeckeax](https://decksofkeyforge.com/decks/3de473af-6354-4861-aa24-538daf09473c) | Card back | CC | – | – | back: white ring |
+| 99 | 11/10 | [Kiki, Firefighter of the Evolved Domicile](https://decksofkeyforge.com/decks/ea55e00d-5ab6-4ba6-b6dd-cb3d0b2a1120) | Card back | MM | – | – | back: purple ring |
+| 100 | 12/2 | [Osiris “Gulch” Boltgon](https://decksofkeyforge.com/decks/c9dd3ad4-b9f8-4308-bece-6722894c1701) | Card back | AoA | – | – | back: yellow ring |
+| 101 | 12/3 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Card back | DM | – | – | back: red ring |
+| 102 | 12/4 | [Orcaplumb of the Master's Center](https://decksofkeyforge.com/decks/4c7e8b4f-9b6f-4cc7-80ae-a454ec5b4867) | Card back | CotA | – | – | back: yellow ring |
+| 103 | 12/5 | [A. Blaze, Skullchapel’s Solid Mutant](https://decksofkeyforge.com/decks/8714a879-58e9-4eee-9a80-33979de7d70a) | Card back | MM | – | – | back: red ring |
+| 104 | 12/6 | [Umbertally, Paradise Vassal](https://decksofkeyforge.com/decks/91e04576-df34-4dc9-8a8f-336b9e830a24) | Card back | DM | – | – | back: blue ring |
+| 105 | 12/7 | [Warden Wynona Whisperhook](https://decksofkeyforge.com/decks/c60bdfc5-31d0-4722-8855-686ac020d758) | Card back | AoA | – | – | back: red ring |
+| 106 | 12/8 | [The Playwright of Clowns and Horticulture](https://decksofkeyforge.com/decks/c6b304a2-1bdc-4dd0-a04c-fc40a0253d54) | Card back | DT | – | – | back: blue ring |
+| 107 | 12/9 | [Arnvid, the Lord of Canggrave](https://decksofkeyforge.com/decks/ad662afe-642e-47cc-b6f5-ebd5d6176915) | Card back | PV | – | – | back: yellow ring |
+| 108 | 12/10 | [Gornium, the Green Underworld Musician](https://decksofkeyforge.com/decks/3dcd7fd8-b4cd-4475-bf23-78e76ee37f04) | Card back | MM | – | – | back: blue ring |
+| 109 | 13/1 | – | CD1 | CD | – | – | – |
+| 110 | 13/2 | – | CD2 | CD | – | – | – |
+| 111 | 13/3 | – | CD3 | CD | – | – | – |
+| 112 | 13/4 | – | CD4 | CD | – | – | – |
+| 113 | 13/5 | – | CD5 | CD | – | – | – |
+| 114 | 13/6 | – | CD6 | CD | – | – | – |
+| 115 | 13/7 | – | CD7 | CD | – | – | – |
+| 116 | 13/8 | – | CD8 | CD | – | – | – |
+| 117 | 13/9 | – | CD9 | CD | – | – | – |
+| 118 | 13/10 | – | CD10 | CD | – | – | – |
+| 119 | 14/1 | [Intelos, Spawn of Devaname](https://decksofkeyforge.com/decks/d9f72efe-b5fe-425f-a6e9-f1196a68c278) | Ignitus | DM | 0 | capture, capture, capture | Ouboros, icons |
+| 120 | 14/2 | [Warlord "Elevator" de Braose](https://decksofkeyforge.com/decks/a1f502e3-59f5-435a-8faf-0ae92f9b79f5) | Hoarding the Goods | DM | 1 | capture | Ouboros, icons |
+| 121 | 14/3 | [Intelos, Spawn of Devaname](https://decksofkeyforge.com/decks/d9f72efe-b5fe-425f-a6e9-f1196a68c278) | Cosmicrux | DM | 0 | power, power | Ouboros, icons |
+| 122 | 14/4 | [Warlord "Elevator" de Braose](https://decksofkeyforge.com/decks/a1f502e3-59f5-435a-8faf-0ae92f9b79f5) | Pip the Pilferer | DM | 0 | damage, power | Ouboros, icons |
+| 123 | 14/5 | [Intelos, Spawn of Devaname](https://decksofkeyforge.com/decks/d9f72efe-b5fe-425f-a6e9-f1196a68c278) | Daring Delt | DM | 0 | discard, power | Ouboros, icons |
+| 124 | 14/6 | [Warlord "Elevator" de Braose](https://decksofkeyforge.com/decks/a1f502e3-59f5-435a-8faf-0ae92f9b79f5) | Clawcloak Swipe | DM | 1 | none | Ouboros, clean ribbon |
 
-Total: 81 rows from 28 decks.
-
-- 27 card fronts are scanned (beds 1 to 3).
-- 37 card fronts and 17 card backs are still to scan, on 6 beds (4 to 9).
-  Beds 4 to 7 hold fronts only. Bed 8 holds card 64 and 8 backs. Bed 9
-  holds 9 backs. All 6 beds are full.
+Total: 124 rows on 14 beds.
 
 ### Replaced cards
 
@@ -675,6 +708,138 @@ full check report is in [card-scan-checks.md](card-scan-checks.md).
   - For a house icon it checks only that the place changed. It does not
     read the house.
   - It does not read the power icon. Beds 1 to 3 have no power icon.
+
+### Results of beds 1 to 14
+
+Results of all 14 beds (2026-12-04). The table in [Scan list](#scan-list)
+shows the bed and the slot of each card.
+
+- **Cards:** the pipeline found 136 cards on 14 beds. It identified all
+  80 card fronts, the 12 check cards and all 34 card backs.
+  - Beds 1 to 12 have the check card in slot 1. Beds 13 and 14 have no
+    check card. The pipeline does not need it: it fits the color of each
+    card to its Master Vault image.
+  - Bed 13 holds 10 Certain Darkness cards. Master Vault does not have
+    this set, so the pipeline reads their text with OCR and marks them
+    "not identified". Slots 6 (PURGED) and 8 (VOID) are reference cards.
+    Slot 10 is the box card.
+  - Bed 14 holds 6 cards in 3 rows. 3 cards are from Intelos, Spawn of
+    Devaname and 3 cards from Warlord "Elevator" de Braose. All 6 are
+    Ouboros cards.
+- **Extras:** the beds hold 12 cards that are not in the first scan list.
+  The pipeline identified each of them from the decks on the bed. The table
+  has a row for each of them.
+- **Card backs:** OCR reads the deck name on the back banner. All 34 names
+  match a deck on the list.
+  - Ring colors: white, blue, yellow, green, orange, purple and red. Each
+    color has 3 or more backs.
+  - A deck with a token creature has a 4th circle on its back. The 3 house
+    circles move to the left and the token circle is at the right.
+  - A Martian Civil War deck shows 1 house circle.
+  - Special backs: the Evil Twin back (dark frame, red ring), the Menagerie
+    back (Marino, orange), and 2 special borders (Gordon, Dragonscale, and
+    Arnkatla).
+- **Push-down:** Ritual of Tognath (3 printed Æmber), Word of Returning,
+  Hamstrung, Lifeward, Sedimentary Nap and Radix of Suffering show the same
+  rule.
+  - The house icon sits on a short lightning plate at place 1.
+  - The printed Æmber keeps its ribbon in the house color, 1 place lower.
+  - The other bonus icons are on a new lightning plate under the ribbon.
+  - Wind Shield shows the same rule. Sandwyrm is the only exception: its 2
+    printed Æmber sit on the lightning plate.
+- **Fertility Chant (4 printed Æmber, 1 capture):** the capture plate
+  starts under the ribbon. The ribbon ends in a point on the plate.
+- **Power icon:** a red badge with a white "+1". 2 power icons make a
+  stack of 2 badges. The automatic column check reads it with the white
+  share of the badge.
+- **House circles:** each house has its own circle color. The colors are
+  the same on the card fronts and the card backs. Elders has no Master
+  Vault badge (Master Vault shows the Mars badge), so the page uses the
+  circle from the scanned backs.
+- **Ouboros:** the printed Æmber ribbon of Ouboros is dark red. Bed 14
+  gives `#76362b` on the scans and `#8c2621` on the Master Vault image.
+  No scan shows an Ouboros house bonus icon (only Telemyth and The Judge
+  have one).
+- **Ley Lines (row 39):** this card is Ouboros. The match score is 0.96,
+  and the house badge on the scan reads Ouboros (0.91). So the Ouboros
+  printed Æmber cut-out from bed 5 is correct.
+- **Certain Darkness:** the cards have a new Darkness house badge (a black
+  shape with a white star). The printed Æmber sits on a blue lightning
+  plate, as an enhancement does.
+- **Plate measures for the composer:** see [Composer v1](#composer-v1).
+
+### Scan quality
+
+We checked each bed by eye at low size, and with the numbers in the
+manifest.
+
+| Check | Result |
+| --- | --- |
+| Clipping | No card touches the bed edge. |
+| Skew | Up to 4.7°: CPO Zytar (bed 3) and Break of Dawn (bed 8). The pipeline turns each card straight. Bed 14 is up to 3.3°. |
+| Alignment | The fit score of each card front is 0.89 or more. |
+| Color | The color fit error is 0.13 or less on each card. |
+| Focus, glare, dust | We saw no blur, glare or dust on the beds. The pipeline does not measure them. |
+
+- The automatic column check fails on 3 cards. The scans are good. The
+  check reads the icon kind wrong:
+  - Agent Buuff (bed 5): it reads the plate end under place 4 as draw.
+  - Sacro-Alien (bed 7): it reads the second capture as "other".
+  - Pip the Pilferer (bed 14): it reads damage as "other" and power as
+    capture.
+- Rescans: none.
+
+### Scans to do next
+
+These scans fill the gaps that the 14 beds leave. Scan them with a check
+card in slot 1.
+
+| Card | Deck | Gives |
+| --- | --- | --- |
+| Grammy Taps or Pincher Malloy | [Telemyth, the Jarl of The Void](https://decksofkeyforge.com/decks/d6036413-77a5-4c55-8b9d-6ab2718eff05) | The Ouboros house bonus icon and its plate. Only Telemyth and The Judge have it. |
+| Bux Bastian | [Dozhunt of the Birdkeeper's Dwelling](https://decksofkeyforge.com/decks/62ed8e63-1f05-4a13-a444-3dc29197d37d) | A Dis house icon over 1 printed Æmber on a Skyborn creature: a second check of the Sandwyrm exception. |
+| Watney's Calculation | [Hermundr "Mlle. Paramour" Theroulde](https://decksofkeyforge.com/decks/e6a3f1f3-deb2-40e2-95c8-f7137a324aae) | A Dis house icon and an Æmber bonus over 1 printed Æmber on a Mars action. |
+| Any card back | [Steward Yuuma Lavawash's Evil Twin](https://decksofkeyforge.com/decks/607aee2c-83d9-4205-a1aa-c53498557fdf) | A second Evil Twin back. |
+
+- No deck of yours has an Elders, Keyraken or Ironyx Rebels house bonus
+  icon. The page uses the plate of the other houses for them.
+- Rescans: none. See [Scan quality](#scan-quality).
+
+### Composer v1
+
+The lab page `https://decks.keyforge.cards/lab/enhance` draws enhanced
+cards in the browser. It has a noindex, and robots.txt disallows `/lab/`.
+
+- The page draws the Master Vault card image. Then it draws a generated
+  plate, our bonus icon SVGs (`assets/icons/bonus`) and the Master Vault
+  house badges (`assets/icons/house-circle`). It uses no scan pixels.
+- `kfdata scan-sprites` writes the layout to
+  `gs://mklv-keyforge-cards-public/images/enhance/v2/layout.json`. Only the
+  layout and the house circles of the backs (`circle/`) are public. The
+  scan cut-outs stay in `tmp/scans/sprites` as reference.
+- Measures:
+
+| Measure | Value | Source |
+| --- | --- | --- |
+| Place 1 center | x 39, y 81.5 | Master Vault images, cards with 1 to 4 printed Æmber |
+| Step between places | 31.2 | Same |
+| Plate left edge | x 14.2 | Print-and-play cards (scans: x 15) |
+| Plate fill, outline, lightning | `#243b67`, `#07070b`, `#fafdfb` | Print-and-play cards (scans: `#424059`, `#111422`, `#e1f2f0`) |
+| Bonus icon size | 27 | Scans |
+| House circle radius | 13.5 | Scans |
+| Ribbon color | Read from the base card at place 1 | Master Vault image of the card |
+
+- The print-and-play decks (Mass Mutation) are raster images, not vector
+  art. We used them for the plate colors and the shapes only. They stay
+  private.
+- The scans make the colors grayer than the print-and-play images, so the
+  composer uses the print-and-play colors.
+- Measures that the sources do not give:
+  - The plate under an Ouboros, Elders, Keyraken or Ironyx Rebels house
+    bonus icon. No scan has one. The page uses the same plate as the
+    other houses.
+  - The exact shape of the plate ends and of the lightning. The page
+    draws an approximate shape.
 
 ## Decisions
 

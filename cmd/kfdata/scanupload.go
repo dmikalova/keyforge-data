@@ -50,3 +50,25 @@ func (u *scanUploader) put(ctx context.Context, rel string, b []byte) (string, e
 	}
 	return "gs://" + u.name + "/" + obj, nil
 }
+
+// putTyped uploads one file with a content type and a cache control, and
+// returns its gs:// URL.
+func (u *scanUploader) putTyped(
+	ctx context.Context, rel string, b []byte, typ, cache string,
+) (string, error) {
+	obj := rel
+	if u.prefix != "" {
+		obj = u.prefix + "/" + rel
+	}
+	w := u.bucket.Object(obj).NewWriter(ctx)
+	w.ContentType = typ
+	w.CacheControl = cache
+	if _, err := w.Write(b); err != nil {
+		_ = w.Close()
+		return "", err
+	}
+	if err := w.Close(); err != nil {
+		return "", err
+	}
+	return "gs://" + u.name + "/" + obj, nil
+}

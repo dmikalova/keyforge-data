@@ -22,7 +22,7 @@ const (
 	SlotPrinted     = "printed"
 	SlotEnhancement = "enhancement"
 	// KindOther is a changed slot that has none of the color signatures:
-	// a house bonus icon or a power icon.
+	// a house bonus icon, or an icon that the colors do not tell.
 	KindOther = "other"
 	// KindGold is a gold pip without a dark bar: printed Æmber or an Æmber
 	// bonus icon.
@@ -48,8 +48,11 @@ type Slot struct {
 	Orange float64 `json:"orange"`
 	Red    float64 `json:"red"`
 	Purple float64 `json:"purple"`
-	Blue   float64 `json:"blue"`
-	Dark   float64 `json:"dark"`
+	// White is the share of white pixels in the core of the icon: the "+1"
+	// of the power icon.
+	White float64 `json:"white,omitempty"`
+	Blue  float64 `json:"blue"`
+	Dark  float64 `json:"dark"`
 	// Lightning is the share of pale blue streak pixels in the plate strip
 	// at the left of the icon: the enhancement plate has blue lightning.
 	Lightning float64 `json:"lightning"`
@@ -177,6 +180,8 @@ func slotFeatures(card, ref *RGB, k int) Slot {
 				core++
 				if _, sat, v := hsv(p[0], p[1], p[2]); v < 0.3 || (sat < 0.25 && v < 0.75) {
 					s.Dark++
+				} else if sat < 0.15 && v > 0.85 {
+					s.White++
 				}
 			}
 		}
@@ -194,6 +199,7 @@ func slotFeatures(card, ref *RGB, k int) Slot {
 	)
 	s.Purple, s.Blue = ratio(counts["purple"], n), ratio(counts["blue"], n)
 	s.Dark = ratio(s.Dark, core)
+	s.White = ratio(s.White, core)
 	s.Lightning, s.Plate = plateStrip(card, int(cy))
 	return s
 }
@@ -242,10 +248,12 @@ func kindOf(s Slot, unchanged bool) string {
 	switch {
 	case unchanged:
 		return SlotNone
-	case s.Purple > 0.15:
-		return "discard"
 	case s.Blue > 0.25:
 		return "draw"
+	case s.Purple > 0.15:
+		return "discard"
+	case s.Red > 0.2 && s.White > 0.06:
+		return "power"
 	case s.Red > 0.3:
 		return "damage"
 	case s.Gold+s.Orange > 0.25 && s.Dark > 0.08:
@@ -269,7 +277,7 @@ func slotOK(want, kind string, basePip bool) bool {
 	case strings.HasPrefix(want, SlotHouse+":"):
 		return kind != SlotNone
 	case want == "power":
-		return kind == KindOther
+		return kind == "power" || kind == KindOther
 	}
 	return kind == want
 }

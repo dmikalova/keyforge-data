@@ -80,6 +80,8 @@ commands:
                                         run data.keyforge.cards: the refresh queue and the new decks
   scan-cards [-upload gs://bucket/prefix] [-preview dir] <scan.png...>
                                         find, identify, align and clean the cards of bed scans
+  scan-sprites [-manifest f] [-upload gs://bucket/prefix]
+                                        cut the enhancement sprites and the layout from the scans
   threads <todo|add|rules> ...           list and edit the curated threads of related cards
   overrides lint [-dataset f]            check the override files against the dataset
   feed [-dataset f] [-old f] [-old-feed f]
@@ -199,6 +201,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return checkArt(ctx, rest, stdout)
 	case "scan-cards":
 		return scanCards(ctx, log, rest, stdout)
+	case "scan-sprites":
+		return scanSprites(ctx, log, rest, stdout)
 	case "threads":
 		return threadsCmd(rest, stdout)
 	case "overrides":
