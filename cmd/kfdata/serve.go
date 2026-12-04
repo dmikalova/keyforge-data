@@ -12,8 +12,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"google.golang.org/api/idtoken"
@@ -47,6 +49,19 @@ const (
 	// most pages of the backlog. The run deadline ends a run first.
 	newestPages  = 30
 	backlogPages = 1000
+	// readyWait is how long a call during the load waits for the load. Cloud
+	// Run gives the CPU only while a request is open, so the wait also moves
+	// the load on.
+	readyWait = 5 * time.Second
+	// retryAfter is the Retry-After of a call during the load, in seconds.
+	retryAfter = 5
+	// resumeMargin is the time before the snapshot build from which the
+	// load pulls the crawls of the service. The build on den pulls the
+	// prefix before it builds, so an older crawl is in the snapshot.
+	resumeMargin = 24 * time.Hour
+	// linkedDir is the store directory of the linked objects. Their files
+	// never change, so the push does not list them (rawpush.CreateOnly).
+	linkedDir = "linked/"
 )
 
 // serveData runs data.keyforge.cards: the Master Vault reads that do not
@@ -54,6 +69,10 @@ const (
 // queue until it is empty; with ?tail=1 it then reads the newest feed pages.
 // The records go to a crawl in a local store, which each run pushes to its
 // own bucket prefix. The index build on den pulls that prefix.
+//
+// The service listens at once and loads in the background, so the Cloud
+// Run startup probe does not wait for the load. Until the load ends, /run
+// and /ready answer 503 with Retry-After.
 func serveData(ctx context.Context, log *slog.Logger, args []string) error {
 	fs := flag.NewFlagSet("serve", flag.ContinueOnError)
 	live := fs.String(
@@ -75,29 +94,147 @@ func serveData(ctx context.Context, log *slog.Logger, args []string) error {
 	if err := loadSecrets(secretsFile); err != nil {
 		return err
 	}
-	s, err := newDataService(ctx, log, *live, *index, *accolades, *dir)
-	if err != nil {
-		return err
-	}
-	defer s.close()
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = fmt.Fprintln(w, "ok")
+	app := newDataApp(log, splitList(os.Getenv(CallersEnv)))
+	go app.load(ctx, func(ctx context.Context) (*dataService, error) {
+		return newDataService(ctx, log, *live, *index, *accolades, *dir)
 	})
-	mux.HandleFunc("POST /run", s.handleRun)
+	defer app.close()
 	port := cmpOr(os.Getenv("PORT"), "8080")
-	srv := &http.Server{Addr: ":" + port, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{
+		Addr: ":" + port, Handler: app.routes(), ReadHeaderTimeout: 10 * time.Second,
+	}
 	go func() {
 		<-ctx.Done()
 		sctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		_ = srv.Shutdown(sctx)
 	}()
-	log.Info("serve", "port", port, "crawl", s.crawl.Manifest.ID, "known", s.known.len())
+	log.Info("serve", "port", port)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
 	return nil
+}
+
+// dataApp is the HTTP side of the service. It holds the calls until the
+// background load ends.
+type dataApp struct {
+	log     *slog.Logger
+	callers []string
+	// authorize checks a caller of /run. Tests replace it.
+	authorize func(*http.Request) error
+	// wait is how long a call during the load waits (readyWait).
+	wait   time.Duration
+	svc    atomic.Pointer[dataService]
+	loaded chan struct{}
+	start  time.Time
+}
+
+func newDataApp(log *slog.Logger, callers []string) *dataApp {
+	a := &dataApp{
+		log: log, callers: callers, wait: readyWait, loaded: make(chan struct{}), start: time.Now(),
+	}
+	a.authorize = func(r *http.Request) error { return authorize(r, a.callers) }
+	return a
+}
+
+// routes returns the handler of the service.
+func (a *dataApp) routes() http.Handler {
+	mux := http.NewServeMux()
+	// /health is the liveness: the process serves HTTP, also during the load.
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprintln(w, "ok")
+	})
+	// /ready reports whether the load ended.
+	mux.HandleFunc("GET /ready", func(w http.ResponseWriter, _ *http.Request) {
+		if a.svc.Load() == nil {
+			a.loading(w)
+			return
+		}
+		_, _ = fmt.Fprintln(w, "ready")
+	})
+	mux.HandleFunc("POST /run", a.handleRun)
+	return mux
+}
+
+// load opens the service. A failed load is logged and tried again with a
+// backoff, and the calls get 503 until it works.
+func (a *dataApp) load(ctx context.Context, open func(context.Context) (*dataService, error)) {
+	wait := time.Second
+	for attempt := 1; ; attempt++ {
+		s, err := open(ctx)
+		if err == nil {
+			a.svc.Store(s)
+			close(a.loaded)
+			a.log.Info("ready", "load", time.Since(a.start).Round(time.Millisecond),
+				"crawl", s.crawl.Manifest.ID, "known", s.known.len())
+			return
+		}
+		if ctx.Err() != nil {
+			return
+		}
+		a.log.Error("load", "attempt", attempt, "err", err, "retry", wait)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(wait):
+		}
+		wait = min(wait*2, time.Minute)
+	}
+}
+
+// service returns the loaded service. During the load, it waits up to wait
+// for it, and returns nil if the load did not end.
+func (a *dataApp) service(ctx context.Context, wait time.Duration) *dataService {
+	if s := a.svc.Load(); s != nil {
+		return s
+	}
+	t := time.NewTimer(wait)
+	defer t.Stop()
+	select {
+	case <-a.loaded:
+		return a.svc.Load()
+	case <-t.C:
+	case <-ctx.Done():
+	}
+	return nil
+}
+
+// loading answers a call during the load: 503, Retry-After, and a JSON
+// error.
+func (a *dataApp) loading(w http.ResponseWriter) {
+	w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusServiceUnavailable)
+	b, _ := json.Marshal(loadingError{Error: "loading", RetryAfter: retryAfter})
+	_, _ = w.Write(append(b, '\n'))
+}
+
+// loadingError is the body of a 503 during the load.
+type loadingError struct {
+	Error      string `json:"error"`
+	RetryAfter int    `json:"retryAfter"`
+}
+
+// handleRun checks the caller, waits for the load, and runs.
+func (a *dataApp) handleRun(w http.ResponseWriter, r *http.Request) {
+	if err := a.authorize(r); err != nil {
+		a.log.Warn("run: denied", "err", err)
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	s := a.service(r.Context(), a.wait)
+	if s == nil {
+		a.loading(w)
+		return
+	}
+	s.handleRun(w, r)
+}
+
+func (a *dataApp) close() {
+	if s := a.svc.Load(); s != nil {
+		s.close()
+	}
 }
 
 // dataService is the state of one instance.
@@ -109,7 +246,6 @@ type dataService struct {
 	push    *rawpush.Pusher
 	index   *deckstore.Store
 	known   *catalogKnown
-	callers []string
 	backlog int
 	mu      sync.Mutex
 }
@@ -119,6 +255,7 @@ func newDataService(
 	log *slog.Logger,
 	live, index, accolades, dir string,
 ) (*dataService, error) {
+	start := time.Now()
 	store, err := raw.Open(dir)
 	if err != nil {
 		return nil, err
@@ -127,12 +264,25 @@ func newDataService(
 	if err != nil {
 		return nil, err
 	}
-	// The records, the learned pace, and the backlog page of the last
-	// instances. The prefix holds only the service's own reads, so it stays
-	// small, and the push skips the files that it pulled.
-	if _, err := push.Pull(ctx); err != nil {
+	push.CreateOnly = linkedDir
+	ix, err := deckstore.Open(ctx, index)
+	if err != nil {
+		return nil, err
+	}
+	// Only the state to go on from: the learned pace, the backlog page, and
+	// the recent crawls of the last instances, for the known decks. The
+	// linked objects stay in the bucket: the push does not need them.
+	objs, err := push.List(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list %s: %w", live, err)
+	}
+	keep := resumeObjects(objs, resumeCutoff(ctx, log, ix))
+	n, err := push.PullObjects(ctx, keep)
+	if err != nil {
 		return nil, fmt.Errorf("pull %s: %w", live, err)
 	}
+	log.Info("load: live pulled", "files", n, "kept", len(keep), "objects", len(objs),
+		"elapsed", time.Since(start).Round(time.Millisecond))
 	// The stored accolades go to a store of their own, so the push does not
 	// copy them back to the bucket.
 	accDir := dir + "-accolades"
@@ -147,7 +297,26 @@ func newDataService(
 	if _, err := acc.Pull(ctx); err != nil {
 		return nil, fmt.Errorf("pull the accolades: %w", err)
 	}
+	log.Info("load: accolades pulled", "elapsed", time.Since(start).Round(time.Millisecond))
 	client := pacedClient(log, dir)
+	feed := openDeckFeed(ctx, log, accStore, client, nil)
+	if feed == nil {
+		return nil, errors.New("serve: the service needs the database (KFDATA_DATABASE_URL)")
+	}
+	s := &dataService{
+		log: log, store: store, feed: feed, push: push, index: ix, known: &catalogKnown{},
+	}
+	if err := s.loadBacklog(); err != nil {
+		feed.db.Close()
+		return nil, err
+	}
+	if err := s.refreshKnown(ctx); err != nil {
+		feed.db.Close()
+		return nil, err
+	}
+	log.Info("load: known decks", "known", s.known.len(),
+		"elapsed", time.Since(start).Round(time.Millisecond))
+	// The crawl opens last, so a failed load leaves no crawl behind.
 	host, _ := os.Hostname()
 	id := "live-" + time.Now().
 		UTC().
@@ -158,28 +327,58 @@ func newDataService(
 	)
 	c, err := store.OpenCrawl(id, liveMode)
 	if err != nil {
+		feed.db.Close()
 		return nil, err
-	}
-	feed := openDeckFeed(ctx, log, accStore, client, c)
-	if feed == nil {
-		return nil, errors.New("serve: the service needs the database (KFDATA_DATABASE_URL)")
 	}
 	c.Sink = feed.sink
-	ix, err := deckstore.Open(ctx, index)
-	if err != nil {
-		return nil, err
-	}
-	s := &dataService{
-		log: log, store: store, crawl: c, feed: feed, push: push, index: ix,
-		known: &catalogKnown{}, callers: splitList(os.Getenv(CallersEnv)),
-	}
-	if err := s.loadBacklog(); err != nil {
-		return nil, err
-	}
-	if err := s.refreshKnown(ctx); err != nil {
-		return nil, err
-	}
+	feed.crawl = c
+	s.crawl = c
 	return s, nil
+}
+
+// resumeCutoff returns the time from which the load pulls the crawls: the
+// build time of the snapshot, less resumeMargin. Without a snapshot, it
+// returns the zero time, and the load pulls every crawl.
+func resumeCutoff(ctx context.Context, log *slog.Logger, ix *deckstore.Store) time.Time {
+	m, err := ix.Manifest(ctx)
+	if err != nil || m.Built.IsZero() {
+		log.Warn("load: no snapshot time, pull every crawl", "err", err)
+		return time.Time{}
+	}
+	return m.Built.Add(-resumeMargin)
+}
+
+// resumeObjects returns the objects of the live prefix that an instance
+// needs to go on: the pacer state, the backlog page, and each crawl with a
+// file that changed at or after cutoff, with all of its files. A crawl is
+// whole or absent in the local store, so the push never deletes the open
+// shard of a crawl that it did not pull (rawpush.Pusher.Push). The
+// snapshot has the decks of the older crawls.
+func resumeObjects(objs []rawpush.Object, cutoff time.Time) []rawpush.Object {
+	recent := map[string]bool{}
+	for _, o := range objs {
+		if id, ok := crawlOf(o.Rel); ok && !o.Updated.Before(cutoff) {
+			recent[id] = true
+		}
+	}
+	var out []rawpush.Object
+	for _, o := range objs {
+		id, isCrawl := crawlOf(o.Rel)
+		if o.Rel == pacerFile || o.Rel == tailFile || isCrawl && recent[id] {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+// crawlOf returns the crawl ID of a store path crawls/<id>/....
+func crawlOf(rel string) (string, bool) {
+	rest, ok := strings.CutPrefix(rel, "crawls/")
+	if !ok {
+		return "", false
+	}
+	id, _, ok := strings.Cut(rest, "/")
+	return id, ok && id != ""
 }
 
 func (s *dataService) close() {
@@ -188,13 +387,9 @@ func (s *dataService) close() {
 }
 
 // handleRun runs the queue, and the tail with ?tail=1. A second call during
-// a run returns 202 at once: the running call serves its requests too.
+// a run returns 202 at once: the running call serves its requests too. The
+// caller is checked (dataApp.handleRun).
 func (s *dataService) handleRun(w http.ResponseWriter, r *http.Request) {
-	if err := s.authorize(r); err != nil {
-		s.log.Warn("run: denied", "err", err)
-		http.Error(w, "forbidden", http.StatusForbidden)
-		return
-	}
 	if !s.mu.TryLock() {
 		w.WriteHeader(http.StatusAccepted)
 		_, _ = fmt.Fprintln(w, "running")
@@ -306,8 +501,8 @@ func (s *dataService) flush(ctx context.Context) error {
 }
 
 // authorize checks the Google ID token of a caller: a service account of
-// CallersEnv, for the service's own URL or its custom domain.
-func (s *dataService) authorize(r *http.Request) error {
+// callers (CallersEnv), for the service's own URL or its custom domain.
+func authorize(r *http.Request, callers []string) error {
 	token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	if !ok {
 		return errors.New("no bearer token")
@@ -324,7 +519,7 @@ func (s *dataService) authorize(r *http.Request) error {
 	}
 	email, _ := p.Claims["email"].(string)
 	if verified, _ := p.Claims["email_verified"].(bool); !verified ||
-		!slices.Contains(s.callers, email) {
+		!slices.Contains(callers, email) {
 		return fmt.Errorf("caller %q", email)
 	}
 	return nil
@@ -345,7 +540,7 @@ func (s *dataService) refreshKnown(ctx context.Context) error {
 		return err
 	}
 	s.known.reset(m.Version, h.DeltaSeq, ids)
-	// The records of the service itself: the bucket prefix that the boot
+	// The records of the service itself: the recent crawls that the load
 	// pulled, and the runs since. deck_delta is not enough: a run that
 	// ended before its push wrote deck_delta rows without records, and those
 	// decks must be read again.

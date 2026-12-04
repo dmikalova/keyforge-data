@@ -72,6 +72,22 @@ its clock:
   is `cpu_idle = false` with one minimum instance. That costs money each
   hour, so it needs the user's approval.
 
+### Start (2026-12-04)
+
+- The service listens on `$PORT` at once, and loads in the background. The
+  default TCP startup probe passes at once.
+- Until the load ends, `POST /run` and `GET /ready` answer 503 with
+  `Retry-After` and a JSON error. A call waits up to 5 seconds for the load
+  first, because Cloud Run gives the CPU only while a request is open.
+  `GET /health` answers 200 during the load.
+- A failed load is logged and tried again with a backoff.
+- The load pulls only the state to go on from: `pacer.json`, `tail.json`,
+  and the crawls with a file from 24 hours before the snapshot build or
+  later. A crawl is pulled whole or not at all.
+- The push does not list `linked/`. It uploads a new linked object with a
+  "does not exist" precondition. So the start does not grow with the
+  linked objects in `raw/mv-live`.
+
 ## Consequences
 
 - keyforge-data changes from `kind: library` to `kind: cloudrun` in

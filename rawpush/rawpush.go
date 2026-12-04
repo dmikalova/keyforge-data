@@ -17,12 +17,16 @@ import (
 	"io"
 	"io/fs"
 	"log/slog"
+	"net/http"
 	"os"
 	"path"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"cloud.google.com/go/storage"
+	"golang.org/x/sync/errgroup"
+	"google.golang.org/api/googleapi"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 )
@@ -31,6 +35,10 @@ import (
 // account. If it is empty, the client uses the Application Default
 // Credentials, as on Cloud Run.
 const CredentialsEnv = "KFDATA_GCP_CREDENTIALS"
+
+// pullWorkers is the number of downloads of a pull at one time. A pull of
+// many small files waits on the round trips, not on the bytes.
+const pullWorkers = 16
 
 // Pusher copies a local raw store to a bucket prefix.
 type Pusher struct {
@@ -41,6 +49,15 @@ type Pusher struct {
 	// Root is the local store root.
 	Root string
 	Log  *slog.Logger
+	// CreateOnly is a directory of the store, for example "linked/", whose
+	// files never change after the first write. A push does not list it: it
+	// uploads each new file with a "does not exist" precondition, and it
+	// remembers the files that the bucket has. So the push does not need a
+	// local copy of the files that other writers put there.
+	CreateOnly string
+
+	// created is the CreateOnly objects that the bucket has.
+	created map[string]bool
 }
 
 // New returns a pusher for a gs://bucket/prefix URL.
@@ -71,10 +88,19 @@ type remote struct {
 	crc32c uint32
 }
 
+// Object is one object of the prefix.
+type Object struct {
+	// Rel is the path under the prefix, for example "pacer.json".
+	Rel     string
+	Size    int64
+	CRC32C  uint32
+	Updated time.Time
+}
+
 // Push uploads the changed files and deletes the stale open shards. It
-// returns the number of uploaded files.
+// returns the number of uploaded files. Push is not safe for concurrent use.
 func (p *Pusher) Push(ctx context.Context) (int, error) {
-	objects, err := p.list(ctx)
+	objects, err := p.listPush(ctx)
 	if err != nil {
 		return 0, err
 	}
@@ -88,9 +114,15 @@ func (p *Pusher) Push(ctx context.Context) (int, error) {
 		if err != nil {
 			return err
 		}
-		name := p.object(filepath.ToSlash(rel))
+		rel = filepath.ToSlash(rel)
+		name := p.object(rel)
 		local[name] = true
-		up, err := p.pushFile(ctx, file, name, objects)
+		var up bool
+		if p.isCreateOnly(rel) {
+			up, err = p.createFile(ctx, file, name)
+		} else {
+			up, err = p.pushFile(ctx, file, name, objects)
+		}
 		if up {
 			uploaded++
 		}
@@ -109,22 +141,79 @@ func (p *Pusher) object(rel string) string {
 	return p.Prefix + "/" + rel
 }
 
-func (p *Pusher) list(ctx context.Context) (map[string]remote, error) {
+// rel returns the path of an object under the prefix.
+func (p *Pusher) rel(name string) string {
+	return strings.TrimPrefix(strings.TrimPrefix(name, p.Prefix), "/")
+}
+
+// isCreateOnly reports whether a store path is in the CreateOnly directory.
+func (p *Pusher) isCreateOnly(rel string) bool {
+	return p.CreateOnly != "" && strings.HasPrefix(rel, p.CreateOnly)
+}
+
+// List returns the objects of the prefix.
+func (p *Pusher) List(ctx context.Context) ([]Object, error) {
+	var out []Object
+	err := p.each(ctx, p.object(""), "", func(a *storage.ObjectAttrs) {
+		out = append(out, Object{
+			Rel: p.rel(a.Name), Size: a.Size, CRC32C: a.CRC32C, Updated: a.Updated,
+		})
+	})
+	return out, err
+}
+
+// listPush returns the objects that a push compares: the whole prefix, or
+// the prefix without the CreateOnly directory.
+func (p *Pusher) listPush(ctx context.Context) (map[string]remote, error) {
 	out := map[string]remote{}
-	q := &storage.Query{Prefix: p.object("")}
-	if err := q.SetAttrSelection([]string{"Name", "Size", "CRC32C"}); err != nil {
+	add := func(a *storage.ObjectAttrs) { out[a.Name] = remote{a.Size, a.CRC32C} }
+	if p.CreateOnly == "" {
+		return out, p.each(ctx, p.object(""), "", add)
+	}
+	// The files at the root, and the directories, one level at a time.
+	var dirs []string
+	err := p.each(ctx, p.object(""), "/", func(a *storage.ObjectAttrs) {
+		if a.Prefix != "" {
+			dirs = append(dirs, a.Prefix)
+			return
+		}
+		add(a)
+	})
+	if err != nil {
 		return nil, err
+	}
+	for _, dir := range dirs {
+		if p.isCreateOnly(p.rel(dir)) {
+			continue
+		}
+		if err := p.each(ctx, dir, "", add); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// each calls fn with each object under a prefix. With a delimiter, it also
+// calls fn with each directory, as an ObjectAttrs with only Prefix set.
+func (p *Pusher) each(
+	ctx context.Context,
+	prefix, delim string,
+	fn func(*storage.ObjectAttrs),
+) error {
+	q := &storage.Query{Prefix: prefix, Delimiter: delim}
+	if err := q.SetAttrSelection([]string{"Name", "Size", "CRC32C", "Updated"}); err != nil {
+		return err
 	}
 	it := p.Bucket.Objects(ctx, q)
 	for {
 		a, err := it.Next()
 		if errors.Is(err, iterator.Done) {
-			return out, nil
+			return nil
 		}
 		if err != nil {
-			return nil, err
+			return err
 		}
-		out[a.Name] = remote{a.Size, a.CRC32C}
+		fn(a)
 	}
 }
 
@@ -154,17 +243,61 @@ func (p *Pusher) pushFile(
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return false, err
 	}
-	w := p.Bucket.Object(name).NewWriter(ctx)
 	// Only the bytes that the CRC covers. The open shard grows during the
 	// upload.
-	if _, err := io.CopyN(w, f, size); err != nil {
+	return true, p.upload(ctx, p.Bucket.Object(name), f, size)
+}
+
+// createFile uploads one file of the CreateOnly directory, unless the bucket
+// has it. It reports false when the bucket had it.
+func (p *Pusher) createFile(ctx context.Context, file, name string) (bool, error) {
+	if p.created[name] {
+		return false, nil
+	}
+	f, err := os.Open(file)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return false, nil
+		}
+		return false, err
+	}
+	defer func() { _ = f.Close() }()
+	info, err := f.Stat()
+	if err != nil {
+		return false, err
+	}
+	obj := p.Bucket.Object(name).If(storage.Conditions{DoesNotExist: true})
+	err = p.upload(ctx, obj, f, info.Size())
+	if err != nil && !isPreconditionFailed(err) {
+		return false, err
+	}
+	if p.created == nil {
+		p.created = map[string]bool{}
+	}
+	p.created[name] = true
+	return err == nil, nil
+}
+
+// upload writes size bytes of r to an object.
+func (p *Pusher) upload(ctx context.Context, obj *storage.ObjectHandle, r io.Reader,
+	size int64,
+) error {
+	w := obj.NewWriter(ctx)
+	if _, err := io.CopyN(w, r, size); err != nil {
 		_ = w.Close()
-		return false, fmt.Errorf("rawpush: upload %s: %w", name, err)
+		return fmt.Errorf("rawpush: upload %s: %w", obj.ObjectName(), err)
 	}
 	if err := w.Close(); err != nil {
-		return false, fmt.Errorf("rawpush: upload %s: %w", name, err)
+		return fmt.Errorf("rawpush: upload %s: %w", obj.ObjectName(), err)
 	}
-	return true, nil
+	return nil
+}
+
+// isPreconditionFailed reports whether an upload failed because the object
+// exists.
+func isPreconditionFailed(err error) bool {
+	var e *googleapi.Error
+	return errors.As(err, &e) && e.Code == http.StatusPreconditionFailed
 }
 
 // deleteStale deletes the open shards in the bucket that the crawl closed. It
@@ -198,8 +331,7 @@ func isOpenShard(name string) bool {
 // hasCrawl reports whether the local store has the crawl of an object
 // crawls/<id>/....
 func (p *Pusher) hasCrawl(name string) bool {
-	rel := strings.TrimPrefix(strings.TrimPrefix(name, p.Prefix), "/")
-	parts := strings.SplitN(rel, "/", 3)
+	parts := strings.SplitN(p.rel(name), "/", 3)
 	if len(parts) < 3 || parts[0] != "crawls" {
 		return false
 	}
@@ -212,28 +344,39 @@ func (p *Pusher) hasCrawl(name string) bool {
 // files. A reader of another writer's store uses it, for example the index
 // build on den for the records of data.keyforge.cards.
 func (p *Pusher) Pull(ctx context.Context) (int, error) {
-	objects, err := p.list(ctx)
+	objects, err := p.List(ctx)
 	if err != nil {
 		return 0, err
 	}
-	n := 0
-	for name, r := range objects {
-		rel := strings.TrimPrefix(strings.TrimPrefix(name, p.Prefix), "/")
-		if rel == "" || strings.HasSuffix(rel, "/") {
+	return p.PullObjects(ctx, objects)
+}
+
+// PullObjects downloads the objects that the local store does not have with
+// the same size and CRC32C, pullWorkers at a time. It returns the number of
+// downloaded files.
+func (p *Pusher) PullObjects(ctx context.Context, objects []Object) (int, error) {
+	g, gctx := errgroup.WithContext(ctx)
+	g.SetLimit(pullWorkers)
+	done := make(chan struct{}, len(objects))
+	for _, o := range objects {
+		if o.Rel == "" || strings.HasSuffix(o.Rel, "/") {
 			continue
 		}
-		if same, err := sameFile(filepath.Join(p.Root, rel), r); err != nil || same {
-			if err != nil {
-				return n, err
+		g.Go(func() error {
+			same, err := sameFile(filepath.Join(p.Root, filepath.FromSlash(o.Rel)),
+				remote{o.Size, o.CRC32C})
+			if err != nil || same {
+				return err
 			}
-			continue
-		}
-		if err := p.PullFile(ctx, rel); err != nil {
-			return n, err
-		}
-		n++
+			if err := p.PullFile(gctx, o.Rel); err != nil {
+				return err
+			}
+			done <- struct{}{}
+			return nil
+		})
 	}
-	return n, nil
+	err := g.Wait()
+	return len(done), err
 }
 
 // PullFile downloads one object of the prefix to the same path under the

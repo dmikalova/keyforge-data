@@ -1,12 +1,23 @@
 package main
 
 import (
+	"context"
+	"encoding/json/v2"
+	"errors"
+	"log/slog"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/dmikalova/keyforge-data/deckindex"
+	"github.com/dmikalova/keyforge-data/raw"
+	"github.com/dmikalova/keyforge-data/rawpush"
 )
 
 // TestCatalogKnown checks the known decks of the tail: the snapshot IDs by
@@ -53,17 +64,117 @@ func TestLoadSecrets(t *testing.T) {
 
 // TestAuthorizeDenies checks that /run needs a Google ID token.
 func TestAuthorizeDenies(t *testing.T) {
-	s := &dataService{callers: []string{"scheduler@example.iam.gserviceaccount.com"}}
+	callers := []string{"scheduler@example.iam.gserviceaccount.com"}
 	for _, h := range []string{"", "Bearer not-a-token", "Basic abc"} {
 		r := httptest.NewRequest("POST", "/run", nil)
 		if h != "" {
 			r.Header.Set("Authorization", h)
 		}
-		if err := s.authorize(r); err == nil {
+		if err := authorize(r, callers); err == nil {
 			t.Errorf("authorization %q was accepted", h)
 		}
 	}
 	if got := splitList(" a@x , ,b@y"); len(got) != 2 || got[1] != "b@y" {
 		t.Errorf("splitList = %q", got)
+	}
+}
+
+// TestResumeObjects checks the files that the load pulls: the pacer state,
+// the backlog page, and each crawl with a recent file, whole.
+func TestResumeObjects(t *testing.T) {
+	cutoff := time.Date(2026, 12, 3, 0, 0, 0, 0, time.UTC)
+	old, recent := cutoff.Add(-time.Hour), cutoff.Add(time.Hour)
+	objs := []rawpush.Object{
+		{Rel: "pacer.json", Updated: old},
+		{Rel: "tail.json", Updated: old},
+		{Rel: "linked/cards/en/x/abc.json", Updated: recent},
+		{Rel: "crawls/old/manifest.json", Updated: old},
+		{Rel: "crawls/old/decks/00000.jsonl", Updated: old},
+		{Rel: "crawls/new/manifest.json", Updated: recent},
+		{Rel: "crawls/new/decks/00000.jsonl.zst", Updated: old},
+		{Rel: "crawls/new/decks/00001.jsonl", Updated: recent},
+		{Rel: "crawls/", Updated: recent},
+	}
+	var got []string
+	for _, o := range resumeObjects(objs, cutoff) {
+		got = append(got, o.Rel)
+	}
+	want := []string{
+		"pacer.json", "tail.json", "crawls/new/manifest.json",
+		"crawls/new/decks/00000.jsonl.zst", "crawls/new/decks/00001.jsonl",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("resumeObjects = %q, want %q", got, want)
+	}
+	if n := len(resumeObjects(objs, time.Time{})); n != 7 {
+		t.Errorf("without a cutoff: %d objects, want 7", n)
+	}
+}
+
+// TestServeDuringLoad checks the calls before the load ends: /health
+// answers, and /run and /ready answer 503 with Retry-After and a JSON error.
+func TestServeDuringLoad(t *testing.T) {
+	a := newDataApp(slog.New(slog.DiscardHandler), nil)
+	a.authorize = func(*http.Request) error { return nil }
+	a.wait = 10 * time.Millisecond
+	h := a.routes()
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "/health", nil))
+	if rec.Code != http.StatusOK {
+		t.Errorf("/health: %d", rec.Code)
+	}
+	for _, r := range []*http.Request{
+		httptest.NewRequest("POST", "/run?tail=1", nil),
+		httptest.NewRequest("GET", "/ready", nil),
+	} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, r)
+		if rec.Code != http.StatusServiceUnavailable {
+			t.Errorf("%s: %d, want 503", r.URL.Path, rec.Code)
+		}
+		if got := rec.Header().Get("Retry-After"); got != strconv.Itoa(retryAfter) {
+			t.Errorf("%s: Retry-After %q", r.URL.Path, got)
+		}
+		var body loadingError
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body.Error != "loading" {
+			t.Errorf("%s: body %q, err %v", r.URL.Path, rec.Body.String(), err)
+		}
+	}
+}
+
+// TestRunDeniedDuringLoad checks that the caller check comes before the
+// wait for the load.
+func TestRunDeniedDuringLoad(t *testing.T) {
+	a := newDataApp(slog.New(slog.DiscardHandler), []string{"a@example.com"})
+	rec := httptest.NewRecorder()
+	a.routes().ServeHTTP(rec, httptest.NewRequest("POST", "/run", nil))
+	if rec.Code != http.StatusForbidden {
+		t.Errorf("/run without a token: %d, want 403", rec.Code)
+	}
+}
+
+// TestLoadRetries checks that a failed load is tried again, and that a call
+// that waits gets the service when the load ends.
+func TestLoadRetries(t *testing.T) {
+	a := newDataApp(slog.New(slog.DiscardHandler), nil)
+	want := &dataService{crawl: &raw.Crawl{}, known: &catalogKnown{}}
+	var calls atomic.Int32
+	go a.load(t.Context(), func(context.Context) (*dataService, error) {
+		if calls.Add(1) == 1 {
+			return nil, errors.New("the bucket is down")
+		}
+		return want, nil
+	})
+	if got := a.service(t.Context(), 10*time.Second); got != want {
+		t.Fatalf("service = %p, want %p", got, want)
+	}
+	if n := calls.Load(); n != 2 {
+		t.Errorf("%d loads, want 2", n)
+	}
+	rec := httptest.NewRecorder()
+	a.routes().ServeHTTP(rec, httptest.NewRequest("GET", "/ready", nil))
+	if rec.Code != http.StatusOK {
+		t.Errorf("/ready after the load: %d", rec.Code)
 	}
 }
