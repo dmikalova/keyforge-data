@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dmikalova/keyforge-data/groups/schema.json",
+  "title": "KeyForge local groups",
+  "description": "The curated list of KeyForge stores, clubs and online groups. The Go package groups validates the same rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["updated", "groups"],
+  "properties": {
+    "updated": { "$ref": "#/$defs/date" },
+    "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "url": { "type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 300 },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind", "source", "checked"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "kind": { "enum": ["store", "club", "online"] },
+        "country": { "type": "string", "maxLength": 80 },
+        "region": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "website": { "$ref": "#/$defs/url" },
+            "discord": { "$ref": "#/$defs/url" },
+            "facebook": { "$ref": "#/$defs/url" },
+            "meetup": { "$ref": "#/$defs/url" }
+          }
+        },
+        "schedule": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "url": { "$ref": "#/$defs/url" }
+          }
+        },
+        "checked": { "$ref": "#/$defs/date" }
+      },
+      "dependentRequired": { "lat": ["lng"], "lng": ["lat"] },
+      "if": { "properties": { "kind": { "enum": ["store", "club"] } } },
+      "then": { "required": ["country"] }
+    }
+  }
+}

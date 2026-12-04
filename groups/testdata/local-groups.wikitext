@@ -1,0 +1,23 @@
+This page lists local groups and shops. <!-- a comment -->
+
+== North America ==
+=== United States ===
+==== Washington ====
+* [https://discord.gg/seattlekf Seattle KeyForge] - Seattle, Thursdays at 6 pm
+* '''Cozy Dragon Games''' - Tacoma [https://cozydragon.example.com site]
+==== Texas ====
+{| class="wikitable"
+! Name !! City !! When !! Links
+|-
+| [https://houstonkf.example.org Houston KeyForgers] || Houston || Sundays || [https://www.facebook.com/groups/houstonkf Facebook]
+|-
+| style="color:red" | Dragon's Lair Comics & Fantasy || Austin<ref>Seen 2026</ref> || Fridays ||
+|}
+== Europe ==
+=== Germany ===
+* [https://www.meetup.com/koeln-keyforge/ KeyForge Köln] (Köln)
+== Online ==
+* [https://discord.gg/thecrucible The Crucible Online]
+* {{Stub}}
+== See also ==
+* [[Community]]

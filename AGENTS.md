@@ -30,6 +30,7 @@ Conventions for this repository. The vocabulary is in
 | `deckstore`         | The deck index snapshots in the derived-data bucket         |
 | `deckdb`            | The deck_delta rows and the deck_refresh queue (Postgres)   |
 | `dump`              | The import of a friend's deck dump (SQLite) as raw records  |
+| `groups`            | The groups file: checks, wiki import, Community QR codes    |
 
 ## Rules
 

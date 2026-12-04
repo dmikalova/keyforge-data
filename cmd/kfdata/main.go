@@ -88,6 +88,7 @@ commands:
   locales [-out f] <file...>             write the list of the published languages
   artists-scan [-dataset file] [-ocr bin] [-dir dir] [-cache dir]
                                         OCR the artist of each printing without one
+  groups <check|import|qr> ...           validate or import the local groups file (sources/groups)
   artists-review [-show auto|kitty|inline|open|none] [-dir dir] [-cache dir]
                                         ask for the artists that the scan was not sure of
 `
@@ -148,6 +149,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	}
 	if fs.NArg() > 0 && fs.Arg(0) == "serve" {
 		return serveData(ctx, log, fs.Args()[1:])
+	}
+	// The groups commands work on the groups file and need no raw store.
+	if fs.NArg() > 0 && fs.Arg(0) == "groups" {
+		return groupsCmd(fs.Args()[1:], stdout)
 	}
 	if fs.NArg() == 0 {
 		fs.Usage()
