@@ -124,6 +124,11 @@ type snapshot struct {
 	// Bonus is the slot bitmaps of the bonus icons by icon: Bonus[icon][k]
 	// has the slots with more than k icons of the kind.
 	Bonus map[string][]*roaring.Bitmap
+	// BonusOrders are the orders of the bonus icons of the copies with icons
+	// of two or more kinds, as Master Vault gives them: "dis,power".
+	BonusOrders []string
+	// BonusOrder maps such a slot to its entry of BonusOrders.
+	BonusOrder map[uint32]uint16
 	// AccoladeDecks is the deck bitmap of each accolade.
 	AccoladeDecks []*roaring.Bitmap
 }
@@ -148,6 +153,8 @@ type Index struct {
 	delta     int64
 	cache     *lru
 	sortCache *lru
+	// orderIdx finds an entry of s.BonusOrders by its text.
+	orderIdx map[string]uint16
 }
 
 // ErrFormat is the error of a snapshot in another format version.

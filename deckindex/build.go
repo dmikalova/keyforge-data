@@ -542,11 +542,16 @@ func counts(ids []string) map[string]int {
 func (x *Index) addBonus(slot uint32, icons []string) int {
 	n := map[string]int{}
 	total := 0
+	var order []string
 	for _, ic := range icons {
 		if ic = strings.ToLower(strings.TrimSpace(ic)); ic != "" {
 			n[ic]++
 			total++
+			order = append(order, ic)
 		}
+	}
+	if len(n) > 1 {
+		x.setBonusOrder(slot, order)
 	}
 	for ic, k := range n {
 		bms := x.s.Bonus[ic]

@@ -86,6 +86,12 @@ func getChunks[T any](r *streamReader) []T {
 
 // writeStream writes the snapshot in format 3, after streamMagic.
 func writeStream(w io.Writer, s *snapshot) error {
+	return writeStreamParts(w, s, true)
+}
+
+// writeStreamParts writes the snapshot. Without withOrder it leaves out the
+// bonus orders, as a writer from before them did.
+func writeStreamParts(w io.Writer, s *snapshot, withOrder bool) error {
 	if _, err := w.Write(streamMagic); err != nil {
 		return err
 	}
@@ -124,6 +130,14 @@ func writeStream(w io.Writer, s *snapshot) error {
 		putChunks(sw, s.Bonus[k], chunkBitmaps)
 	}
 	putChunks(sw, s.AccoladeDecks, chunkBitmaps)
+	// The bonus orders come last: a reader from before them stops at the
+	// accolades, and readStream reads a snapshot without them.
+	if withOrder {
+		slots, idx := bonusOrderColumns(s.BonusOrder)
+		sw.put(s.BonusOrders)
+		putChunks(sw, slots, chunkColumn)
+		putChunks(sw, idx, chunkColumn)
+	}
 	if sw.err != nil {
 		_ = zw.Close()
 		return fmt.Errorf("deckindex: encode: %w", sw.err)
@@ -181,6 +195,9 @@ func readStream(r io.Reader) (snapshot, error) {
 		s.Bonus[k] = getChunks[*roaring.Bitmap](sr)
 	}
 	s.AccoladeDecks = getChunks[*roaring.Bitmap](sr)
+	if sr.err == nil {
+		readBonusOrder(sr, &s)
+	}
 	if sr.err != nil {
 		return snapshot{}, fmt.Errorf("deckindex: decode: %w", sr.err)
 	}
@@ -255,4 +272,30 @@ func LoadIDs(r io.Reader) (Header, [][16]byte, error) {
 		return Header{}, nil, fmt.Errorf("deckindex: decode: %w", sr.err)
 	}
 	return s.Header, ids, nil
+}
+
+// readBonusOrder reads the bonus orders at the end of a stream. A snapshot
+// from before them ends after the accolades.
+func readBonusOrder(sr *streamReader, s *snapshot) {
+	var orders []string
+	if err := sr.dec.Decode(&orders); err != nil {
+		if !errors.Is(err, io.EOF) {
+			sr.err = err
+		}
+		return
+	}
+	slots := getChunks[uint32](sr)
+	idx := getChunks[uint16](sr)
+	if sr.err != nil {
+		return
+	}
+	if len(slots) != len(idx) {
+		sr.err = errors.New("deckindex: bonus order columns differ in length")
+		return
+	}
+	s.BonusOrders = orders
+	s.BonusOrder = make(map[uint32]uint16, len(slots))
+	for i, slot := range slots {
+		s.BonusOrder[slot] = idx[i]
+	}
 }

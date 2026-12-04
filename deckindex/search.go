@@ -300,14 +300,7 @@ func (x *Index) Deck(id string) (*View, bool) {
 			Print:    pr,
 			Legacy:   x.s.Legacy.Contains(slot),
 		}
-		for icon, bms := range x.s.Bonus {
-			for _, bm := range bms {
-				if bm.Contains(slot) {
-					c.Bonus = append(c.Bonus, icon)
-				}
-			}
-		}
-		slices.Sort(c.Bonus)
+		c.Bonus = x.slotBonus(slot)
 		v.Cards = append(v.Cards, c)
 	}
 	for i, bm := range x.s.AccoladeDecks {
