@@ -820,3 +820,12 @@ func TestPrintingErrorFlag(t *testing.T) {
 		}
 	}
 }
+
+func TestCardNames(t *testing.T) {
+	x := fixture(t)
+	got := x.CardNames()
+	want := []string{"Library Access", "Pitlord", "Troll"}
+	if !slices.Equal(got, want) {
+		t.Errorf("CardNames = %q, want %q", got, want)
+	}
+}

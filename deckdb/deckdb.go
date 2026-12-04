@@ -45,6 +45,15 @@ const MaxQueued = 1000
 // RefreshEvery is the shortest time between two refreshes of one deck.
 const RefreshEvery = 24 * time.Hour
 
+// MissingEvery is the wait after the first miss of a deck: Master Vault
+// answered that it has no deck with the ID. Each next miss doubles the
+// wait, up to MissingMax. So a bad deck ID leaves the queue, and a visit
+// to its page does not put it back before the wait ends.
+const (
+	MissingEvery = 7 * 24 * time.Hour
+	MissingMax   = 180 * 24 * time.Hour
+)
+
 // ErrQueueFull is the error of a request when the queue is full.
 var ErrQueueFull = errors.New("deckdb: the refresh queue is full")
 
@@ -92,6 +101,7 @@ CREATE TABLE IF NOT EXISTS keyforge_data.deck_refresh (
 	requested timestamptz NOT NULL DEFAULT now(),
 	done      timestamptz
 );
+ALTER TABLE keyforge_data.deck_refresh ADD COLUMN IF NOT EXISTS misses smallint NOT NULL DEFAULT 0;
 CREATE INDEX IF NOT EXISTS deck_refresh_queue
 	ON keyforge_data.deck_refresh (priority, requested) WHERE status = 'queued';
 `
@@ -203,11 +213,47 @@ type Request struct {
 	Status    string
 	Requested time.Time
 	Done      time.Time
+	// Misses counts the fetches in a row that Master Vault answered with
+	// "not found". A fetch of the deck sets it back to zero.
+	Misses int
+}
+
+// Wait is the time after Done before the queue takes the deck again:
+// RefreshEvery, or the backoff of a missing deck.
+func (r Request) Wait() time.Duration {
+	if r.Status != StatusMissing || r.Misses < 1 {
+		return RefreshEvery
+	}
+	w := MissingEvery
+	for i := 1; i < r.Misses && w < MissingMax; i++ {
+		w *= 2
+	}
+	return min(w, MissingMax)
+}
+
+// TooSoon reports whether the queue refuses the deck at now: the crawler
+// finished the request less than Wait ago.
+func (r Request) TooSoon(now time.Time) bool {
+	return r.Status != StatusQueued && !r.Done.IsZero() && now.Sub(r.Done) < r.Wait()
+}
+
+// MissesAfter returns the miss count after a request ends with status: one
+// more for a missing deck, zero for a fetched deck, the same for a failure.
+func MissesAfter(cur int, status string) int {
+	switch status {
+	case StatusMissing:
+		return cur + 1
+	case StatusDone:
+		return 0
+	default:
+		return cur
+	}
 }
 
 // Enqueue asks for a deck. A deck that is queued stays queued, and takes
-// the higher priority. A deck that a refresh fetched in the last
-// RefreshEvery returns ErrTooSoon. A full queue returns ErrQueueFull.
+// the higher priority. A deck that the crawler finished within its Wait
+// returns ErrTooSoon: a fetch in the last RefreshEvery, or a missing deck
+// in its backoff. A full queue returns ErrQueueFull.
 func (db *DB) Enqueue(ctx context.Context, deckID string, priority int) (Request, error) {
 	cur, err := db.Request(ctx, deckID)
 	switch {
@@ -223,7 +269,7 @@ func (db *DB) Enqueue(ctx context.Context, deckID string, priority int) (Request
 			)
 		}
 		return cur, err
-	case err == nil && !cur.Done.IsZero() && time.Since(cur.Done) < RefreshEvery:
+	case err == nil && cur.TooSoon(time.Now()):
 		return cur, ErrTooSoon
 	}
 	var open int
@@ -252,8 +298,9 @@ func (db *DB) Request(ctx context.Context, deckID string) (Request, error) {
 	var r Request
 	var done *time.Time
 	err := db.pool.QueryRow(ctx,
-		`SELECT deck_id::text, priority, status, requested, done FROM keyforge_data.deck_refresh
-		 WHERE deck_id = $1`, deckID).Scan(&r.DeckID, &r.Priority, &r.Status, &r.Requested, &done)
+		`SELECT deck_id::text, priority, status, requested, done, misses
+		 FROM keyforge_data.deck_refresh WHERE deck_id = $1`, deckID).
+		Scan(&r.DeckID, &r.Priority, &r.Status, &r.Requested, &done, &r.Misses)
 	if done != nil {
 		r.Done = *done
 	}
@@ -269,9 +316,9 @@ func IsNoRequest(err error) bool { return errors.Is(err, pgx.ErrNoRows) }
 func (db *DB) Next(ctx context.Context) (Request, bool, error) {
 	var r Request
 	err := db.pool.QueryRow(ctx,
-		`SELECT deck_id::text, priority, status, requested FROM keyforge_data.deck_refresh
+		`SELECT deck_id::text, priority, status, requested, misses FROM keyforge_data.deck_refresh
 		 WHERE status = 'queued' ORDER BY priority, requested LIMIT 1`).
-		Scan(&r.DeckID, &r.Priority, &r.Status, &r.Requested)
+		Scan(&r.DeckID, &r.Priority, &r.Status, &r.Requested, &r.Misses)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Request{}, false, nil
 	}
@@ -281,11 +328,16 @@ func (db *DB) Next(ctx context.Context) (Request, bool, error) {
 	return r, true, nil
 }
 
-// Finish sets the state of a request.
+// Finish sets the state of a request. The miss count changes as
+// MissesAfter says, so a deck that Master Vault keeps not finding waits
+// longer each time.
 func (db *DB) Finish(ctx context.Context, deckID, status string) error {
 	_, err := db.pool.Exec(
 		ctx,
-		`UPDATE keyforge_data.deck_refresh SET status = $2, done = now() WHERE deck_id = $1`,
+		`UPDATE keyforge_data.deck_refresh
+		 SET status = $2, done = now(),
+		     misses = CASE $2 WHEN 'missing' THEN misses + 1 WHEN 'done' THEN 0 ELSE misses END
+		 WHERE deck_id = $1`,
 		deckID,
 		status,
 	)

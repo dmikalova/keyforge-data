@@ -233,6 +233,11 @@ user wants fast queries and correct, durable data.
 - The crawler fetches the deck, writes it to the raw store and to
   `deck_delta`, and marks the queue row done. A deck that Master Vault does
   not have is marked `missing`.
+- A missing deck gets a backoff (2026-12-03). The row counts its misses. The
+  site takes the deck again 7 days after the first miss, and each next miss
+  doubles the wait, up to 180 days. A fetch of the deck sets the count back
+  to zero. So a bad deck ID costs one Master Vault request, and a visit to
+  its page shows "not found" and does not queue it again.
 - The site accepts one refresh for each deck in 24 hours. The queue holds at
   most 1,000 open rows.
 - A refresh brings the accolades of a deck up to date.

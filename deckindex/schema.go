@@ -1,6 +1,7 @@
 package deckindex
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
@@ -247,4 +248,32 @@ func (x *Index) Schema() query.Schema {
 	x.mu.RLock()
 	defer x.mu.RUnlock()
 	return x.schema
+}
+
+// CardNames returns the titles of the cards that the decks have, once each,
+// sorted by their folded form. A card that is only outside the 36 cards of
+// a deck (NonDeck), such as a token, is not in the list. The decks site
+// completes these names in card("...").
+func (x *Index) CardNames() []string {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	inDeck := make([]bool, len(x.s.Cards))
+	for _, p := range x.s.Prints {
+		if !p.NonDeck && int(p.Card) < len(inDeck) {
+			inDeck[p.Card] = true
+		}
+	}
+	seen := map[string]bool{}
+	var out []string
+	for i, c := range x.s.Cards {
+		if !inDeck[i] || c.Title == "" || seen[c.Title] {
+			continue
+		}
+		seen[c.Title] = true
+		out = append(out, c.Title)
+	}
+	slices.SortFunc(out, func(a, b string) int {
+		return cmp.Or(strings.Compare(query.Fold(a), query.Fold(b)), strings.Compare(a, b))
+	})
+	return out
 }
