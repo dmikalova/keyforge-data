@@ -52,6 +52,24 @@ those repositories.
   server so that AI clients can search cards (ADR 0007).
 - Discord card bot: a `/card` slash command and `[[Card Name]]` in messages
   (ADR 0007).
+- The full Master Vault crawl stays on den. The hourly index build stays on
+  den for now (the `keyforge-data-index` quadlet). Later, make it a daily
+  build in a GitHub Actions workflow (ADR 0009). The `deck_delta` rows keep
+  the sites current between two builds. Before the move:
+  - Cut the build memory. On 2026-12-04 the build on den had a peak of
+    12.8 GB with `GOMEMLIMIT=12GiB`. A local build of 43k decks had a live
+    heap of about 2.2 KB for each deck in the builder, so 3.6M decks hold
+    about 8 GB. The runner has 16 GB.
+  - Step 1: keep a compact deck in the builder: card ordinals (`uint16`),
+    house and set numbers, the times, and the bonus icons as small numbers,
+    not strings. Estimate: about 250 bytes a deck, a peak of about 3 GB.
+  - Step 2, only if needed: build in two passes. Pass 1 reads the records
+    and keeps the newest fetch and the first fetch of each deck (about
+    100 bytes a deck), and sorts the decks. Pass 2 reads the records again
+    and writes each kept fetch to its deck slot. Estimate: a peak of about
+    2 GB, and the raw store is read two times.
+  - Keep the raw store in an Actions cache, so a build does not download
+    all of `raw/mv` each day.
 
 ## Languages
 

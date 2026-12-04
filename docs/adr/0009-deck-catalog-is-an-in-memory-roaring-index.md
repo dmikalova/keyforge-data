@@ -150,8 +150,10 @@ user wants fast queries and correct, durable data.
     rule by age can delete the current snapshot, so the bucket has none.
   - The build changes `manifest.json` only after the upload is complete.
   - The build uploads only if the content changed.
-- The build runs every hour on den, from a systemd timer. Later it moves to
-  data.keyforge.cards (ADR 0006).
+- The build runs every hour on den, from a systemd timer. Later it becomes
+  a daily build in a GitHub Actions workflow (amended 2026-12-04). The
+  `deck_delta` rows keep the sites current between two builds. The full
+  Master Vault crawl stays on den.
 - There is no Parquet file. The raw store is the source of truth.
 
 ### Deck dump (2026-12-01)
