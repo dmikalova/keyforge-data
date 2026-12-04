@@ -239,6 +239,24 @@ card edge then puts the icon column at a different place on each card.
 4. Check the result. Overlay the crops of all cards and make sure that the
    frame, the house icon and the icon column line up.
 
+`kfdata scan-cards` does these steps. It matches each card against the
+Master Vault image of the card, not against one reference scan. It leaves
+out the icon column and the outer 2 mm of the card, because a miscut can
+cut off that part of the print. The check report is in
+[card-scan-checks.md](card-scan-checks.md).
+
+**Special borders:** some decks have a special printed border, for example
+the Dragonscale border of Gordon, the Mercenary of Unusual (DM) and the
+border of Arnkatla “Hornnose” Xieen (PV). The Master Vault image shows the
+normal frame.
+
+- If the fit score of the full card is below 0.85, the pipeline aligns the
+  card again on the house badge and the art only.
+- The manifest and the report mark the card as "special border". The card
+  does not fail.
+- On beds 1 to 3, all cards have a normal border. Their fit scores are
+  from 0.92 to 0.98.
+
 ## Scan list
 
 Pull these cards. Put each bed together from its decks, so you open each
@@ -609,6 +627,54 @@ Put the same card in slot 1 (top left) of every bed: **Virtuous Works**
   - Put the files in `~/Pictures/KF Scans`, next to the first scans, or tell
     us where they are.
 - **Do not edit** the scans. We crop and straighten them in a script.
+
+## Scan results
+
+Results of beds 1 to 3 (2026-12-04). `kfdata scan-cards` made them. The
+full check report is in [card-scan-checks.md](card-scan-checks.md).
+
+- **Cards:** the pipeline found, identified and aligned all 30 cards (27
+  scan cards and 3 check cards). The print offset from the cut is up to 19
+  pixels (0.8 mm).
+- **Icon order:** the column uses the Master Vault order on all 6 cards
+  with 2 or more bonus icons that are not houses. The house icon is first
+  on all 5 cards with a house icon. Example: Sabotage
+  Mission shows capture, capture, draw, discard. That is the Master Vault
+  order, not the alphabetical order in the "Icons" column of the scan list.
+- **Copies:** Master Vault gives an enhanced copy its own card ID. Two
+  copies of a card in one deck have two card IDs.
+- **Plates:** each icon sits on its own plate.
+  - A printed Æmber pip sits on a plain plate in the house color.
+  - An enhancement pip sits on a dark blue plate with blue lightning.
+  - We checked the plates by eye on the crops. The automatic lightning
+    measure does not separate the two plates. Do not trust it.
+  - Push-down is not the same on all cards. On Sandwyrm the 2 printed
+    Æmber pips sit on the lightning plate. On Wind Shield the printed pip
+    keeps the green Mars plate. Check this again on card 54.
+- **House bonus icon:** a circle with the house glyph. The circle color
+  changes with the house: orange for Brobnar and Logos, red for Ekwidon,
+  dark for Dis, purple for Mars. "Orange circle" is true for some houses
+  only. Cut one circle for each house from the scans.
+- **Plate color:** the printed Æmber plate color follows the house, not
+  the card type.
+  - On the Master Vault images of the 29 scan decks, all card types of a
+    house have the same plate color. Example: Logos is `#4d676a` on
+    actions, artifacts and upgrades.
+  - The scans agree. Connectome Transfer (action) and Quantum Compass
+    (artifact) have the same Logos plate. Ornate Talking Tray (artifact)
+    and Fortune Reverser (upgrade) have the same brown Ekwidon plate.
+  - The first observation compared two houses: the brown Ekwidon plate
+    and the tan Star Alliance plate.
+- **Ornate Talking Tray:** the house badge on the scan matches the
+  Ekwidon badge (score 0.94). It is an Ekwidon card, as Master Vault says.
+- **Descreen:** the notch filter removes most of the dot pattern. A weak
+  rosette stays in flat areas. Use `-blur` for a Gaussian low-pass if a
+  sprite needs a smoother look.
+- **Limits of the automatic column check:**
+  - We set its thresholds on these 3 beds. Check them again on new beds.
+  - For a house icon it checks only that the place changed. It does not
+    read the house.
+  - It does not read the power icon. Beds 1 to 3 have no power icon.
 
 ## Decisions
 

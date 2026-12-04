@@ -78,6 +78,8 @@ commands:
   mv-report [-index src] [-out file]   write the Master Vault data errors for Ghost Galaxy
   serve [-live gs://...] [-index gs://...]
                                         run data.keyforge.cards: the refresh queue and the new decks
+  scan-cards [-upload gs://bucket/prefix] [-preview dir] <scan.png...>
+                                        find, identify, align and clean the cards of bed scans
   threads <todo|add|rules> ...           list and edit the curated threads of related cards
   overrides lint [-dataset f]            check the override files against the dataset
   feed [-dataset f] [-old f] [-old-feed f]
@@ -195,6 +197,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return fixArt(ctx, rest)
 	case "check-art":
 		return checkArt(ctx, rest, stdout)
+	case "scan-cards":
+		return scanCards(ctx, log, rest, stdout)
 	case "threads":
 		return threadsCmd(rest, stdout)
 	case "overrides":

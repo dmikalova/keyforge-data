@@ -1,0 +1,4805 @@
+{
+  "beds": [
+    {
+      "file": "Scan.png",
+      "width": 5100,
+      "height": 8400,
+      "cards": 10,
+      "object": "gs://mklv-keyforge-cards/scans/raw/scan.webp",
+      "png_bytes": 102528721,
+      "webp_bytes": 82763318
+    },
+    {
+      "file": "Scan 1.png",
+      "width": 5100,
+      "height": 8400,
+      "cards": 10,
+      "object": "gs://mklv-keyforge-cards/scans/raw/scan-1.webp",
+      "png_bytes": 101661532,
+      "webp_bytes": 81440114
+    },
+    {
+      "file": "Scan 2.png",
+      "width": 5100,
+      "height": 8400,
+      "cards": 10,
+      "object": "gs://mklv-keyforge-cards/scans/raw/scan-2.webp",
+      "png_bytes": 102629028,
+      "webp_bytes": 82766902
+    }
+  ],
+  "cards": [
+    {
+      "bed": "Scan.png",
+      "slot": 1,
+      "row": 0,
+      "card_id": "026d9739-9955-4007-8a5f-16bfff501fca",
+      "card": "Virtuous Works",
+      "house": "Sanctum",
+      "type": "Action",
+      "amber": 3,
+      "deck_id": "a2adaedc-e645-4b5b-a652-34a2275d5412",
+      "deck": "Damlip, Spawn of Hurvhowh",
+      "rotation": 90,
+      "box": {
+        "cx": 1236.4407703413383,
+        "cy": 900.9924908466061,
+        "w": 2105.800187975766,
+        "h": 1482.7529834090449,
+        "angle": 0.1661040731605503,
+        "slot": 1
+      },
+      "match": 0.9596,
+      "match_second": 0.7879,
+      "match_flipped": 0.5489,
+      "badge": 0.9329,
+      "badge_house": "Sanctum",
+      "badge_best": 0.9329,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7842934,
+      "clean_bytes": 7301944,
+      "fit": {
+        "delta": -0.09375,
+        "scale": 5.002534958033843,
+        "ox": 2.625,
+        "oy": 9.1875,
+        "score": 0.9753
+      },
+      "descreen": {
+        "bins": 1866,
+        "peaks": [
+          3.41,
+          3.41,
+          3.46,
+          3.48,
+          3.5,
+          3.46,
+          3.41,
+          3.43
+        ]
+      },
+      "color_map": [
+        [
+          1.104290384032321,
+          -0.048273283500587474,
+          -0.09216112140938784,
+          0.04234916771954139
+        ],
+        [
+          0.09527337377252354,
+          0.8831033091489913,
+          -0.005630375411654177,
+          0.05286552037949684
+        ],
+        [
+          -0.07560983534988788,
+          0.02663915346626059,
+          1.0462988284989985,
+          0.07649054061379974
+        ]
+      ],
+      "color_err": [
+        0.0685,
+        0.0411
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.058,
+            "gold": 0.101,
+            "orange": 0.356,
+            "red": 0.01,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.004,
+            "plate": "#403f51",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.056,
+            "gold": 0.15,
+            "orange": 0.262,
+            "red": 0.012,
+            "purple": 0.001,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#4a4656",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.061,
+            "gold": 0.118,
+            "orange": 0.276,
+            "red": 0.001,
+            "purple": 0.002,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.007,
+            "plate": "#504d5d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.052,
+            "gold": 0,
+            "orange": 0.046,
+            "red": 0.072,
+            "purple": 0.003,
+            "blue": 0,
+            "dark": 0.809,
+            "lightning": 0,
+            "plate": "#8c806e",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.024,
+            "gold": 0,
+            "orange": 0.001,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.945,
+            "lightning": 0,
+            "plate": "#ab9f89",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/01-virtuous-works-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/01-virtuous-works-clean.webp"
+    },
+    {
+      "bed": "Scan.png",
+      "slot": 2,
+      "row": 5,
+      "card_id": "0f294f1e-315d-49ac-9f66-10e619852c56",
+      "card": "Fortune Reverser",
+      "house": "Ekwidon",
+      "type": "Upgrade",
+      "amber": 1,
+      "deck_id": "6a7e09a7-c1dd-43d6-a234-93101ef777d8",
+      "deck": "Extavour, the Borrower of Earthkenny",
+      "rotation": 90,
+      "box": {
+        "cx": 3511.952580020955,
+        "cy": 879.9454094236422,
+        "w": 2109.525275712351,
+        "h": 1486.90148773988,
+        "angle": 0.3728087380737846,
+        "slot": 2
+      },
+      "match": 0.9736,
+      "match_second": 0.6744,
+      "match_flipped": 0.5889,
+      "badge": 0.9311,
+      "badge_house": "Ekwidon",
+      "badge_best": 0.9311,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7819664,
+      "clean_bytes": 7393508,
+      "fit": {
+        "delta": -0.03125,
+        "scale": 5.005133760176408,
+        "ox": 5.4375,
+        "oy": 3.375,
+        "score": 0.9572
+      },
+      "descreen": {
+        "bins": 1430,
+        "peaks": [
+          3.41,
+          3.48,
+          3.5,
+          3.41,
+          3.46,
+          3.46,
+          3.43,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.117246665263092,
+          -0.08031247374874788,
+          -0.10746477060395355,
+          0.06034328271352949
+        ],
+        [
+          0.06723556552637673,
+          0.924095454658747,
+          -0.06008044987459811,
+          0.06732994533504975
+        ],
+        [
+          -0.10022925042413885,
+          0.1666747980720193,
+          0.8739829295203899,
+          0.08703700692997984
+        ]
+      ],
+      "color_err": [
+        0.0688,
+        0.0555
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.074,
+            "gold": 0.094,
+            "orange": 0.354,
+            "red": 0.042,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#644732",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.048,
+            "gold": 0,
+            "orange": 0.003,
+            "red": 0.378,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.129,
+            "lightning": 0,
+            "plate": "#5c5245",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.045,
+            "gold": 0,
+            "orange": 0.002,
+            "red": 0.411,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.083,
+            "lightning": 0,
+            "plate": "#726555",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.058,
+            "gold": 0,
+            "orange": 0.007,
+            "red": 0.302,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.074,
+            "lightning": 0,
+            "plate": "#91836d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.034,
+            "gold": 0.12,
+            "orange": 0.005,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#ac9e83",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/02-fortune-reverser-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/02-fortune-reverser-clean.webp"
+    },
+    {
+      "bed": "Scan.png",
+      "slot": 3,
+      "row": 1,
+      "card_id": "6dc3a8f2-3818-4c26-8abf-561cdcf2cfe4",
+      "card": "Sandwyrm",
+      "house": "Ekwidon",
+      "type": "Creature",
+      "amber": 2,
+      "deck_id": "6a7e09a7-c1dd-43d6-a234-93101ef777d8",
+      "deck": "Extavour, the Borrower of Earthkenny",
+      "icons": [
+        "brobnar",
+        "capture"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 1199.3622002782818,
+        "cy": 2525.49852947454,
+        "w": 2110.1638484251926,
+        "h": 1484.598305480376,
+        "angle": 0.5644562397273497,
+        "slot": 3
+      },
+      "match": 0.9756,
+      "match_second": 0.7987,
+      "match_flipped": 0.5818,
+      "badge": 0.9445,
+      "badge_house": "Ekwidon",
+      "badge_best": 0.9445,
+      "special_border": false,
+      "copies": [
+        [
+          "brobnar",
+          "capture"
+        ]
+      ],
+      "raw_bytes": 8010780,
+      "clean_bytes": 7378014,
+      "fit": {
+        "delta": 0.018750000000000003,
+        "scale": 5.005805328687758,
+        "ox": 4.875,
+        "oy": 2.625,
+        "score": 0.9694
+      },
+      "descreen": {
+        "bins": 1602,
+        "peaks": [
+          3.41,
+          3.48,
+          3.5,
+          3.41,
+          3.46,
+          3.46,
+          3.41,
+          3.44
+        ]
+      },
+      "color_map": [
+        [
+          1.000195636565439,
+          0.0006621032870677033,
+          -0.10616994649727042,
+          0.11560498967979382
+        ],
+        [
+          0.07118078508323686,
+          0.9323831551316315,
+          -0.02148432191978345,
+          0.07732596627745776
+        ],
+        [
+          -0.1460290263052526,
+          0.1362196790607348,
+          1.0497252954246303,
+          0.0996955109296352
+        ]
+      ],
+      "color_err": [
+        0.0863,
+        0.0332
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "house:brobnar",
+            "diff": 0.207,
+            "gold": 0.098,
+            "orange": 0.612,
+            "red": 0.005,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.047,
+            "plate": "#4e464d",
+            "kind": "amber",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.075,
+            "gold": 0.151,
+            "orange": 0.265,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.011,
+            "plate": "#48414a",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.275,
+            "gold": 0.118,
+            "orange": 0.289,
+            "red": 0,
+            "purple": 0.001,
+            "blue": 0.001,
+            "dark": 0,
+            "lightning": 0.011,
+            "plate": "#4e4851",
+            "kind": "amber",
+            "ok": true
+          },
+          {
+            "want": "capture",
+            "diff": 0.278,
+            "gold": 0.091,
+            "orange": 0.177,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.016,
+            "dark": 0.469,
+            "lightning": 0.04,
+            "plate": "#686168",
+            "kind": "capture",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.034,
+            "gold": 0,
+            "orange": 0.043,
+            "red": 0.012,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.09,
+            "lightning": 0,
+            "plate": "#a89e8a",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/03-sandwyrm-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/03-sandwyrm-clean.webp"
+    },
+    {
+      "bed": "Scan.png",
+      "slot": 4,
+      "row": 16,
+      "card_id": "d4142f08-7246-4d4e-925c-3210b9a9d7f9",
+      "card": "Sabotage Mission",
+      "house": "Star Alliance",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "c72d9dad-a5e9-4edc-919b-83246544aa82",
+      "deck": "Lifesculptor David Mikalova",
+      "icons": [
+        "capture",
+        "capture",
+        "draw",
+        "discard"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3522.067656112985,
+        "cy": 2552.7657683445254,
+        "w": 2110.781645998382,
+        "h": 1485.0552008044474,
+        "angle": 1.2940856160370258,
+        "slot": 4
+      },
+      "match": 0.9626,
+      "match_second": 0.8255,
+      "match_flipped": 0.5637,
+      "badge": 0.9604,
+      "badge_house": "Star Alliance",
+      "badge_best": 0.9604,
+      "special_border": false,
+      "copies": [
+        [
+          "capture",
+          "capture",
+          "draw",
+          "discard"
+        ],
+        []
+      ],
+      "raw_bytes": 7869158,
+      "clean_bytes": 7272360,
+      "fit": {
+        "delta": -0.09375,
+        "scale": 5.006052294195963,
+        "ox": 5.25,
+        "oy": 6.75,
+        "score": 0.9762
+      },
+      "descreen": {
+        "bins": 1764,
+        "peaks": [
+          3.41,
+          3.48,
+          3.41,
+          3.46,
+          3.46,
+          3.5,
+          3.43,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.2966123601586759,
+          -0.16895010396296625,
+          -0.06784390229761171,
+          0.026052775102493115
+        ],
+        [
+          0.08141204228388706,
+          0.8401450920351354,
+          0.04369045708227274,
+          0.07810329918882691
+        ],
+        [
+          -0.03739945085308561,
+          0.017094257690324997,
+          0.9767821706021124,
+          0.08082002005189043
+        ]
+      ],
+      "color_err": [
+        0.0656,
+        0.0414
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.058,
+            "gold": 0.093,
+            "orange": 0.378,
+            "red": 0.004,
+            "purple": 0.029,
+            "blue": 0.01,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#6d4e2f",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "capture",
+            "diff": 0.243,
+            "gold": 0.054,
+            "orange": 0.224,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.033,
+            "dark": 0.52,
+            "lightning": 0.022,
+            "plate": "#444442",
+            "kind": "capture",
+            "ok": true
+          },
+          {
+            "want": "capture",
+            "diff": 0.257,
+            "gold": 0.058,
+            "orange": 0.219,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.01,
+            "dark": 0.5,
+            "lightning": 0.022,
+            "plate": "#494d4c",
+            "kind": "capture",
+            "ok": true
+          },
+          {
+            "want": "draw",
+            "diff": 0.334,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.452,
+            "dark": 0.031,
+            "lightning": 0.018,
+            "plate": "#5c5c58",
+            "kind": "draw",
+            "ok": true
+          },
+          {
+            "want": "discard",
+            "diff": 0.19,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.006,
+            "purple": 0.451,
+            "blue": 0.031,
+            "dark": 0.152,
+            "lightning": 0.062,
+            "plate": "#74736c",
+            "kind": "discard",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/04-sabotage-mission-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/04-sabotage-mission-clean.webp"
+    },
+    {
+      "bed": "Scan.png",
+      "slot": 5,
+      "row": 2,
+      "card_id": "fd80f0e1-b679-4c42-8eb8-5fc7096bbb76",
+      "card": "Wind Shield",
+      "house": "Mars",
+      "type": "Upgrade",
+      "amber": 1,
+      "deck_id": "6a7e09a7-c1dd-43d6-a234-93101ef777d8",
+      "deck": "Extavour, the Borrower of Earthkenny",
+      "icons": [
+        "ekwidon",
+        "damage"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 1185.2439971802146,
+        "cy": 4206.40895259697,
+        "w": 2110.5938276889697,
+        "h": 1485.0250477757625,
+        "angle": 0.47454036761204044,
+        "slot": 5
+      },
+      "match": 0.9719,
+      "match_second": 0.7499,
+      "match_flipped": 0.6136,
+      "badge": 0.9595,
+      "badge_house": "Mars",
+      "badge_best": 0.9595,
+      "special_border": false,
+      "copies": [
+        [
+          "ekwidon",
+          "damage"
+        ]
+      ],
+      "raw_bytes": 8042902,
+      "clean_bytes": 7501050,
+      "fit": {
+        "delta": 0.018750000000000003,
+        "scale": 5.004528445922665,
+        "ox": -2.0625,
+        "oy": 6.75,
+        "score": 0.9628
+      },
+      "descreen": {
+        "bins": 1654,
+        "peaks": [
+          3.41,
+          3.48,
+          3.5,
+          3.41,
+          3.46,
+          3.46,
+          3.44,
+          3.45
+        ]
+      },
+      "color_map": [
+        [
+          1.0428725114820314,
+          -0.1108148333612498,
+          -0.002984198384584988,
+          0.07391352479117486
+        ],
+        [
+          0.04030019722795828,
+          0.9152322348740886,
+          -0.04260280393400679,
+          0.10153642639488634
+        ],
+        [
+          -0.007904075298449078,
+          -0.0029682033677719765,
+          0.9074215290918805,
+          0.13403431630976548
+        ]
+      ],
+      "color_err": [
+        0.0665,
+        0.0442
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "house:ekwidon",
+            "diff": 0.228,
+            "gold": 0.003,
+            "orange": 0.04,
+            "red": 0.374,
+            "purple": 0.001,
+            "blue": 0,
+            "dark": 0.09,
+            "lightning": 0.036,
+            "plate": "#44484f",
+            "kind": "damage",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.261,
+            "gold": 0.138,
+            "orange": 0.258,
+            "red": 0.002,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#505d4a",
+            "kind": "amber",
+            "ok": true
+          },
+          {
+            "want": "damage",
+            "diff": 0.264,
+            "gold": 0,
+            "orange": 0.004,
+            "red": 0.487,
+            "purple": 0.01,
+            "blue": 0.001,
+            "dark": 0,
+            "lightning": 0.029,
+            "plate": "#4d545a",
+            "kind": "damage",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.051,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.142,
+            "blue": 0,
+            "dark": 0.125,
+            "lightning": 0,
+            "plate": "#868172",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.029,
+            "gold": 0.122,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#a49e8a",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/05-wind-shield-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/05-wind-shield-clean.webp"
+    },
+    {
+      "bed": "Scan.png",
+      "slot": 6,
+      "row": 17,
+      "card_id": "0f3b989b-65ea-43d6-a331-7f50fa840e08",
+      "card": "Mating Season",
+      "house": "Mars",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "c72d9dad-a5e9-4edc-919b-83246544aa82",
+      "deck": "Lifesculptor David Mikalova",
+      "icons": [
+        "capture"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3536.8712029455974,
+        "cy": 4205.566141064451,
+        "w": 2112.4405231268593,
+        "h": 1484.632940562823,
+        "angle": 0.4864105427210441,
+        "slot": 6
+      },
+      "match": 0.98,
+      "match_second": 0.864,
+      "match_flipped": 0.6593,
+      "badge": 0.9594,
+      "badge_house": "Mars",
+      "badge_best": 0.9594,
+      "special_border": false,
+      "copies": [
+        [
+          "capture"
+        ]
+      ],
+      "raw_bytes": 7996832,
+      "clean_bytes": 7230300,
+      "fit": {
+        "delta": -0.1,
+        "scale": 5.007948380850966,
+        "ox": 0.75,
+        "oy": -5.4375,
+        "score": 0.9703
+      },
+      "descreen": {
+        "bins": 1662,
+        "peaks": [
+          3.41,
+          3.48,
+          3.41,
+          3.5,
+          3.46,
+          3.46,
+          3.51,
+          3.43
+        ]
+      },
+      "color_map": [
+        [
+          0.9587384420415942,
+          -0.03954764612696925,
+          0.03559647335662387,
+          0.12188952128119492
+        ],
+        [
+          0.027755899042513764,
+          1.0218760563677507,
+          0.06791962600158075,
+          0.05540970136695722
+        ],
+        [
+          -0.10551432419119146,
+          -0.03863048362791644,
+          1.2045397988584163,
+          0.11085966757518467
+        ]
+      ],
+      "color_err": [
+        0.1012,
+        0.0397
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.052,
+            "gold": 0.128,
+            "orange": 0.275,
+            "red": 0.015,
+            "purple": 0.01,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#5b5c3d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "capture",
+            "diff": 0.183,
+            "gold": 0.108,
+            "orange": 0.17,
+            "red": 0.006,
+            "purple": 0.029,
+            "blue": 0,
+            "dark": 0.473,
+            "lightning": 0.047,
+            "plate": "#544c51",
+            "kind": "capture",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.032,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.093,
+            "purple": 0.13,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#756a59",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.028,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.049,
+            "purple": 0.201,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#9a9071",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.038,
+            "gold": 0,
+            "orange": 0.334,
+            "red": 0.334,
+            "purple": 0.039,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#b4af8a",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/06-mating-season-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/06-mating-season-clean.webp"
+    },
+    {
+      "bed": "Scan.png",
+      "slot": 7,
+      "row": 3,
+      "card_id": "d8ec16af-bf98-4899-ba98-3355813908c0",
+      "card": "Dreadstarr the Lone",
+      "house": "Brobnar",
+      "type": "Creature",
+      "amber": 0,
+      "deck_id": "6a7e09a7-c1dd-43d6-a234-93101ef777d8",
+      "deck": "Extavour, the Borrower of Earthkenny",
+      "icons": [
+        "mars"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 1209.2406661120517,
+        "cy": 5803.198762275179,
+        "w": 2110.6252334162073,
+        "h": 1485.1729939579313,
+        "angle": 1.269903922393637,
+        "slot": 7
+      },
+      "match": 0.925,
+      "match_second": 0.7053,
+      "match_flipped": 0.4417,
+      "badge": 0.9661,
+      "badge_house": "Brobnar",
+      "badge_best": 0.9661,
+      "special_border": false,
+      "copies": [
+        [
+          "mars"
+        ],
+        []
+      ],
+      "raw_bytes": 8010360,
+      "clean_bytes": 7466410,
+      "fit": {
+        "delta": 0.037500000000000006,
+        "scale": 5.004187410663465,
+        "ox": 11.625,
+        "oy": -11.625,
+        "score": 0.9734
+      },
+      "descreen": {
+        "bins": 1970,
+        "peaks": [
+          3.41,
+          3.5,
+          3.48,
+          3.46,
+          3.41,
+          3.46,
+          3.48,
+          3.43
+        ]
+      },
+      "color_map": [
+        [
+          1.2038692326458258,
+          -0.13565452760124522,
+          -0.0870872897280009,
+          0.04798991523981443
+        ],
+        [
+          0.09351335484520583,
+          0.8755613062809169,
+          -0.048182569892548675,
+          0.10209090232572332
+        ],
+        [
+          0.0030287617263502634,
+          -0.054003174911596626,
+          0.9612842650585348,
+          0.1266688286004137
+        ]
+      ],
+      "color_err": [
+        0.0692,
+        0.0339
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "house:mars",
+            "diff": 0.286,
+            "gold": 0,
+            "orange": 0.007,
+            "red": 0.001,
+            "purple": 0.006,
+            "blue": 0,
+            "dark": 0.07,
+            "lightning": 0.04,
+            "plate": "#444c50",
+            "kind": "other",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.047,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.044,
+            "dark": 0.566,
+            "lightning": 0,
+            "plate": "#55594e",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.026,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.049,
+            "dark": 0.039,
+            "lightning": 0,
+            "plate": "#6f6e5e",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.022,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.187,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#8e8972",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.029,
+            "gold": 0,
+            "orange": 0.035,
+            "red": 0.001,
+            "purple": 0,
+            "blue": 0.05,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#aaa286",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/07-dreadstarr-the-lone-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/07-dreadstarr-the-lone-clean.webp"
+    },
+    {
+      "bed": "Scan.png",
+      "slot": 8,
+      "row": 19,
+      "card_id": "034c6eec-5ff9-4e92-92a5-a219f6e87215",
+      "card": "Survey",
+      "house": "Star Alliance",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "c72d9dad-a5e9-4edc-919b-83246544aa82",
+      "deck": "Lifesculptor David Mikalova",
+      "rotation": 90,
+      "box": {
+        "cx": 3572.518930556,
+        "cy": 5820.71500124681,
+        "w": 2110.6563784005557,
+        "h": 1485.0941204078736,
+        "angle": -0.2901370231131825,
+        "slot": 8
+      },
+      "match": 0.9773,
+      "match_second": 0.8479,
+      "match_flipped": 0.5878,
+      "badge": 0.9567,
+      "badge_house": "Star Alliance",
+      "badge_best": 0.9567,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 8033562,
+      "clean_bytes": 7641832,
+      "fit": {
+        "delta": -0.025,
+        "scale": 5.009093032109023,
+        "ox": 1.6875,
+        "oy": -6.9375,
+        "score": 0.9752
+      },
+      "descreen": {
+        "bins": 1894,
+        "peaks": [
+          3.41,
+          3.46,
+          3.41,
+          3.48,
+          3.43,
+          3.5,
+          3.46,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.4813486512686993,
+          -0.4150696553543825,
+          -0.10716392433044805,
+          0.018604262449824223
+        ],
+        [
+          0.02701589068401661,
+          0.9507023588050706,
+          -0.06280324529872716,
+          0.09421400539605305
+        ],
+        [
+          -0.04716195110493988,
+          0.08438173045875168,
+          0.8776452093253775,
+          0.11665403432492924
+        ]
+      ],
+      "color_err": [
+        0.0795,
+        0.0385
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.063,
+            "gold": 0.083,
+            "orange": 0.369,
+            "red": 0.023,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#74563d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.044,
+            "gold": 0,
+            "orange": 0.001,
+            "red": 0,
+            "purple": 0.002,
+            "blue": 0,
+            "dark": 0.188,
+            "lightning": 0,
+            "plate": "#55584c",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.052,
+            "gold": 0.001,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.009,
+            "dark": 0.063,
+            "lightning": 0,
+            "plate": "#66695c",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.051,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.146,
+            "dark": 0.426,
+            "lightning": 0,
+            "plate": "#8a8772",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.042,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.009,
+            "dark": 0.355,
+            "lightning": 0,
+            "plate": "#a5a088",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/08-survey-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/08-survey-clean.webp"
+    },
+    {
+      "bed": "Scan.png",
+      "slot": 9,
+      "row": 4,
+      "card_id": "b013484b-af86-4b17-8537-bdb1280bec2b",
+      "card": "Cacophonous Riot",
+      "house": "Brobnar",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "6a7e09a7-c1dd-43d6-a234-93101ef777d8",
+      "deck": "Extavour, the Borrower of Earthkenny",
+      "rotation": 90,
+      "box": {
+        "cx": 1219.5100575905788,
+        "cy": 7436.980693618223,
+        "w": 2112.4555531350934,
+        "h": 1489.74690554938,
+        "angle": -0.3891747914342615,
+        "slot": 9
+      },
+      "match": 0.987,
+      "match_second": 0.844,
+      "match_flipped": 0.6768,
+      "badge": 0.9581,
+      "badge_house": "Brobnar",
+      "badge_best": 0.9581,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7892406,
+      "clean_bytes": 7034136,
+      "fit": {
+        "delta": 0.19375000000000003,
+        "scale": 5.007739548695507,
+        "ox": 1.875,
+        "oy": -2.0625,
+        "score": 0.9766
+      },
+      "descreen": {
+        "bins": 1806,
+        "peaks": [
+          3.41,
+          3.41,
+          3.46,
+          3.46,
+          3.48,
+          3.5,
+          3.43,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.0462303675971458,
+          0.003131302926626002,
+          -0.05221771545505876,
+          0.061225860700043225
+        ],
+        [
+          0.09116305619213023,
+          0.9929063445726338,
+          0.02262795164854703,
+          0.04094284813848191
+        ],
+        [
+          0.02756166122430548,
+          -0.02545220102458855,
+          1.002686922253967,
+          0.07187431111653955
+        ]
+      ],
+      "color_err": [
+        0.0838,
+        0.0375
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.07,
+            "gold": 0.107,
+            "orange": 0.305,
+            "red": 0.058,
+            "purple": 0.117,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#763d35",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.046,
+            "gold": 0,
+            "orange": 0.007,
+            "red": 0.001,
+            "purple": 0.021,
+            "blue": 0,
+            "dark": 0.215,
+            "lightning": 0,
+            "plate": "#5e5546",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.043,
+            "gold": 0.003,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 1,
+            "lightning": 0,
+            "plate": "#706d59",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.03,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.006,
+            "blue": 0,
+            "dark": 1,
+            "lightning": 0,
+            "plate": "#928e71",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.035,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.996,
+            "lightning": 0,
+            "plate": "#afad8b",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/09-cacophonous-riot-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/09-cacophonous-riot-clean.webp"
+    },
+    {
+      "bed": "Scan.png",
+      "slot": 10,
+      "row": 18,
+      "card_id": "d8571925-7c97-4da1-b410-dbb141ddb369",
+      "card": "Lieutenant Halasta",
+      "house": "Star Alliance",
+      "type": "Creature",
+      "amber": 0,
+      "deck_id": "c72d9dad-a5e9-4edc-919b-83246544aa82",
+      "deck": "Lifesculptor David Mikalova",
+      "icons": [
+        "discard"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3527.910254892169,
+        "cy": 7411.577785265827,
+        "w": 2111.603146861934,
+        "h": 1487.0711643880386,
+        "angle": -0.6172881172142185,
+        "slot": 10
+      },
+      "match": 0.9479,
+      "match_second": 0.7567,
+      "match_flipped": 0.4935,
+      "badge": 0.966,
+      "badge_house": "Star Alliance",
+      "badge_best": 0.966,
+      "special_border": false,
+      "copies": [
+        [
+          "discard"
+        ],
+        [
+          "capture"
+        ],
+        []
+      ],
+      "raw_bytes": 7756260,
+      "clean_bytes": 7354528,
+      "fit": {
+        "delta": -0.13125,
+        "scale": 5.008515210720461,
+        "ox": 12.375,
+        "oy": -3,
+        "score": 0.9721
+      },
+      "descreen": {
+        "bins": 1364,
+        "peaks": [
+          3.41,
+          3.48,
+          3.41,
+          3.5,
+          3.41,
+          3.46,
+          3.43,
+          3.46
+        ]
+      },
+      "color_map": [
+        [
+          1.1444556845310325,
+          -0.005055273683628869,
+          -0.17304220661471592,
+          0.04681907490750087
+        ],
+        [
+          0.12421851813332785,
+          0.9761191658293015,
+          -0.12582062199647187,
+          0.046342035220163294
+        ],
+        [
+          -0.004202276617945964,
+          0.15037893931957863,
+          0.8486066662212136,
+          0.052737742689562855
+        ]
+      ],
+      "color_err": [
+        0.0637,
+        0.0427
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "discard",
+            "diff": 0.402,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.45,
+            "blue": 0,
+            "dark": 0.152,
+            "lightning": 0.044,
+            "plate": "#454342",
+            "kind": "discard",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.045,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.313,
+            "lightning": 0,
+            "plate": "#5b5444",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.056,
+            "gold": 0.032,
+            "orange": 0.099,
+            "red": 0.003,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.378,
+            "lightning": 0,
+            "plate": "#726a55",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.055,
+            "gold": 0.009,
+            "orange": 0.109,
+            "red": 0.07,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.699,
+            "lightning": 0,
+            "plate": "#978a6d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.057,
+            "gold": 0.005,
+            "orange": 0.095,
+            "red": 0.065,
+            "purple": 0,
+            "blue": 0.003,
+            "dark": 0.895,
+            "lightning": 0,
+            "plate": "#b2a586",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan/10-lieutenant-halasta-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan/10-lieutenant-halasta-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 1,
+      "row": 0,
+      "card_id": "026d9739-9955-4007-8a5f-16bfff501fca",
+      "card": "Virtuous Works",
+      "house": "Sanctum",
+      "type": "Action",
+      "amber": 3,
+      "deck_id": "a2adaedc-e645-4b5b-a652-34a2275d5412",
+      "deck": "Damlip, Spawn of Hurvhowh",
+      "rotation": 90,
+      "box": {
+        "cx": 1308.4837883953674,
+        "cy": 935.2439583817982,
+        "w": 2106.876374767384,
+        "h": 1482.451084426323,
+        "angle": -0.835507968620766,
+        "slot": 1
+      },
+      "match": 0.9603,
+      "match_second": 0.7895,
+      "match_flipped": 0.5513,
+      "badge": 0.9473,
+      "badge_house": "Sanctum",
+      "badge_best": 0.9473,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7857064,
+      "clean_bytes": 7308120,
+      "fit": {
+        "delta": -0.037500000000000006,
+        "scale": 5.000812967814567,
+        "ox": 3.1875,
+        "oy": 8.8125,
+        "score": 0.9762
+      },
+      "descreen": {
+        "bins": 1570,
+        "peaks": [
+          3.41,
+          3.41,
+          3.48,
+          3.5,
+          3.41,
+          3.46,
+          3.46,
+          3.43
+        ]
+      },
+      "color_map": [
+        [
+          1.1063314536777287,
+          -0.04959139945701801,
+          -0.09209743910684602,
+          0.04237903354506328
+        ],
+        [
+          0.09617873407093562,
+          0.883699031191078,
+          -0.004620873870194261,
+          0.052133358061611776
+        ],
+        [
+          -0.0762313918179265,
+          0.026953178695255712,
+          1.0496927861856944,
+          0.07556688658483823
+        ]
+      ],
+      "color_err": [
+        0.0682,
+        0.0404
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.054,
+            "gold": 0.098,
+            "orange": 0.351,
+            "red": 0.017,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.004,
+            "plate": "#413f4f",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.055,
+            "gold": 0.149,
+            "orange": 0.26,
+            "red": 0.011,
+            "purple": 0.001,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.004,
+            "plate": "#4a4655",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.059,
+            "gold": 0.118,
+            "orange": 0.281,
+            "red": 0.002,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.004,
+            "plate": "#514d5c",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.05,
+            "gold": 0,
+            "orange": 0.052,
+            "red": 0.072,
+            "purple": 0.005,
+            "blue": 0,
+            "dark": 0.813,
+            "lightning": 0,
+            "plate": "#8e826f",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.024,
+            "gold": 0,
+            "orange": 0.002,
+            "red": 0,
+            "purple": 0.001,
+            "blue": 0,
+            "dark": 0.945,
+            "lightning": 0,
+            "plate": "#aca18a",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/01-virtuous-works-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/01-virtuous-works-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 2,
+      "row": 15,
+      "card_id": "2783c092-3988-4eae-8d26-53b715a46388",
+      "card": "Seeker Missiles",
+      "house": "Skyborn",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "rotation": 90,
+      "box": {
+        "cx": 3725.921389695089,
+        "cy": 953.1765265885986,
+        "w": 2110.3116150493906,
+        "h": 1483.5136421305708,
+        "angle": -1.0476597374126275,
+        "slot": 2
+      },
+      "match": 0.9623,
+      "match_second": 0.8403,
+      "match_flipped": 0.6192,
+      "badge": 0.9498,
+      "badge_house": "Skyborn",
+      "badge_best": 0.9498,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7600642,
+      "clean_bytes": 6758644,
+      "fit": {
+        "delta": -0.0125,
+        "scale": 5.00417346908594,
+        "ox": -8.0625,
+        "oy": 17.4375,
+        "score": 0.9748
+      },
+      "descreen": {
+        "bins": 1610,
+        "peaks": [
+          3.41,
+          3.41,
+          3.48,
+          3.5,
+          3.46,
+          3.46,
+          3.43,
+          3.44
+        ]
+      },
+      "color_map": [
+        [
+          1.381602301308442,
+          -0.23284404907189007,
+          -0.1838406389597176,
+          0.06732473200244989
+        ],
+        [
+          0.0010498844008341216,
+          0.9053516112517023,
+          0.09015912033159072,
+          0.11032501234429169
+        ],
+        [
+          -0.04640661096577564,
+          0.002124436323320509,
+          0.9851410393190642,
+          0.13688882163789895
+        ]
+      ],
+      "color_err": [
+        0.1046,
+        0.04
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.073,
+            "gold": 0.082,
+            "orange": 0.275,
+            "red": 0.228,
+            "purple": 0,
+            "blue": 0.049,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#38474d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.038,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.517,
+            "dark": 0.004,
+            "lightning": 0,
+            "plate": "#57584f",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.034,
+            "gold": 0,
+            "orange": 0.101,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.096,
+            "dark": 0.016,
+            "lightning": 0,
+            "plate": "#726e5e",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.036,
+            "gold": 0.011,
+            "orange": 0.016,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.016,
+            "dark": 0.383,
+            "lightning": 0,
+            "plate": "#988d76",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.042,
+            "gold": 0.082,
+            "orange": 0.414,
+            "red": 0.048,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.047,
+            "lightning": 0,
+            "plate": "#b6ab8f",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/02-seeker-missiles-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/02-seeker-missiles-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 3,
+      "row": 6,
+      "card_id": "48d2ad97-84f2-4fc6-a0dc-c047e62091c9",
+      "card": "Weigh the Anchor",
+      "house": "Logos",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "icons": [
+        "dis",
+        "damage",
+        "discard"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 1342.9475219548942,
+        "cy": 2636.4646187747353,
+        "w": 2110.9780912838523,
+        "h": 1486.5490401918023,
+        "angle": -2.6554098962496786,
+        "slot": 3
+      },
+      "match": 0.9518,
+      "match_second": 0.8825,
+      "match_flipped": 0.6922,
+      "badge": 0.9462,
+      "badge_house": "Logos",
+      "badge_best": 0.9462,
+      "special_border": false,
+      "copies": [
+        [
+          "dis",
+          "damage",
+          "discard"
+        ]
+      ],
+      "raw_bytes": 7644398,
+      "clean_bytes": 6876734,
+      "fit": {
+        "delta": 0.11875000000000004,
+        "scale": 5.002525889943303,
+        "ox": -6.75,
+        "oy": 11.625,
+        "score": 0.9728
+      },
+      "descreen": {
+        "bins": 1928,
+        "peaks": [
+          3.41,
+          3.41,
+          3.46,
+          3.46,
+          3.48,
+          3.43,
+          3.5,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.0701800682828535,
+          -0.007030107870894456,
+          -0.12796276570117499,
+          0.11134580179860051
+        ],
+        [
+          0.10405092450220402,
+          0.8951803307559154,
+          0.09562890619734934,
+          0.09458778776325882
+        ],
+        [
+          -0.024873632980762523,
+          -0.028947617082879865,
+          1.0089684466370077,
+          0.14516099730077967
+        ]
+      ],
+      "color_err": [
+        0.1165,
+        0.0345
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "house:dis",
+            "diff": 0.283,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.049,
+            "purple": 0.001,
+            "blue": 0.01,
+            "dark": 0.664,
+            "lightning": 0.051,
+            "plate": "#49494f",
+            "kind": "other",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.33,
+            "gold": 0.148,
+            "orange": 0.252,
+            "red": 0.009,
+            "purple": 0,
+            "blue": 0.027,
+            "dark": 0,
+            "lightning": 0.178,
+            "plate": "#566367",
+            "kind": "amber",
+            "ok": true
+          },
+          {
+            "want": "damage",
+            "diff": 0.29,
+            "gold": 0.001,
+            "orange": 0.015,
+            "red": 0.475,
+            "purple": 0,
+            "blue": 0.004,
+            "dark": 0,
+            "lightning": 0.025,
+            "plate": "#54585e",
+            "kind": "damage",
+            "ok": true
+          },
+          {
+            "want": "discard",
+            "diff": 0.209,
+            "gold": 0,
+            "orange": 0.001,
+            "red": 0,
+            "purple": 0.465,
+            "blue": 0.015,
+            "dark": 0.109,
+            "lightning": 0.04,
+            "plate": "#656969",
+            "kind": "discard",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.034,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.082,
+            "dark": 0.539,
+            "lightning": 0,
+            "plate": "#acaa8d",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/03-weigh-the-anchor-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/03-weigh-the-anchor-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 4,
+      "row": 8,
+      "card_id": "42e0a866-788d-4b1a-8359-144448e74ef8",
+      "card": "Placeholder",
+      "house": "Logos",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "icons": [
+        "draw"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3675.036468785622,
+        "cy": 2615.186366454842,
+        "w": 2111.5804617452595,
+        "h": 1485.5178118763433,
+        "angle": -1.5624988523939998,
+        "slot": 4
+      },
+      "match": 0.9732,
+      "match_second": 0.8151,
+      "match_flipped": 0.5404,
+      "badge": 0.9494,
+      "badge_house": "Logos",
+      "badge_best": 0.9494,
+      "special_border": false,
+      "copies": [
+        [
+          "draw"
+        ]
+      ],
+      "raw_bytes": 7825600,
+      "clean_bytes": 7150900,
+      "fit": {
+        "delta": 0.05,
+        "scale": 5.004024283776357,
+        "ox": -3.75,
+        "oy": 20.4375,
+        "score": 0.9705
+      },
+      "descreen": {
+        "bins": 1866,
+        "peaks": [
+          3.41,
+          3.41,
+          3.48,
+          3.46,
+          3.46,
+          3.5,
+          3.43,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.0222513347433555,
+          -0.06760388600623352,
+          -0.07282521897285922,
+          0.11240058891180993
+        ],
+        [
+          0.14066768261270424,
+          0.7852913619544194,
+          0.000612820852513512,
+          0.11387347799082277
+        ],
+        [
+          0.015816393687948595,
+          -0.04618897261727621,
+          1.0114443333914778,
+          0.11926107208091645
+        ]
+      ],
+      "color_err": [
+        0.0968,
+        0.0309
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.066,
+            "gold": 0.095,
+            "orange": 0.462,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.028,
+            "dark": 0,
+            "lightning": 0.138,
+            "plate": "#4f5a61",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "draw",
+            "diff": 0.242,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.403,
+            "dark": 0.047,
+            "lightning": 0.025,
+            "plate": "#4c4e52",
+            "kind": "draw",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.024,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.862,
+            "lightning": 0,
+            "plate": "#6a6559",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.026,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.996,
+            "lightning": 0,
+            "plate": "#8f8776",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.03,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 1,
+            "lightning": 0,
+            "plate": "#a9a08e",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/04-placeholder-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/04-placeholder-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 5,
+      "row": 7,
+      "card_id": "0926361c-1a7d-4179-8c5e-5317fcbd44b8",
+      "card": "A Gift of Æmber",
+      "house": "Dis",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "icons": [
+        "amber",
+        "draw",
+        "discard"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 1371.5157164595294,
+        "cy": 4308.331723091862,
+        "w": 2112.268902141118,
+        "h": 1484.851080653535,
+        "angle": -2.255299050483123,
+        "slot": 5
+      },
+      "match": 0.9564,
+      "match_second": 0.8825,
+      "match_flipped": 0.7035,
+      "badge": 0.9285,
+      "badge_house": "Dis",
+      "badge_best": 0.9285,
+      "special_border": false,
+      "copies": [
+        [
+          "amber",
+          "draw",
+          "discard"
+        ]
+      ],
+      "raw_bytes": 7752634,
+      "clean_bytes": 6789646,
+      "fit": {
+        "delta": 0.15000000000000005,
+        "scale": 5.003107636971508,
+        "ox": -1.3125,
+        "oy": 10.875,
+        "score": 0.9736
+      },
+      "descreen": {
+        "bins": 1782,
+        "peaks": [
+          3.41,
+          3.41,
+          2.41,
+          3.48,
+          3.46,
+          3.46,
+          2.43,
+          3.5
+        ]
+      },
+      "color_map": [
+        [
+          1.0401205885640006,
+          -0.08521654370411237,
+          0.03434711153009385,
+          0.10133050129698908
+        ],
+        [
+          0.04760188161539464,
+          0.9630916921211995,
+          0.11525035378209166,
+          0.09878478004720401
+        ],
+        [
+          -0.10818325022444629,
+          0.020955884816553787,
+          1.1596675567177763,
+          0.13896161906694432
+        ]
+      ],
+      "color_err": [
+        0.1259,
+        0.0328
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.067,
+            "gold": 0.114,
+            "orange": 0.283,
+            "red": 0.022,
+            "purple": 0.052,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#714649",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "amber",
+            "diff": 0.294,
+            "gold": 0.158,
+            "orange": 0.241,
+            "red": 0.002,
+            "purple": 0.001,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.073,
+            "plate": "#56565d",
+            "kind": "amber",
+            "ok": true
+          },
+          {
+            "want": "draw",
+            "diff": 0.248,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.001,
+            "blue": 0.466,
+            "dark": 0.02,
+            "lightning": 0.069,
+            "plate": "#565a64",
+            "kind": "draw",
+            "ok": true
+          },
+          {
+            "want": "discard",
+            "diff": 0.117,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.476,
+            "blue": 0.004,
+            "dark": 0.109,
+            "lightning": 0.047,
+            "plate": "#61676f",
+            "kind": "discard",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.017,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.003,
+            "blue": 0,
+            "dark": 0.441,
+            "lightning": 0,
+            "plate": "#a6a88f",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/05-a-gift-of-aember-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/05-a-gift-of-aember-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 6,
+      "row": 9,
+      "card_id": "35cbe50a-4ace-4e82-b687-d93e51a0ea81",
+      "card": "Library of the Damned",
+      "house": "Dis",
+      "type": "Artifact",
+      "amber": 0,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "icons": [
+        "logos"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3614.1931242489118,
+        "cy": 4251.710038701384,
+        "w": 2112.530825297121,
+        "h": 1485.8167477386519,
+        "angle": 2.0412460187007433,
+        "slot": 6
+      },
+      "match": 0.952,
+      "match_second": 0.8891,
+      "match_flipped": 0.6852,
+      "badge": 0.9458,
+      "badge_house": "Dis",
+      "badge_best": 0.9458,
+      "special_border": false,
+      "copies": [
+        [
+          "logos"
+        ]
+      ],
+      "raw_bytes": 7941914,
+      "clean_bytes": 7328876,
+      "fit": {
+        "delta": 0.08750000000000001,
+        "scale": 5.004403895394325,
+        "ox": -0.1875,
+        "oy": 12,
+        "score": 0.9669
+      },
+      "descreen": {
+        "bins": 1940,
+        "peaks": [
+          3.41,
+          3.48,
+          3.41,
+          3.5,
+          2.41,
+          3.46,
+          3.46,
+          3.43
+        ]
+      },
+      "color_map": [
+        [
+          1.0937087369853258,
+          -0.1262786238823895,
+          0.027642832785338238,
+          0.07835415122020668
+        ],
+        [
+          0.026150836775885346,
+          0.9853757590564407,
+          0.1078976906434074,
+          0.039018111989043654
+        ],
+        [
+          0.06102470240153424,
+          -0.15555966837875368,
+          1.0822097501528307,
+          0.09135766375788205
+        ]
+      ],
+      "color_err": [
+        0.1059,
+        0.0529
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "house:logos",
+            "diff": 0.317,
+            "gold": 0,
+            "orange": 0.257,
+            "red": 0.076,
+            "purple": 0,
+            "blue": 0.046,
+            "dark": 0.328,
+            "lightning": 0.033,
+            "plate": "#433a40",
+            "kind": "capture",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.053,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.117,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#54463f",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.033,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.003,
+            "blue": 0.15,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#6f5f50",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.056,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.051,
+            "blue": 0.023,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#908168",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.059,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.01,
+            "purple": 0.376,
+            "blue": 0,
+            "dark": 0.336,
+            "lightning": 0,
+            "plate": "#a99e7e",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/06-library-of-the-damned-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/06-library-of-the-damned-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 7,
+      "row": 13,
+      "card_id": "d8589217-ff76-4827-b7de-d3a51d1f4682",
+      "card": "Clipped Wings",
+      "house": "Dis",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "rotation": 90,
+      "box": {
+        "cx": 1403.6099338774118,
+        "cy": 5962.128890694575,
+        "w": 2110.5535085257034,
+        "h": 1484.3298283985919,
+        "angle": 0.14522878968659386,
+        "slot": 7
+      },
+      "match": 0.9406,
+      "match_second": 0.7902,
+      "match_flipped": 0.6008,
+      "badge": 0.9365,
+      "badge_house": "Dis",
+      "badge_best": 0.9365,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7974368,
+      "clean_bytes": 7475556,
+      "fit": {
+        "delta": 0.06875,
+        "scale": 5.0039467479568245,
+        "ox": -5.625,
+        "oy": 12.9375,
+        "score": 0.9688
+      },
+      "descreen": {
+        "bins": 1868,
+        "peaks": [
+          3.41,
+          3.5,
+          3.48,
+          3.46,
+          3.46,
+          3.41,
+          2.41,
+          2.42
+        ]
+      },
+      "color_map": [
+        [
+          1.250052072483725,
+          -0.21684092479637582,
+          -0.1874090040639976,
+          0.10171337251799654
+        ],
+        [
+          0.012839820577843485,
+          0.9553988494953655,
+          0.05391441491171764,
+          0.0952290033404023
+        ],
+        [
+          0.022219602230288137,
+          -0.12800195780175075,
+          0.9966042775206451,
+          0.14790778751497224
+        ]
+      ],
+      "color_err": [
+        0.1029,
+        0.0406
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.074,
+            "gold": 0.087,
+            "orange": 0.239,
+            "red": 0.135,
+            "purple": 0.001,
+            "blue": 0.003,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#78414d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.035,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.259,
+            "blue": 0.465,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#605550",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.036,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.063,
+            "blue": 0.361,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#6f6a5d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.029,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.002,
+            "purple": 0.024,
+            "blue": 0.804,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#8e8974",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.023,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 1,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#a6a689",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/07-clipped-wings-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/07-clipped-wings-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 8,
+      "row": 10,
+      "card_id": "43d60d05-76be-42ed-8d38-989be2c84c95",
+      "card": "Quantum Fingertrap",
+      "house": "Logos",
+      "type": "Artifact",
+      "amber": 1,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "icons": [
+        "capture"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3649.5914265444612,
+        "cy": 5927.122023811925,
+        "w": 2110.7436336815763,
+        "h": 1482.9397354243906,
+        "angle": 0.6252282280820495,
+        "slot": 8
+      },
+      "match": 0.9588,
+      "match_second": 0.8767,
+      "match_flipped": 0.7625,
+      "badge": 0.9405,
+      "badge_house": "Logos",
+      "badge_best": 0.9405,
+      "special_border": false,
+      "copies": [
+        [
+          "capture"
+        ]
+      ],
+      "raw_bytes": 7689370,
+      "clean_bytes": 7292608,
+      "fit": {
+        "delta": 0.0125,
+        "scale": 5.003106265804432,
+        "ox": 4.125,
+        "oy": 13.6875,
+        "score": 0.9756
+      },
+      "descreen": {
+        "bins": 1584,
+        "peaks": [
+          3.41,
+          3.48,
+          3.5,
+          3.46,
+          3.46,
+          3.41,
+          3.41,
+          3.43
+        ]
+      },
+      "color_map": [
+        [
+          1.4836074959894925,
+          -0.4120150796384911,
+          -0.050933876339372984,
+          0.06183461758840195
+        ],
+        [
+          0.03465703100988431,
+          1.0632794658409175,
+          -0.05041669231015391,
+          0.07722193748687438
+        ],
+        [
+          -0.0335632745357478,
+          -0.05805617151068188,
+          1.0422817484043692,
+          0.11394345131487289
+        ]
+      ],
+      "color_err": [
+        0.1018,
+        0.0469
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.067,
+            "gold": 0.122,
+            "orange": 0.28,
+            "red": 0.045,
+            "purple": 0.004,
+            "blue": 0.03,
+            "dark": 0,
+            "lightning": 0.131,
+            "plate": "#4a5d63",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "capture",
+            "diff": 0.231,
+            "gold": 0.087,
+            "orange": 0.202,
+            "red": 0.007,
+            "purple": 0.034,
+            "blue": 0.031,
+            "dark": 0.492,
+            "lightning": 0.033,
+            "plate": "#474950",
+            "kind": "capture",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.065,
+            "gold": 0,
+            "orange": 0.023,
+            "red": 0.003,
+            "purple": 0.035,
+            "blue": 0.081,
+            "dark": 0.591,
+            "lightning": 0,
+            "plate": "#6d6452",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.038,
+            "gold": 0.002,
+            "orange": 0.022,
+            "red": 0.004,
+            "purple": 0.102,
+            "blue": 0,
+            "dark": 0.773,
+            "lightning": 0,
+            "plate": "#98886a",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.054,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.005,
+            "purple": 0.084,
+            "blue": 0.072,
+            "dark": 0.484,
+            "lightning": 0,
+            "plate": "#b5a681",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/08-quantum-fingertrap-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/08-quantum-fingertrap-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 9,
+      "row": 14,
+      "card_id": "6d6ac1bf-e583-46d4-a6e3-392148ca4157",
+      "card": "Connectome Transfer",
+      "house": "Logos",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "rotation": 90,
+      "box": {
+        "cx": 1459.5030141647362,
+        "cy": 7595.236096376101,
+        "w": 2106.219133882226,
+        "h": 1482.7687043795297,
+        "angle": -0.0994753211844203,
+        "slot": 9
+      },
+      "match": 0.9724,
+      "match_second": 0.8718,
+      "match_flipped": 0.6587,
+      "badge": 0.9247,
+      "badge_house": "Logos",
+      "badge_best": 0.9247,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7593992,
+      "clean_bytes": 7087710,
+      "fit": {
+        "delta": 0.09999999999999999,
+        "scale": 5.003684904778057,
+        "ox": 0.9375,
+        "oy": 16.125,
+        "score": 0.9733
+      },
+      "descreen": {
+        "bins": 1886,
+        "peaks": [
+          3.41,
+          3.41,
+          3.46,
+          3.48,
+          3.5,
+          3.46,
+          3.43,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.294886026193228,
+          -0.16421087323947967,
+          -0.400826125513244,
+          0.13773762084019098
+        ],
+        [
+          0.08649027323771201,
+          0.7863385255893799,
+          0.10072501468316161,
+          0.11085554581891709
+        ],
+        [
+          0.012534101292330974,
+          -0.10073918290037392,
+          0.9922050047216248,
+          0.14449217970607467
+        ]
+      ],
+      "color_err": [
+        0.1105,
+        0.0401
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.079,
+            "gold": 0.076,
+            "orange": 0.296,
+            "red": 0.06,
+            "purple": 0,
+            "blue": 0.23,
+            "dark": 0,
+            "lightning": 0.022,
+            "plate": "#476067",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.036,
+            "gold": 0.002,
+            "orange": 0.002,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.907,
+            "dark": 0.027,
+            "lightning": 0,
+            "plate": "#5e5a52",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.042,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.24,
+            "dark": 0.193,
+            "lightning": 0,
+            "plate": "#736c5e",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.045,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.195,
+            "dark": 0.215,
+            "lightning": 0,
+            "plate": "#938b75",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.03,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.02,
+            "purple": 0.008,
+            "blue": 0,
+            "dark": 0.938,
+            "lightning": 0,
+            "plate": "#aca88d",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/09-connectome-transfer-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/09-connectome-transfer-clean.webp"
+    },
+    {
+      "bed": "Scan 1.png",
+      "slot": 10,
+      "row": 11,
+      "card_id": "c8b23fc4-2dfe-4aa4-983e-64089273a140",
+      "card": "Quantum Compass",
+      "house": "Logos",
+      "type": "Artifact",
+      "amber": 1,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "icons": [
+        "amber"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3740.5677525200513,
+        "cy": 7545.9861910512045,
+        "w": 2110.598801457762,
+        "h": 1485.4990117372697,
+        "angle": -0.36208905025288735,
+        "slot": 10
+      },
+      "match": 0.9492,
+      "match_second": 0.8003,
+      "match_flipped": 0.6956,
+      "badge": 0.9373,
+      "badge_house": "Logos",
+      "badge_best": 0.9373,
+      "special_border": false,
+      "copies": [
+        [
+          "amber"
+        ]
+      ],
+      "raw_bytes": 7655756,
+      "clean_bytes": 7077744,
+      "fit": {
+        "delta": -0.0125,
+        "scale": 5.002824307011832,
+        "ox": 4.125,
+        "oy": 11.4375,
+        "score": 0.976
+      },
+      "descreen": {
+        "bins": 1708,
+        "peaks": [
+          3.41,
+          3.41,
+          3.46,
+          3.46,
+          3.48,
+          3.5,
+          3.43,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.2893333109536664,
+          -0.031214780366866847,
+          -0.2658195414918684,
+          0.03084349753856991
+        ],
+        [
+          0.03083983261263574,
+          0.8626853840927391,
+          0.0596202102225614,
+          0.122904786966532
+        ],
+        [
+          -0.07447186012683538,
+          0.0013391954459276594,
+          0.9507060820567775,
+          0.16485645590868167
+        ]
+      ],
+      "color_err": [
+        0.1062,
+        0.0465
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.066,
+            "gold": 0.083,
+            "orange": 0.287,
+            "red": 0.035,
+            "purple": 0,
+            "blue": 0.029,
+            "dark": 0,
+            "lightning": 0.102,
+            "plate": "#42626c",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "amber",
+            "diff": 0.323,
+            "gold": 0.142,
+            "orange": 0.26,
+            "red": 0.018,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.036,
+            "plate": "#42565d",
+            "kind": "amber",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.028,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.601,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#68685e",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.044,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.972,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#948b76",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.053,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.873,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#b2a88d",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-1/10-quantum-compass-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-1/10-quantum-compass-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 1,
+      "row": 0,
+      "card_id": "026d9739-9955-4007-8a5f-16bfff501fca",
+      "card": "Virtuous Works",
+      "house": "Sanctum",
+      "type": "Action",
+      "amber": 3,
+      "deck_id": "a2adaedc-e645-4b5b-a652-34a2275d5412",
+      "deck": "Damlip, Spawn of Hurvhowh",
+      "rotation": 90,
+      "box": {
+        "cx": 1304.7636131669512,
+        "cy": 934.7274173245215,
+        "w": 2106.9864956457477,
+        "h": 1485.0841727187421,
+        "angle": -0.9885985219816271,
+        "slot": 1
+      },
+      "match": 0.9596,
+      "match_second": 0.788,
+      "match_flipped": 0.5487,
+      "badge": 0.8919,
+      "badge_house": "Sanctum",
+      "badge_best": 0.8919,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7870564,
+      "clean_bytes": 7354438,
+      "fit": {
+        "delta": -0.05625,
+        "scale": 5.002832544585699,
+        "ox": 4.5,
+        "oy": 8.8125,
+        "score": 0.9743
+      },
+      "descreen": {
+        "bins": 1662,
+        "peaks": [
+          3.41,
+          3.41,
+          3.48,
+          3.5,
+          3.41,
+          3.46,
+          3.46,
+          3.43
+        ]
+      },
+      "color_map": [
+        [
+          1.1063990215951667,
+          -0.0482634152882617,
+          -0.09331159282768743,
+          0.041928849791914295
+        ],
+        [
+          0.09706244223972929,
+          0.8832445048164566,
+          -0.0054609546871684286,
+          0.05195703887062456
+        ],
+        [
+          -0.07535851461905158,
+          0.02719955102728212,
+          1.0477709863387128,
+          0.07545851099953448
+        ]
+      ],
+      "color_err": [
+        0.068,
+        0.0404
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.068,
+            "gold": 0.099,
+            "orange": 0.347,
+            "red": 0.019,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.004,
+            "plate": "#3f3e52",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.068,
+            "gold": 0.156,
+            "orange": 0.262,
+            "red": 0.008,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.004,
+            "plate": "#494556",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "printed",
+            "diff": 0.072,
+            "gold": 0.117,
+            "orange": 0.28,
+            "red": 0,
+            "purple": 0.004,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#4f4d5e",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.065,
+            "gold": 0,
+            "orange": 0.052,
+            "red": 0.072,
+            "purple": 0.004,
+            "blue": 0,
+            "dark": 0.805,
+            "lightning": 0,
+            "plate": "#8a7e6d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.026,
+            "gold": 0,
+            "orange": 0.001,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.957,
+            "lightning": 0,
+            "plate": "#a79c86",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/01-virtuous-works-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/01-virtuous-works-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 2,
+      "row": 25,
+      "card_id": "8f4136a7-e600-416e-b984-364ec9f43aed",
+      "card": "Absolve",
+      "house": "Sanctum",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "9cdda99e-a48a-4c49-a280-d9821ecd38a3",
+      "deck": "Papon of Wickermoor Steeple",
+      "rotation": 90,
+      "box": {
+        "cx": 3580.6364272894093,
+        "cy": 868.8228026066521,
+        "w": 2111.8055372040412,
+        "h": 1486.0194898911852,
+        "angle": -1.8540853000892257,
+        "slot": 2
+      },
+      "match": 0.9559,
+      "match_second": 0.8,
+      "match_flipped": 0.5511,
+      "badge": 0.8892,
+      "badge_house": "Sanctum",
+      "badge_best": 0.8892,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7931844,
+      "clean_bytes": 7464828,
+      "fit": {
+        "delta": -0.1375,
+        "scale": 5.011378360775833,
+        "ox": 2.25,
+        "oy": 9.1875,
+        "score": 0.9677
+      },
+      "descreen": {
+        "bins": 1614,
+        "peaks": [
+          3.41,
+          3.48,
+          3.43,
+          3.41,
+          3.46,
+          3.41,
+          3.5,
+          3.51
+        ]
+      },
+      "color_map": [
+        [
+          1.13187808233377,
+          -0.08205728778649926,
+          -0.09647256471262015,
+          0.06273538984810217
+        ],
+        [
+          0.053524592660654874,
+          0.9166460768361927,
+          0.02383381074418368,
+          0.0643101420351078
+        ],
+        [
+          -0.10190709397625027,
+          0.08837282653648125,
+          1.0861720240326154,
+          0.05389985125386301
+        ]
+      ],
+      "color_err": [
+        0.0754,
+        0.0464
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.073,
+            "gold": 0.112,
+            "orange": 0.308,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0.004,
+            "plate": "#3d404f",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.035,
+            "gold": 0.014,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.002,
+            "dark": 0.602,
+            "lightning": 0,
+            "plate": "#575146",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.046,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.001,
+            "dark": 0.803,
+            "lightning": 0,
+            "plate": "#6e6655",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.043,
+            "gold": 0,
+            "orange": 0.003,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.762,
+            "lightning": 0,
+            "plate": "#8f856d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.043,
+            "gold": 0,
+            "orange": 0.034,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.001,
+            "dark": 0.699,
+            "lightning": 0,
+            "plate": "#a99e86",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/02-absolve-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/02-absolve-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 3,
+      "row": 12,
+      "card_id": "baba140f-4c91-4703-b1df-c6ec3b85e689",
+      "card": "Efficient Æmber Burner",
+      "house": "Skyborn",
+      "type": "Upgrade",
+      "amber": 0,
+      "deck_id": "18a20676-67ef-4fc5-bc45-cab75d0522e5",
+      "deck": "Björk of Noctistore Aqueduct",
+      "icons": [
+        "damage",
+        "damage"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 1392.860220790497,
+        "cy": 2593.902077214533,
+        "w": 2110.6569540805285,
+        "h": 1484.9489931426128,
+        "angle": -1.8697713745898346,
+        "slot": 3
+      },
+      "match": 0.9597,
+      "match_second": 0.8565,
+      "match_flipped": 0.7641,
+      "badge": 0.96,
+      "badge_house": "Skyborn",
+      "badge_best": 0.96,
+      "special_border": false,
+      "copies": [
+        [
+          "damage",
+          "damage"
+        ]
+      ],
+      "raw_bytes": 7202932,
+      "clean_bytes": 6815264,
+      "fit": {
+        "delta": 0.06875000000000002,
+        "scale": 5.0032268386668886,
+        "ox": -9.9375,
+        "oy": 18.75,
+        "score": 0.9722
+      },
+      "descreen": {
+        "bins": 1620,
+        "peaks": [
+          3.41,
+          3.5,
+          3.48,
+          3.41,
+          3.41,
+          3.46,
+          3.51,
+          3.46
+        ]
+      },
+      "color_map": [
+        [
+          1.1081700595618782,
+          0.16992827010689399,
+          -0.3114818898571517,
+          0.0629415901042781
+        ],
+        [
+          0.04714827095295834,
+          0.8314122235942184,
+          0.030163218304559192,
+          0.10671238801949488
+        ],
+        [
+          -0.028737878694948787,
+          -0.0808685583132223,
+          1.017379512185594,
+          0.11557753938672162
+        ]
+      ],
+      "color_err": [
+        0.0635,
+        0.0445
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "damage",
+            "diff": 0.38,
+            "gold": 0,
+            "orange": 0.009,
+            "red": 0.472,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.012,
+            "lightning": 0.004,
+            "plate": "#394043",
+            "kind": "damage",
+            "ok": true
+          },
+          {
+            "want": "damage",
+            "diff": 0.43,
+            "gold": 0,
+            "orange": 0.004,
+            "red": 0.481,
+            "purple": 0,
+            "blue": 0.002,
+            "dark": 0,
+            "lightning": 0.022,
+            "plate": "#42494c",
+            "kind": "damage",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.046,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.091,
+            "lightning": 0,
+            "plate": "#6a6153",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.041,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.172,
+            "lightning": 0,
+            "plate": "#94826c",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.038,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.879,
+            "lightning": 0,
+            "plate": "#b09b82",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/03-efficient-aember-burner-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/03-efficient-aember-burner-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 4,
+      "row": 20,
+      "card_id": "4e960845-3cb9-4805-860c-8c7e84eea458",
+      "card": "CPO Zytar",
+      "house": "Star Alliance",
+      "type": "Creature",
+      "amber": 0,
+      "deck_id": "9cdda99e-a48a-4c49-a280-d9821ecd38a3",
+      "deck": "Papon of Wickermoor Steeple",
+      "icons": [
+        "amber",
+        "damage",
+        "draw",
+        "draw"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3608.0990414556745,
+        "cy": 2492.259023054194,
+        "w": 2112.936949896645,
+        "h": 1486.2823239904496,
+        "angle": -4.680898339892492,
+        "slot": 4
+      },
+      "match": 0.9225,
+      "match_second": 0.7574,
+      "match_flipped": 0.5237,
+      "badge": 0.9495,
+      "badge_house": "Star Alliance",
+      "badge_best": 0.9495,
+      "special_border": false,
+      "copies": [
+        [
+          "amber",
+          "damage",
+          "draw",
+          "draw"
+        ],
+        []
+      ],
+      "raw_bytes": 8025734,
+      "clean_bytes": 7432794,
+      "fit": {
+        "delta": -0.1625,
+        "scale": 5.010038337480089,
+        "ox": -1.5,
+        "oy": 12.9375,
+        "score": 0.94
+      },
+      "descreen": {
+        "bins": 1710,
+        "peaks": [
+          3.41,
+          3.41,
+          3.48,
+          3.46,
+          3.46,
+          3.43,
+          3.5,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.3909176127550076,
+          -0.16240018641186132,
+          -0.25022797523490853,
+          0.03140476832729981
+        ],
+        [
+          0.10038911777073131,
+          0.8401703382259277,
+          0.07197052803297507,
+          0.053814491952085715
+        ],
+        [
+          0.03478995532402456,
+          0.004194941195966851,
+          0.9451511369649516,
+          0.07166468305632909
+        ]
+      ],
+      "color_err": [
+        0.078,
+        0.0462
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "amber",
+            "diff": 0.301,
+            "gold": 0.076,
+            "orange": 0.329,
+            "red": 0.01,
+            "purple": 0,
+            "blue": 0.105,
+            "dark": 0,
+            "lightning": 0.036,
+            "plate": "#454849",
+            "kind": "amber",
+            "ok": true
+          },
+          {
+            "want": "damage",
+            "diff": 0.382,
+            "gold": 0,
+            "orange": 0.007,
+            "red": 0.494,
+            "purple": 0,
+            "blue": 0.157,
+            "dark": 0,
+            "lightning": 0.022,
+            "plate": "#44494b",
+            "kind": "damage",
+            "ok": true
+          },
+          {
+            "want": "draw",
+            "diff": 0.278,
+            "gold": 0.001,
+            "orange": 0.016,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.505,
+            "dark": 0.031,
+            "lightning": 0.022,
+            "plate": "#4d5254",
+            "kind": "draw",
+            "ok": true
+          },
+          {
+            "want": "draw",
+            "diff": 0.304,
+            "gold": 0,
+            "orange": 0.006,
+            "red": 0.012,
+            "purple": 0.003,
+            "blue": 0.479,
+            "dark": 0.016,
+            "lightning": 0.015,
+            "plate": "#5f6363",
+            "kind": "draw",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.042,
+            "gold": 0,
+            "orange": 0.002,
+            "red": 0.029,
+            "purple": 0,
+            "blue": 0.101,
+            "dark": 0.289,
+            "lightning": 0,
+            "plate": "#aaa087",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/04-cpo-zytar-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/04-cpo-zytar-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 5,
+      "row": 24,
+      "card_id": "86d9ea01-f5f5-47b6-8419-9e922731b4d2",
+      "card": "Ornate Talking Tray",
+      "house": "Ekwidon",
+      "type": "Artifact",
+      "amber": 1,
+      "deck_id": "9cdda99e-a48a-4c49-a280-d9821ecd38a3",
+      "deck": "Papon of Wickermoor Steeple",
+      "rotation": 90,
+      "box": {
+        "cx": 1427.6679389666594,
+        "cy": 4224.390495369392,
+        "w": 2110.7705095662513,
+        "h": 1484.1564346509028,
+        "angle": 0.27406027862766175,
+        "slot": 5
+      },
+      "match": 0.9271,
+      "match_second": 0.8472,
+      "match_flipped": 0.6524,
+      "badge": 0.9374,
+      "badge_house": "Ekwidon",
+      "badge_best": 0.9374,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 7950354,
+      "clean_bytes": 7486386,
+      "fit": {
+        "delta": 0.0125,
+        "scale": 5.010166092949422,
+        "ox": 12,
+        "oy": 13.3125,
+        "score": 0.9189
+      },
+      "descreen": {
+        "bins": 1736,
+        "peaks": [
+          3.41,
+          3.48,
+          3.5,
+          3.41,
+          2.45,
+          3.48,
+          3.44,
+          3.46
+        ]
+      },
+      "color_map": [
+        [
+          1.1845105175769648,
+          -0.08510127160725953,
+          -0.07688950904905749,
+          0.026630515493532684
+        ],
+        [
+          0.13352545593721998,
+          1.0326981315364334,
+          -0.08515676870837598,
+          0.03125015969616733
+        ],
+        [
+          -0.018477377980562287,
+          -0.05385926564970377,
+          1.188104666412077,
+          0.041397110160423994
+        ]
+      ],
+      "color_err": [
+        0.0792,
+        0.0469
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.052,
+            "gold": 0.134,
+            "orange": 0.381,
+            "red": 0.006,
+            "purple": 0.046,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#5b4429",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.046,
+            "gold": 0.005,
+            "orange": 0.432,
+            "red": 0.007,
+            "purple": 0.104,
+            "blue": 0,
+            "dark": 0.09,
+            "lightning": 0,
+            "plate": "#544f3e",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.042,
+            "gold": 0.005,
+            "orange": 0.706,
+            "red": 0.016,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0.004,
+            "lightning": 0,
+            "plate": "#6a644f",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.04,
+            "gold": 0,
+            "orange": 0.419,
+            "red": 0.003,
+            "purple": 0.156,
+            "blue": 0,
+            "dark": 0.152,
+            "lightning": 0,
+            "plate": "#8b856b",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.042,
+            "gold": 0.014,
+            "orange": 0.017,
+            "red": 0.001,
+            "purple": 0.434,
+            "blue": 0,
+            "dark": 0.098,
+            "lightning": 0,
+            "plate": "#a5a287",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/05-ornate-talking-tray-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/05-ornate-talking-tray-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 6,
+      "row": 21,
+      "card_id": "0091b242-7b6e-47d5-8e19-b718cdf16c69",
+      "card": "Photon Blast",
+      "house": "Star Alliance",
+      "type": "Action",
+      "amber": 0,
+      "deck_id": "9cdda99e-a48a-4c49-a280-d9821ecd38a3",
+      "deck": "Papon of Wickermoor Steeple",
+      "icons": [
+        "amber",
+        "draw"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3698.355000314463,
+        "cy": 4131.760404793147,
+        "w": 2112.318204756959,
+        "h": 1484.1591311448128,
+        "angle": -1.1897347202220165,
+        "slot": 6
+      },
+      "match": 0.9589,
+      "match_second": 0.8118,
+      "match_flipped": 0.6213,
+      "badge": 0.9488,
+      "badge_house": "Star Alliance",
+      "badge_best": 0.9488,
+      "special_border": false,
+      "copies": [
+        [
+          "amber",
+          "draw"
+        ]
+      ],
+      "raw_bytes": 7891432,
+      "clean_bytes": 7204158,
+      "fit": {
+        "delta": -0.09375000000000001,
+        "scale": 5.0063880813805905,
+        "ox": -0.375,
+        "oy": 7.125,
+        "score": 0.9488
+      },
+      "descreen": {
+        "bins": 1944,
+        "peaks": [
+          3.41,
+          3.48,
+          3.41,
+          3.5,
+          3.46,
+          3.46,
+          3.43,
+          3.51
+        ]
+      },
+      "color_map": [
+        [
+          1.1028279033568653,
+          -0.10291792644918395,
+          0.002911624275797641,
+          0.05487354419210851
+        ],
+        [
+          0.08444330468055491,
+          0.894387651493894,
+          0.06958064378441642,
+          0.046230911527350725
+        ],
+        [
+          -0.12608497368935806,
+          0.11552962691676266,
+          1.057669243873936,
+          0.08364544180267593
+        ]
+      ],
+      "color_err": [
+        0.0792,
+        0.0393
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "amber",
+            "diff": 0.236,
+            "gold": 0.088,
+            "orange": 0.301,
+            "red": 0,
+            "purple": 0.036,
+            "blue": 0.001,
+            "dark": 0,
+            "lightning": 0.051,
+            "plate": "#46454d",
+            "kind": "amber",
+            "ok": true
+          },
+          {
+            "want": "draw",
+            "diff": 0.222,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.039,
+            "blue": 0.433,
+            "dark": 0.031,
+            "lightning": 0.033,
+            "plate": "#474650",
+            "kind": "draw",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.044,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.024,
+            "blue": 0,
+            "dark": 0.882,
+            "lightning": 0,
+            "plate": "#665f57",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.035,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.001,
+            "purple": 0.027,
+            "blue": 0,
+            "dark": 0.699,
+            "lightning": 0,
+            "plate": "#8c8373",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.038,
+            "gold": 0,
+            "orange": 0.005,
+            "red": 0,
+            "purple": 0.003,
+            "blue": 0,
+            "dark": 1,
+            "lightning": 0,
+            "plate": "#a79e8c",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/06-photon-blast-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/06-photon-blast-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 7,
+      "row": 26,
+      "card_id": "39eb11af-ccd0-4870-9743-71be04c9053e",
+      "card": "Stronger Together",
+      "house": "Star Alliance",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "9cdda99e-a48a-4c49-a280-d9821ecd38a3",
+      "deck": "Papon of Wickermoor Steeple",
+      "rotation": 90,
+      "box": {
+        "cx": 1394.6598666326565,
+        "cy": 5837.144298615365,
+        "w": 2111.70517813644,
+        "h": 1483.510748515933,
+        "angle": -1.1932330442876515,
+        "slot": 7
+      },
+      "match": 0.9644,
+      "match_second": 0.8777,
+      "match_flipped": 0.6445,
+      "badge": 0.9559,
+      "badge_house": "Star Alliance",
+      "badge_best": 0.9559,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 8003332,
+      "clean_bytes": 7100440,
+      "fit": {
+        "delta": 0.03125000000000001,
+        "scale": 5.006452650069936,
+        "ox": 15.75,
+        "oy": -0.75,
+        "score": 0.9584
+      },
+      "descreen": {
+        "bins": 1900,
+        "peaks": [
+          3.41,
+          3.46,
+          3.41,
+          3.48,
+          3.5,
+          3.41,
+          3.43,
+          3.46
+        ]
+      },
+      "color_map": [
+        [
+          1.009139323599788,
+          0.0026112054219153886,
+          -0.06689797378321967,
+          0.09738434630429862
+        ],
+        [
+          0.07767194767335914,
+          1.0705201333555663,
+          0.11805111233302586,
+          0.012830112167536892
+        ],
+        [
+          -0.1653358796535604,
+          0.09387812470145793,
+          1.211573661245861,
+          0.08534861845810912
+        ]
+      ],
+      "color_err": [
+        0.0839,
+        0.0379
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.051,
+            "gold": 0.123,
+            "orange": 0.347,
+            "red": 0.003,
+            "purple": 0.151,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#7b5434",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.044,
+            "gold": 0,
+            "orange": 0.001,
+            "red": 0.002,
+            "purple": 0.325,
+            "blue": 0.126,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#64564a",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.038,
+            "gold": 0,
+            "orange": 0.252,
+            "red": 0.058,
+            "purple": 0.027,
+            "blue": 0.017,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#746d5d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.028,
+            "gold": 0.039,
+            "orange": 0.853,
+            "red": 0.099,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#989577",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.041,
+            "gold": 0.166,
+            "orange": 0.555,
+            "red": 0.058,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#afb592",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/07-stronger-together-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/07-stronger-together-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 8,
+      "row": 27,
+      "card_id": "7da6ba49-a9ba-4ba1-be24-a41e5839b127",
+      "card": "Timequake",
+      "house": "Ekwidon",
+      "type": "Action",
+      "amber": 1,
+      "deck_id": "9cdda99e-a48a-4c49-a280-d9821ecd38a3",
+      "deck": "Papon of Wickermoor Steeple",
+      "rotation": 90,
+      "box": {
+        "cx": 3653.1767236653445,
+        "cy": 5773.141047678969,
+        "w": 2111.8966479714154,
+        "h": 1483.5947225272234,
+        "angle": -1.7874742084129063,
+        "slot": 8
+      },
+      "match": 0.9192,
+      "match_second": 0.7501,
+      "match_flipped": 0.5184,
+      "badge": 0.3956,
+      "badge_house": "Ekwidon",
+      "badge_best": 0.813,
+      "special_border": false,
+      "copies": [
+        []
+      ],
+      "raw_bytes": 8170846,
+      "clean_bytes": 7869674,
+      "fit": {
+        "delta": -0.13125000000000003,
+        "scale": 5.006820547035153,
+        "ox": 13.5,
+        "oy": 5.8125,
+        "score": 0.9465
+      },
+      "descreen": {
+        "bins": 1362,
+        "peaks": [
+          3.41,
+          3.48,
+          3.5,
+          3.41,
+          3.5,
+          3.46,
+          3.48,
+          3.46
+        ]
+      },
+      "color_map": [
+        [
+          1.1500181178041748,
+          -0.2416644146475163,
+          0.09553535832497687,
+          0.029301996007795098
+        ],
+        [
+          0.08666562503219497,
+          0.8662620587738116,
+          0.1521853901557544,
+          -0.016522294537044666
+        ],
+        [
+          0.027094584423033505,
+          -0.28926765125170245,
+          1.323914176998438,
+          -0.008650589513719425
+        ]
+      ],
+      "color_err": [
+        0.0789,
+        0.042
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "printed",
+            "diff": 0.197,
+            "gold": 0.126,
+            "orange": 0.332,
+            "red": 0,
+            "purple": 0,
+            "blue": 0.116,
+            "dark": 0,
+            "lightning": 0.073,
+            "plate": "#77644a",
+            "kind": "amber",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.048,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.001,
+            "purple": 0.151,
+            "blue": 0.293,
+            "dark": 0,
+            "lightning": 0.098,
+            "plate": "#878e80",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.042,
+            "gold": 0,
+            "orange": 0,
+            "red": 0.004,
+            "purple": 0.337,
+            "blue": 0.033,
+            "dark": 0.035,
+            "lightning": 0.316,
+            "plate": "#a2b4aa",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.059,
+            "gold": 0.014,
+            "orange": 0.077,
+            "red": 0.164,
+            "purple": 0.227,
+            "blue": 0.054,
+            "dark": 0.031,
+            "lightning": 0.255,
+            "plate": "#adbeaf",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.053,
+            "gold": 0.001,
+            "orange": 0.019,
+            "red": 0.074,
+            "purple": 0.121,
+            "blue": 0.076,
+            "dark": 0.195,
+            "lightning": 0.545,
+            "plate": "#bcddd6",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/08-timequake-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/08-timequake-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 9,
+      "row": 22,
+      "card_id": "3d33263d-4431-4be6-8738-2c811d18c5ff",
+      "card": "Scout Chief Korijir",
+      "house": "Star Alliance",
+      "type": "Creature",
+      "amber": 0,
+      "deck_id": "9cdda99e-a48a-4c49-a280-d9821ecd38a3",
+      "deck": "Papon of Wickermoor Steeple",
+      "icons": [
+        "damage"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 1514.3211440730888,
+        "cy": 7514.281011076514,
+        "w": 2110.993582276362,
+        "h": 1485.0172015981439,
+        "angle": -1.4349238010878969,
+        "slot": 9
+      },
+      "match": 0.9357,
+      "match_second": 0.7239,
+      "match_flipped": 0.4179,
+      "badge": 0.9425,
+      "badge_house": "Star Alliance",
+      "badge_best": 0.9425,
+      "special_border": false,
+      "copies": [
+        [
+          "damage"
+        ],
+        []
+      ],
+      "raw_bytes": 7855272,
+      "clean_bytes": 7643618,
+      "fit": {
+        "delta": -0.043750000000000004,
+        "scale": 5.00999126727829,
+        "ox": 18.75,
+        "oy": 17.625,
+        "score": 0.9458
+      },
+      "descreen": {
+        "bins": 1792,
+        "peaks": [
+          3.41,
+          3.48,
+          3.41,
+          3.5,
+          3.46,
+          3.43,
+          3.46,
+          3.44
+        ]
+      },
+      "color_map": [
+        [
+          1.6447631911742726,
+          -0.30984728325377875,
+          -0.4074016122733197,
+          0.06417716571746826
+        ],
+        [
+          -0.020662106325209113,
+          1.0109922241552538,
+          -0.04756964310998194,
+          0.06143628151670117
+        ],
+        [
+          -0.00920242196535149,
+          -0.0389240480061803,
+          0.9998845710762344,
+          0.06277428053133394
+        ]
+      ],
+      "color_err": [
+        0.0713,
+        0.042
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "damage",
+            "diff": 0.259,
+            "gold": 0.162,
+            "orange": 0.074,
+            "red": 0.517,
+            "purple": 0,
+            "blue": 0.001,
+            "dark": 0,
+            "lightning": 0.004,
+            "plate": "#464444",
+            "kind": "damage",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.072,
+            "gold": 0.866,
+            "orange": 0.05,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#6a5a47",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.066,
+            "gold": 0.801,
+            "orange": 0.057,
+            "red": 0.002,
+            "purple": 0,
+            "blue": 0.001,
+            "dark": 0.012,
+            "lightning": 0,
+            "plate": "#836e56",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.049,
+            "gold": 0.634,
+            "orange": 0.012,
+            "red": 0.045,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#a48b6d",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.056,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0,
+            "blue": 0,
+            "dark": 0,
+            "lightning": 0,
+            "plate": "#b9a184",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/09-scout-chief-korijir-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/09-scout-chief-korijir-clean.webp"
+    },
+    {
+      "bed": "Scan 2.png",
+      "slot": 10,
+      "row": 23,
+      "card_id": "39be3a61-5007-413b-961f-61df02069640",
+      "card": "Request Donations",
+      "house": "Sanctum",
+      "type": "Action",
+      "amber": 0,
+      "deck_id": "9cdda99e-a48a-4c49-a280-d9821ecd38a3",
+      "deck": "Papon of Wickermoor Steeple",
+      "icons": [
+        "draw"
+      ],
+      "rotation": 90,
+      "box": {
+        "cx": 3771.685565590213,
+        "cy": 7394.2978752084755,
+        "w": 2111.9651049776407,
+        "h": 1485.4792540500666,
+        "angle": -2.5644570043433643,
+        "slot": 10
+      },
+      "match": 0.9098,
+      "match_second": 0.7667,
+      "match_flipped": 0.5054,
+      "badge": 0.9394,
+      "badge_house": "Sanctum",
+      "badge_best": 0.9394,
+      "special_border": false,
+      "copies": [
+        [
+          "draw"
+        ],
+        []
+      ],
+      "raw_bytes": 8025254,
+      "clean_bytes": 7445354,
+      "fit": {
+        "delta": -0.1625,
+        "scale": 5.009417929342541,
+        "ox": 15.375,
+        "oy": 9.75,
+        "score": 0.9292
+      },
+      "descreen": {
+        "bins": 1948,
+        "peaks": [
+          3.41,
+          3.48,
+          3.41,
+          3.46,
+          3.43,
+          3.5,
+          3.46,
+          3.41
+        ]
+      },
+      "color_map": [
+        [
+          1.0344037757614408,
+          0.00415181982497913,
+          -0.07398173442962966,
+          0.06504271236115701
+        ],
+        [
+          0.018268902243495096,
+          0.9478589888740164,
+          0.022501616424813232,
+          0.06597009809605439
+        ],
+        [
+          -0.026561124826243943,
+          -0.01608918643392254,
+          1.013156566829137,
+          0.08080004362259664
+        ]
+      ],
+      "color_err": [
+        0.0669,
+        0.0383
+      ],
+      "column": {
+        "slots": [
+          {
+            "want": "draw",
+            "diff": 0.222,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.001,
+            "blue": 0.441,
+            "dark": 0.023,
+            "lightning": 0.033,
+            "plate": "#434346",
+            "kind": "draw",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.055,
+            "gold": 0,
+            "orange": 0,
+            "red": 0,
+            "purple": 0.016,
+            "blue": 0.063,
+            "dark": 0.633,
+            "lightning": 0,
+            "plate": "#595346",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.042,
+            "gold": 0,
+            "orange": 0.002,
+            "red": 0,
+            "purple": 0.006,
+            "blue": 0.03,
+            "dark": 0.894,
+            "lightning": 0,
+            "plate": "#706856",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.051,
+            "gold": 0.005,
+            "orange": 0.279,
+            "red": 0,
+            "purple": 0.069,
+            "blue": 0.002,
+            "dark": 0.395,
+            "lightning": 0,
+            "plate": "#91856b",
+            "kind": "none",
+            "ok": true
+          },
+          {
+            "want": "none",
+            "diff": 0.04,
+            "gold": 0,
+            "orange": 0.046,
+            "red": 0.558,
+            "purple": 0.034,
+            "blue": 0,
+            "dark": 0.023,
+            "lightning": 0,
+            "plate": "#ab9f81",
+            "kind": "none",
+            "ok": true
+          }
+        ],
+        "order": true,
+        "ok": true
+      },
+      "raw": "gs://mklv-keyforge-cards/scans/cards/scan-2/10-request-donations-raw.webp",
+      "clean": "gs://mklv-keyforge-cards/scans/cards/scan-2/10-request-donations-clean.webp"
+    }
+  ]
+}

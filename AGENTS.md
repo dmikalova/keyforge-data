@@ -32,6 +32,8 @@ Conventions for this repository. The vocabulary is in
 | `dump`              | The import of a friend's deck dump (SQLite) as raw records  |
 | `groups`            | The local groups file: checks, wiki import, geocode         |
 | `groups/qr`         | The QR reader of the Community card images                  |
+| `scan`              | The card scan pipeline: find, align, clean, read the icons  |
+| `sources/scans`     | The scan manifest; the scans are in the private bucket      |
 
 ## Rules
 

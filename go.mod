@@ -6,6 +6,7 @@ toolchain go1.27.4
 
 require (
 	cloud.google.com/go/storage v1.71.1
+	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/RoaringBitmap/roaring/v2 v2.30.0
 	github.com/dmikalova/project-standards v1.37.0
 	github.com/jackc/pgx/v5 v5.13.0
