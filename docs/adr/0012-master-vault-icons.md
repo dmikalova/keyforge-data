@@ -1,6 +1,7 @@
 # 0012: Official Master Vault icons for rarity, type and marks
 
 Status: accepted. It changes the rarity and card type parts of ADR 0005.
+ADR 0013 changes the view boxes.
 
 ## Context
 

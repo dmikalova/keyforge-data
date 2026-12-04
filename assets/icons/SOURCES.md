@@ -61,14 +61,54 @@ All set references are Archon Arcana images. The files are in `_refs/archonarcan
 | `set/moremutation.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/874.png> (visual reference only) | Drawn | Our own drawing: a large circle with three smaller circles, the top one on a short neck. We drew the shapes as geometry. We did not copy keyteki path data. |
 | `set/vaultmasters2025.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/939.png> (visual reference only) | Drawn | Our own drawing: a double triangle with a circle and "25". We drew the shapes as geometry and traced them into one path. We did not copy keyteki path data. |
 | `set/vaultmasters2026.svg` | <https://github.com/keyteki/keyteki/blob/master/client/assets/img/964.png> (visual reference only) | Drawn | Our own drawing: a double triangle with a circle and "26". We drew the shapes as geometry and traced them into one path. We did not copy keyteki path data. |
-| `set/shatteredreality.svg` | <https://mywikis-wiki-media.s3.us-central-1.wasabisys.com/archonarcana/thumb/SR.png/58px-SR.png>, from the Archon Arcana Sets page that the user saved on 2026-12-04 (`_refs/archonarcana/SR-thumb.png`, 29 x 32 px) | Traced from SR-thumb.png, scaled up 12 times | Shattered Reality, set 11, expected in Q4 2026. The reference is a small thumbnail, so the edges are rough. Trace it again from the full `SR.png` (451 x 500 px) when we have it. |
-| `set/certaindarkness.svg` | <https://mywikis-wiki-media.s3.us-central-1.wasabisys.com/archonarcana/thumb/CD.png/60px-CD.png>, from the same saved page (`_refs/archonarcana/CD-thumb.png`, 30 x 30 px) | Traced from CD-thumb.png, scaled up 12 times | Certain Darkness (September 2025): 7 fixed Darkness cards for the Void side deck. The same note as for Shattered Reality: trace it again from the full `CD.png` (500 x 500 px). |
+| `set/shatteredreality.svg` | <https://mywikis-wiki-media.s3.us-central-1.wasabisys.com/archonarcana/SR.png> (`_refs/archonarcana/SR.png`, 451 x 500 px) | Traced from SR.png, smoothed | Shattered Reality, set 11, expected in Q4 2026. Traced again on 2026-12-04 from the full image. The old trace of the 29 px thumbnail had the wrong shapes. |
+| `set/certaindarkness.svg` | <https://mywikis-wiki-media.s3.us-central-1.wasabisys.com/archonarcana/CD.png> (`_refs/archonarcana/CD.png`, 500 x 500 px) | Traced from CD.png, smoothed | Certain Darkness (September 2025): 7 fixed Darkness cards for the Void side deck. Traced again on 2026-12-04 from the full image. |
 
 The Archon Arcana wiki uses one Vault Masters icon for every year (`_refs/archonarcana/VM23.png` and `VM24.png` are the same image): a double triangle that points down, with a thick oval ring.
 Our Vault Masters icons keep the double triangle and put the year in a filled circle, so each year has its own icon.
 On 2026-12-04 the user saved the Archon Arcana Sets page, and we compared it with our set list.
 Archon Arcana lists two sets that we had no icon for: Shattered Reality (SR) and Certain Darkness (CD).
 Archon Arcana does not list the Anomaly expansion symbol. Its More Mutation icon (`MORE.png`) is the same shape as our `set/moremutation.svg`.
+
+## House circles
+
+The files in `house-circle/` are the round house badges of the Master Vault deck page: the house icon in a colored circle.
+The originals are at `https://mastervault-storage-prod.s3.amazonaws.com/media/houses/<file name>`, and a copy is in `_refs/mastervault/houses/`.
+Each file is the original, cut to the circle with the margin of the icon box (see below).
+They are 100 px, except Ekwidon, Saurian and Star Alliance (200 px).
+Cards and Decks show these badges. Learn and the minigames keep the house icons in `house/`.
+
+| File | Original |
+| --- | --- |
+| `house-circle/brobnar.png` | `Brobnar_RTivg44.png` |
+| `house-circle/dis.png` | `Dis_OooSNPO.png` |
+| `house-circle/ekwidon.png` | `Ekwidon200.png` |
+| `house-circle/geistoid.png` | `KF_Geistoid.png` |
+| `house-circle/ironyxrebels.png` | `Rebels.png` |
+| `house-circle/keyraken.png` | `KF_Keyraken.png` |
+| `house-circle/logos.png` | `Logos_2mOY1dH.png` |
+| `house-circle/mars.png` | `Mars_CmAUCXI.png` |
+| `house-circle/ouboros.png` | `ouboros.png` |
+| `house-circle/redemption.png` | `Redemption.png` |
+| `house-circle/sanctum.png` | `Sanctum_lUWPG7x.png` |
+| `house-circle/saurian.png` | `Saurian.png` (shrunk from 200 px, 2.4 MB) |
+| `house-circle/shadows.png` | `Shadows_z0n69GG.png` |
+| `house-circle/skyborn.png` | `Skyborn.png` |
+| `house-circle/staralliance.png` | `Star_Alliance.png` |
+| `house-circle/unfathomable.png` | `Unfathomable.png` |
+| `house-circle/untamed.png` | `Untamed_bXh9SJD.png` |
+
+Master Vault has no Elders circle: `Elders.png` is the Mars circle. A site shows the Mars circle for Elders.
+
+## Icon box
+
+Every icon has the same box (ADR 0013).
+
+- An SVG has a square view box `0 0 s s`. The drawing is in the middle, and its longer side is 92 % of `s`, so the margin is 4 % on each side.
+- A group `<g transform="translate(...)">` moves the drawing into the box. A view box origin other than 0 0 is not used, because the decklist renderer (oksvg) does not scale it.
+- The margin is measured on the drawn pixels, so a stroke and a transform count.
+- The PNG files in `bonus/` and `house-circle/` are cut the same way: a square with a 4 % margin.
+- The house icons in `house/` and the token PNG files are not changed.
 
 ## Master Vault icons
 
@@ -127,7 +167,7 @@ The Master Vault calls them `card_rarity` too.
 ### Master Vault files that we did not adopt
 
 - `card_bonus/{aember,capture,damage,discard,draw}.png`: 109 to 126 px. Our `bonus/*.png` files are the same art at 354 to 502 px.
-- `card_bonus/<house>.png` and the house images at `https://mastervault-storage-prod.s3.amazonaws.com/media/houses/`: 100 px copies of the house icons. Our keyteki copies are 103 to 145 px.
+- `card_bonus/<house>.png`: the same round house badges as `media/houses/`. The `house-circle/` files come from `media/houses/`. The house icons in `house/` stay the keyteki copies (103 to 145 px).
 - `houses/Elders.png`: it is the Mars icon, byte for byte. Master Vault has no Elders icon. `house/elders` stays missing.
 - `common/power-level-icon.png` (32 px) and `common/chains-icon.png`: the deck power level and the chains of a deck. They are too small to use.
 
@@ -183,6 +223,18 @@ The user collected these official token images on 2026-12-01 (ADR 0010). Each fi
 
 | `token/aember-gem-1.webp` … `token/aember-gem-6.webp` | keyforge-bingo `internal/web/static/img/bg/aember1.webp` … `aember6.webp` at commit 1d059e4 | Six single Æmber gems, each drawn a little differently. Copied as webp, 152 to 166 px. |
 
+The SVG tokens are our own drawings of the official tokens, a little simplified: flat colors, no texture and no shine.
+The references are the token images in the KeyForge Master Rulebook v18.4, which we got with `pdfcpu extract -m image`.
+They are larger than the PNG files above (150 to 223 px).
+
+| File | Reference | Notes |
+| --- | --- | --- |
+| `token/ward.svg` | Rulebook page 11 (`_refs/rulebook/ward-mrb-p11.png`) | A dark octagon, a blue octagon, and the white ward mark: four rings with arrows around a square. |
+| `token/stun.svg` | Rulebook page 11 (`_refs/rulebook/stun-mrb-p11.png`) | A dark triangle, a yellow triangle, and a white burst with a dark lightning bolt. |
+| `token/enrage.svg` | Rulebook page 11 (`_refs/rulebook/enrage-mrb-p11.png`) | A dark pentagon, an orange pentagon, and a white burst with two angry eyes. |
+| `token/key-forged.svg` | Rulebook page 17 (`_refs/rulebook/key-forged-mrb-p17.png`) | A yellow key: a rough round rim, three swirl blades, a center ring and five glowing orbs. |
+| `token/key-unforged.svg` | Rulebook page 17 (`_refs/rulebook/key-unforged-mrb-p17.png`) | The same key in grey, with dark orbs. |
+
 ## Bonus icons
 
 The official full-color bonus icons, which the user collected on 2026-12-01 (ADR 0010). Each file is the original PNG, renamed. The drawn SVGs in `stat/` stay for places that need a vector.
@@ -197,18 +249,19 @@ The official full-color bonus icons, which the user collected on 2026-12-01 (ADR
 
 The SVG bonus icons are traces of the official bonus icons, in full color.
 The tracer sorts the pixels into a few flat colors, draws the whole shape in the darkest color, and traces each other color on top of it.
+Before the trace, it blurs each color mask a little and cuts it at the half value, so the trace has no pixel steps and few nodes.
 The tracer is a scratch Go program with github.com/dennwc/gotrace, as for the set icons.
 The bonus icons on the Master Vault deck page are the same art at about 110 px, so we traced the larger copies.
 Use the SVG files. The PNG files stay for the sites that draw raster icons, for example the decklist image.
 
 | File | Source | Method |
 | --- | --- | --- |
-| `bonus/aember.svg` | `bonus/aember.png` | Traced, 2 colors |
-| `bonus/capture.svg` | `bonus/capture.png` | Traced, 3 colors |
-| `bonus/damage.svg` | `bonus/damage.png` | Traced, 2 colors |
-| `bonus/discard.svg` | `bonus/discard.png` | Traced, 2 colors |
-| `bonus/draw.svg` | `bonus/draw.png` | Traced, 2 colors |
-| `bonus/power.svg` | `bonus/power.png` (Master Vault, 100 px), scaled up 4 times | Traced, 3 colors: the dark rim, the red face and the white "+1". The trace leaves out the thin highlights. |
+| `bonus/aember.svg` | `bonus/aember.png` | Traced, 2 colors, smoothed |
+| `bonus/capture.svg` | `bonus/capture.png` | Traced, 3 colors, smoothed |
+| `bonus/damage.svg` | `bonus/damage.png` | Traced, 2 colors, smoothed |
+| `bonus/discard.svg` | `bonus/discard.png` | Traced, 2 colors, smoothed |
+| `bonus/draw.svg` | `bonus/draw.png` | Traced, 2 colors, smoothed |
+| `bonus/power.svg` | `bonus/power.png` (Master Vault, 100 px, visual reference only) | Drawn on 2026-12-04: an eight-point star (a square and the same square turned 45 degrees) with round points, a dark rim, a red face, and a white "+1" with a dark outline. The old trace of the 100 px image followed the pixels. |
 
 ## References
 
