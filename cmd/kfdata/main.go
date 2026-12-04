@@ -83,6 +83,9 @@ commands:
                                         write data/latest.json and data/feed.xml for a new dataset
   distill [-out file] [-problems file] [-overrides dir] [-artists dir]
                                         write the dataset and its problems
+  localize -locale l [-dataset f] [-out f] [-fills f]
+                                        write the file of one language and the images to fill
+  locales [-out f] <file...>             write the list of the published languages
   artists-scan [-dataset file] [-ocr bin] [-dir dir] [-cache dir]
                                         OCR the artist of each printing without one
   artists-review [-show auto|kitty|inline|open|none] [-dir dir] [-cache dir]
@@ -192,6 +195,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return feedCmd(rest, stdout)
 	case "feed-order":
 		return feedOrder(log, store, rest)
+	case "localize":
+		return localizeCmd(ctx, store, rest, stdout)
+	case "locales":
+		return localesCmd(rest, stdout)
 	case "distill":
 		return distillCmd(ctx, store, rest, stdout)
 	case "artists-scan":

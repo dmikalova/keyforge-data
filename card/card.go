@@ -113,7 +113,8 @@ type Printing struct {
 	// MVIDs are the Master Vault card object IDs of the printing.
 	MVIDs []string `json:"mv_ids"`
 	// Localizations are the printing's texts by language. English is in the
-	// card and is not repeated here.
+	// card and is not repeated here. The dataset file does not have them:
+	// each language has its own file (Localized).
 	Localizations map[string]Localization `json:"localizations,omitempty"`
 	// Text is the card text of this printing when it differs from the card
 	// text, which is the text of the newest printing. Master Vault changes
@@ -139,12 +140,70 @@ const (
 	ErrArtDiffers = "art differs"
 )
 
-// Localization is the text of a printing in one language.
+// Localization is the text of a printing in one language. Each field is
+// set only when Master Vault has a real translation of it (see
+// distill.Localize). An empty field means the English value.
 type Localization struct {
-	Title  string `json:"title"`
-	Text   string `json:"text,omitempty"`
-	Flavor string `json:"flavor,omitempty"`
-	Image  string `json:"image,omitempty"`
+	Title string `json:"title,omitempty"`
+	// Traits are the printed traits in the language, such as "Mensch".
+	Traits []string `json:"traits,omitempty"`
+	Text   string   `json:"text,omitempty"`
+	Flavor string   `json:"flavor,omitempty"`
+	// Image is the image path under the public bucket's images/cards/:
+	// <locale>/<set>/<number>.webp.
+	Image string `json:"image,omitempty"`
+}
+
+// Key returns the key of a printing in its card: the set and the number,
+// and the house of a printing with an image for each house
+// ("menagerie/001/dis").
+func (p Printing) Key() string {
+	k := p.Set + "/" + p.Number
+	if p.House != "" {
+		k += "/" + p.House
+	}
+	return k
+}
+
+// Localized is the published file of one language. It holds only the
+// translations, so the English dataset keeps its size.
+type Localized struct {
+	// Version changes each time the content changes. It is a hash of the
+	// translations.
+	Version string `json:"version"`
+	// Locale is the Master Vault language code, such as "de".
+	Locale string `json:"locale"`
+	// Dataset is the version of the English dataset that the card IDs and
+	// the printing keys come from.
+	Dataset   string    `json:"dataset"`
+	Generated time.Time `json:"generated"`
+	// Cards is the number of cards in the English dataset. Translated is
+	// the number of cards with at least one translated printing.
+	Cards      int `json:"cards"`
+	Translated int `json:"translated"`
+	// Printings are the translations by card ID and printing key
+	// (Printing.Key).
+	Printings map[string]map[string]Localization `json:"printings"`
+}
+
+// LocalesPath is the object path of the list of the published languages.
+// Each entry names the current file of one language.
+const LocalesPath = "data/locales.json"
+
+// LocalizedPath returns the object path of a language file. The file never
+// changes.
+func LocalizedPath(locale, version string) string {
+	return "data/cards/" + version + "." + locale + ".json"
+}
+
+// LocaleEntry is one language in the file at LocalesPath.
+type LocaleEntry struct {
+	Version string `json:"version"`
+	// URL is the public URL of the language file.
+	URL        string    `json:"url"`
+	Generated  time.Time `json:"generated"`
+	Cards      int       `json:"cards"`
+	Translated int       `json:"translated"`
 }
 
 // Power is a number or X.

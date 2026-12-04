@@ -88,6 +88,9 @@ func (Dataset) Publish() error {
 		}
 		fmt.Println("published dataset", local, "over", remote)
 	}
+	if err := (Dataset{}).Localize(); err != nil {
+		return err
+	}
 	if err := pruneVersions(local); err != nil {
 		return err
 	}
@@ -356,19 +359,27 @@ func uploadVersion(version, published string) error {
 const versionMaxAge = 90 * 24 * time.Hour
 
 // pruneVersions deletes the version files under data/cards/ that are older
-// than versionMaxAge. It never deletes the current version, so
-// data/latest.json always points to a file, also when no new version was
-// published for a long time. A bucket lifecycle rule cannot make this
-// exception.
+// than versionMaxAge. It never deletes the current version or the current
+// file of a language, so data/latest.json and data/locales.json always
+// point to a file, also when no new version was published for a long time.
+// A bucket lifecycle rule cannot make this exception.
 func pruneVersions(current string) error {
 	out, err := sh.Output("gcloud", "storage", "ls", "-l", publicBucket+"data/cards/")
 	if err != nil {
 		return err
 	}
-	keep := publicBucket + "data/cards/" + current + ".json"
+	keep := map[string]bool{publicBucket + "data/cards/" + current + ".json": true}
+	locales := publishedLocales()
+	for loc, l := range locales {
+		keep[publicBucket+"data/cards/"+l.Version+"."+loc+".json"] = true
+	}
 	for line := range strings.SplitSeq(out, "\n") {
 		f := strings.Fields(line)
-		if len(f) != 3 || !strings.HasSuffix(f[2], ".json") || f[2] == keep {
+		if len(f) != 3 || !strings.HasSuffix(f[2], ".json") || keep[f[2]] {
+			continue
+		}
+		// Without the list of the languages, keep every language file.
+		if len(locales) == 0 && strings.Count(filepath.Base(f[2]), ".") > 1 {
 			continue
 		}
 		created, err := time.Parse(time.RFC3339, f[1])

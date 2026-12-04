@@ -19,7 +19,13 @@ import (
 
 // LoadCards returns the newest stored version of each English card object.
 func LoadCards(store *raw.Store) ([][]byte, error) {
-	versions, err := store.Linked("cards", "en")
+	return LoadLocaleCards(store, "en")
+}
+
+// LoadLocaleCards returns the newest stored version of each card object in
+// a language.
+func LoadLocaleCards(store *raw.Store, locale string) ([][]byte, error) {
+	versions, err := store.Linked("cards", locale)
 	if err != nil {
 		return nil, err
 	}

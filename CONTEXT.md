@@ -25,8 +25,9 @@ reprint for errata and new wording.
 
 **Localization**:
 The text of a printing in one language: the title, the card text, the flavor
-text, and the image. The first dataset has English only. The model allows all
-twelve Master Vault languages.
+text, the traits, and the image. Each field is set only where Master Vault
+has a real translation, so a missing field means the English value. Each
+language has its own file next to the English dataset.
 
 **Default printing**:
 The printing that a result tile shows. Use the newest set. Prefer a printing

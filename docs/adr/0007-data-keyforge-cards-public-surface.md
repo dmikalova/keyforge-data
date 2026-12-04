@@ -33,11 +33,14 @@ grammar (ADR 0004).
 | `data/cards/<version>.json` | 1 year, immutable | One dataset version |
 | `data/latest.json` | 60 seconds | The pointer: version, URL of the version file, generated time, card count, set count |
 | `data/feed.xml` | 60 seconds | An Atom feed with one entry for each version |
+| `data/cards/<version>.<locale>.json` | 1 year, immutable | The translations of one language (2026-12-04) |
+| `data/locales.json` | 60 seconds | The current file of each language, with its card counts (2026-12-04) |
 
 - The publisher writes the version file first, then the feed, then the
   pointer. A client that reads the pointer always finds the version file.
 - The publisher deletes version files that are older than 90 days. It never
-  deletes the current version. A bucket lifecycle rule cannot make that
+  deletes the current version. It never deletes the current file of a
+  language either. A bucket lifecycle rule cannot make that
   exception: when no new version comes for 90 days, the rule deletes the
   file that the pointer names.
 - The files stay in the bucket, not in the service. The sites keep working

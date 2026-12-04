@@ -57,27 +57,35 @@ those repositories.
 
 Started 2026-12-02: `crawl-decks` fetches the cover decks in the 11 other
 languages into the crawl `locales` (crawl.Scheduler). It does one language
-at a time, before the feed backfill.
+at a time, before the feed backfill. The order is de, fr, es, it, pl,
+zhhans, zhhant, ru, pt, th, vi.
 
-- Find the rule that tells a real translation from a fallback. Do this with
-  the first German decks, before the distillation. Master Vault can give a
-  card in English when the card has no print in the language. A set can have
-  a language for only some of its cards, for example its reprints. So decide
-  for each card object, not for each set. Compare these signals:
-  - the locale in the `front_image` path (`card_front/de/..._de.png`);
-  - `card_title` against `card_title_en`;
-  - the card text against the English card text.
+Done 2026-12-04 (`distill.Localize`, `mage dataset:localize`):
 
-  A title alone is not enough: some titles are the same in all languages.
-- Distill `Printing.Localizations` from `store.Linked("cards", <locale>)`.
-  Add only the translations that pass the rule.
-- Publish one file for each language (`cards.<locale>.json`), so the English
-  dataset keeps its size.
-- Fill the images of each language from `front_image` to
-  `images/cards/<locale>/<set>/<number>.webp`. The image host is not the
-  Master Vault API, so this does not use the pacer.
+- The rule is for each card object: an object is a translation if its
+  `front_image` is in the folder of the language (`card_front/de/..._de.png`).
+  A fallback has the English image (`card_front/en/...`). Then each field
+  (title, traits, text, flavor) counts only if it differs from the English
+  object. Master Vault has the German titles and images of Dark Tidings,
+  but the English text.
+- The German data of 2026-12-04 has no exception: 15,317 objects, 8,524
+  translations. No fallback has a title or text that differs from English.
+  `kfdata localize` prints these counts for each run (`distill.CheckRule`).
+- Each language has its own file, `data/cards/<version>.<locale>.json`
+  (`card.Localized`), keyed by card ID and printing key. `data/locales.json`
+  lists the current file of each language, with the share of cards that
+  have a translation. The English dataset keeps its size.
+- The images of each language are at
+  `images/cards/<locale>/<set>/<number>.webp`, from `front_image`. The fill
+  downloads from the image host, not the API, so it does not use the pacer.
 - Master Vault has 12 languages. A language that Master Vault does not have
   cannot come from the crawl.
+
+Run it again as the crawl adds languages: `mage raw:pullLocales` and then
+`mage dataset:localize`. It publishes only the files that changed, and
+`mage dataset:publish` runs it too. It is not scheduled yet. To schedule
+it, run the two targets on den after the hourly copy of the raw store, for
+example in the index build job. That job needs `cwebp` and `gcloud`.
 
 ## When the crawl adds a set
 
