@@ -8,6 +8,8 @@
       "country": "Brazil",
       "region": "Ceará",
       "city": "Fortaleza",
+      "lat": -3.717,
+      "lng": -38.543,
       "links": {
         "website": "https://balboas.com.br/",
         "facebook": "https://www.facebook.com/GoBalboas"
@@ -25,6 +27,8 @@
       "country": "Brazil",
       "region": "Distrito Federal",
       "city": "Brasília",
+      "lat": -15.78,
+      "lng": -47.93,
       "links": {
         "website": "https://www.dicebox.com.br/",
         "facebook": "https://www.facebook.com/DICEBOXBR"
@@ -42,6 +46,8 @@
       "country": "Brazil",
       "region": "Distrito Federal",
       "city": "Brasília",
+      "lat": -15.78,
+      "lng": -47.93,
       "links": {
         "website": "https://insidegamestore.com/",
         "facebook": "https://www.facebook.com/InsideGameStore"
@@ -59,6 +65,8 @@
       "country": "Brazil",
       "region": "Espírito Santo",
       "city": "Vitória",
+      "lat": -20.319,
+      "lng": -40.338,
       "links": {
         "website": "https://www.tabernageek.com.br/",
         "facebook": "https://www.facebook.com/TabernaGeek"
@@ -76,6 +84,8 @@
       "country": "Brazil",
       "region": "Minas Gerais",
       "city": "Belo Horizonte",
+      "lat": -19.921,
+      "lng": -43.938,
       "links": {
         "website": "https://garagemdonerd.com.br/",
         "facebook": "https://www.facebook.com/GaragemdoNerd"
@@ -93,6 +103,8 @@
       "country": "Brazil",
       "region": "Minas Gerais",
       "city": "Sete Lagoas",
+      "lat": -19.466,
+      "lng": -44.247,
       "links": {
         "website": "https://www.tabulaludoplace.com.br/",
         "discord": "https://discord.gg/98EFyKqhYK",
@@ -112,6 +124,8 @@
       "country": "Brazil",
       "region": "Rio de Janeiro",
       "city": "Cabo Frio",
+      "lat": -22.887,
+      "lng": -42.026,
       "links": {
         "website": "https://www.dominarialg.com.br/"
       },
@@ -128,6 +142,8 @@
       "country": "Brazil",
       "region": "Rio de Janeiro",
       "city": "Rio de Janeiro",
+      "lat": -22.906,
+      "lng": -43.182,
       "links": {
         "website": "https://www.redjogos.com.br/",
         "facebook": "https://www.facebook.com/lojaredjogos"
@@ -145,6 +161,8 @@
       "country": "Brazil",
       "region": "Santa Catarina",
       "city": "Florianópolis",
+      "lat": -27.597,
+      "lng": -48.549,
       "links": {
         "website": "https://www.dragonshouse.com.br/",
         "facebook": "https://www.facebook.com/dragonshousehobbystore"
@@ -162,6 +180,8 @@
       "country": "Brazil",
       "region": "São Paulo",
       "city": "Dracena",
+      "lat": -21.483,
+      "lng": -51.533,
       "links": {
         "facebook": "https://www.facebook.com/dominioncardgames"
       },
@@ -178,6 +198,8 @@
       "country": "Brazil",
       "region": "São Paulo",
       "city": "Jaboticabal",
+      "lat": -21.255,
+      "lng": -48.322,
       "links": {
         "website": "https://www.shopdg.com.br/",
         "facebook": "https://www.facebook.com/storedgjab"
@@ -195,6 +217,8 @@
       "country": "Brazil",
       "region": "São Paulo",
       "city": "Santo André",
+      "lat": -23.664,
+      "lng": -46.538,
       "links": {
         "website": "https://www.bcloja.com.br/",
         "facebook": "https://www.facebook.com/bcjogosdemesa"
@@ -212,6 +236,8 @@
       "country": "Canada",
       "region": "Alberta",
       "city": "Calgary",
+      "lat": 51.05,
+      "lng": -114.085,
       "links": {
         "website": "https://thehexcafe.com/",
         "discord": "https://discord.gg/a6f6yVqB6a",
@@ -231,6 +257,8 @@
       "country": "Canada",
       "region": "Ontario",
       "city": "Kingston",
+      "lat": 44.23,
+      "lng": -76.481,
       "links": {
         "website": "https://improbableescapes.com/",
         "facebook": "https://www.facebook.com/groups/599541410942633"
@@ -249,6 +277,8 @@
       "country": "Canada",
       "region": "Ontario",
       "city": "Mississauga",
+      "lat": 43.579,
+      "lng": -79.658,
       "links": {
         "website": "https://lvlupgames.ca/",
         "discord": "https://discord.com/invite/4wxP27bmfm",
@@ -268,6 +298,8 @@
       "country": "Canada",
       "region": "Quebec",
       "city": "Montreal",
+      "lat": 45.509,
+      "lng": -73.588,
       "links": {
         "website": "https://silvergoblin.cards/",
         "discord": "https://discord.gg/NWtYwAwndC"
@@ -285,6 +317,8 @@
       "kind": "store",
       "country": "Denmark",
       "city": "Copenhagen",
+      "lat": 55.676,
+      "lng": 12.566,
       "links": {
         "discord": "https://discord.gg/6nXwFfHj",
         "facebook": "https://www.facebook.com/groups/243460069644210"
@@ -302,6 +336,8 @@
       "kind": "store",
       "country": "Denmark",
       "city": "Odense",
+      "lat": 55.396,
+      "lng": 10.388,
       "links": {
         "facebook": "https://www.facebook.com/groups/352058518845497"
       },
@@ -332,6 +368,8 @@
       "kind": "store",
       "country": "Portugal",
       "city": "Vila do Conde",
+      "lat": 41.353,
+      "lng": -8.745,
       "links": {
         "website": "https://www.ajogar.com/"
       },
@@ -348,6 +386,8 @@
       "kind": "club",
       "country": "Singapore",
       "city": "Singapore",
+      "lat": 1.29,
+      "lng": 103.85,
       "links": {
         "facebook": "https://www.facebook.com/groups/KeyForgeSingapore"
       },
@@ -378,6 +418,8 @@
       "kind": "club",
       "country": "Sweden",
       "city": "Stockholm",
+      "lat": 59.329,
+      "lng": 18.069,
       "links": {
         "website": "https://stockholm.keyforge.se/"
       },
@@ -450,6 +492,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Basingstoke",
+      "lat": 51.262,
+      "lng": -1.087,
       "links": {
         "website": "https://www.thegamingden.co.uk/"
       },
@@ -465,6 +509,8 @@
       "kind": "club",
       "country": "United Kingdom",
       "city": "Birmingham",
+      "lat": 52.481,
+      "lng": -1.9,
       "links": {
         "facebook": "https://www.facebook.com/groups/664533467418178/"
       },
@@ -480,6 +526,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Birmingham",
+      "lat": 52.481,
+      "lng": -1.9,
       "links": {
         "website": "https://www.chanceandcounters.com/birmingham/"
       },
@@ -496,6 +544,8 @@
       "kind": "club",
       "country": "United Kingdom",
       "city": "Brighton",
+      "lat": 50.828,
+      "lng": -0.139,
       "links": {
         "facebook": "https://www.facebook.com/groups/713656949000766/?hc_location=ufi"
       },
@@ -511,6 +561,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Brighton",
+      "lat": 50.828,
+      "lng": -0.139,
       "links": {
         "website": "https://www.dicesaloon.com/pages"
       },
@@ -527,6 +579,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Bristol",
+      "lat": 51.455,
+      "lng": -2.597,
       "links": {
         "website": "https://excelsiorgamesandcomics.co.uk/"
       },
@@ -543,6 +597,8 @@
       "kind": "club",
       "country": "United Kingdom",
       "city": "Bristol",
+      "lat": 51.455,
+      "lng": -2.597,
       "links": {
         "facebook": "https://www.facebook.com/groups/keyforgebristol/"
       },
@@ -558,6 +614,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Burton on Trent",
+      "lat": 52.807,
+      "lng": -1.643,
       "links": {
         "website": "https://www.spiritgames.co.uk/"
       },
@@ -573,6 +631,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Cardiff",
+      "lat": 51.48,
+      "lng": -3.18,
       "links": {
         "website": "https://www.firestormgames.co.uk/location-opening-times",
         "facebook": "https://www.facebook.com/groups/SWGCLCG"
@@ -590,6 +650,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Cheltenham",
+      "lat": 51.9,
+      "lng": -2.08,
       "links": {
         "website": "https://osiris.games/"
       },
@@ -605,6 +667,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Chesterfield",
+      "lat": 53.25,
+      "lng": -1.417,
       "links": {
         "website": "https://www.google.com/maps/place/Geeks+Headquarters/@53.2368642,-1.4321747,17z/data=!3m1!4b1!4m5!3m4!1s0x4879853a0754afc9:0x8478384ccf048be3!8m2!3d53.236861!4d-1.429986",
         "facebook": "https://www.facebook.com/geeksheadquarters/"
@@ -622,6 +686,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Croydon",
+      "lat": 51.383,
+      "lng": -0.1,
       "links": {
         "website": "https://www.theludoquist.com/",
         "discord": "https://discord.gg/Beu2xrg"
@@ -639,6 +705,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Derby",
+      "lat": 52.923,
+      "lng": -1.477,
       "links": {
         "website": "https://www.boardsandswords.co.uk/pages/visit-us"
       },
@@ -654,6 +722,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Edinburgh",
+      "lat": 55.952,
+      "lng": -3.196,
       "links": {
         "website": "https://www.reddicegames.com/",
         "facebook": "https://www.facebook.com/reddicegames/"
@@ -670,6 +740,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Finchley",
+      "lat": 51.601,
+      "lng": -0.195,
       "links": {
         "website": "https://leisuregames.com/"
       },
@@ -685,6 +757,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Gateshead",
+      "lat": 54.962,
+      "lng": -1.602,
       "links": {
         "website": "https://www.midlamminiatures.co.uk/"
       },
@@ -700,6 +774,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Hatfield",
+      "lat": 51.763,
+      "lng": -0.224,
       "links": {
         "website": "https://www.google.com/maps/place/Calamity+Comics/@51.7577644,-0.2346444,13.88z/data=!4m5!3m4!1s0x48763c833c597f7b:0xc2c69672096d4705!8m2!3d51.764269!4d-0.226408",
         "facebook": "https://www.facebook.com/Calamity-Comics-Hatfield-1754376134806335/"
@@ -716,6 +792,8 @@
       "kind": "club",
       "country": "United Kingdom",
       "city": "Hull",
+      "lat": 53.745,
+      "lng": -0.335,
       "links": {
         "facebook": "https://www.facebook.com/groups/413647409406188/"
       },
@@ -731,6 +809,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Hull",
+      "lat": 53.745,
+      "lng": -0.335,
       "links": {
         "website": "https://www.google.com/maps/place/Stronghold+Games/@53.7363334,-0.3621196,17z/data=!3m1!4b1!4m5!3m4!1s0x4878957fd7cb8d0d:0x988332ee0319251d!8m2!3d53.7363302!4d-0.3599309",
         "facebook": "https://www.facebook.com/strongholdgamesLTD/"
@@ -747,6 +827,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Inverness",
+      "lat": 57.479,
+      "lng": -4.224,
       "links": {
         "website": "https://elleriumgames.co.uk/",
         "facebook": "https://www.facebook.com/Elleriumgames/"
@@ -763,6 +845,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Leeds",
+      "lat": 53.796,
+      "lng": -1.548,
       "links": {
         "website": "https://www.google.com/maps/place/Geek+Retreat+Leeds/@53.7963387,-1.5436191,17z/data=!3m1!4b1!4m5!3m4!1s0x48795c199e9d3245:0xfb5210f733282ecb!8m2!3d53.7963356!4d-1.5414304",
         "facebook": "https://www.facebook.com/GeekRetreatLeeds"
@@ -780,6 +864,8 @@
       "kind": "club",
       "country": "United Kingdom",
       "city": "Leeds",
+      "lat": 53.796,
+      "lng": -1.548,
       "links": {
         "website": "https://twitter.com/KeyforgeLeeds",
         "facebook": "https://www.facebook.com/groups/2445756608786197/"
@@ -796,6 +882,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Lincoln",
+      "lat": 53.227,
+      "lng": -0.538,
       "links": {
         "website": "https://www.thegamesstore.com/"
       },
@@ -811,6 +899,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Liverpool",
+      "lat": 53.411,
+      "lng": -2.978,
       "links": {
         "website": "https://justplaygames.uk/",
         "facebook": "https://www.facebook.com/groups/358486381585644/"
@@ -828,6 +918,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Manchester",
+      "lat": 53.481,
+      "lng": -2.237,
       "links": {
         "website": "https://www.fanboy3.co.uk/",
         "discord": "https://discord.gg/fvX6g2g",
@@ -846,6 +938,8 @@
       "kind": "club",
       "country": "United Kingdom",
       "city": "Manchester",
+      "lat": 53.481,
+      "lng": -2.237,
       "links": {
         "facebook": "https://www.facebook.com/groups/2261920537456081/"
       },
@@ -861,6 +955,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Nottingham",
+      "lat": 52.954,
+      "lng": -1.15,
       "links": {
         "website": "https://dicecupcafe.co.uk/",
         "facebook": "https://www.facebook.com/groups/KeyforgeDiceCup/?hc_location=ufi"
@@ -878,6 +974,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Oldham",
+      "lat": 53.541,
+      "lng": -2.118,
       "links": {
         "website": "https://bastion-gaming.org.uk/home",
         "discord": "https://discord.gg/W2UKre2G5s",
@@ -895,6 +993,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Portsmouth",
+      "lat": 50.799,
+      "lng": -1.091,
       "links": {
         "website": "https://www.afistfulofdice.co.uk/"
       },
@@ -911,6 +1011,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Portsmouth",
+      "lat": 50.799,
+      "lng": -1.091,
       "links": {
         "website": "https://diceportsmouth.com/"
       },
@@ -927,6 +1029,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Preston",
+      "lat": 53.763,
+      "lng": -2.705,
       "links": {
         "website": "https://harlequins-games.co.uk/"
       },
@@ -943,6 +1047,8 @@
       "kind": "club",
       "country": "United Kingdom",
       "city": "Preston",
+      "lat": 53.763,
+      "lng": -2.705,
       "links": {
         "facebook": "https://www.facebook.com/groups/2441414512536794/"
       },
@@ -958,6 +1064,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Reading",
+      "lat": 51.456,
+      "lng": -0.971,
       "links": {
         "website": "https://www.eclecticgames.co.uk/"
       },
@@ -973,6 +1081,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Sheffield",
+      "lat": 53.383,
+      "lng": -1.466,
       "links": {
         "website": "https://www.patriotgames.ltd.uk/about-us.php"
       },
@@ -989,6 +1099,8 @@
       "kind": "club",
       "country": "United Kingdom",
       "city": "Sheffield",
+      "lat": 53.383,
+      "lng": -1.466,
       "links": {
         "facebook": "https://www.facebook.com/groups/2395116027240646/"
       },
@@ -1004,6 +1116,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Southampton",
+      "lat": 50.904,
+      "lng": -1.404,
       "links": {
         "website": "https://www.boardinthecity.co.uk/"
       },
@@ -1020,6 +1134,8 @@
       "kind": "club",
       "country": "United Kingdom",
       "city": "Stevenage",
+      "lat": 51.902,
+      "lng": -0.203,
       "links": {
         "facebook": "https://www.facebook.com/groups/432312594304713/?hc_location=ufi"
       },
@@ -1035,6 +1151,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Stockton-on-Tees",
+      "lat": 54.568,
+      "lng": -1.319,
       "links": {
         "website": "https://www.beaniegames.co.uk/"
       },
@@ -1050,6 +1168,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Stratford",
+      "lat": 51.533,
+      "lng": 0,
       "links": {
         "website": "https://www.rulezero.co.uk/",
         "discord": "https://discord.gg/utCBXnKjta"
@@ -1067,6 +1187,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Sutton-in-Ashfield",
+      "lat": 53.125,
+      "lng": -1.261,
       "links": {
         "website": "https://sanctuarygamingcentre.co.uk/how-to-find-us/"
       },
@@ -1082,6 +1204,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Swansea",
+      "lat": 51.621,
+      "lng": -3.943,
       "links": {
         "website": "https://www.thegamersemporium.co.uk/",
         "facebook": "https://www.facebook.com/groups/1109314515917073"
@@ -1099,6 +1223,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Waterloo",
+      "lat": 50.881,
+      "lng": -1.03,
       "links": {
         "website": "https://www.darksphere.co.uk/shop.php"
       },
@@ -1114,6 +1240,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Watford",
+      "lat": 51.655,
+      "lng": -0.396,
       "links": {
         "website": "https://www.d20cafe.co.uk/"
       },
@@ -1129,6 +1257,8 @@
       "kind": "store",
       "country": "United Kingdom",
       "city": "Westcliff-on-Sea",
+      "lat": 51.544,
+      "lng": 0.692,
       "links": {
         "website": "https://www.theboardgamehut.co.uk/store-location/",
         "discord": "https://discord.gg/CyB24sW"
@@ -1146,6 +1276,8 @@
       "country": "United States",
       "region": "Arkansas",
       "city": "Little Rock",
+      "lat": 34.746,
+      "lng": -92.29,
       "links": {
         "website": "https://gamegoblins.com/"
       },
@@ -1163,6 +1295,8 @@
       "country": "United States",
       "region": "California",
       "city": "Los Angeles",
+      "lat": 34.052,
+      "lng": -118.244,
       "links": {
         "discord": "https://discord.gg/6SkkdjUTuv"
       },
@@ -1179,6 +1313,8 @@
       "country": "United States",
       "region": "California",
       "city": "Los Angeles (West)",
+      "lat": 34.052,
+      "lng": -118.244,
       "links": {
         "website": "https://www.itsgametimela.com/",
         "discord": "https://discord.gg/pqR5uHhS66"
@@ -1197,6 +1333,8 @@
       "country": "United States",
       "region": "California",
       "city": "Pomona",
+      "lat": 34.055,
+      "lng": -117.752,
       "links": {
         "website": "https://www.instagram.com/gamenightscafe/",
         "discord": "https://discord.gg/jSFwAawh59",
@@ -1216,6 +1354,8 @@
       "country": "United States",
       "region": "California",
       "city": "Rancho Cucamonga",
+      "lat": 34.106,
+      "lng": -117.593,
       "links": {
         "website": "https://www.agcollectibles.com/"
       },
@@ -1232,6 +1372,8 @@
       "country": "United States",
       "region": "California",
       "city": "Redlands",
+      "lat": 34.056,
+      "lng": -117.183,
       "links": {
         "website": "https://www.boardgameparadise.shop/"
       },
@@ -1248,6 +1390,8 @@
       "country": "United States",
       "region": "California",
       "city": "Santa Clara",
+      "lat": 37.354,
+      "lng": -121.955,
       "links": {
         "website": "https://ancientbearrepublic/",
         "discord": "https://discord.gg/xgYruhFKRh"
@@ -1266,6 +1410,8 @@
       "country": "United States",
       "region": "California",
       "city": "Vista",
+      "lat": 33.2,
+      "lng": -117.243,
       "links": {
         "website": "https://pairadicegames.com/",
         "discord": "https://discord.gg/9SXMkvjPzZ"
@@ -1333,6 +1479,8 @@
       "country": "United States",
       "region": "Florida",
       "city": "Clermont",
+      "lat": 28.549,
+      "lng": -81.773,
       "links": {
         "website": "https://www.cozy-dragon.com/"
       },
@@ -1349,6 +1497,8 @@
       "country": "United States",
       "region": "Florida",
       "city": "Kissimmee",
+      "lat": 28.305,
+      "lng": -81.417,
       "links": {
         "website": "https://www.houserulesgaming.com/about"
       },
@@ -1366,6 +1516,8 @@
       "country": "United States",
       "region": "Georgia",
       "city": "Athens",
+      "lat": 33.961,
+      "lng": -83.378,
       "links": {
         "website": "https://www.athensforgemasters.com/"
       },
@@ -1382,6 +1534,8 @@
       "country": "United States",
       "region": "Georgia",
       "city": "Athens",
+      "lat": 33.961,
+      "lng": -83.378,
       "links": {
         "website": "https://levelupgamesatl.com/",
         "discord": "https://discord.com/invite/DDpnkgfpQa"
@@ -1400,6 +1554,8 @@
       "country": "United States",
       "region": "Georgia",
       "city": "Smyrna",
+      "lat": 33.884,
+      "lng": -84.514,
       "links": {
         "website": "https://titangamesandcomics.com/",
         "facebook": "https://www.facebook.com/TitanGamesandComicsSmyrna/"
@@ -1418,6 +1574,8 @@
       "country": "United States",
       "region": "Illinois",
       "city": "Chicago",
+      "lat": 41.85,
+      "lng": -87.65,
       "links": {
         "discord": "https://discord.com/invite/Yjt8ahey"
       },
@@ -1449,6 +1607,8 @@
       "country": "United States",
       "region": "Indiana",
       "city": "Evansville",
+      "lat": 37.975,
+      "lng": -87.556,
       "links": {
         "website": "https://www.evvgamingguild.com/",
         "discord": "https://discord.gg/sHUZcszd"
@@ -1467,6 +1627,8 @@
       "country": "United States",
       "region": "Maryland",
       "city": "Baltimore",
+      "lat": 39.29,
+      "lng": -76.612,
       "links": {
         "website": "https://cantongames.com/"
       },
@@ -1484,6 +1646,8 @@
       "country": "United States",
       "region": "Maryland",
       "city": "Baltimore",
+      "lat": 39.29,
+      "lng": -76.612,
       "links": {
         "discord": "https://discord.gg/3mY6VQJPKA",
         "facebook": "https://www.facebook.com/groups/293097797938145"
@@ -1501,6 +1665,8 @@
       "country": "United States",
       "region": "Maryland",
       "city": "Glen Burnie",
+      "lat": 39.163,
+      "lng": -76.625,
       "links": {
         "website": "https://gamesandstuff.com/",
         "facebook": "https://www.facebook.com/gamesandstuff"
@@ -1535,6 +1701,8 @@
       "country": "United States",
       "region": "Michigan",
       "city": "Grand Ledge",
+      "lat": 42.753,
+      "lng": -84.746,
       "links": {
         "website": "https://www.homebrewgamelounge.com/"
       },
@@ -1552,6 +1720,8 @@
       "country": "United States",
       "region": "Michigan",
       "city": "Livonia",
+      "lat": 42.368,
+      "lng": -83.353,
       "links": {
         "website": "https://riwhobbies.com/events/"
       },
@@ -1569,6 +1739,8 @@
       "country": "United States",
       "region": "Michigan",
       "city": "Midland",
+      "lat": 43.616,
+      "lng": -84.247,
       "links": {
         "website": "https://meguild.com/"
       },
@@ -1586,6 +1758,8 @@
       "country": "United States",
       "region": "Minnesota",
       "city": "Roseville",
+      "lat": 45.006,
+      "lng": -93.157,
       "links": {
         "website": "https://gamezenter.com/"
       },
@@ -1648,6 +1822,8 @@
       "country": "United States",
       "region": "New York",
       "city": "Albany",
+      "lat": 42.653,
+      "lng": -73.756,
       "links": {
         "website": "https://www.fortressofgaming.com/",
         "discord": "https://discord.gg/Z8jrk7Ey"
@@ -1666,6 +1842,8 @@
       "country": "United States",
       "region": "New York",
       "city": "New York City",
+      "lat": 40.714,
+      "lng": -74.006,
       "links": {
         "discord": "https://discord.gg/yHSNcPJq4x"
       },
@@ -1743,6 +1921,8 @@
       "country": "United States",
       "region": "Ohio",
       "city": "Broadview Heights",
+      "lat": 41.314,
+      "lng": -81.685,
       "links": {
         "discord": "https://discord.com/invite/rPg4kVn3",
         "facebook": "https://www.facebook.com/profile.php?id=100083714214002&mibextid=ZbWKwL"
@@ -1760,6 +1940,8 @@
       "country": "United States",
       "region": "Ohio",
       "city": "Dayton",
+      "lat": 39.759,
+      "lng": -84.192,
       "links": {
         "website": "https://www.epiclootgames.com/",
         "facebook": "https://www.facebook.com/epiclootgames"
@@ -1778,6 +1960,8 @@
       "country": "United States",
       "region": "Ohio",
       "city": "Youngstown",
+      "lat": 41.1,
+      "lng": -80.65,
       "links": {
         "discord": "https://discord.com/invite/mZ4gBU9sw8"
       },
@@ -1794,6 +1978,8 @@
       "country": "United States",
       "region": "Oregon",
       "city": "Portland",
+      "lat": 45.523,
+      "lng": -122.676,
       "links": {
         "website": "https://redcastlegames.com/",
         "facebook": "https://facebook.com/redcastlegames"
@@ -1811,6 +1997,8 @@
       "country": "United States",
       "region": "Pennsylvania",
       "city": "Gap",
+      "lat": 39.987,
+      "lng": -76.021,
       "links": {
         "website": "https://www.sixfeetundergames.com/",
         "discord": "https://discord.gg/247GE4sej"
@@ -1829,6 +2017,8 @@
       "country": "United States",
       "region": "Pennsylvania",
       "city": "Pittsburgh",
+      "lat": 40.441,
+      "lng": -79.996,
       "links": {
         "website": "https://gamemasterspgh.com/",
         "discord": "https://discord.gg/3jzvbhkcBG"
@@ -1847,6 +2037,8 @@
       "country": "United States",
       "region": "Pennsylvania",
       "city": "Pittsburgh",
+      "lat": 40.441,
+      "lng": -79.996,
       "links": {
         "discord": "https://discord.gg/XKMdZcZeA8"
       },
@@ -1863,6 +2055,8 @@
       "country": "United States",
       "region": "Pennsylvania",
       "city": "West Chester",
+      "lat": 39.961,
+      "lng": -75.608,
       "links": {
         "discord": "https://discord.gg/gYPzTCh4x"
       },
@@ -1880,6 +2074,8 @@
       "country": "United States",
       "region": "Tennessee",
       "city": "Fairview",
+      "lat": 35.982,
+      "lng": -87.121,
       "links": {
         "website": "https://mechanicalkeyboards.com/search?q=keyforge&options%5Bprefix%5D=last",
         "discord": "https://discord.gg/7uwKbMMZ"
@@ -1898,6 +2094,8 @@
       "country": "United States",
       "region": "Tennessee",
       "city": "Nashville",
+      "lat": 36.166,
+      "lng": -86.784,
       "links": {
         "website": "https://gamepointcafe.com/events/",
         "discord": "https://discord.com/invite/qdgCtqfk"
@@ -1916,6 +2114,8 @@
       "country": "United States",
       "region": "Texas",
       "city": "Houston",
+      "lat": 29.763,
+      "lng": -95.363,
       "links": {
         "discord": "https://discord.gg/6S5bxSKhWC"
       },
@@ -1932,6 +2132,8 @@
       "country": "United States",
       "region": "Washington",
       "city": "Enumclaw",
+      "lat": 47.204,
+      "lng": -121.992,
       "links": {
         "website": "https://www.colestreetgamevault.com/"
       },
@@ -1966,6 +2168,8 @@
       "country": "United States",
       "region": "Washington",
       "city": "Lynnwood",
+      "lat": 47.821,
+      "lng": -122.315,
       "links": {
         "website": "https://www.attgamepub.com/"
       },
@@ -1983,6 +2187,8 @@
       "country": "United States",
       "region": "Washington",
       "city": "Redmond",
+      "lat": 47.674,
+      "lng": -122.122,
       "links": {
         "website": "https://www.unclesgames.com/"
       },
@@ -2000,6 +2206,8 @@
       "country": "United States",
       "region": "Washington",
       "city": "Seattle",
+      "lat": 47.606,
+      "lng": -122.332,
       "links": {
         "website": "https://www.bluehighwaygames.com/"
       },
@@ -2017,6 +2225,8 @@
       "country": "United States",
       "region": "Washington",
       "city": "Seattle",
+      "lat": 47.606,
+      "lng": -122.332,
       "links": {
         "website": "https://shop.phoenixseattle.com/"
       },
@@ -2034,6 +2244,8 @@
       "country": "United States",
       "region": "Washington",
       "city": "Seattle",
+      "lat": 47.606,
+      "lng": -122.332,
       "links": {
         "discord": "https://discord.gg/83gnXzhHZn"
       },
@@ -2050,6 +2262,8 @@
       "country": "United States",
       "region": "Washington",
       "city": "Seattle",
+      "lat": 47.606,
+      "lng": -122.332,
       "links": {
         "discord": "https://discord.com/invite/fxRgEBz"
       },
@@ -2067,6 +2281,8 @@
       "country": "United States",
       "region": "Washington, DC",
       "city": "DC",
+      "lat": 38.895,
+      "lng": -77.036,
       "links": {
         "facebook": "https://www.facebook.com/dicecity/"
       },
@@ -2084,6 +2300,8 @@
       "country": "United States",
       "region": "Washington, DC",
       "city": "DC",
+      "lat": 38.895,
+      "lng": -77.036,
       "links": {
         "website": "https://www.labyrinthgameshop.com/"
       },
@@ -2116,6 +2334,8 @@
       "country": "United States",
       "region": "Wisconsin",
       "city": "Janesville",
+      "lat": 42.683,
+      "lng": -89.019,
       "links": {
         "discord": "https://discord.gg/7PeDh252th"
       },
@@ -2132,6 +2352,8 @@
       "country": "United States",
       "region": "Wisconsin",
       "city": "Kenosha",
+      "lat": 42.585,
+      "lng": -87.821,
       "links": {
         "discord": "https://discord.gg/Cp96VcCpvS"
       },
@@ -2148,6 +2370,8 @@
       "country": "United States",
       "region": "Wisconsin",
       "city": "Milwaukee",
+      "lat": 43.039,
+      "lng": -87.906,
       "links": {
         "website": "https://www.game-universe.com/"
       },
@@ -2164,6 +2388,8 @@
       "country": "United States",
       "region": "Wisconsin",
       "city": "Milwaukee",
+      "lat": 43.039,
+      "lng": -87.906,
       "links": {
         "facebook": "https://www.facebook.com/groups/415789268962139"
       },

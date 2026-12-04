@@ -10,6 +10,7 @@ import (
 	_ "image/png"
 	"io"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/dmikalova/keyforge-data/groups"
@@ -25,6 +26,7 @@ commands:
   import -in page [-file f] [-source name] [-source-url url] [-checked day]
                                         merge the groups of a saved wiki page (HTML or wikitext)
   merge -in other.json [-file f]      merge the groups of another groups file (reviewed submissions)
+  geocode -dir d [-file f]            set the city places from the GeoNames files in d
   qr <image...>                         print the QR code text of each image (Community cards)
 `
 
@@ -42,6 +44,8 @@ func groupsCmd(args []string, stdout io.Writer) error {
 		return groupsCheck(args[1:], stdout)
 	case "import":
 		return groupsImport(args[1:], stdout)
+	case "geocode":
+		return groupsGeocode(args[1:], stdout)
 	case "merge":
 		return groupsMerge(args[1:], stdout)
 	case "qr":
@@ -220,6 +224,64 @@ func groupsMerge(args []string, stdout io.Writer) error {
 	}
 
 	_, err = fmt.Fprintf(stdout, "%s: %d new, %d changed. Check the diff.\n", *file, added, changed)
+
+	return err
+}
+
+// groupsGeocode sets the place of each group with a city from the GeoNames
+// files: cities1000.txt, admin1CodesASCII.txt and countryInfo.txt from
+// https://download.geonames.org/export/dump/.
+func groupsGeocode(args []string, stdout io.Writer) error {
+	fs := flag.NewFlagSet("groups geocode", flag.ContinueOnError)
+	dir := fs.String("dir", "tmp/geonames", "directory with the GeoNames files")
+	file := fs.String("file", groupsFile, "groups file")
+
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+
+	readers := make([]io.Reader, 0, 3)
+
+	for _, name := range []string{"cities1000.txt", "admin1CodesASCII.txt", "countryInfo.txt"} {
+		b, err := os.ReadFile(filepath.Join(*dir, name))
+		if err != nil {
+			return err
+		}
+
+		readers = append(readers, bytes.NewReader(b))
+	}
+
+	gz, err := groups.NewGazetteer(readers[0], readers[1], readers[2])
+	if err != nil {
+		return err
+	}
+
+	f, err := groups.Load(*file)
+	if err != nil {
+		return err
+	}
+
+	found, missed := f.Geocode(gz)
+
+	if err := f.Validate(); err != nil {
+		return err
+	}
+
+	if err := f.Save(*file); err != nil {
+		return err
+	}
+
+	for _, m := range missed {
+		_, _ = fmt.Fprintln(stdout, "no place:", m)
+	}
+
+	_, err = fmt.Fprintf(
+		stdout,
+		"%s: %d places set, %d cities not found.\n",
+		*file,
+		found,
+		len(missed),
+	)
 
 	return err
 }
