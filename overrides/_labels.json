@@ -18,7 +18,8 @@
       "damage": "Damage",
       "discard": "Discard",
       "draw": "Draw",
-      "house": "Any house"
+      "house": "Any house",
+      "power": "+1 Power"
     },
     "keywords": {
       "alpha": "Alpha",

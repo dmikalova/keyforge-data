@@ -294,7 +294,7 @@ func TestParseID(t *testing.T) {
 func TestParseDeck(t *testing.T) {
 	raw := []byte(`{"id":"` + deckA + `","name":"N","expansion":341,
 		"set_era_cards":{"Legacy":["x"]},"bonus_icons":[{"card_id":"y","bonus_icons":[]},
-		{"card_id":"z","bonus_icons":["draw"]}],
+		{"card_id":"z","bonus_icons":["draw","power"]}],
 		"_links":{"houses":["Dis"],"cards":["x","y","z"],"accolades":["a"]}}`)
 	d, err := ParseDeck(raw, time.Unix(10, 0))
 	if err != nil {
@@ -303,6 +303,10 @@ func TestParseDeck(t *testing.T) {
 	if d.Name != "N" || len(d.Cards) != 3 || len(d.Bonus) != 1 || d.Legacy[0] != "x" ||
 		d.Accolades[0] != "a" {
 		t.Errorf("deck %+v", d)
+	}
+	// The +1 power icon of Draconian Measures is a bonus icon like the others.
+	if !slices.Equal(d.Bonus[0].Icons, []string{"draw", "power"}) {
+		t.Errorf("bonus %v", d.Bonus)
 	}
 	c, err := ParseMVCard([]byte(`{"id":"c","power":"5","armor":null,"card_type":"Creature"}`))
 	if err != nil || c.Power == nil || *c.Power != 5 || c.Armor != nil {

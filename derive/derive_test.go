@@ -48,6 +48,9 @@ func TestEnhance(t *testing.T) {
 		{"Enhance AAD.", map[string]int{"aember": 2, "damage": 1}},
 		{"Enhance APT.", map[string]int{"aember": 1, "capture": 1}},
 		{"Enhance \uF37A\uF37D.", map[string]int{"dis": 1, "logos": 1}},
+		// Conrad Fisique (DM 034) and Ria Bevy Gress (DM 155): the +1 power icon.
+		{"Enhance \uF360\uF392\uF392.", map[string]int{"aember": 1, "power": 2}},
+		{"Enhance \uF392\uF392\uF392.", map[string]int{"power": 3}},
 		{"Enhance \uF360.\u000bEnhance \uF361.", map[string]int{"aember": 1, "damage": 1}},
 		{"Play: Enhance cards in your deck.", nil},
 	}
@@ -92,6 +95,7 @@ func TestDisplay(t *testing.T) {
 		"Taunt.\u000bReap: Gain 1A.":                                       "Taunt.\nReap: Gain 1 Æmber.",
 		"Archive 2 cards. Ready A. Vinda.":                                 "Archive 2 cards. Ready A. Vinda.",
 		"\uF566 After you raise the tide, ready it.":                       "{tide} After you raise the tide, ready it.",
+		"Enhance \uF360\uF392\uF392.":                                      "Enhance Æmber power power.",
 		"After a player forges a key, they lose all of their remaining A.": "After a player forges a key, they lose all of their remaining Æmber.",
 		"Your A cannot be stolen.":                                         "Your Æmber cannot be stolen.",
 		"The player loses half their A (rounding down).":                   "The player loses half their Æmber (rounding down).",
@@ -163,7 +167,7 @@ func TestFlavor(t *testing.T) {
 // house group, and every house that Enhance can give.
 func TestEnhanceKeys(t *testing.T) {
 	keys := EnhanceKeys()
-	for _, k := range []string{"aember", "discard", EnhanceHouse, "brobnar", "staralliance"} {
+	for _, k := range []string{"aember", "discard", "power", EnhanceHouse, "brobnar", "staralliance"} {
 		if !slices.Contains(keys, k) {
 			t.Errorf("EnhanceKeys() = %v has no %q", keys, k)
 		}

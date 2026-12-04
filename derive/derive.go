@@ -73,7 +73,10 @@ const (
 	IconDamage  = "damage"
 	IconDraw    = "draw"
 	IconDiscard = "discard"
-	IconTide    = "tide"
+	// IconPower is the +1 power icon: Enhance puts a +1 power counter on
+	// the creature when it enters play.
+	IconPower = "power"
+	IconTide  = "tide"
 )
 
 // glyphs maps the icon-font glyphs in Master Vault card text to icon names.
@@ -84,6 +87,7 @@ var glyphs = map[rune]string{
 	0xF36E: IconDraw,
 	0xF565: IconCapture,
 	0xF372: IconDiscard,
+	0xF392: IconPower,
 	0xF566: IconTide,
 	0xF379: "brobnar",
 	0xF37A: "dis",
@@ -298,7 +302,7 @@ const TideToken = "{tide}"
 // iconWords are the words for the icons in card text.
 var iconWords = map[string]string{
 	IconAember: "Æmber", IconDamage: "damage", IconDraw: "draw", IconCapture: "capture",
-	IconDiscard: "discard",
+	IconDiscard: "discard", IconPower: "power",
 }
 
 // amountRe finds an amount with an icon: "1A", "2<D>", "X<A>".
@@ -433,7 +437,7 @@ func endsWithDigit(b *strings.Builder) bool {
 }
 
 // EnhanceIcons are the icons that Enhance gives, other than the houses.
-var EnhanceIcons = []string{IconAember, IconCapture, IconDamage, IconDraw, IconDiscard}
+var EnhanceIcons = []string{IconAember, IconCapture, IconDamage, IconDraw, IconDiscard, IconPower}
 
 // EnhanceHouse is the enhance key that stands for every house enhancement:
 // "enhance:house" finds a card that gives a house icon of any house.

@@ -25,8 +25,13 @@ power icon.
 - Draw `stat/power` and `stat/armor` and their badges ourselves from the
   printed card frame. The Master Vault has no armor icon, and its power
   icon is the +1 bonus icon.
-- Keep our house icons and bonus icons. The Master Vault copies are
-  smaller.
+- Use the Master Vault look for every icon except the houses and the sets.
+  Keep our house icons and our set icons.
+- The bonus icons (aember, capture, damage, discard, draw, power) are
+  full-color SVG traces of the official bonus art in `bonus/`. The old
+  names in `stat/` are copies of them, and `stat/tide` is a copy of
+  `type/tide`, so a site needs no change.
+- Trace an official icon that is only a small PNG into a clean SVG.
 
 ## Consequences
 
