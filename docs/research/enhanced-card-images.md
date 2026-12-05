@@ -20,10 +20,10 @@ enhanced card, with perfect crops.
   generated parts. See [Composer v1](#composer-v1).
 - **Crops:** the card cut is not exact. Crop relative to the printed frame,
   not the card edge. See [Crop normalization](#crop-normalization-required).
-- **KeyForge Adventures:** we do not have these cards anywhere. Master Vault
-  does not have them. The Archon Arcana sheets give the card lists: 29 card
-  fronts for Rise of the Keyraken and 34 for Abyssal Conspiracy. See
-  [KeyForge Adventures](#keyforge-adventures).
+- **KeyForge Adventures:** the print-and-play PDFs give us most of Rise of
+  the Keyraken and a part of Abyssal Conspiracy, at 300 dpi. 19 cards are
+  still to scan, plus the retail-only products. See
+  [adventures-cards.md](adventures-cards.md).
 - **Two findings in our code:**
   - The deck index keeps the bonus icons as one bitmap per kind. It loses the
     Master Vault order of the icons of a copy. The deck page shows them in
@@ -579,11 +579,16 @@ Put the same card in slot 1 (top left) of every bed: **Virtuous Works**
 
 ## KeyForge Adventures
 
+The print-and-play images, the full scan list and the open decisions are in
+[adventures-cards.md](adventures-cards.md). This section is the first
+research, before we had the PDFs.
+
 ### Status
 
 - **Our dataset:** no. It has only the Master Vault sets.
-- **Our bucket:** no. `images/cards/` has only the Master Vault sets and the
-  `de` and `fr` folders.
+- **Our bucket:** the public `images/cards/` has only the Master Vault sets
+  and the `de` and `fr` folders. The PnP images are in the private
+  `reference/pnp/` path.
 - **Master Vault:** no. Adventure cards are not deck cards.
 - **Keyteki:** no. It has no Adventures cards.
 - **Archon Arcana:** yes, the card data and the images. The data is in two
@@ -654,9 +659,10 @@ Put the same card in slot 1 (top left) of every bed: **Virtuous Works**
     `~/Pictures/KF Scans`. Do not change, move or upload them. We read them
     only.
   - Beds 4 to 9: `enhanced-bed-04.png` to `enhanced-bed-09.png`.
-  - Adventures: `kfa001-bed-01.png` to `kfa001-bed-04.png` (29 cards) and
-    `kfa002-bed-01.png` to `kfa002-bed-04.png` (34 cards). Put the cards in
-    card number order, 9 for each bed after the check card.
+  - Adventures: `kfa001-bed-01.png` (The Keyraken) and `kfa002-bed-01.png`
+    to `kfa002-bed-02.png` (18 cards). Put the cards in card number order, 9
+    for each bed after the check card. See
+    [adventures-cards.md](adventures-cards.md#scan-list).
   - Put the files in `~/Pictures/KF Scans`, next to the first scans, or tell
     us where they are.
 - **Do not edit** the scans. We crop and straighten them in a script.
@@ -900,8 +906,10 @@ Decided on 2026-12-04.
 3. **Ribbons:** scan the ribbons too. Add 1 card for each house to the scan
    list. After the scans, make sure that we have each ribbon variation, for
    example the maverick ribbon and the ribbon under an enhancement.
-4. **Adventures:** the user scans the 63 card fronts. We add an `adventures`
-   set to our bucket only (not the Master Vault dataset).
+4. **Adventures:** the PnP images are in the private bucket. The user scans
+   the cards that the PnP does not have. We add an `adventures` set to our
+   bucket only (not the Master Vault dataset). See
+   [adventures-cards.md](adventures-cards.md).
 5. **Storage of the scans:** keep the scans in the bucket, not in the repo.
    - Put the full bed scans in `scans/raw/` and the cropped cards in
      `scans/cards/`. Do not make these paths public.
