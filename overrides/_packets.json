@@ -2208,23 +2208,63 @@
     {
       "name": "Total Exhaustion",
       "description": "Unfathomable will take advantage of an opponent caught sleeping.",
-      "confidence": "low",
+      "confidence": "medium",
       "cards": [
         {
-          "title": "Sleep with the Fishes",
+          "title": "Nightmare Inducer",
           "signature": true,
-          "in": 0.568301,
-          "out": 0.0000735835
+          "in": 0.551136,
+          "out": 0.00515251
+        },
+        {
+          "title": "Echo Pearl",
+          "signature": true,
+          "in": 0.539773,
+          "out": 0.00542732
         },
         {
           "title": "Sparkfist",
-          "signature": true,
-          "in": 0.550788,
-          "out": 0.0000735835
+          "in": 0.539773,
+          "out": 0.0367546
+        },
+        {
+          "title": "Flash Freeze",
+          "in": 0.380682,
+          "out": 0.0135339
+        },
+        {
+          "title": "Unsettling Ancestry",
+          "in": 0.301136,
+          "out": 0.0114729
+        },
+        {
+          "title": "Frigorific Rod",
+          "in": 0.198864,
+          "out": 0.0103737
+        },
+        {
+          "title": "Sobogg’s Thingamabob",
+          "in": 0.1875,
+          "out": 0.0111981
+        },
+        {
+          "title": "Deep Priest Glebe",
+          "in": 0.1875,
+          "out": 0.0150453
+        },
+        {
+          "title": "Sibyl Waimare",
+          "in": 0.164773,
+          "out": 0.0121599
+        },
+        {
+          "title": "Extrematode Infection",
+          "in": 0.0625,
+          "out": 0.00295411
         }
       ],
-      "prior": -2.47736,
-      "decks": 570
+      "prior": -4.4209,
+      "decks": 33
     },
     {
       "name": "Training Costs",

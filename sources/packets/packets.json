@@ -2183,8 +2183,8 @@
       "core": [],
       "optional": [],
       "decks": 285,
-      "seeds": 3,
-      "seedHits": 3,
+      "seeds": 4,
+      "seedHits": 4,
       "confidence": "high",
       "examples": [
         "006a1270-4e95-4ae2-a7b9-be8274bf39bd",
@@ -3109,8 +3109,8 @@
         }
       ],
       "decks": 164,
-      "seeds": 4,
-      "seedHits": 4,
+      "seeds": 5,
+      "seedHits": 5,
       "confidence": "high",
       "examples": [
         "0011be78-535d-4dc4-943c-e12a83714348",
@@ -3387,8 +3387,8 @@
         }
       ],
       "decks": 326,
-      "seeds": 4,
-      "seedHits": 4,
+      "seeds": 5,
+      "seedHits": 5,
       "confidence": "high",
       "examples": [
         "00c08521-8523-4869-930b-c2361c5a0da1",
@@ -3543,8 +3543,8 @@
       "core": [],
       "optional": [],
       "decks": 202,
-      "seeds": 1,
-      "seedHits": 1,
+      "seeds": 2,
+      "seedHits": 2,
       "confidence": "high",
       "examples": [
         "00b9709d-1c2f-4211-9c58-322e1637857e",
@@ -4627,8 +4627,8 @@
       ],
       "optional": [],
       "decks": 171,
-      "seeds": 5,
-      "seedHits": 5,
+      "seeds": 6,
+      "seedHits": 6,
       "confidence": "high",
       "examples": [
         "020184be-1b75-4f3b-85f9-c66f8f7ab131",
@@ -4923,41 +4923,138 @@
       "anchors": [],
       "core": [
         {
-          "card": "Sleep with the Fishes",
-          "in": 324,
-          "rate": 0.568,
-          "base": 0.044,
-          "lift": 12.9,
+          "card": "Nightmare Inducer",
+          "in": 48,
+          "rate": 0.552,
+          "base": 0.0115,
+          "lift": 47.8,
           "q": 0,
-          "purity": 1,
+          "purity": 0.565,
+          "maverick": 0,
+          "legacy": 1,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Echo Pearl",
+          "in": 47,
+          "rate": 0.54,
+          "base": 0.0117,
+          "lift": 46.3,
+          "q": 0,
+          "purity": 0.547,
+          "maverick": 0,
+          "legacy": 1,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Sparkfist",
+          "in": 47,
+          "rate": 0.54,
+          "base": 0.0426,
+          "lift": 12.7,
+          "q": 1.1303896361122932e-39,
+          "purity": 0.15,
           "maverick": 0,
           "legacy": 0,
           "outOfHouse": 0
         },
         {
-          "card": "Sparkfist",
-          "in": 314,
-          "rate": 0.551,
-          "base": 0.0426,
-          "lift": 12.9,
-          "q": 0,
-          "purity": 1,
-          "maverick": 0.006,
+          "card": "Flash Freeze",
+          "in": 33,
+          "rate": 0.379,
+          "base": 0.0178,
+          "lift": 21.3,
+          "q": 2.881992560689619e-34,
+          "purity": 0.252,
+          "maverick": 0,
           "legacy": 0,
-          "outOfHouse": 0.006
+          "outOfHouse": 0
+        },
+        {
+          "card": "Unsettling Ancestry",
+          "in": 26,
+          "rate": 0.299,
+          "base": 0.0148,
+          "lift": 20.2,
+          "q": 1.1353430361575038e-25,
+          "purity": 0.239,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
         }
       ],
-      "optional": [],
-      "decks": 570,
-      "seeds": 5,
-      "seedHits": 5,
-      "confidence": "low",
+      "optional": [
+        {
+          "card": "Frigorific Rod",
+          "in": 17,
+          "rate": 0.195,
+          "base": 0.0125,
+          "lift": 15.6,
+          "q": 2.5047389360624735e-14,
+          "purity": 0.185,
+          "maverick": 0,
+          "legacy": 1,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Sobogg’s Thingamabob",
+          "in": 16,
+          "rate": 0.184,
+          "base": 0.0132,
+          "lift": 14,
+          "q": 1.2560786829055037e-12,
+          "purity": 0.165,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Deep Priest Glebe",
+          "in": 16,
+          "rate": 0.184,
+          "base": 0.017,
+          "lift": 10.8,
+          "q": 5.765382615763315e-11,
+          "purity": 0.128,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Sibyl Waimare",
+          "in": 14,
+          "rate": 0.161,
+          "base": 0.0139,
+          "lift": 11.6,
+          "q": 5.957504489728649e-10,
+          "purity": 0.137,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Extrematode Infection",
+          "in": 5,
+          "rate": 0.057,
+          "base": 0.0035,
+          "lift": 16.3,
+          "q": 0.00036537705454975367,
+          "purity": 0.192,
+          "maverick": 0,
+          "legacy": 1,
+          "outOfHouse": 0
+        }
+      ],
+      "decks": 87,
+      "seeds": 6,
+      "seedHits": 4,
+      "confidence": "medium",
       "examples": [
-        "00657dda-e800-49a3-8638-def688ae0515",
-        "00830ab0-df6f-4135-8a9d-116a13d79dc4",
-        "0115429f-64ab-41c6-92ce-2c25883a0072",
-        "01202ca5-98af-40a9-9861-c850a387daec",
-        "01ac589c-e477-49a9-8694-a1645481c71b"
+        "034e11c6-2e6f-4569-863a-a20d3b4c9013",
+        "0414c1a3-53fc-4fee-b77f-311b06680b3c",
+        "0c6ca5d4-1873-48fc-8411-e656b5b543ba",
+        "1880bbb4-0a8c-40bb-ba8e-9d07b680efd6",
+        "18bcfa45-24ce-4a1d-a6e6-ff00982f0812"
       ]
     },
     {
@@ -5517,8 +5614,8 @@
         }
       ],
       "decks": 155,
-      "seeds": 86,
-      "seedHits": 86,
+      "seeds": 92,
+      "seedHits": 92,
       "confidence": "high",
       "examples": [
         "038ba056-847f-4f11-9471-e22ef69e436d",
@@ -5526,156 +5623,6 @@
         "06a1438e-de4b-4f9b-befd-66c3483dda69",
         "087b9d76-7ec7-4d7e-951b-796d82f51ba7",
         "0a5e2b35-d242-4c79-903a-69f58315148e"
-      ]
-    },
-    {
-      "name": "Unknown: Deep Priest Glebe",
-      "description": null,
-      "known": false,
-      "anchors": [
-        {
-          "card": "Deep Priest Glebe",
-          "in": 24,
-          "rate": 1,
-          "base": 0.017,
-          "lift": 58.9,
-          "q": 3.802703642638256e-41,
-          "purity": 0.192,
-          "maverick": 0,
-          "legacy": 0,
-          "outOfHouse": 0
-        }
-      ],
-      "core": [
-        {
-          "card": "Frigorific Rod",
-          "in": 13,
-          "rate": 0.542,
-          "base": 0.0125,
-          "lift": 43.4,
-          "q": 9.945911159241238e-17,
-          "purity": 0.141,
-          "maverick": 0,
-          "legacy": 1,
-          "outOfHouse": 0
-        },
-        {
-          "card": "Nightmare Inducer",
-          "in": 11,
-          "rate": 0.458,
-          "base": 0.0115,
-          "lift": 39.7,
-          "q": 1.492836480517304e-13,
-          "purity": 0.129,
-          "maverick": 0,
-          "legacy": 1,
-          "outOfHouse": 0
-        },
-        {
-          "card": "Echo Pearl",
-          "in": 11,
-          "rate": 0.458,
-          "base": 0.0117,
-          "lift": 39.2,
-          "q": 1.492836480517304e-13,
-          "purity": 0.128,
-          "maverick": 0,
-          "legacy": 1,
-          "outOfHouse": 0
-        }
-      ],
-      "optional": [],
-      "decks": 24,
-      "seeds": 18,
-      "seedHits": 18,
-      "confidence": "high",
-      "examples": [
-        "184a6647-90b5-483c-be2c-98b7fe19d9f2",
-        "1c9e5872-4e09-4b1a-acf8-3f9f4d5ebfc3",
-        "280c0c40-a273-40a5-8854-3296ca04dcf4",
-        "28df523b-bf66-4e72-a8e1-3b73529d0956",
-        "2c831fe6-a85e-4286-b9cf-0a500ed978b4"
-      ]
-    },
-    {
-      "name": "Unknown: Flash Freeze",
-      "description": null,
-      "known": false,
-      "anchors": [
-        {
-          "card": "Flash Freeze",
-          "in": 19,
-          "rate": 1,
-          "base": 0.0178,
-          "lift": 56.2,
-          "q": 1.7439013527782223e-31,
-          "purity": 0.145,
-          "maverick": 0,
-          "legacy": 0,
-          "outOfHouse": 0
-        }
-      ],
-      "core": [
-        {
-          "card": "Sobogg’s Thingamabob",
-          "in": 12,
-          "rate": 0.632,
-          "base": 0.0132,
-          "lift": 47.9,
-          "q": 3.755138459568281e-16,
-          "purity": 0.124,
-          "maverick": 0,
-          "legacy": 0,
-          "outOfHouse": 0
-        },
-        {
-          "card": "Nightmare Inducer",
-          "in": 9,
-          "rate": 0.474,
-          "base": 0.0115,
-          "lift": 41,
-          "q": 7.841999966062829e-11,
-          "purity": 0.106,
-          "maverick": 0,
-          "legacy": 1,
-          "outOfHouse": 0
-        },
-        {
-          "card": "Frigorific Rod",
-          "in": 7,
-          "rate": 0.368,
-          "base": 0.0125,
-          "lift": 29.5,
-          "q": 4.986721364730329e-7,
-          "purity": 0.076,
-          "maverick": 0,
-          "legacy": 1,
-          "outOfHouse": 0
-        },
-        {
-          "card": "Unsettling Ancestry",
-          "in": 6,
-          "rate": 0.316,
-          "base": 0.0148,
-          "lift": 21.3,
-          "q": 0.00004200340845272876,
-          "purity": 0.055,
-          "maverick": 0,
-          "legacy": 0,
-          "outOfHouse": 0
-        }
-      ],
-      "optional": [],
-      "decks": 19,
-      "seeds": 14,
-      "seedHits": 11,
-      "confidence": "medium",
-      "examples": [
-        "330faf0a-da55-442e-83db-e03dae3b5152",
-        "3ef20bab-16f0-4a29-96d1-92f352f6f618",
-        "451d1d33-e793-4319-b1a9-d8031b37d2f0",
-        "46197777-9291-4a8a-bbd2-ccd7ef6104dc",
-        "5ca28e72-5143-4bd4-a697-11fc6137f218"
       ]
     },
     {
@@ -5711,8 +5658,8 @@
       "core": [],
       "optional": [],
       "decks": 229,
-      "seeds": 28,
-      "seedHits": 28,
+      "seeds": 33,
+      "seedHits": 33,
       "confidence": "high",
       "examples": [
         "01202ca5-98af-40a9-9861-c850a387daec",
@@ -6233,8 +6180,8 @@
         }
       ],
       "decks": 150,
-      "seeds": 72,
-      "seedHits": 72,
+      "seeds": 73,
+      "seedHits": 73,
       "confidence": "high",
       "examples": [
         "00209911-4c34-4cc7-ad23-e9dcc6161c5f",
