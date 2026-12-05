@@ -518,15 +518,69 @@
       "name": "Bräkken",
       "description": null,
       "known": true,
-      "anchors": [],
-      "core": [],
+      "anchors": [
+        {
+          "card": "Vulka",
+          "in": 293,
+          "rate": 0.987,
+          "base": 0.0637,
+          "lift": 15.5,
+          "q": 0,
+          "purity": 0.625,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Ged Hammer",
+          "in": 290,
+          "rate": 0.976,
+          "base": 0.0663,
+          "lift": 14.7,
+          "q": 0,
+          "purity": 0.594,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        }
+      ],
+      "core": [
+        {
+          "card": "Hallafest",
+          "in": 251,
+          "rate": 0.845,
+          "base": 0.0341,
+          "lift": 24.8,
+          "q": 0,
+          "purity": 1,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Harmal Atoon",
+          "in": 263,
+          "rate": 0.886,
+          "base": 0.0383,
+          "lift": 23.1,
+          "q": 0,
+          "purity": 0.933,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        }
+      ],
       "optional": [],
-      "decks": 1,
+      "decks": 297,
       "seeds": 1,
-      "seedHits": 0,
-      "confidence": "none",
+      "seedHits": 1,
+      "confidence": "high",
       "examples": [
-        "b7a3b23a-b24b-426e-aa67-948947fe3b0c"
+        "00393fc5-bdf5-44f2-ae40-768c16a586ad",
+        "01ac589c-e477-49a9-8694-a1645481c71b",
+        "033d041b-381a-4d99-9be6-50d27c360217",
+        "03a9acbd-0aa9-4e99-871c-dab78a8149f4",
+        "04a92b16-5026-4d2d-9f2e-4931965896f8"
       ]
     },
     {
@@ -5482,8 +5536,8 @@
       ],
       "optional": [],
       "decks": 197,
-      "seeds": 60,
-      "seedHits": 60,
+      "seeds": 58,
+      "seedHits": 58,
       "confidence": "medium",
       "examples": [
         "00c1bebf-1cca-4486-bfea-bef4ac48b9d9",
@@ -5500,12 +5554,12 @@
       "anchors": [
         {
           "card": "Flash Freeze",
-          "in": 20,
+          "in": 19,
           "rate": 1,
           "base": 0.0178,
           "lift": 56.2,
-          "q": 2.457389491164216e-33,
-          "purity": 0.153,
+          "q": 1.6115647865098246e-31,
+          "purity": 0.145,
           "maverick": 0,
           "legacy": 0,
           "outOfHouse": 0
@@ -5515,10 +5569,10 @@
         {
           "card": "Sobogg’s Thingamabob",
           "in": 12,
-          "rate": 0.6,
+          "rate": 0.632,
           "base": 0.0132,
-          "lift": 45.6,
-          "q": 8.582820741894295e-16,
+          "lift": 47.9,
+          "q": 3.470178576661805e-16,
           "purity": 0.124,
           "maverick": 0,
           "legacy": 0,
@@ -5526,12 +5580,12 @@
         },
         {
           "card": "Nightmare Inducer",
-          "in": 10,
-          "rate": 0.5,
+          "in": 9,
+          "rate": 0.474,
           "base": 0.0115,
-          "lift": 43.3,
-          "q": 1.498079438277955e-12,
-          "purity": 0.118,
+          "lift": 41,
+          "q": 7.246907240965328e-11,
+          "purity": 0.106,
           "maverick": 0,
           "legacy": 1,
           "outOfHouse": 0
@@ -5539,10 +5593,10 @@
         {
           "card": "Frigorific Rod",
           "in": 7,
-          "rate": 0.35,
+          "rate": 0.368,
           "base": 0.0125,
-          "lift": 28,
-          "q": 7.018060728114506e-7,
+          "lift": 29.5,
+          "q": 4.608302504038875e-7,
           "purity": 0.076,
           "maverick": 0,
           "legacy": 1,
@@ -5550,22 +5604,22 @@
         },
         {
           "card": "Unsettling Ancestry",
-          "in": 7,
-          "rate": 0.35,
+          "in": 6,
+          "rate": 0.316,
           "base": 0.0148,
-          "lift": 23.6,
-          "q": 0.0000018595936808196711,
-          "purity": 0.064,
+          "lift": 21.3,
+          "q": 0.00004657915997086093,
+          "purity": 0.055,
           "maverick": 0,
           "legacy": 0,
           "outOfHouse": 0
         }
       ],
       "optional": [],
-      "decks": 20,
-      "seeds": 17,
-      "seedHits": 14,
-      "confidence": "high",
+      "decks": 19,
+      "seeds": 15,
+      "seedHits": 12,
+      "confidence": "medium",
       "examples": [
         "330faf0a-da55-442e-83db-e03dae3b5152",
         "3ef20bab-16f0-4a29-96d1-92f352f6f618",
@@ -5607,8 +5661,8 @@
       "core": [],
       "optional": [],
       "decks": 229,
-      "seeds": 38,
-      "seedHits": 38,
+      "seeds": 35,
+      "seedHits": 35,
       "confidence": "high",
       "examples": [
         "01202ca5-98af-40a9-9861-c850a387daec",
@@ -6129,8 +6183,8 @@
         }
       ],
       "decks": 150,
-      "seeds": 72,
-      "seedHits": 72,
+      "seeds": 71,
+      "seedHits": 71,
       "confidence": "high",
       "examples": [
         "00209911-4c34-4cc7-ad23-e9dcc6161c5f",

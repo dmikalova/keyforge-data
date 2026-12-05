@@ -239,8 +239,35 @@
     },
     {
       "name": "Bräkken",
-      "confidence": "none",
-      "decks": 0
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Hallafest",
+          "signature": true,
+          "in": 0.84396,
+          "out": 0.0000707414
+        },
+        {
+          "title": "Harmal Atoon",
+          "signature": true,
+          "in": 0.884228,
+          "out": 0.00275891
+        },
+        {
+          "title": "Vulka",
+          "signature": true,
+          "in": 0.984899,
+          "out": 0.0249717
+        },
+        {
+          "title": "Ged Hammer",
+          "signature": true,
+          "in": 0.974832,
+          "out": 0.0280843
+        }
+      ],
+      "prior": -3.16785,
+      "decks": 252
     },
     {
       "name": "Buggies",
