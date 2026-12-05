@@ -8,14 +8,13 @@ import (
 	"io"
 	"math"
 	"slices"
-	"strconv"
 	"strings"
 )
 
 // DeckURL returns the Decks of KeyForge link of a deck.
 func DeckURL(id string) string { return "https://decksofkeyforge.com/decks/" + id }
 
-// File is the packet data file (sources/packets/packets.json).
+// File is the data file of the analysis (tmp/packets/analysis.json).
 type File struct {
 	// Decks is the number of Menagerie decks of the analysis.
 	Decks   int          `json:"decks"`
@@ -111,44 +110,6 @@ func (r *Result) WriteJSON(w io.Writer) error {
 	}
 	_, err = w.Write(append(b, '\n'))
 	return err
-}
-
-// WriteDeckTSV writes one line per deck: the deck ID, the best two packets
-// with their scores, the number of confident packets, and the other packets
-// with a posterior of 0.5 or more. A score is the log odds of the packet:
-// 0 is a posterior of 0.5, and 4.6 is 0.99.
-func (r *Result) WriteDeckTSV(w io.Writer) error {
-	if _, err := fmt.Fprintln(
-		w,
-		"deck_id\tpacket1\tscore1\tpacket2\tscore2\tconfident\tmore",
-	); err != nil {
-		return err
-	}
-	for d, dk := range r.m.decks {
-		assigned := r.Assigned(d)
-		cols := []string{dk.ID}
-		for k := range 2 {
-			if k < len(assigned) {
-				i := assigned[k]
-				cols = append(cols, r.Packets[i].Name, fmt.Sprintf("%.1f", r.Post[d][i]))
-			} else {
-				cols = append(cols, "", "")
-			}
-		}
-		cols = append(cols, strconv.Itoa(len(r.Found(d, r.opts.Confident))))
-		var more []string
-		for _, i := range r.Found(d, 0.5) {
-			if slices.Contains(assigned, i) {
-				continue
-			}
-			more = append(more, fmt.Sprintf("%s=%.1f", r.Packets[i].Name, r.Post[d][i]))
-		}
-		cols = append(cols, strings.Join(more, "; "))
-		if _, err := fmt.Fprintln(w, strings.Join(cols, "\t")); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 // Counts returns the number of decks by number of packets with a posterior

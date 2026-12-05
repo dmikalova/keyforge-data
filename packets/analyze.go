@@ -26,7 +26,7 @@ type Options struct {
 	// BlockLift is the least lift of a strong link between two cards.
 	BlockLift float64
 	// Exclude are the cards that the thematic check takes out of a packet,
-	// by packet name (ReadCuration).
+	// by packet name: the ignore rows of the rules (Rules.Ignored).
 	Exclude map[string][]string
 	// Holdout makes the held-out run leave out 1 in Holdout of the confirmed
 	// decks (heldOut). 0 turns the held-out run off.
@@ -36,7 +36,7 @@ type Options struct {
 	// features "1+" and "2+". Empty turns the list features off.
 	ListMins []int
 	// Titular are the names of the titular packets (card.Packet.Titular,
-	// ReadTitular). A deck with 2 other packets does not get one.
+	// Rules.Titular). A deck with 2 other packets does not get one.
 	Titular map[string]bool
 }
 

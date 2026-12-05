@@ -2,7 +2,6 @@ package packets
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -136,37 +135,6 @@ func ReadConfirmed(dir string) ([]Seed, error) {
 	return ReadSeeds(f, ConfirmedFile)
 }
 
-// CurationFile is the file of the thematic check in the seed directory:
-// the columns packet, card, and note. Each row takes a card out of the
-// packet, because the card text does not fit the packet theme.
-const CurationFile = "curation.tsv"
-
-// ReadCuration reads the curation file: the excluded cards by packet. A
-// missing file has no rows.
-func ReadCuration(dir string) (map[string][]string, error) {
-	f, err := os.Open(filepath.Join(dir, CurationFile))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = f.Close() }()
-	out := map[string][]string{}
-	sc := bufio.NewScanner(f)
-	line := 0
-	for sc.Scan() {
-		line++
-		cols := strings.Split(sc.Text(), "\t")
-		if line == 1 || len(cols) < 2 {
-			continue
-		}
-		p := Canonical(cols[0])
-		out[p] = append(out[p], strings.TrimSpace(cols[1]))
-	}
-	return out, sc.Err()
-}
-
 // AddRules adds the deck rules of the override file _threads.json to rules,
 // so that the analysis uses the rules of the file before the dataset has
 // them. Only a rule with a label that starts with "Always" puts cards in the
@@ -194,33 +162,4 @@ func AddRules(rs []overlay.Rule, rules map[string][]string) {
 			}
 		}
 	}
-}
-
-// TitularFile is the file of the titular packets in the seed directory:
-// the columns packet and note (card.Packet.Titular).
-const TitularFile = "titular.tsv"
-
-// ReadTitular reads the titular file: the names of the titular packets. A
-// missing file has no rows.
-func ReadTitular(dir string) (map[string]bool, error) {
-	f, err := os.Open(filepath.Join(dir, TitularFile))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = f.Close() }()
-	out := map[string]bool{}
-	sc := bufio.NewScanner(f)
-	line := 0
-	for sc.Scan() {
-		line++
-		cols := strings.Split(sc.Text(), "\t")
-		if line == 1 || strings.TrimSpace(cols[0]) == "" {
-			continue
-		}
-		out[Canonical(cols[0])] = true
-	}
-	return out, sc.Err()
 }

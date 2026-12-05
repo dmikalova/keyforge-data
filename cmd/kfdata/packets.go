@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -27,8 +28,11 @@ import (
 const menagerieQuery = "set:men"
 
 // packetsCmd finds the packets of the Menagerie decks (package packets).
-// It reads the decks from the -decks file. If the file does not exist, it
-// reads them from the -index snapshot and writes the file first.
+// The rule files of the -seeds directory decide the packets. The
+// statistical analysis only writes suggestions. The command tests the
+// packets of the rules against confirmed.tsv. It reads the decks from the
+// -decks file. If the file does not exist, it reads them from the -index
+// snapshot and writes the file first.
 func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("packets", flag.ContinueOnError)
 	index := fs.String("index", "tmp/packets/index.kfdi.zst", "deck index snapshot file")
@@ -36,10 +40,9 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	seedDir := fs.String(
 		"seeds",
 		"sources/packets",
-		"directory with confirmed.tsv, curation.tsv and titular.tsv",
+		"directory with the rule files and confirmed.tsv",
 	)
 	out := fs.String("out", "tmp/packets", "output directory")
-	proposal := fs.String("proposal", "sources/packets/packets.json", "packet data file to write")
 	overrides := fs.String("overrides", "overrides", "override directory for _packets.json")
 	ask := fs.String(
 		"ask",
@@ -63,34 +66,36 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	if err != nil {
 		return err
 	}
+	pr, err := packets.ReadRules(*seedDir)
+	if err != nil {
+		return err
+	}
+	checkTitles(log, decks, pr)
+	det := packets.Detect(decks, pr)
+	eval := det.Evaluate(seeds)
 	opts := packets.DefaultOptions()
-	if opts.Exclude, err = packets.ReadCuration(*seedDir); err != nil {
-		return err
-	}
-	if opts.Titular, err = packets.ReadTitular(*seedDir); err != nil {
-		return err
-	}
+	opts.Exclude, opts.Titular = pr.Ignored(), pr.Titular()
 	res := packets.Analyze(decks, rules, seeds, opts)
 	if err := os.MkdirAll(*out, 0o750); err != nil {
 		return err
 	}
-	if err := writeWith(filepath.Join(*out, "deck-packets.tsv"), res.WriteDeckTSV); err != nil {
+	if err := writeReview(*out, det); err != nil {
 		return err
 	}
-	if err := writeWith(filepath.Join(*out, "report.txt"), res.WriteReport); err != nil {
-		return err
+	for name, fn := range map[string]func(io.Writer) error{
+		"deck-packets.tsv": det.WriteDeckTSV,
+		"packets.tsv":      func(w io.Writer) error { return det.WritePacketsTSV(w, eval) },
+		"test.txt":         eval.Write,
+		"suggestions.txt":  func(w io.Writer) error { return det.WriteSuggestions(w, res, seeds) },
+		"report.txt":       res.WriteReport,
+		"analysis.json":    res.WriteJSON,
+	} {
+		if err := writeWith(filepath.Join(*out, name), fn); err != nil {
+			return err
+		}
 	}
-	if err := writeReview(*out, res); err != nil {
-		return err
-	}
-	if err := writeWith(filepath.Join(*out, "packets.tsv"), res.WritePacketsTSV); err != nil {
-		return err
-	}
-	if err := writeWith(*proposal, res.WriteJSON); err != nil {
-		return err
-	}
-	pub := res.Published()
-	checkPublished(log, decks, pub)
+	pub := det.Published()
+	checkPublished(log, det, pub)
 	if err := overlay.Save(
 		*overrides,
 		overlay.PacketsFile,
@@ -100,14 +105,35 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	}
 	if *ask != "" {
 		if err := writeWith(filepath.Join(*out, "ask.tsv"), func(w io.Writer) error {
-			return writeAsk(w, res, seeds, *ask)
+			return writeAsk(w, det, res, seeds, *ask)
 		}); err != nil {
 			return err
 		}
 	}
-	_, err = fmt.Fprintf(stdout, "%d decks, %d packets, held-out recall %.3f precision %.3f\n",
-		len(decks), len(res.Packets), res.Holdout.Recall(), res.Holdout.Precision())
+	t := eval.Total
+	_, err = fmt.Fprintf(stdout,
+		"%d decks, %d packets; confirmed decks: precision %.3f recall %.3f "+
+			"(found %d, missed %d, extra %d)\n",
+		len(decks), len(pr.Packets), t.Precision(), t.Recall(), t.TP, t.FN, t.FP)
 	return err
+}
+
+// checkTitles warns about a card of a rule row that no Menagerie deck has:
+// likely a typo.
+func checkTitles(log *slog.Logger, decks []packets.Deck, pr *packets.Rules) {
+	titles := map[string]bool{}
+	for _, d := range decks {
+		for _, c := range d.Cards {
+			titles[c.Title] = true
+		}
+	}
+	for _, p := range pr.Packets {
+		for _, row := range p.Rows {
+			if row.Role != packets.RoleTrait && !titles[row.Card] {
+				log.Warn("rule card is in no deck", "packet", p.Name, "card", row.Card)
+			}
+		}
+	}
 }
 
 func writeWith(path string, fn func(io.Writer) error) error {
@@ -211,7 +237,13 @@ func deckOf(v *deckindex.View) packets.Deck {
 // have a packet that is not known yet: fewer than two known packets, and
 // cards that no packet explains. It skips the seed decks, which have labels.
 // The best candidates come first.
-func writeAsk(w io.Writer, res *packets.Result, seeds []packets.Seed, csvFile string) error {
+func writeAsk(
+	w io.Writer,
+	det *packets.Detection,
+	res *packets.Result,
+	seeds []packets.Seed,
+	csvFile string,
+) error {
 	labelled := map[string]bool{}
 	for _, s := range seeds {
 		labelled[s.Deck] = true
@@ -252,6 +284,9 @@ func writeAsk(w io.Writer, res *packets.Result, seeds []packets.Seed, csvFile st
 	for _, r := range rows[1:] {
 		id := path.Base(r[link])
 		info, ok := res.Deck(id)
+		if ok {
+			info.Known, ok = det.Lookup(id)
+		}
 		if !ok || len(info.Known) >= 2 || labelled[id] {
 			continue
 		}
@@ -322,26 +357,37 @@ func addRules(v *deckindex.View, titles map[string]string, related map[string][]
 	}
 }
 
-// checkPublished counts the decks of each published packet with its model
-// and warns if the count is not the count of the analysis.
-func checkPublished(log *slog.Logger, decks []packets.Deck, pub []card.Packet) {
-	for _, p := range pub {
-		n := 0
-		for _, d := range decks {
-			if p.Has(d.PacketDeck()) {
-				n++
+// checkPublished checks that the published models give the packets of the
+// rules in every deck (card.DeckPackets), and warns for each packet that
+// they do not.
+func checkPublished(log *slog.Logger, det *packets.Detection, pub []card.Packet) {
+	diff := map[string]int{}
+	for d, dk := range det.Decks {
+		var got []string
+		for _, i := range card.DeckPackets(pub, dk.PacketDeck()) {
+			got = append(got, pub[i].Name)
+		}
+		want := det.Names(d)
+		for _, n := range got {
+			if !slices.Contains(want, n) {
+				diff[n]++
 			}
 		}
-		if n != p.Decks {
-			log.Warn("published model differs", "packet", p.Name, "decks", n, "want", p.Decks)
+		for _, n := range want {
+			if !slices.Contains(got, n) {
+				diff[n]++
+			}
 		}
+	}
+	for _, n := range slices.Sorted(maps.Keys(diff)) {
+		log.Warn("published model differs from the rules", "packet", n, "decks", diff[n])
 	}
 }
 
 // writeReview writes review-<n>-packets.tsv for each number n of confident
-// packets other than 2 (packets.Result.WriteReviewTSV). It removes the
+// packets other than 2 (packets.Detection.WriteReviewTSV). It removes the
 // review files of an earlier run first, so that no old file stays.
-func writeReview(dir string, res *packets.Result) error {
+func writeReview(dir string, res *packets.Detection) error {
 	old, err := filepath.Glob(filepath.Join(dir, "review-*-packets.tsv"))
 	if err != nil {
 		return err

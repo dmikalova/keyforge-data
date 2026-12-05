@@ -12,13 +12,17 @@ import (
 // page moves to the path with the name slug.
 func SiteDeckURL(id string) string { return "https://decks.keyforge.cards/d/" + id }
 
-// ReviewCounts returns the numbers of confident packets of the decks that
-// do not have exactly 2, smallest first. Each number has a review file
+// possibleScore is the least score of a packet that the review files show
+// as possible: half of the evidence of a packet.
+const possibleScore = Enough / 2
+
+// ReviewCounts returns the numbers of packets of the decks that do not
+// have exactly 2, smallest first. Each number has a review file
 // (WriteReviewTSV).
-func (r *Result) ReviewCounts() []int {
+func (x *Detection) ReviewCounts() []int {
 	var out []int
-	for d := range r.m.decks {
-		if n := len(r.Found(d, r.opts.Confident)); n != 2 && !slices.Contains(out, n) {
+	for _, a := range x.Assigned {
+		if n := len(a); n != 2 && !slices.Contains(out, n) {
 			out = append(out, n)
 		}
 	}
@@ -26,37 +30,50 @@ func (r *Result) ReviewCounts() []int {
 	return out
 }
 
-// WriteReviewTSV writes the decks with n confident packets, for a person to
-// check. The file is for a spreadsheet: a paste or an import into Google
-// Sheets makes the deck name a link to the deck page. The columns are:
+// possible returns the packets of deck d with a score of possibleScore or
+// more that the deck does not get, best first.
+func (x *Detection) possible(d int) []int {
+	var out []int
+	for i, s := range x.Scores[d] {
+		if s >= possibleScore && !slices.Contains(x.Assigned[d], i) {
+			out = append(out, i)
+		}
+	}
+	slices.SortStableFunc(out, func(a, b int) int {
+		switch {
+		case x.Scores[d][a] > x.Scores[d][b]:
+			return -1
+		case x.Scores[d][a] < x.Scores[d][b]:
+			return 1
+		}
+		return 0
+	})
+	return out
+}
+
+// WriteReviewTSV writes the decks with n packets, for a person to check.
+// The file is for a spreadsheet: a paste or an import into Google Sheets
+// makes the deck name a link to the deck page. The columns are:
 //   - Notes: empty, for the notes of the person who checks the deck.
 //   - Deck: a HYPERLINK formula with the deck page and the deck name.
 //   - Houses: the houses of the deck.
-//   - Confident: the packets with a posterior of at least Options.Confident,
-//     with their log odds.
-//   - Possible: the other packets with a posterior of at least 0.5.
+//   - Confident: the packets of the deck, with their scores.
+//   - Possible: the other packets with a score of possibleScore or more.
 //
 // The rows are in the order of the deck names.
-func (r *Result) WriteReviewTSV(w io.Writer, n int) error {
+func (x *Detection) WriteReviewTSV(w io.Writer, n int) error {
 	type row struct{ name, line string }
 	var rows []row
-	for d, dk := range r.m.decks {
-		conf := r.Found(d, r.opts.Confident)
-		if len(conf) != n {
+	for d, dk := range x.Decks {
+		if len(x.Assigned[d]) != n {
 			continue
-		}
-		var possible []int
-		for _, i := range r.Found(d, 0.5) {
-			if !slices.Contains(conf, i) {
-				possible = append(possible, i)
-			}
 		}
 		cols := []string{
 			"",
 			fmt.Sprintf(`=HYPERLINK("%s","%s")`, SiteDeckURL(dk.ID), sheetText(dk.Name)),
 			strings.Join(dk.Houses, ", "),
-			r.scoreList(d, conf),
-			r.scoreList(d, possible),
+			x.scoreList(d, x.Assigned[d], "; "),
+			x.scoreList(d, x.possible(d), "; "),
 		}
 		rows = append(rows, row{dk.Name, strings.Join(cols, "\t")})
 	}
@@ -72,14 +89,51 @@ func (r *Result) WriteReviewTSV(w io.Writer, n int) error {
 	return nil
 }
 
-// scoreList returns the packet names with their log odds in deck d, such
-// as "Keyraken (65.9); Varad (9.5)".
-func (r *Result) scoreList(d int, idx []int) string {
+// scoreList returns the packet names with their scores in deck d, such as
+// "Keyraken (1.50); Varad (1.00)".
+func (x *Detection) scoreList(d int, idx []int, sep string) string {
 	parts := make([]string, 0, len(idx))
 	for _, i := range idx {
-		parts = append(parts, fmt.Sprintf("%s (%.1f)", r.Packets[i].Name, r.Post[d][i]))
+		parts = append(parts, fmt.Sprintf("%s (%.2f)", x.Rules.Packets[i].Name, x.Scores[d][i]))
 	}
-	return strings.Join(parts, "; ")
+	return strings.Join(parts, sep)
+}
+
+// WriteDeckTSV writes one line per deck: the deck ID, the first two
+// packets with their scores, the number of packets, and the other packets
+// and possible packets with their scores.
+func (x *Detection) WriteDeckTSV(w io.Writer) error {
+	if _, err := fmt.Fprintln(
+		w,
+		"deck_id\tpacket1\tscore1\tpacket2\tscore2\tpackets\tmore",
+	); err != nil {
+		return err
+	}
+	for d, dk := range x.Decks {
+		a := x.Assigned[d]
+		cols := []string{dk.ID}
+		for k := range 2 {
+			if k < len(a) {
+				cols = append(
+					cols,
+					x.Rules.Packets[a[k]].Name,
+					fmt.Sprintf("%.2f", x.Scores[d][a[k]]),
+				)
+			} else {
+				cols = append(cols, "", "")
+			}
+		}
+		cols = append(cols, strconv.Itoa(len(a)))
+		var more []string
+		for _, i := range slices.Concat(a[min(2, len(a)):], x.possible(d)) {
+			more = append(more, fmt.Sprintf("%s=%.2f", x.Rules.Packets[i].Name, x.Scores[d][i]))
+		}
+		cols = append(cols, strings.Join(more, "; "))
+		if _, err := fmt.Fprintln(w, strings.Join(cols, "\t")); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // cellText makes a text safe in a TSV cell: a tab or a line break becomes a
@@ -94,34 +148,50 @@ func sheetText(s string) string {
 	return strings.ReplaceAll(cellText(s), `"`, `""`)
 }
 
-// WritePacketsTSV writes one row for each packet, for a person to check
-// the cards of the packets in a spreadsheet. The columns are:
+// WritePacketsTSV writes one row for each packet of the rules, for a
+// person to check the packets in a spreadsheet. The columns are:
 //   - Notes: empty, for the notes of the person who checks the packet.
-//   - Packet, Description, Confidence.
-//   - Decks: the decks with a confident packet.
-//   - Confirmed: the confirmed decks (the seeds) that the data has.
-//   - Anchors, Core, Optional: the cards, each with the number of the
-//     packet decks that have it.
+//   - Packet, Description, Confidence (card.Packet.Confidence).
+//   - Titular, Pool min: the columns of the packet list.
+//   - Decks: the decks with the packet.
+//   - Confirmed: the confirmed decks of the packet that the data has, and
+//     Missed and Extra: the result of the test (Evaluate).
+//   - Anchors, Core, Pool, Ignore: the cards of each role, each with the
+//     number of packet decks that have it and its source: "packet" for a
+//     card that only a packet brings, "pool" for a card that also comes
+//     from the normal deck generation. A trait row is "trait:<trait>".
 //
 // The rows are in the order of the packet names.
-func (r *Result) WritePacketsTSV(w io.Writer) error {
-	ps := slices.Clone(r.Packets)
-	slices.SortFunc(ps, func(a, b *Packet) int { return strings.Compare(a.Name, b.Name) })
-	if _, err := fmt.Fprintln(w, "Notes\tPacket\tDescription\tConfidence\tDecks\tConfirmed\t"+
-		"Anchors\tCore\tOptional"); err != nil {
+func (x *Detection) WritePacketsTSV(w io.Writer, e Eval) error {
+	if _, err := fmt.Fprintln(w, "Notes\tPacket\tDescription\tConfidence\tTitular\tPool min\t"+
+		"Decks\tConfirmed\tMissed\tExtra\tAnchors\tCore\tPool\tIgnore"); err != nil {
 		return err
 	}
-	for _, p := range ps {
+	idx := make([]int, len(x.Rules.Packets))
+	for i := range idx {
+		idx[i] = i
+	}
+	slices.SortFunc(idx, func(a, b int) int {
+		return strings.Compare(x.Rules.Packets[a].Name, x.Rules.Packets[b].Name)
+	})
+	for _, i := range idx {
+		p := x.Rules.Packets[i]
+		decks := x.DecksOf(i)
+		pe := e.Packets[p.Name]
+		if pe == nil {
+			pe = &PacketEval{}
+		}
+		titular := ""
+		if p.Titular {
+			titular = "yes"
+		}
 		cols := []string{
-			"",
-			cellText(p.Name),
-			cellText(p.Description),
-			p.Confidence,
-			strconv.Itoa(len(p.Decks)),
-			strconv.Itoa(len(p.Seeds)),
-			cardList(p.Anchors),
-			cardList(p.Core),
-			cardList(p.Optional),
+			"", cellText(p.Name), cellText(p.Description), confidence(p), titular,
+			strconv.Itoa(p.PoolMin), strconv.Itoa(len(decks)), strconv.Itoa(pe.Confirmed),
+			strconv.Itoa(len(pe.Missed)), strconv.Itoa(len(pe.Extra)),
+		}
+		for _, role := range []Role{RoleAnchor, RoleCore, RolePool, RoleIgnore} {
+			cols = append(cols, x.cardList(p, role, decks))
 		}
 		if _, err := fmt.Fprintln(w, strings.Join(cols, "\t")); err != nil {
 			return err
@@ -130,12 +200,33 @@ func (r *Result) WritePacketsTSV(w io.Writer) error {
 	return nil
 }
 
-// cardList returns the card titles with their deck counts, such as
-// "Keyfrog (178); Dino-Beast (40)".
-func cardList(cs []CardStat) string {
-	parts := make([]string, 0, len(cs))
-	for _, c := range cs {
-		parts = append(parts, fmt.Sprintf("%s (%d)", cellText(c.Card), c.In))
+// cardList returns the cards of a role of a packet with their deck counts
+// in decks and their sources, such as "Keyfrog (178, packet); Dino-Beast
+// (40, pool)". The pool role also lists the trait rows.
+func (x *Detection) cardList(p *RulePacket, role Role, decks []int) string {
+	var parts []string
+	for _, row := range p.Rows {
+		switch {
+		case row.Role == RoleTrait && role == RolePool:
+			parts = append(parts, "trait:"+row.Card)
+			continue
+		case row.Role != role:
+			continue
+		}
+		n := 0
+		for _, d := range decks {
+			if slices.ContainsFunc(
+				x.Decks[d].Cards,
+				func(c Copy) bool { return c.Title == row.Card },
+			) {
+				n++
+			}
+		}
+		label := strconv.Itoa(n)
+		if s := x.Rules.Sources[row.Card].Source; s != SourceUnknown {
+			label += ", " + string(s)
+		}
+		parts = append(parts, fmt.Sprintf("%s (%s)", cellText(row.Card), label))
 	}
 	return strings.Join(parts, "; ")
 }

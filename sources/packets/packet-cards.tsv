@@ -1,0 +1,377 @@
+packet	card	role	legacy	note
+Antiquities Dealer	Antiquities Dealer	anchor		analysis
+Antiquities Dealer	Æmberheart	pool		analysis
+Antiquities Dealer	Gambling Den	pool		analysis
+Antiquities Dealer	Bracchanalia	pool		analysis
+Antiquities Dealer	Screaming Cave	pool		analysis
+Antiquities Dealer	Haedroth’s Wall	pool		analysis
+Antiquities Dealer	Brackish Shoreline	pool		analysis
+Antiquities Dealer	Cauldron	pool		analysis
+Antiquities Dealer	Widespread Corruption	pool		analysis
+Auto-Frog	Keyfrog	anchor		analysis
+Auto-Frog	Unsuspecting Prey	core		analysis
+Auto-Frog	The Common Cold	core		analysis
+Auto-Frog	Fangtooth Cavern	core		analysis
+Auto-Frog	Dino-Beast	core		analysis
+Auto-Frog	Unnatural Selection	pool		analysis
+Auto-Frog	Waste Not	pool		analysis
+Auto-Frog	Blernean Hydra	pool		analysis
+Auto-Frog	Cooperative Hunting	pool		analysis
+Blorb Hive	Blorb Hive	anchor		analysis
+Blorb Hive	Blorb	anchor		analysis
+Blorb Hive	Mk.2 Generator	core		analysis
+Blorb Hive	Borka Rikk	core		analysis
+Blorb Hive	Grondal	core		analysis
+Blorb Hive	Martian Revolution	core		analysis
+Bot Team	Bot Bookton	anchor		analysis
+Brobnar Weapons	Might Club	anchor		analysis
+Brobnar Weapons	The Big One	pool		analysis
+Brobnar Weapons	Iron Obelisk	pool		analysis
+Brobnar Weapons	Irestaff	pool		analysis
+Brobnar Weapons	Screechbomb	pool		analysis
+Brobnar Weapons	Soul Bomb	pool		analysis
+Brobnar Weapons	Cannon	pool		analysis
+Brobnar Weapons	Autocannon	pool		analysis
+Brobnar Weapons	Flamethrower	pool		analysis
+Bräkken	Hallafest	anchor		analysis
+Bräkken	Harmal Atoon	anchor		analysis
+Bräkken	Vulka	anchor		analysis
+Bräkken	Ged Hammer	anchor		analysis
+Bräkken	bräkken	trait		analysis: 3 or more card titles with the trait
+Buggies	Shĭsnyasĭ Buggy	anchor		analysis
+Buggies	Shĭgzisŏ Buggy	anchor		analysis
+Buggies	Conductor Jărroyă	anchor		analysis
+Buggies	Shĭzyokŭ Buggy	anchor		analysis
+Clocks	Ancestral Timekeeper	anchor		analysis
+Clocks	Chronometer	anchor		analysis
+Clocks	Synchronizer	anchor		analysis
+Clocks	Tick-Tock	anchor		analysis
+Clocks	clock	trait		analysis: 3 or more card titles with the trait
+Cursed Relic	Cursed Relic	anchor		analysis
+Cursed Relic	Market Fluctuation	core		analysis
+Cursed Relic	Ravening Morphazoid	core		analysis
+Dark Discovery	Drawn Down	anchor		analysis
+Dark Discovery	Dive Deep	anchor		analysis
+Dark Discovery	Dark Discovery	anchor		analysis
+Dark Æmber Vault	Dark Æmber Vault	anchor		analysis
+Dark Æmber Vault	Boss Zarek	pool		analysis
+Dark Æmber Vault	Johnny Longfingers	pool		analysis
+Dark Æmber Vault	The Shadowsmith	pool		analysis
+Dark Æmber Vault	Gladiodontus	pool		analysis
+Dark Æmber Vault	Ensign El-Samra	pool		analysis
+Dark Æmber Vault	LCdr. Trigon	pool		analysis
+Dark Æmber Vault	Ambassador Liu	pool		analysis
+Dark Æmber Vault	Snarette	pool		analysis
+Dark Æmber Vault	Commander Dhrxgar	pool		analysis
+Dark Æmber Vault	Trimble	pool		analysis
+Dark Æmber Vault	Rad Penny	pool		analysis: a mutant; 100 of the 109 decks with Rad Penny and Dark Æmber Vault but no Bad Penny have no other Pennys card
+Data Forge	Data Forge	anchor		analysis
+Data Forge	Archon’s Callback	pool		analysis
+Data Forge	Babbling Bibliophile	pool		analysis
+Data Forge	Neuro Syphon	pool		analysis
+Data Forge	Spectral Tunneler	pool		analysis
+Data Forge	Academy Training	pool		analysis
+Data Forge	Final Analysis	pool		analysis
+Data Forge	Quixo the “Adventurer”	pool		analysis
+Data Forge	Poke	pool		analysis
+Data Forge	Brain Eater	pool		analysis
+Data Forge	Q-Mechs	pool		analysis
+Data Forge	Professor Terato	pool		analysis
+Data Forge	Sacro-Bot	pool		analysis
+Data Forge	Library Card	pool		analysis
+Data Forge	The Howling Pit	pool		analysis
+Data Forge	Velum	pool		analysis
+Data Forge	Hyde	pool		analysis
+Data Forge	Daughter	pool		analysis
+Data Forge	Tautau Vapors	pool		analysis
+Data Forge	Help from Future Self	pool		analysis
+Data Forge	Timetraveller	pool		analysis
+Data Forge	Library of Babble	pool		analysis
+Data Forge	Hapsis	pool		analysis
+Deusillus	Deusillus	anchor		analysis
+Deusillus	It’s Coming...	core		analysis: an anchor of 3 packets, so core
+Deusillus	Gladiodontus	pool		analysis
+Dino Piñata	Exile	anchor		analysis
+Dino Piñata	Saury About That	core		analysis
+Dino Piñata	Hedonistic Intent	pool		analysis
+Dino Piñata	Tertiate	pool		analysis
+Dino Piñata	Centurion Stenopius	pool		analysis
+Dino Piñata	Chant of Hubris	pool		analysis
+Dino Piñata	Epic Poem	pool		analysis
+Dino Piñata	Tribune Pompitus	pool		analysis
+Dino Piñata	Thero Centurion	pool		analysis
+Dino Piñata	City-State Interest	pool		analysis
+Dino Piñata	Crassosaurus	pool		analysis
+Dino Piñata	Decadence	pool		analysis
+Dino Piñata	Altruist’s Rostrum	pool		analysis
+Dino Piñata	City Gates	pool		analysis
+Dino Piñata	Aquilia, Lone Hero	pool		analysis
+Dino Piñata	Spoils of Battle	pool		analysis
+Dino Piñata	Cincinnatus Rex	pool		analysis
+Dino Piñata	Primus Unguis	pool		analysis
+Dis Damage	Maleficorn	core		analysis
+Dis Damage	Hystricog	core		analysis
+Dis Damage	Dark Minion	core		analysis
+Dis Damage	Snarette	pool		analysis
+Epic Quest	Epic Quest	anchor		analysis
+Epic Quest	Round Table	core		analysis
+Epic Quest	Sanctum Guardian	pool		analysis
+Epic Quest	Martyr of the Vault	pool		analysis
+Epic Quest	Aubade the Grim	pool		analysis
+Epic Quest	Urien the Circumspect	pool		analysis
+Epic Quest	Colonel Mariana	pool		analysis
+Epic Quest	Prince Derric, Unifier	pool		analysis
+Epic Quest	Lady Loreena	pool		analysis
+Epic Quest	Francus	pool		analysis
+Epic Quest	Lieutenant Gorvenal	pool		analysis
+Epic Quest	Hebe the Huge	pool		analysis
+Epic Quest	Almsmaster	pool		analysis
+Epic Quest	Maruck the Marked	pool		analysis
+Epic Quest	Rothais the Fierce	pool		analysis
+Epic Quest	Sergeant Zakiel	pool		analysis
+Epic Quest	Sariel the Steadfast	pool		analysis
+Epic Quest	Raiding Knight	pool		analysis
+Epic Quest	Berinon	pool		analysis
+Epic Quest	Baron Mengevin	pool		analysis
+Epic Quest	Commander Remiel	pool		analysis
+Epic Quest	Staunch Knight	pool		analysis
+Epic Quest	Protectrix	pool		analysis
+Epic Quest	Challe the Safeguard	pool		analysis
+Epic Quest	Brammo	pool		analysis
+Epic Quest	Lady Maxena	pool		analysis
+Epic Quest	Bulwark	pool		analysis
+Epic Quest	Opal Knight	pool		analysis
+Epic Quest	Pandulf the Provoker	pool		analysis
+Epic Quest	Champion Tabris	pool		analysis
+Epic Quest	Baldric the Bold	pool		analysis
+Epic Quest	Kassiel the Benevolent	pool		analysis
+Epic Quest	Onyx Knight	pool		analysis
+Epic Quest	The Vaultkeeper	pool		analysis
+Epic Quest	Lord Golgotha	pool		analysis
+Epic Quest	Sir Marrows	pool		analysis
+Epic Quest	Battlefield Evangelist	pool		analysis
+Exchange Officer	Exchange Officer	anchor		analysis
+GenKA	Key Abduction	anchor		analysis
+GenKA	Martian Generosity	core		analysis
+Gizelhart's Legacy	Fangs of Gizelhart	anchor		analysis
+Gizelhart's Legacy	Gizelhart’s Wrath	anchor		analysis
+Gizelhart's Legacy	Mad Prophet Gizelhart	core		analysis: also a Leader card; 160 decks have it without Fangs of Gizelhart, so core
+Gizelhart's Legacy	Gizelhart’s Standard	anchor		analysis
+Hastatus Raptor	Hastatus Raptor	anchor		analysis
+Horseman	Horseman of Death	anchor		analysis
+Horseman	Horseman of War	anchor		analysis
+Horseman	Horseman of Pestilence	anchor		analysis
+Horseman	Horseman of Famine	anchor		analysis
+Horseman	horseman	trait		analysis: 3 or more card titles with the trait
+Kaspara	Precocious Fragment	anchor		analysis
+Kaspara	Kaspara	anchor		analysis
+Kelifi Dragon	Kelifi Dragon	anchor		analysis
+Kelifi Dragon	The Warchest	core		analysis
+Kelifi Dragon	The Flex	core		analysis
+Kelifi Dragon	Warsong	pool		analysis
+Kelifi Dragon	Headhunter	pool		analysis
+Kelifi Dragon	Foozle	pool		analysis
+Kelifi Dragon	Looter Goblin	pool		analysis
+Kelifi Dragon	Loot the Bodies	pool		analysis
+Keyraken	Legendary Keyraken	anchor		analysis
+Keyraken	Lashing Tentacle	core		analysis
+Keyraken	Slippery Tentacle	core		analysis
+Keyraken	Grappling Tentacle	core		analysis
+Keyraken	Tenacious Tentacle	core		analysis
+Keyraken	Crushing Tentacle	core		analysis
+Keyraken	Shield Tentacle	core		analysis
+Keyraken	Preternatural Will	core		analysis
+Keyraken	Crimson Churning	core		analysis
+Keyraken	Ascending Jet	core		analysis
+Keyraken	Emergence	core		analysis
+Keyraken	Defend the Keyraken!	core		analysis
+Keyraken	Race to the Surface	core		analysis
+Keyraken	Left in Its Wake	pool		analysis
+Keyraken	Tidal Trouble	pool		analysis
+Keyraken	The Evil in the Ranks	pool		analysis
+Keyraken	Primordial	pool		analysis
+Keyraken	Into the Abyss	pool		analysis
+Keyraken	Zealot’s Revelation	pool		analysis
+Keyraken	Behold Its Grandeur	pool		analysis
+Keyraken	Drag to Your Doom	pool		analysis
+Keyraken	Devour Whole	pool		analysis
+Keyraken	Whirpool Eddy	pool		analysis
+Keyraken	Titanic Maw	pool		analysis
+Keyraken	Beast of Dark Legend	pool		analysis
+Keyraken	Swift Current	pool		analysis
+Keyraken	Tide Down	pool		analysis
+Leader	Captain Val Jericho	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader	Eldest Bear	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader	Kaloch Stonefather	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader	Lord Invidius	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader	Saurus Rex	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader	The Shadow Council	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader	Zenzizenzizenzic	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader	Mad Prophet Gizelhart	anchor		analysis: a leader card; 160 decks have it without the other Gizelhart's Legacy cards
+Leader	Witch Queen	anchor		analysis: a leader card, always a legacy copy (150 decks); the confirmed Leader deck d31049c9 has Witch Queen as its only leader
+Leader	Teliga	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Haunting Witch	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Witch of the Spore	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Deepwood Druid	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Duskwitch	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Witch of the Eye	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	The Feathered Shaman	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Witch of the Dawn	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Grovekeeper	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Jervi	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Witch of the Wilds	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Harmonia	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Sabira the Medium	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Dharna	pool		analysis: a legacy witch that is only in Witch Queen decks
+Logos Draw-ma	Fission Bloom	core		analysis
+Logos Draw-ma	Infomorph	core		analysis
+Logos Draw-ma	Chronus	core		analysis
+Logos Draw-ma	Wild Bounty	core		analysis
+Lycanthropy	Narl Gibbus	anchor		analysis
+Lycanthropy	Werewolf Curse	anchor		analysis
+Lycanthropy	Untamed Ambassador	pool		analysis
+Mars Abduction	Memrox the Red	anchor		analysis
+Mars Abduction	Collector Worm	core		analysis
+Mars Abduction	Sample Collection	core		analysis
+Mars Abduction	Suspended Animation	core		analysis
+Mars Abduction	Mass Abduction	core		analysis
+Miss Chievous	Miss Chievous	anchor		analysis
+Miss Chievous	Protective Playmate	anchor		analysis
+Molluscaller	Strange Shell	anchor		analysis
+Molluscaller	Molluscaller	anchor		analysis
+Molluscaller	Avid Collecting	pool		analysis
+Molluscaller	Hire On	pool		analysis
+Molluscaller	Exo-shell System	pool		analysis
+Molluscaller	The Visible Hand	pool		analysis
+Molluscaller	Gĕzdrutyŏ the Arcane	pool		analysis
+Molluscaller	Tourist Trap	pool		analysis
+Molluscaller	Ornate Talking Tray	pool		analysis
+Molluscaller	Token of Appreciation	pool		analysis
+Molluscaller	Staff Up	pool		analysis
+Moor Wolves	Moor Wolf	anchor		analysis
+Nautilixian	Red Aeronaut	anchor		analysis
+Nautilixian	White Aeronaut	anchor		analysis
+Nautilixian	Purple Aeronaut	anchor		analysis
+Nautilixian	Green Aeronaut	anchor		analysis
+Nautilixian	Nautilixian	anchor		analysis
+Niffle Kong	Niffle Kong	anchor		analysis
+Niffle Kong	It’s Coming...	core		analysis: an anchor of 3 packets, so core
+Norbyn's Cavern	Norbyn’s Cavern	anchor		analysis
+Norbyn's Cavern	Æmberling	anchor		analysis
+Norbyn's Cavern	Grunt Work	core		analysis
+Norbyn's Cavern	Scout Chief Korijir	pool		analysis
+Norbyn's Cavern	Uplink	pool		analysis
+Norbyn's Cavern	SV3 Lander	pool		analysis
+Norbyn's Cavern	Recruiting Station	pool		analysis
+Norbyn's Cavern	Mirror Shell	pool		analysis
+Obsidian Forge	Obsidian Forge	anchor		analysis
+Obsidian Forge	Soul Snatcher	core		analysis
+Obsidian Forge	Neffru	core		analysis
+Obsidian Forge	Truebaru	core		analysis
+Omnipus	Omnipus	anchor		analysis
+Omnipus	Tentaclid	anchor		analysis
+Pennys for Æmber	Bad Penny	anchor		analysis: always a legacy copy, and no other packet names it (226 decks)
+Pennys for Æmber	Rad Penny	core		analysis
+Pennys for Æmber	Throwing Stars	core		analysis
+Pennys for Æmber	Mack the Knife	core		analysis
+Pennys for Æmber	One Last Job	core		analysis
+Precision Exploiters	Anomaly Exploiter	anchor		analysis
+Precision Exploiters	Groupthink Tank	core		analysis
+Precision Exploiters	Mind Bullets	core		analysis
+Precision Exploiters	Poke	core		analysis
+Precision Exploiters	Mini Groupthink Tank	core		analysis
+Precision Exploiters	Dino-Bot	core		analysis
+Precision Exploiters	Twin Bolt Emission	pool		analysis
+Precision Exploiters	Static Charge	pool		analysis
+Precision Exploiters	Positron Bolt	pool		analysis
+Precision Exploiters	Entropic Swirl	pool		analysis
+Precision Exploiters	Thorium Plasmate	pool		analysis
+Precision Exploiters	Diametric Charge	pool		analysis
+Revna Starsong	Revna Starsong	anchor		analysis
+Revna Starsong	Berserker	anchor		analysis
+Revna Starsong	Endless Hordes	core		analysis
+Revna Starsong	Stratosmack	pool		analysis
+Revna Starsong	Nirbor Flamewing	pool		analysis
+Revna Starsong	Feats of Strength	pool		analysis
+Revna Starsong	Brawl In	pool		analysis
+Rocket Tezzy	Rocket Boots	anchor		analysis
+Sanctum Laws	Redhand Registry	anchor		analysis
+Sanctum Laws	Heavy Subsidies	pool		analysis
+Sanctum Laws	Proclamation 346E	pool		analysis
+Sanctum Laws	Book of Malefaction	pool		analysis
+Saurian Laws	Edict of Nerotaurus	anchor		analysis
+Saurian Laws	Election	core		analysis
+Saurian Philosophers	Eclectic Ambrosius	core		analysis
+Saurian Philosophers	Rhetor Gallim	core		analysis
+Saurian Philosophers	Platopelta	core		analysis
+Saurian Philosophers	Socraterosaurus	core		analysis
+Saurian Philosophers	Aristotlmimus	core		analysis
+Saurian Philosophers	Livia the Elder	core		analysis
+Saurian Philosophers	Philophosaurus	core		analysis
+Saurian Philosophers	Grammaticus Thrax	pool		analysis
+Shadows Weapons	Miasma Bomb	core		analysis
+Shadows Weapons	Longfused Mines	core		analysis
+Shadows Weapons	Spike Trap	core		analysis
+Shadows Weapons	Miasma	ignore		Miasma is an action, not a weapon. It comes with Miasma Bomb in every deck.
+Shadys	Purse-a-phone	anchor		analysis
+Shadys	Shadys	anchor		analysis
+Star Alliance Laws	Peace Accord	anchor		analysis
+Star Alliance Laws	General Order 24	core		analysis
+Star Alliance Laws	Ceaseforge	core		analysis
+Super Charged Infurnace	Infurnace	anchor		analysis
+Super Charged Infurnace	Favor of Rex	core		analysis
+Super Charged Infurnace	Sci. Officer Morpheus	core		analysis
+Super Charged Infurnace	Kompsos Haruspex	core		analysis
+Super Charged Infurnace	Hysteria	core		analysis
+Tangaika	Tangaika	anchor		analysis
+Tangaika	Cultist	anchor		analysis
+Tangaika	Primordial Vault	anchor		analysis
+Tangaika	Watch Your Step	pool		analysis
+Tangaika	Extrematode Infection	pool		analysis
+Tangaika	Timoti the Dammed	pool		analysis
+Tangaika	Kamalani	pool		analysis
+Tangaika	Giltspine School	pool		analysis
+The Sins	Wrath	core		analysis
+The Sins	Greed	core		analysis
+The Sins	Pride	core		analysis
+The Sins	Desire	core		analysis
+The Sins	Envy	core		analysis
+The Sins	Gluttony	core		analysis
+The Sins	Sloth	core		analysis
+The Sins	Noname	pool		analysis
+Thing from the Deep	Open the Seal	anchor		analysis
+Thing from the Deep	Thing from the Deep	anchor		analysis
+Total Exhaustion	Nightmare Inducer	core		analysis
+Total Exhaustion	Echo Pearl	core		analysis
+Total Exhaustion	Sparkfist	core		analysis
+Total Exhaustion	Flash Freeze	core		analysis
+Total Exhaustion	Unsettling Ancestry	core		analysis
+Total Exhaustion	Frigorific Rod	pool		analysis
+Total Exhaustion	Sobogg’s Thingamabob	pool		analysis
+Total Exhaustion	Deep Priest Glebe	pool		analysis
+Total Exhaustion	Sibyl Waimare	pool		analysis
+Total Exhaustion	Extrematode Infection	pool		analysis
+Training Costs	Training Costs	anchor		analysis
+Training Costs	Bellatoran Warrior	anchor		analysis
+Training Costs	Inspiring Oration	pool		analysis
+Training Costs	Arm the Plebeians	pool		analysis
+Training Costs	Aedile Tullia	pool		analysis
+Training Costs	Rampaging Brutodon	pool		analysis
+Training Costs	Phalanx Leader	pool		analysis
+Training Costs	Conscription	pool		analysis
+Treachery	Infiltrator	anchor		analysis
+Treachery	Curse of Confusion	core		analysis
+Treachery	Curse of Obstinacy	core		analysis
+Treachery	Curse of Fertility	core		analysis
+Treachery	Curse of Spontaneity	core		analysis
+Treachery	Curse of Cowardice	core		analysis
+Treachery	Curse of Forgetfulness	core		analysis
+Treachery	Curse of Disappearances	core		analysis
+Ultra Gravitron	Ultra Gravitron	anchor		analysis
+Ultra Gravitron	It’s Coming...	core		analysis: an anchor of 3 packets, so core
+Varad	Varad the Indulgent	anchor		analysis
+Varad	Tribute Collector	anchor		analysis
+Verokter's Theorem	Dr. Verokter	anchor		analysis
+Verokter's Theorem	Rooftop Laboratory	anchor		analysis
+Verokter's Theorem	Reckless Experimentation	anchor		analysis
+Verokter's Theorem	Groundbreaking Discovery	anchor		analysis

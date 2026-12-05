@@ -206,44 +206,6 @@ func TestAnalyze(t *testing.T) {
 	}
 }
 
-// TestPublished checks that the published model of a packet gives the
-// log odds of the analysis in every deck.
-func TestPublished(t *testing.T) {
-	decks, truth := synthetic(4000)
-	var seeds []Seed
-	for d := range decks {
-		for _, p := range truth[d] {
-			if p == "Packet00" && len(seeds) < 6 {
-				seeds = append(seeds, Seed{Packet: p, Deck: decks[d].ID})
-			}
-		}
-	}
-	seeds = append(seeds, Seed{Packet: "Lost", Deck: "missing"})
-	r := Analyze(decks, nil, seeds, DefaultOptions())
-	pub := r.Published()
-	if len(pub) != 2 || pub[0].Name != "Lost" || pub[0].Confidence != "none" ||
-		len(pub[0].Cards) != 0 {
-		t.Fatalf("published: %+v", pub)
-	}
-	p := pub[1]
-	idx := slices.IndexFunc(r.Packets, func(q *Packet) bool { return q.Name == p.Name })
-	found := 0
-	for d, dk := range decks {
-		has := dk.PacketDeck()
-		odds, ok := p.LogOdds(has)
-		want := r.Post[d][idx]
-		if ok != !math.IsInf(want, -1) || ok && math.Abs(odds-want) > 1e-3 {
-			t.Fatalf("deck %d: odds %v %v, want %v", d, odds, ok, want)
-		}
-		if p.Has(has) {
-			found++
-		}
-	}
-	if found != p.Decks || found == 0 {
-		t.Errorf("found %d decks, want %d", found, p.Decks)
-	}
-}
-
 // TestHeldOut checks that the held-out run leaves out about 1 in n of the
 // decks, and none for n = 0.
 func TestHeldOut(t *testing.T) {
