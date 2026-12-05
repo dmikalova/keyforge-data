@@ -2,6 +2,8 @@ package packets
 
 import (
 	"cmp"
+	"hash/fnv"
+	"io"
 	"math"
 	"slices"
 	"strings"
@@ -75,13 +77,13 @@ type Result struct {
 	HoldoutRows []string
 }
 
-// Analyze runs the analysis: one run without the held-out source to
-// measure the accuracy, then the run with every seed.
+// Analyze runs the analysis: one run without the held-out decks to measure
+// the accuracy, then the run with every seed.
 func Analyze(decks []Deck, rules map[string][]string, seeds []Seed, o Options) *Result {
 	m := newMatrix(decks, rules)
 	var train, test []Seed
 	for _, s := range seeds {
-		if s.Source == o.Holdout {
+		if heldOut(s.Deck, o.Holdout) {
 			test = append(test, s)
 		} else {
 			train = append(train, s)
@@ -91,6 +93,17 @@ func Analyze(decks []Deck, rules map[string][]string, seeds []Seed, o Options) *
 	r := run(m, seeds, o)
 	r.Holdout, r.HoldoutRows = held.score(test)
 	return r
+}
+
+// heldOut reports if the held-out run leaves out a deck: 1 in n of the decks,
+// by a hash of the deck ID, so that each run leaves out the same decks.
+func heldOut(deck string, n int) bool {
+	if n <= 0 {
+		return false
+	}
+	h := fnv.New32a()
+	_, _ = io.WriteString(h, deck)
+	return h.Sum32()%uint32(n) == 0
 }
 
 func run(m *matrix, seeds []Seed, o Options) *Result {

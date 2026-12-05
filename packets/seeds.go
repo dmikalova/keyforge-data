@@ -27,8 +27,6 @@ type Seed struct {
 	// Guess is the free text of the cards that the source thinks are in the
 	// packet.
 	Guess string
-	// Source is who confirmed the packet: friend, user or community.
-	Source string
 }
 
 // aliases maps a folded packet name to its canonical name. The confirmed file
@@ -84,12 +82,12 @@ func Canonical(name string) string {
 }
 
 // ConfirmedFile is the file of the confirmed packets in the seed directory:
-// the columns source, packet, deck_id, description and cards_guess. Each row
-// is a packet that a person confirmed in a deck. The source tells who.
+// the columns packet, deck_id, description and cards_guess. Each row is a
+// packet that a person confirmed in a deck.
 const ConfirmedFile = "confirmed.tsv"
 
-// ReadSeeds reads the confirmed packets: a TSV file with the columns source,
-// packet, deck_id, description and cards_guess. A packet cell can name more
+// ReadSeeds reads the confirmed packets: a TSV file with the columns packet,
+// deck_id, description and cards_guess. A packet cell can name more
 // than one packet, separated by commas. name is the file name for the
 // errors.
 func ReadSeeds(r io.Reader, name string) ([]Seed, error) {
@@ -102,11 +100,10 @@ func ReadSeeds(r io.Reader, name string) ([]Seed, error) {
 			continue
 		}
 		cols := strings.Split(sc.Text(), "\t")
-		if len(cols) < 3 {
-			return nil, fmt.Errorf("%s:%d: want 5 columns, got %d", name, line, len(cols))
+		if len(cols) < 2 {
+			return nil, fmt.Errorf("%s:%d: want 4 columns, got %d", name, line, len(cols))
 		}
-		source := strings.TrimSpace(cols[0])
-		cols = append(cols[1:], "", "", "")
+		cols = append(cols, "", "", "")
 		id := strings.ToLower(uuidRE.FindString(cols[1]))
 		if id == "" {
 			return nil, fmt.Errorf("%s:%d: no deck ID in %q", name, line, cols[1])
@@ -123,7 +120,6 @@ func ReadSeeds(r io.Reader, name string) ([]Seed, error) {
 				Deck:        id,
 				Description: strings.TrimSpace(cols[2]),
 				Guess:       strings.TrimSpace(cols[3]),
-				Source:      source,
 			})
 		}
 	}

@@ -15,8 +15,8 @@ Updated 2026-12-05.
   (token creatures included).
 - **Packets:** 57 known packets (44 with high confidence) and 4 proposed unknown packets.
   Capture Chaos has no model yet.
-- **Held-out accuracy:** precision 0.891, recall 0.845 on the user's decks (the method did not
-  see them).
+- **Held-out accuracy:** precision 0.875, recall 0.778 on 1 in 5 of the confirmed decks (the
+  method did not see them).
 - **Two per deck:** the strongly anchored packets agree with "2 per deck". Some weak pool
   packets (see below) also fire on decks that have 2 other packets.
 - **Pool lists:** many packets are one anchor card and 1 to 3 cards from a list of cards that
@@ -28,8 +28,7 @@ Updated 2026-12-05.
 - `packets`: the analyzer (statistics, seeds, blocks, iteration).
 - `cmd/kfdata/packets.go`: the `kfdata packets` command.
 - `sources/packets/confirmed.tsv`: the packets that a person confirmed, one row per deck and
-  packet. The columns are source, packet, deck ID, description and guesses. The source is
-  `friend` (the friend's sheet), `user` (the user's decks) or `community` (the community form).
+  packet. The columns are packet, deck ID, description and guesses.
 - `sources/packets/titular.tsv`: the titular packets.
 - `sources/packets/curation.tsv`: the thematic check (cards taken out of a packet).
 - `overrides/_threads.json`: the deck rules. The analysis adds the "Always" rules of the file to the
@@ -121,17 +120,21 @@ and the share of copies that are mavericks, legacies, or out of the card's own h
 9. **Discover.** In the decks with fewer than 2 packets, find the blocks that no packet
    explains and that no deck rule explains. A block that 10 or more decks share starts an
    unknown packet. Its most common card names it. A card of a named packet does not start one.
-10. **Hold out.** Run steps 1 to 9 without the `user` rows and score the user's decks.
+10. **Hold out.** Run steps 1 to 9 without 1 in 5 of the confirmed decks and score those decks.
 
 ## Held-out accuracy
 
-The held-out run leaves out the `user` rows. On the user's decks of 2026-12-05, it finds 49 correct
-labels, 6 wrong ones and misses 9. 10 labels are packets without a model in the held-out run.
+The held-out run leaves out 1 in 5 of the confirmed decks. A hash of the deck ID picks them,
+so each run leaves out the same decks. On 2026-12-05, it finds 21 correct labels, 3 wrong ones
+and misses 6. 1 label is a packet without a model in the held-out run.
 
 | Measure   | Value |
 | --------- | ----- |
-| Precision | 0.891 |
-| Recall    | 0.845 |
+| Precision | 0.875 |
+| Recall    | 0.778 |
+
+Before 2026-12-05, the held-out run left out the user's decks instead (precision 0.891, recall
+0.845). The notes below are from that run.
 
 The 3 community decks of 2026-12-05 (6 packets) got the correct labels before they were seeds.
 
