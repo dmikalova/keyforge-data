@@ -65,8 +65,8 @@ func newMatrix(decks []Deck, rules map[string][]string) *matrix {
 	m := &matrix{decks: decks, idx: map[string]int{}}
 	for _, d := range decks {
 		seen := map[int]bool{}
-		for _, c := range d.Cards {
-			i := m.id(c.Feature())
+		for _, f := range d.Features() {
+			i := m.id(f)
 			seen[i] = true
 		}
 		s := make([]int, 0, len(seen))

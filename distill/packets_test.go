@@ -16,6 +16,7 @@ func TestPackets(t *testing.T) {
 			{Name: "Kaspara", Confidence: "high", Cards: []card.PacketCard{
 				{Title: "Kaspara", Signature: true, In: 0.99, Out: 0.001},
 				{Title: "Nobody", In: 0.5, Out: 0.01},
+				{Trait: "bräkken", Min: 3, In: 0.9, Out: 0.01},
 			}},
 		}},
 	}}}

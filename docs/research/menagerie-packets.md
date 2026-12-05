@@ -25,6 +25,8 @@ review. The sites do not change yet.
 - `sources/packets/friend.tsv`: the friend's sheet (packet, deck ID, description, guesses).
 - `sources/packets/user.tsv`: the user's decks, one row per packet.
 - `sources/packets/curation.tsv`: the thematic check (cards taken out of a packet).
+- `sources/packets/rules.tsv`: deck rules that the Archon Arcana sheet does not have, for example
+  Shadys and Purse-a-phone, which every deck of every set has together.
 - `sources/packets/packets.json`: the proposal, one entry per packet.
 - `overrides/_packets.json`: the published models of the known packets. `kfdata packets` writes
   it. Do not edit it.
@@ -41,6 +43,20 @@ go run ./cmd/kfdata packets -ask ~/Downloads/dok-decks-2026-12-04.csv
 ```
 
 The first run writes the deck cache `tmp/packets/decks.jsonl`. Delete it to read a newer index.
+
+## Trait features
+
+A packet can pick its cards by trait, so that no single card is in all of its decks. Bräkken is
+an example: Hallafest and 3 or 4 of the Bräkken giants. Each deck has a trait feature for each
+trait that 3 or more of its card titles have (`trait:bräkken 3+`, `trait:bräkken 4+`).
+
+- Only a packet whose name is the trait can use a trait feature. A common trait (alien, imp)
+  otherwise looks like a packet because of the deck houses.
+- A trait feature does not make a block, so it does not start an unknown packet.
+- A card title matches a packet name without the plural ending: Moor Wolf matches Moor Wolves.
+
+The published model has the trait features too: `card.PacketCard.Trait` and `Min`. Build a
+`card.PacketDeck` with the titles and traits of the deck, and call `card.Packet.Has`.
 
 ## Publish
 

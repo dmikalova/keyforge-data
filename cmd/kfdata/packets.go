@@ -50,6 +50,9 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		return err
 	}
 	log.Info("decks", "n", len(decks))
+	if err := packets.ReadRules(*seedDir, rules); err != nil {
+		return err
+	}
 	seeds, err := packets.ReadSeedDir(*seedDir)
 	if err != nil {
 		return err
@@ -183,6 +186,7 @@ func deckOf(v *deckindex.View) packets.Deck {
 			Legacy:    c.Legacy,
 			Anomaly:   c.Print.Anomaly,
 			Token:     c.Print.NonDeck || c.Card.HasFlag("tokencreature"),
+			Traits:    c.Card.Traits,
 		})
 	}
 	return d
@@ -309,12 +313,7 @@ func checkPublished(log *slog.Logger, decks []packets.Deck, pub []card.Packet) {
 	for _, p := range pub {
 		n := 0
 		for _, d := range decks {
-			has := func(title string, token bool) bool {
-				return slices.ContainsFunc(d.Cards, func(c packets.Copy) bool {
-					return c.Title == title && c.Token == token
-				})
-			}
-			if p.Has(has) {
+			if p.Has(d.PacketDeck()) {
 				n++
 			}
 		}

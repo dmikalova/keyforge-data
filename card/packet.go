@@ -7,8 +7,8 @@ import "math"
 // (kfdata packets) finds them from the cards of the Menagerie decks, and
 // the model of a packet finds them in a new deck.
 //
-// The model is naive Bayes: Prior plus one term for each card of Cards. A
-// deck has the packet if it has a signature card and its log odds are
+// The model is naive Bayes: Prior plus one term for each feature of Cards. A
+// deck has the packet if it has a signature feature and its log odds are
 // PacketThreshold or more.
 type Packet struct {
 	// Name is the name of the packet on its reference card.
@@ -19,39 +19,81 @@ type Packet struct {
 	// Confidence is how sure the analysis is of the model: "high",
 	// "medium", "low", or "none" for a packet without a model.
 	Confidence string `json:"confidence"`
-	// Cards are the cards of the model.
+	// Cards are the features of the model.
 	Cards []PacketCard `json:"cards,omitempty"`
-	// Prior is the log odds of the packet before the cards.
+	// Prior is the log odds of the packet before the features.
 	Prior float64 `json:"prior,omitzero"`
 	// Decks is the number of Menagerie decks of the analysis that have the
 	// packet.
 	Decks int `json:"decks"`
 }
 
-// PacketCard is one card of a packet model.
+// PacketCard is one feature of a packet model: a card, the token creature,
+// or a trait.
 type PacketCard struct {
-	Title string `json:"title"`
+	// Title is the card title of a card feature.
+	Title string `json:"title,omitempty"`
 	// Token is true for the token creature of the deck.
 	Token bool `json:"token,omitzero"`
-	// Signature is true for a card of which a deck with the packet has at
+	// Trait is the trait of a trait feature, in lowercase. The deck has the
+	// feature if Min or more of its card titles have the trait.
+	Trait string `json:"trait,omitempty"`
+	Min   int    `json:"min,omitzero"`
+	// Signature is true for a feature of which a deck with the packet has at
 	// least one.
 	Signature bool `json:"signature,omitzero"`
-	// In is the share of the decks with the packet that have the card.
+	// In is the share of the decks with the packet that have the feature.
 	In float64 `json:"in"`
-	// Out is the share of the other Menagerie decks that have the card.
+	// Out is the share of the other Menagerie decks that have the feature.
 	Out float64 `json:"out"`
+}
+
+// PacketDeck is the part of a deck that the packet models read.
+type PacketDeck struct {
+	// Cards are the titles of the cards, without the token creature.
+	Cards map[string]bool
+	// Token is the title of the token creature, or empty.
+	Token string
+	// Traits are the number of card titles with each trait, in lowercase.
+	Traits map[string]int
+}
+
+// Add adds a card copy of the deck. A title counts once for each trait.
+func (d *PacketDeck) Add(title string, traits []string) {
+	if d.Cards == nil {
+		d.Cards = map[string]bool{}
+		d.Traits = map[string]int{}
+	}
+	if d.Cards[title] {
+		return
+	}
+	d.Cards[title] = true
+	for _, t := range traits {
+		d.Traits[t]++
+	}
+}
+
+// Has reports whether the deck has a feature.
+func (d PacketDeck) Has(c PacketCard) bool {
+	switch {
+	case c.Trait != "":
+		return d.Traits[c.Trait] >= c.Min
+	case c.Token:
+		return d.Token == c.Title
+	default:
+		return d.Cards[c.Title]
+	}
 }
 
 // PacketThreshold is the log odds of a posterior of 0.99.
 var PacketThreshold = math.Log(0.99 / 0.01)
 
-// LogOdds returns the log odds that a deck has the packet. has reports
-// whether the deck has a card, or the token creature if token is true. ok
-// is false if the deck has no signature card.
-func (p Packet) LogOdds(has func(title string, token bool) bool) (odds float64, ok bool) {
+// LogOdds returns the log odds that a deck has the packet. ok is false if
+// the deck has no signature feature.
+func (p Packet) LogOdds(d PacketDeck) (odds float64, ok bool) {
 	odds = p.Prior
 	for _, c := range p.Cards {
-		if has(c.Title, c.Token) {
+		if d.Has(c) {
 			ok = ok || c.Signature
 			odds += math.Log(c.In / c.Out)
 		} else {
@@ -62,7 +104,7 @@ func (p Packet) LogOdds(has func(title string, token bool) bool) (odds float64, 
 }
 
 // Has reports whether a deck has the packet.
-func (p Packet) Has(has func(title string, token bool) bool) bool {
-	odds, ok := p.LogOdds(has)
+func (p Packet) Has(d PacketDeck) bool {
+	odds, ok := p.LogOdds(d)
 	return ok && odds >= PacketThreshold
 }

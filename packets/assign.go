@@ -154,7 +154,10 @@ func (m *matrix) strong(a, b int, o Options) bool {
 func (m *matrix) blocks(d int, skip map[int]bool, o Options) [][]int {
 	var cards []int
 	for _, c := range m.sets[d] {
-		if !skip[c] {
+		// A trait feature links the cards of a common trait, so it does not
+		// make a block. A packet with the name of the trait can still take
+		// it (prepare).
+		if !skip[c] && !strings.HasPrefix(m.names[c], traitPrefix) {
 			cards = append(cards, c)
 		}
 	}
@@ -209,15 +212,35 @@ func (m *matrix) ruleOnly(block []int) bool {
 	return true
 }
 
-// nameMatch reports whether a card title and a packet name match: one
-// contains the other, after Fold.
-func nameMatch(title, packet string) bool {
-	t := Fold(strings.TrimSuffix(title, " (token)"))
-	p := Fold(packet)
+// nameMatch reports whether a feature and a packet name match: after Fold
+// and without a plural ending, a card title and the name contain one the
+// other ("Moor Wolf" for "Moor Wolves"), and a trait is the name
+// ("bräkken" for "Bräkken", but not "weapon" for "Brobnar Weapons").
+func nameMatch(feature, packet string) bool {
+	t := singular(Fold(featureLabel(feature)))
+	p := singular(Fold(packet))
 	if len(t) < 4 || len(p) < 4 {
 		return false
 	}
+	if strings.HasPrefix(feature, traitPrefix) {
+		return t == p
+	}
 	return strings.Contains(t, p) || strings.Contains(p, t)
+}
+
+// singular removes the plural ending of the last word: "wolves" to "wolf",
+// "witches" to "witch", "clocks" to "clock".
+func singular(s string) string {
+	switch {
+	case strings.HasSuffix(s, "ves"):
+		return strings.TrimSuffix(s, "ves") + "f"
+	case strings.HasSuffix(s, "ches"), strings.HasSuffix(s, "shes"),
+		strings.HasSuffix(s, "xes"):
+		return strings.TrimSuffix(s, "es")
+	case strings.HasSuffix(s, "s") && !strings.HasSuffix(s, "ss"):
+		return strings.TrimSuffix(s, "s")
+	}
+	return s
 }
 
 type blockRef struct {
@@ -486,6 +509,10 @@ func (r *Result) prepare(p *Packet) func(int) bool {
 		if slices.Contains(o.Exclude[p.Name], m.names[c]) {
 			return false
 		}
+		if strings.HasPrefix(m.names[c], traitPrefix) &&
+			(!p.Known || !nameMatch(m.names[c], p.Name)) {
+			return false
+		}
 		return slices.ContainsFunc(
 			linkTo,
 			func(s int) bool { return c == s || m.strong(c, s, o) || m.implies(c, s, o) },
@@ -682,7 +709,7 @@ func (r *Result) discover() {
 
 // inGuess reports whether the guesses name a card.
 func inGuess(title string, guesses []string) bool {
-	t := Fold(strings.TrimSuffix(title, " (token)"))
+	t := Fold(featureLabel(title))
 	g := Fold(strings.Join(guesses, " ; "))
 	return len(t) >= 4 && strings.Contains(g, t)
 }

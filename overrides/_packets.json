@@ -12,13 +12,18 @@
           "out": 0.0000709421
         },
         {
+          "title": "Æmberheart",
+          "in": 0.0393082,
+          "out": 0.0000709421
+        },
+        {
           "title": "Gambling Den",
           "in": 0.0393082,
           "out": 0.0000709421
         },
         {
-          "title": "Æmberheart",
-          "in": 0.0393082,
+          "title": "Bracchanalia",
+          "in": 0.0361635,
           "out": 0.0000709421
         },
         {
@@ -32,22 +37,17 @@
           "out": 0.0000709421
         },
         {
-          "title": "Bracchanalia",
-          "in": 0.0361635,
-          "out": 0.0000709421
-        },
-        {
-          "title": "Widespread Corruption",
-          "in": 0.0330189,
-          "out": 0.0000709421
-        },
-        {
           "title": "Brackish Shoreline",
           "in": 0.0330189,
           "out": 0.0000709421
         },
         {
           "title": "Cauldron",
+          "in": 0.0330189,
+          "out": 0.0000709421
+        },
+        {
+          "title": "Widespread Corruption",
           "in": 0.0330189,
           "out": 0.0000709421
         }
@@ -123,14 +123,14 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Blorb",
-          "token": true,
+          "title": "Blorb Hive",
           "signature": true,
           "in": 0.99835,
           "out": 0.0000707914
         },
         {
-          "title": "Blorb Hive",
+          "title": "Blorb",
+          "token": true,
           "signature": true,
           "in": 0.99835,
           "out": 0.0000707914
@@ -242,32 +242,41 @@
       "confidence": "high",
       "cards": [
         {
+          "trait": "bräkken",
+          "min": 4,
+          "in": 0.945489,
+          "out": 0.0000704225
+        },
+        {
           "title": "Hallafest",
+          "in": 0.945489,
+          "out": 0.0000704225
+        },
+        {
+          "trait": "bräkken",
+          "min": 3,
           "signature": true,
-          "in": 0.84396,
-          "out": 0.0000707414
+          "in": 0.99812,
+          "out": 0.0000704225
         },
         {
           "title": "Harmal Atoon",
-          "signature": true,
-          "in": 0.884228,
-          "out": 0.00275891
+          "in": 0.956767,
+          "out": 0.00401408
         },
         {
           "title": "Vulka",
-          "signature": true,
-          "in": 0.984899,
-          "out": 0.0249717
+          "in": 0.99812,
+          "out": 0.0288028
         },
         {
           "title": "Ged Hammer",
-          "signature": true,
-          "in": 0.974832,
-          "out": 0.0280843
+          "in": 0.990602,
+          "out": 0.0317606
         }
       ],
-      "prior": -3.16785,
-      "decks": 252
+      "prior": -3.28616,
+      "decks": 254
     },
     {
       "name": "Buggies",
@@ -281,12 +290,6 @@
           "out": 0.0000710026
         },
         {
-          "title": "Shĭzyokŭ Buggy",
-          "signature": true,
-          "in": 0.998457,
-          "out": 0.0000710026
-        },
-        {
           "title": "Shĭgzisŏ Buggy",
           "signature": true,
           "in": 0.998457,
@@ -294,6 +297,12 @@
         },
         {
           "title": "Conductor Jărroyă",
+          "signature": true,
+          "in": 0.998457,
+          "out": 0.0000710026
+        },
+        {
+          "title": "Shĭzyokŭ Buggy",
           "signature": true,
           "in": 0.998457,
           "out": 0.0000710026
@@ -314,26 +323,29 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Tick-Tock",
-          "signature": true,
-          "in": 0.997908,
-          "out": 0.0000701557
-        },
-        {
           "title": "Ancestral Timekeeper",
-          "signature": true,
           "in": 0.997908,
           "out": 0.0000701557
         },
         {
           "title": "Chronometer",
+          "in": 0.997908,
+          "out": 0.0000701557
+        },
+        {
+          "trait": "clock",
+          "min": 3,
           "signature": true,
           "in": 0.997908,
           "out": 0.0000701557
         },
         {
           "title": "Synchronizer",
-          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000701557
+        },
+        {
+          "title": "Tick-Tock",
           "in": 0.997908,
           "out": 0.0000701557
         }
@@ -372,6 +384,11 @@
       "confidence": "high",
       "cards": [
         {
+          "title": "Drawn Down",
+          "in": 0.998077,
+          "out": 0.0000703631
+        },
+        {
           "title": "Dive Deep",
           "in": 0.998077,
           "out": 0.0000703631
@@ -379,11 +396,6 @@
         {
           "title": "Dark Discovery",
           "signature": true,
-          "in": 0.998077,
-          "out": 0.0000703631
-        },
-        {
-          "title": "Drawn Down",
           "in": 0.998077,
           "out": 0.0000703631
         }
@@ -508,12 +520,12 @@
           "out": 0.00562656
         },
         {
-          "title": "Q-Mechs",
+          "title": "Brain Eater",
           "in": 0.0922619,
           "out": 0.0000694637
         },
         {
-          "title": "Brain Eater",
+          "title": "Q-Mechs",
           "in": 0.0922619,
           "out": 0.0000694637
         },
@@ -538,12 +550,12 @@
           "out": 0.000486246
         },
         {
-          "title": "Hyde",
+          "title": "Velum",
           "in": 0.127976,
           "out": 0.00395943
         },
         {
-          "title": "Velum",
+          "title": "Hyde",
           "in": 0.127976,
           "out": 0.00395943
         },
@@ -558,12 +570,12 @@
           "out": 0.0000694637
         },
         {
-          "title": "Timetraveller",
+          "title": "Help from Future Self",
           "in": 0.110119,
           "out": 0.00395943
         },
         {
-          "title": "Help from Future Self",
+          "title": "Timetraveller",
           "in": 0.110119,
           "out": 0.00395943
         },
@@ -835,6 +847,16 @@
           "out": 0.000069512
         },
         {
+          "title": "Rothais the Fierce",
+          "in": 0.0953757,
+          "out": 0.000069512
+        },
+        {
+          "title": "Sergeant Zakiel",
+          "in": 0.0953757,
+          "out": 0.000069512
+        },
+        {
           "title": "Sariel the Steadfast",
           "in": 0.0953757,
           "out": 0.000069512
@@ -845,13 +867,8 @@
           "out": 0.000069512
         },
         {
-          "title": "Rothais the Fierce",
-          "in": 0.0953757,
-          "out": 0.000069512
-        },
-        {
-          "title": "Sergeant Zakiel",
-          "in": 0.0953757,
+          "title": "Berinon",
+          "in": 0.0895954,
           "out": 0.000069512
         },
         {
@@ -865,17 +882,12 @@
           "out": 0.000069512
         },
         {
-          "title": "Berinon",
-          "in": 0.0895954,
-          "out": 0.000069512
-        },
-        {
-          "title": "Protectrix",
+          "title": "Staunch Knight",
           "in": 0.083815,
           "out": 0.000069512
         },
         {
-          "title": "Staunch Knight",
+          "title": "Protectrix",
           "in": 0.083815,
           "out": 0.000069512
         },
@@ -885,7 +897,7 @@
           "out": 0.000069512
         },
         {
-          "title": "Bulwark",
+          "title": "Brammo",
           "in": 0.0780347,
           "out": 0.000069512
         },
@@ -895,7 +907,7 @@
           "out": 0.000069512
         },
         {
-          "title": "Brammo",
+          "title": "Bulwark",
           "in": 0.0780347,
           "out": 0.000069512
         },
@@ -905,7 +917,7 @@
           "out": 0.00396219
         },
         {
-          "title": "Baldric the Bold",
+          "title": "Pandulf the Provoker",
           "in": 0.0722543,
           "out": 0.000069512
         },
@@ -915,7 +927,7 @@
           "out": 0.000069512
         },
         {
-          "title": "Pandulf the Provoker",
+          "title": "Baldric the Bold",
           "in": 0.0722543,
           "out": 0.000069512
         },
@@ -1043,25 +1055,37 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Horseman of War",
-          "signature": true,
-          "in": 0.997006,
-          "out": 0.0000694541
-        },
-        {
           "title": "Horseman of Death",
           "signature": true,
           "in": 0.997006,
           "out": 0.0000694541
         },
         {
-          "title": "Horseman of Famine",
+          "trait": "horseman",
+          "min": 4,
+          "in": 0.997006,
+          "out": 0.0000694541
+        },
+        {
+          "trait": "horseman",
+          "min": 3,
+          "in": 0.997006,
+          "out": 0.0000694541
+        },
+        {
+          "title": "Horseman of War",
           "signature": true,
           "in": 0.997006,
           "out": 0.0000694541
         },
         {
           "title": "Horseman of Pestilence",
+          "signature": true,
+          "in": 0.997006,
+          "out": 0.0000694541
+        },
+        {
+          "title": "Horseman of Famine",
           "signature": true,
           "in": 0.997006,
           "out": 0.0000694541
@@ -1116,12 +1140,12 @@
           "out": 0.0000703829
         },
         {
-          "title": "Foozle",
+          "title": "Headhunter",
           "in": 0.219466,
           "out": 0.0000703829
         },
         {
-          "title": "Headhunter",
+          "title": "Foozle",
           "in": 0.219466,
           "out": 0.0000703829
         },
@@ -1191,12 +1215,12 @@
           "out": 0.0000751993
         },
         {
-          "title": "Emergence",
+          "title": "Ascending Jet",
           "in": 0.322873,
           "out": 0.000225598
         },
         {
-          "title": "Ascending Jet",
+          "title": "Emergence",
           "in": 0.322873,
           "out": 0.000225598
         },
@@ -1462,12 +1486,12 @@
           "out": 0.00049723
         },
         {
-          "title": "Gĕzdrutyŏ the Arcane",
+          "title": "The Visible Hand",
           "in": 0.14526,
           "out": 0.0000710328
         },
         {
-          "title": "The Visible Hand",
+          "title": "Gĕzdrutyŏ the Arcane",
           "in": 0.14526,
           "out": 0.0000710328
         },
@@ -1516,13 +1540,7 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Purple Aeronaut",
-          "in": 0.99848,
-          "out": 0.000071053
-        },
-        {
-          "title": "Nautilixian",
-          "signature": true,
+          "title": "Red Aeronaut",
           "in": 0.99848,
           "out": 0.000071053
         },
@@ -1532,12 +1550,18 @@
           "out": 0.000071053
         },
         {
+          "title": "Purple Aeronaut",
+          "in": 0.99848,
+          "out": 0.000071053
+        },
+        {
           "title": "Green Aeronaut",
           "in": 0.99848,
           "out": 0.000071053
         },
         {
-          "title": "Red Aeronaut",
+          "title": "Nautilixian",
+          "signature": true,
           "in": 0.99848,
           "out": 0.000071053
         }
@@ -1571,14 +1595,14 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Æmberling",
-          "token": true,
+          "title": "Norbyn’s Cavern",
+          "signature": true,
           "in": 0.997653,
           "out": 0.0000699007
         },
         {
-          "title": "Norbyn’s Cavern",
-          "signature": true,
+          "title": "Æmberling",
+          "token": true,
           "in": 0.997653,
           "out": 0.0000699007
         },
@@ -1652,13 +1676,13 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Tentaclid",
+          "title": "Omnipus",
+          "signature": true,
           "in": 0.997984,
           "out": 0.0000702445
         },
         {
-          "title": "Omnipus",
-          "signature": true,
+          "title": "Tentaclid",
           "in": 0.997984,
           "out": 0.0000702445
         }
@@ -1757,13 +1781,13 @@
           "out": 0.0002079
         },
         {
-          "title": "Entropic Swirl",
+          "title": "Thorium Plasmate",
           "signature": true,
           "in": 0.195364,
           "out": 0.0000693001
         },
         {
-          "title": "Thorium Plasmate",
+          "title": "Entropic Swirl",
           "signature": true,
           "in": 0.195364,
           "out": 0.0000693001
@@ -1789,14 +1813,14 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Berserker",
-          "token": true,
+          "title": "Revna Starsong",
+          "signature": true,
           "in": 0.99789,
           "out": 0.0000701361
         },
         {
-          "title": "Revna Starsong",
-          "signature": true,
+          "title": "Berserker",
+          "token": true,
           "in": 0.99789,
           "out": 0.0000701361
         },
@@ -1871,8 +1895,35 @@
     {
       "name": "Saurian Laws",
       "description": "The laws of Saurian have been debated and enforced for ages.",
-      "confidence": "none",
-      "decks": 0
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Ancestral Timekeeper",
+          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000701557
+        },
+        {
+          "title": "Chronometer",
+          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000701557
+        },
+        {
+          "title": "Synchronizer",
+          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000701557
+        },
+        {
+          "title": "Tick-Tock",
+          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000701557
+        }
+      ],
+      "prior": -3.39721,
+      "decks": 238
     },
     {
       "name": "Saurian Philosophers",
@@ -2039,7 +2090,8 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Primordial Vault",
+          "title": "Tangaika",
+          "signature": true,
           "in": 0.998239,
           "out": 0.0000706015
         },
@@ -2050,8 +2102,7 @@
           "out": 0.0000706015
         },
         {
-          "title": "Tangaika",
-          "signature": true,
+          "title": "Primordial Vault",
           "in": 0.998239,
           "out": 0.0000706015
         },
@@ -2108,13 +2159,13 @@
           "out": 0.0000693674
         },
         {
-          "title": "Envy",
+          "title": "Desire",
           "signature": true,
           "in": 0.591772,
           "out": 0.0000693674
         },
         {
-          "title": "Desire",
+          "title": "Envy",
           "signature": true,
           "in": 0.591772,
           "out": 0.0000693674
@@ -2146,13 +2197,13 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Thing from the Deep",
-          "signature": true,
+          "title": "Open the Seal",
           "in": 0.998092,
           "out": 0.0000703829
         },
         {
-          "title": "Open the Seal",
+          "title": "Thing from the Deep",
+          "signature": true,
           "in": 0.998092,
           "out": 0.0000703829
         }

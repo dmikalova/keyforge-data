@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"golang.org/x/text/unicode/norm"
@@ -129,7 +130,7 @@ func ReadSeedDir(dir string) ([]Seed, error) {
 	}
 	var out []Seed
 	for _, path := range files {
-		if filepath.Base(path) == CurationFile {
+		if filepath.Base(path) == CurationFile || filepath.Base(path) == RulesFile {
 			continue
 		}
 		f, err := os.Open(path)
@@ -175,4 +176,45 @@ func ReadCuration(dir string) (map[string][]string, error) {
 		out[p] = append(out[p], strings.TrimSpace(cols[1]))
 	}
 	return out, sc.Err()
+}
+
+// RulesFile is the file of the deck rules that the Archon Arcana sheet does
+// not have, in the seed directory: the columns card, with, and note. With
+// is a list of titles with ", ". Each row puts the with cards in every deck
+// with the card, and the card in every deck with a with card.
+const RulesFile = "rules.tsv"
+
+// ReadRules reads the rules file and adds its rules to rules, in both
+// directions. A missing file adds no rules.
+func ReadRules(dir string, rules map[string][]string) error {
+	f, err := os.Open(filepath.Join(dir, RulesFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	defer func() { _ = f.Close() }()
+	add := func(a, b string) {
+		if !slices.Contains(rules[a], b) {
+			rules[a] = append(rules[a], b)
+		}
+	}
+	sc := bufio.NewScanner(f)
+	line := 0
+	for sc.Scan() {
+		line++
+		cols := strings.Split(sc.Text(), "\t")
+		if line == 1 || len(cols) < 2 {
+			continue
+		}
+		a := strings.TrimSpace(cols[0])
+		for b := range strings.SplitSeq(cols[1], ",") {
+			if b = strings.TrimSpace(b); b != "" {
+				add(a, b)
+				add(b, a)
+			}
+		}
+	}
+	return sc.Err()
 }

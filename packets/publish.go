@@ -30,11 +30,16 @@ func (r *Result) Published() []card.Packet {
 		if len(md.cards) > 0 {
 			cp.Prior = digits(md.prior)
 			for i, c := range md.cards {
-				title, token := strings.CutSuffix(r.m.names[c], tokenSuffix)
-				cp.Cards = append(cp.Cards, card.PacketCard{
-					Title: title, Token: token, Signature: slices.Contains(p.sig, c),
-					In: digits(md.q[i]), Out: digits(md.p[i]),
-				})
+				pc := card.PacketCard{
+					Signature: slices.Contains(p.sig, c),
+					In:        digits(md.q[i]), Out: digits(md.p[i]),
+				}
+				if t, n, ok := ParseTraitFeature(r.m.names[c]); ok {
+					pc.Trait, pc.Min = t, n
+				} else {
+					pc.Title, pc.Token = strings.CutSuffix(r.m.names[c], tokenSuffix)
+				}
+				cp.Cards = append(cp.Cards, pc)
 			}
 		}
 		out = append(out, cp)

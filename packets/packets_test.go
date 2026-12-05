@@ -229,11 +229,7 @@ func TestPublished(t *testing.T) {
 	idx := slices.IndexFunc(r.Packets, func(q *Packet) bool { return q.Name == p.Name })
 	found := 0
 	for d, dk := range decks {
-		has := func(title string, token bool) bool {
-			return slices.ContainsFunc(dk.Cards, func(c Copy) bool {
-				return c.Title == title && c.Token == token
-			})
-		}
+		has := dk.PacketDeck()
 		odds, ok := p.LogOdds(has)
 		want := r.Post[d][idx]
 		if ok != !math.IsInf(want, -1) || ok && math.Abs(odds-want) > 1e-3 {
