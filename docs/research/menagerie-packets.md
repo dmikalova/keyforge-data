@@ -330,6 +330,29 @@ it can be a single card, like Exchange Officer or a Leader. Ask for the referenc
 - The friend's "Dino Piñata" guess lists cards of Dark Æmber Vault in the same deck. The
   blocks separate them.
 
+## More than 2 packets, and sub-packets (2026-12-04)
+
+The test of the idea that a deck can have more than 2 packets, or sub-packets, used the decks
+with exactly 2 confident packets that have an anchor and high confidence (2,377 decks).
+
+- Partial third packet: the count of the cards of another packet in these decks is the count
+  of random draws that keep the card frequency and the deck houses (k=1: 1.02 times,
+  k=2: 1.6 times, 65 against 39 pairs of 54,000). The small excess is in the loose packets
+  (Pennys for Æmber, the Total Exhaustion cards, Saurian Philosophers, Star Alliance Laws).
+  It is a classifier miss, not a hidden packet.
+- Sub-packets: in the decks of a packet, the pairs of its other cards co-occur at chance when
+  the test keeps the deck houses and removes the deck rules. Without the house check, Dark
+  Æmber Vault seems to have a Shadows group and a Star Alliance group. That is only the house.
+- Extra packets: in the decks of a typical packet, the mean number of other strong packets is
+  about 1.0. A packet on top of 2 would give about 2. Flounderight (1.6) and Bot Team (1.4)
+  are high, and the gigantic packets Ultra Gravitron, Deusillus, and GenKA are a little high
+  (1.2 to 1.3). These are loose models or card rules, or a gigantic packet works differently.
+- The labelled decks have 2 packets each. Where the analysis finds a third, it is a loose
+  packet in place of a missed one.
+
+Result: the data does not support hidden third packets or sub-packets. To test it further,
+look at a physical deck with Bot Team or a gigantic packet and 2 other packets.
+
 ## Next steps
 
 1. Look up the missing descriptions and the decks to ask about.
