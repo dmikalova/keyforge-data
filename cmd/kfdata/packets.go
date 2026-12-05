@@ -83,6 +83,9 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	if err := writeReview(*out, res); err != nil {
 		return err
 	}
+	if err := writeWith(filepath.Join(*out, "packets.tsv"), res.WritePacketsTSV); err != nil {
+		return err
+	}
 	if err := writeWith(*proposal, res.WriteJSON); err != nil {
 		return err
 	}

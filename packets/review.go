@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -81,10 +82,60 @@ func (r *Result) scoreList(d int, idx []int) string {
 	return strings.Join(parts, "; ")
 }
 
-// sheetText makes a text safe in a quoted string of a sheet formula and in
-// a TSV cell: a double quote becomes two, and a tab or a line break becomes
-// a space.
+// cellText makes a text safe in a TSV cell: a tab or a line break becomes a
+// space.
+func cellText(s string) string {
+	return strings.NewReplacer("\t", " ", "\n", " ", "\r", " ").Replace(s)
+}
+
+// sheetText makes a text safe in a quoted string of a sheet formula in a
+// TSV cell: cellText, and a double quote becomes two.
 func sheetText(s string) string {
-	s = strings.NewReplacer("\t", " ", "\n", " ", "\r", " ").Replace(s)
-	return strings.ReplaceAll(s, `"`, `""`)
+	return strings.ReplaceAll(cellText(s), `"`, `""`)
+}
+
+// WritePacketsTSV writes one row for each packet, for a person to check
+// the cards of the packets in a spreadsheet. The columns are:
+//   - Notes: empty, for the notes of the person who checks the packet.
+//   - Packet, Description, Confidence.
+//   - Decks: the decks with a confident packet.
+//   - Confirmed: the confirmed decks (the seeds) that the data has.
+//   - Anchors, Core, Optional: the cards, each with the number of the
+//     packet decks that have it.
+//
+// The rows are in the order of the packet names.
+func (r *Result) WritePacketsTSV(w io.Writer) error {
+	ps := slices.Clone(r.Packets)
+	slices.SortFunc(ps, func(a, b *Packet) int { return strings.Compare(a.Name, b.Name) })
+	if _, err := fmt.Fprintln(w, "Notes\tPacket\tDescription\tConfidence\tDecks\tConfirmed\t"+
+		"Anchors\tCore\tOptional"); err != nil {
+		return err
+	}
+	for _, p := range ps {
+		cols := []string{
+			"",
+			cellText(p.Name),
+			cellText(p.Description),
+			p.Confidence,
+			strconv.Itoa(len(p.Decks)),
+			strconv.Itoa(len(p.Seeds)),
+			cardList(p.Anchors),
+			cardList(p.Core),
+			cardList(p.Optional),
+		}
+		if _, err := fmt.Fprintln(w, strings.Join(cols, "\t")); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// cardList returns the card titles with their deck counts, such as
+// "Keyfrog (178); Dino-Beast (40)".
+func cardList(cs []CardStat) string {
+	parts := make([]string, 0, len(cs))
+	for _, c := range cs {
+		parts = append(parts, fmt.Sprintf("%s (%d)", cellText(c.Card), c.In))
+	}
+	return strings.Join(parts, "; ")
 }

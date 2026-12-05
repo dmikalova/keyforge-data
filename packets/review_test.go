@@ -55,3 +55,26 @@ func TestWriteReviewTSV(t *testing.T) {
 		t.Errorf("3 packets:\n%s", b.String())
 	}
 }
+
+// TestWritePacketsTSV checks the order of the packets and the card lists.
+func TestWritePacketsTSV(t *testing.T) {
+	r := reviewResult()
+	r.Packets = []*Packet{
+		{Name: "Z", Confidence: "low", Decks: []int{0}},
+		{
+			Name: "A", Description: "Text.", Confidence: "high", Decks: []int{0, 1},
+			Seeds: []int{1}, Anchors: []CardStat{{Card: "Keyfrog", In: 2}},
+			Optional: []CardStat{{Card: "X", In: 1}, {Card: "Y", In: 1}},
+		},
+	}
+	var b strings.Builder
+	if err := r.WritePacketsTSV(&b); err != nil {
+		t.Fatal(err)
+	}
+	want := "Notes\tPacket\tDescription\tConfidence\tDecks\tConfirmed\tAnchors\tCore\tOptional\n" +
+		"\tA\tText.\thigh\t2\t1\tKeyfrog (2)\t\tX (1); Y (1)\n" +
+		"\tZ\t\tlow\t1\t0\t\t\t\n"
+	if b.String() != want {
+		t.Errorf("got\n%s\nwant\n%s", b.String(), want)
+	}
+}
