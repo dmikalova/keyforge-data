@@ -86,6 +86,7 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		"deck-packets.tsv": det.WriteDeckTSV,
 		"packets.tsv":      func(w io.Writer) error { return det.WritePacketsTSV(w, eval) },
 		"test.txt":         eval.Write,
+		"test.md":          func(w io.Writer) error { return det.WriteTestMarkdown(w, eval, seeds) },
 		"suggestions.txt":  func(w io.Writer) error { return det.WriteSuggestions(w, res, seeds) },
 		"report.txt":       res.WriteReport,
 		"analysis.json":    res.WriteJSON,
@@ -384,11 +385,12 @@ func checkPublished(log *slog.Logger, det *packets.Detection, pub []card.Packet)
 	}
 }
 
-// writeReview writes review-<n>-packets.tsv for each number n of confident
-// packets other than 2 (packets.Detection.WriteReviewTSV). It removes the
-// review files of an earlier run first, so that no old file stays.
+// writeReview writes review-<n>-packets.tsv and review-<n>-packets.md for
+// each number n of packets other than 2 (packets.Detection.WriteReviewTSV
+// and WriteReviewMarkdown). It removes the review files of an earlier run
+// first, so that no old file stays.
 func writeReview(dir string, res *packets.Detection) error {
-	old, err := filepath.Glob(filepath.Join(dir, "review-*-packets.tsv"))
+	old, err := filepath.Glob(filepath.Join(dir, "review-*-packets.*"))
 	if err != nil {
 		return err
 	}
@@ -401,6 +403,12 @@ func writeReview(dir string, res *packets.Detection) error {
 		path := filepath.Join(dir, fmt.Sprintf("review-%d-packets.tsv", n))
 		if err := writeWith(path, func(w io.Writer) error {
 			return res.WriteReviewTSV(w, n)
+		}); err != nil {
+			return err
+		}
+		path = filepath.Join(dir, fmt.Sprintf("review-%d-packets.md", n))
+		if err := writeWith(path, func(w io.Writer) error {
+			return res.WriteReviewMarkdown(w, n)
 		}); err != nil {
 			return err
 		}

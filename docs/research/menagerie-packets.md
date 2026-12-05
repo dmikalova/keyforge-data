@@ -50,6 +50,10 @@ The command writes these files to `tmp/packets/`:
   import a file into Google Sheets. The Notes column is empty for your notes, and the Deck
   column links to the deck page. The other columns are the houses, the packets and the
   possible packets (score 0.5 or more), with their scores.
+- `review-<n>-packets.md`: the same decks as a Markdown page, with the deck list image of each
+  deck. Open the preview in VS Code to see the images.
+- `test.md`: the confirmed decks with a missed or an extra packet, as a Markdown page like
+  `review-<n>-packets.md`, with the confirmed, missed and extra packets.
 - `test.txt`: the test of the rules against `confirmed.tsv`: per packet, the confirmed decks,
   the missed decks and the extra decks, with links.
 - `suggestions.txt`: the suggestions of the statistics. See "Suggestions".
