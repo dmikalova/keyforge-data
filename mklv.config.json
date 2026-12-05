@@ -20,7 +20,8 @@
   "tools": {
     "misspell": {
       "ignore": [
-        "controling"
+        "controling",
+        "generocity"
       ]
     }
   }
