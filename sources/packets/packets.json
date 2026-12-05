@@ -2940,8 +2940,8 @@
         }
       ],
       "decks": 716,
-      "seeds": 4,
-      "seedHits": 4,
+      "seeds": 5,
+      "seedHits": 5,
       "confidence": "high",
       "examples": [
         "006c4fb3-3f48-4810-a06b-1f1403b96560",
@@ -4153,15 +4153,32 @@
       "name": "Rocket Tezzy",
       "description": "Lock your opponent out of the game.",
       "known": true,
-      "anchors": [],
+      "anchors": [
+        {
+          "card": "Rocket Boots",
+          "in": 169,
+          "rate": 1,
+          "base": 0.0229,
+          "lift": 43.6,
+          "q": 0,
+          "purity": 1,
+          "maverick": 1,
+          "legacy": 1,
+          "outOfHouse": 1
+        }
+      ],
       "core": [],
       "optional": [],
-      "decks": 1,
+      "decks": 169,
       "seeds": 1,
-      "seedHits": 0,
-      "confidence": "none",
+      "seedHits": 1,
+      "confidence": "high",
       "examples": [
-        "f608baa4-bc01-4d0b-b0f6-7789a8a7406c"
+        "03e566d2-1b2a-4b80-83d5-b0d26d26098a",
+        "0477f617-9005-431d-8e90-78d6aaa8d6c0",
+        "05ad9af0-1f92-4587-966e-33ff9b0b71c1",
+        "0716936e-3214-4ee0-98b9-33ea386c9a03",
+        "07efe1e5-64d4-4b28-b629-e68baa69da77"
       ]
     },
     {
@@ -4239,66 +4256,43 @@
       "known": true,
       "anchors": [
         {
-          "card": "Ancestral Timekeeper",
-          "in": 238,
+          "card": "Edict of Nerotaurus",
+          "in": 152,
           "rate": 1,
-          "base": 0.0323,
-          "lift": 30.9,
-          "q": 0,
-          "purity": 1,
-          "maverick": 0.004,
-          "legacy": 0,
-          "outOfHouse": 0.004
-        },
-        {
-          "card": "Chronometer",
-          "in": 238,
-          "rate": 1,
-          "base": 0.0323,
-          "lift": 30.9,
-          "q": 0,
-          "purity": 1,
-          "maverick": 0.003,
-          "legacy": 0,
-          "outOfHouse": 0.003
-        },
-        {
-          "card": "Synchronizer",
-          "in": 238,
-          "rate": 1,
-          "base": 0.0323,
-          "lift": 30.9,
+          "base": 0.0206,
+          "lift": 48.4,
           "q": 0,
           "purity": 1,
           "maverick": 0,
           "legacy": 0,
           "outOfHouse": 0
-        },
-        {
-          "card": "Tick-Tock",
-          "in": 238,
-          "rate": 1,
-          "base": 0.0323,
-          "lift": 30.9,
-          "q": 0,
-          "purity": 1,
-          "maverick": 0.002,
-          "legacy": 0,
-          "outOfHouse": 0.002
         }
       ],
-      "core": [],
+      "core": [
+        {
+          "card": "Election",
+          "in": 81,
+          "rate": 0.533,
+          "base": 0.0171,
+          "lift": 31.1,
+          "q": 0,
+          "purity": 0.643,
+          "maverick": 0,
+          "legacy": 1,
+          "outOfHouse": 0
+        }
+      ],
       "optional": [],
-      "decks": 238,
+      "decks": 152,
       "seeds": 1,
       "seedHits": 1,
       "confidence": "high",
       "examples": [
-        "015b8159-bdf1-4714-bf7e-68a61c92983c",
-        "0274d66b-f39b-4cfa-89fb-a014d4893d37",
-        "04a92b16-5026-4d2d-9f2e-4931965896f8",
-        "0560001e-5b3c-4078-900d-585d8c35129e",
-        "068034af-0c65-4e66-a5bc-4e93a943e8ee"
+        "0107c6b5-da21-4fb1-8350-bd0cc471fe2b",
+        "01ac589c-e477-49a9-8694-a1645481c71b",
+        "03e566d2-1b2a-4b80-83d5-b0d26d26098a",
+        "06a5c2ed-a402-4b37-a6a6-7c73d22f6bf4",
+        "0bcfb15d-581d-4c30-bbca-f31f5b0fa9da"
       ]
     },
     {
@@ -5201,8 +5195,8 @@
       ],
       "optional": [],
       "decks": 175,
-      "seeds": 2,
-      "seedHits": 1,
+      "seeds": 3,
+      "seedHits": 2,
       "confidence": "medium",
       "examples": [
         "00584933-077b-4325-b33b-1808ac6cff68",
@@ -5535,8 +5529,8 @@
         }
       ],
       "decks": 155,
-      "seeds": 88,
-      "seedHits": 88,
+      "seeds": 86,
+      "seedHits": 86,
       "confidence": "high",
       "examples": [
         "038ba056-847f-4f11-9471-e22ef69e436d",
@@ -5616,50 +5610,6 @@
       ]
     },
     {
-      "name": "Unknown: Edict of Nerotaurus",
-      "description": null,
-      "known": false,
-      "anchors": [],
-      "core": [
-        {
-          "card": "Edict of Nerotaurus",
-          "in": 152,
-          "rate": 0.772,
-          "base": 0.0206,
-          "lift": 37.4,
-          "q": 0,
-          "purity": 1,
-          "maverick": 0,
-          "legacy": 0,
-          "outOfHouse": 0
-        },
-        {
-          "card": "Election",
-          "in": 126,
-          "rate": 0.64,
-          "base": 0.0171,
-          "lift": 37.4,
-          "q": 0,
-          "purity": 1,
-          "maverick": 0.048,
-          "legacy": 1,
-          "outOfHouse": 0.048
-        }
-      ],
-      "optional": [],
-      "decks": 197,
-      "seeds": 57,
-      "seedHits": 57,
-      "confidence": "medium",
-      "examples": [
-        "00c1bebf-1cca-4486-bfea-bef4ac48b9d9",
-        "0107c6b5-da21-4fb1-8350-bd0cc471fe2b",
-        "01ac589c-e477-49a9-8694-a1645481c71b",
-        "03e566d2-1b2a-4b80-83d5-b0d26d26098a",
-        "06a5c2ed-a402-4b37-a6a6-7c73d22f6bf4"
-      ]
-    },
-    {
       "name": "Unknown: Flash Freeze",
       "description": null,
       "known": false,
@@ -5729,8 +5679,8 @@
       ],
       "optional": [],
       "decks": 19,
-      "seeds": 15,
-      "seedHits": 12,
+      "seeds": 14,
+      "seedHits": 11,
       "confidence": "medium",
       "examples": [
         "330faf0a-da55-442e-83db-e03dae3b5152",
@@ -5773,8 +5723,8 @@
       "core": [],
       "optional": [],
       "decks": 229,
-      "seeds": 35,
-      "seedHits": 35,
+      "seeds": 28,
+      "seedHits": 28,
       "confidence": "high",
       "examples": [
         "01202ca5-98af-40a9-9861-c850a387daec",

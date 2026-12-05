@@ -339,12 +339,29 @@ it can be a single card, like Exchange Officer or a Leader. Ask for the referenc
 
 ## Seed data problems
 
-- The Keyraken and Treachery deck `b0160d50-...-8443` (and the typo `...-8553`) is not in the
-  index. Crawl it to use it.
-- The friend's Moor Wolves row for `fab1e9df` has the description and the cards in the right
-  columns in the TSV export. The guess column says only "Moor Wolves".
-- The friend's "Dino Piñata" guess lists cards of Dark Æmber Vault in the same deck. The
-  blocks separate them.
+- The friend's Keyraken and Treachery rows had the mistyped ID `b0160d50-46ac-4b2c-...`. The deck
+  is `b0160d50-46ac-4b2d-aea0-207323be8553`. It has Legendary Keyraken and the Treachery curses.
+- The Moor Wolves row needs no change: the card Moor Wolf now matches the name Moor Wolves.
+- The friend's "Dino Piñata" guess lists cards of Dark Æmber Vault. The blocks separate them.
+
+## Legacy and rarity signals (2026-12-04)
+
+- Legacy: 5.6% of the card copies in Menagerie decks are legacies, but 28% of the copies of
+  packet cards. Many packet cards are always legacies (Rocket Boots, Election, the Treachery
+  curses, Infurnace). A card that is not in the Menagerie pool comes in only with a packet, as a
+  legacy, and as a maverick if it is in another house. The packet models explain 93% of the
+  14,835 legacy copies. The largest unexplained legacies are Citizen Shrix (270) and Xeno-Fiend
+  (163): likely unknown packets.
+- Rarity: a rare card that is in no packet is in about 20 to 60 Menagerie decks. The packet
+  rares are in 150 to 350. So about 40 decks of a packet that one rare card defines can be
+  random picks of the card. Rares far above 60 decks that no packet explains: The Shadow Council
+  (358), Captain Val Jericho (266), Citizen Shrix (239), Zenzizenzizenzic (199), Saurus Rex (172),
+  Xeno-Fiend (157), The Chosen One (114).
+- Rocket Tezzy is Rocket Boots: every copy is a maverick legacy, and Tezmal is in each deck.
+- Saurian Laws is Edict of Nerotaurus, with Election in about half of the decks.
+- Packet frequency: most packets are in 130 to 350 decks. Dark Æmber Vault (1,323), Keyraken
+  (716), and GenKA (575) are much more common. A packet that can be in any house can be in more
+  decks.
 
 ## More than 2 packets, and sub-packets (2026-12-04)
 

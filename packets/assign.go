@@ -320,21 +320,33 @@ func (c *claimer) candidates(pass int) []cand {
 			if c.got[p][d] || (pass == 1 && (c.first[p] > 0 || !c.r.lastOpen(p, d, c.got))) {
 				continue
 			}
-			for _, b := range c.blocks[d] {
-				k := c.key(d, b)
-				if c.taken[k] || (pass == 1 && c.claimedElsewhere(p, b)) {
-					continue
-				}
-				if s := c.score(p, b, pass == 1); s >= 1 {
-					out = append(out, cand{p, blockRef{d, b}, k, s + float64(len(b))/1000})
-				}
-			}
+			out = append(out, c.blockCands(p, d, pass)...)
 			if pass == 0 {
 				for _, x := range c.r.singles(p, d, c.blocks[d]) {
 					b := []int{x}
 					out = append(out, cand{p, blockRef{d, b}, c.key(d, b), c.score(p, b, false)})
 				}
 			}
+		}
+	}
+	return out
+}
+
+// blockCands returns the blocks of seed deck d that packet p can claim.
+func (c *claimer) blockCands(p *Packet, d, pass int) []cand {
+	var out []cand
+	for _, b := range c.blocks[d] {
+		k := c.key(d, b)
+		if c.taken[k] || (pass == 1 && c.claimedElsewhere(p, b)) {
+			continue
+		}
+		if t := c.r.traitLinks(p, d, b); len(t) > 0 {
+			// The block is the cards of the trait of the packet name. The
+			// packet takes the trait features with the block.
+			b = union(b, t)
+		}
+		if s := c.score(p, b, pass == 1); s >= 1 {
+			out = append(out, cand{p, blockRef{d, b}, k, s + float64(len(b))/1000})
 		}
 	}
 	return out
@@ -407,8 +419,16 @@ func (r *Result) singles(p *Packet, d int, blocks [][]int) []int {
 			}
 		}
 	}
+	// A trait feature counts only if no block has the cards of the trait:
+	// then the packet takes the block.
+	traitBlock := slices.ContainsFunc(blocks, func(b []int) bool {
+		return len(r.traitLinks(p, d, b)) > 0
+	})
 	var out []int
 	for _, c := range r.m.sets[d] {
+		if traitBlock && strings.HasPrefix(r.m.names[c], traitPrefix) {
+			continue
+		}
 		in := false
 		for _, b := range blocks {
 			if slices.Contains(b, c) {
@@ -777,4 +797,22 @@ func (c *claimer) claimedElsewhere(p *Packet, b []int) bool {
 		}
 	}
 	return false
+}
+
+// traitLinks returns the trait features of deck d whose trait is the name
+// of packet p and that a card of block b links to strongly.
+func (r *Result) traitLinks(p *Packet, d int, b []int) []int {
+	if !p.Known {
+		return nil
+	}
+	var out []int
+	for _, x := range r.m.sets[d] {
+		if !strings.HasPrefix(r.m.names[x], traitPrefix) || !nameMatch(r.m.names[x], p.Name) {
+			continue
+		}
+		if slices.ContainsFunc(b, func(c int) bool { return r.m.strong(x, c, r.opts) }) {
+			out = append(out, x)
+		}
+	}
+	return out
 }

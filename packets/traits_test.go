@@ -1,9 +1,11 @@
 package packets
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"testing"
 )
 
@@ -82,5 +84,33 @@ func TestReadRules(t *testing.T) {
 	}
 	if err := ReadRules(t.TempDir(), rules); err != nil {
 		t.Errorf("missing file: %v", err)
+	}
+}
+
+// TestTraitLinks checks that the cards of a trait link to the trait feature
+// of a packet with the trait name, and not to another packet.
+func TestTraitLinks(t *testing.T) {
+	var decks []Deck
+	clock := []string{"clock"}
+	for i := range 400 {
+		d := Deck{ID: strconv.Itoa(i)}
+		for j := range 30 {
+			d.Cards = append(d.Cards, Copy{Title: fmt.Sprintf("Filler %d", (i*7+j*13)%300)})
+		}
+		if i%20 == 0 {
+			for _, c := range []string{"Tick-Tock", "Chronometer", "Synchronizer"} {
+				d.Cards = append(d.Cards, Copy{Title: c, Traits: clock})
+			}
+		}
+		decks = append(decks, d)
+	}
+	r := &Result{m: newMatrix(decks, nil), opts: DefaultOptions()}
+	b := []int{r.m.idx["Tick-Tock"], r.m.idx["Chronometer"]}
+	if got := r.traitLinks(&Packet{Name: "Clocks", Known: true}, 0, b); len(got) != 1 ||
+		r.m.names[got[0]] != "trait:clock 3+" {
+		t.Errorf("Clocks: %v", got)
+	}
+	if got := r.traitLinks(&Packet{Name: "Saurian Laws", Known: true}, 0, b); len(got) != 0 {
+		t.Errorf("Saurian Laws: %v", got)
 	}
 }

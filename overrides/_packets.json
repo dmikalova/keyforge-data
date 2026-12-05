@@ -244,6 +244,7 @@
         {
           "trait": "bräkken",
           "min": 4,
+          "signature": true,
           "in": 0.945489,
           "out": 0.0000704225
         },
@@ -1063,12 +1064,14 @@
         {
           "trait": "horseman",
           "min": 4,
+          "signature": true,
           "in": 0.997006,
           "out": 0.0000694541
         },
         {
           "trait": "horseman",
           "min": 3,
+          "signature": true,
           "in": 0.997006,
           "out": 0.0000694541
         },
@@ -1856,8 +1859,17 @@
     {
       "name": "Rocket Tezzy",
       "description": "Lock your opponent out of the game.",
-      "confidence": "none",
-      "decks": 0
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Rocket Boots",
+          "signature": true,
+          "in": 0.997059,
+          "out": 0.000069483
+        }
+      ],
+      "prior": -3.74836,
+      "decks": 169
     },
     {
       "name": "Sanctum Laws",
@@ -1898,32 +1910,20 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Ancestral Timekeeper",
+          "title": "Edict of Nerotaurus",
           "signature": true,
-          "in": 0.997908,
-          "out": 0.0000701557
+          "in": 0.996732,
+          "out": 0.0000693193
         },
         {
-          "title": "Chronometer",
+          "title": "Election",
           "signature": true,
-          "in": 0.997908,
-          "out": 0.0000701557
-        },
-        {
-          "title": "Synchronizer",
-          "signature": true,
-          "in": 0.997908,
-          "out": 0.0000701557
-        },
-        {
-          "title": "Tick-Tock",
-          "signature": true,
-          "in": 0.997908,
-          "out": 0.0000701557
+          "in": 0.53268,
+          "out": 0.00630805
         }
       ],
-      "prior": -3.39721,
-      "decks": 238
+      "prior": -3.85641,
+      "decks": 152
     },
     {
       "name": "Saurian Philosophers",
