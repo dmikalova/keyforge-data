@@ -30,6 +30,10 @@ type Options struct {
 	Exclude map[string][]string
 	// Holdout is the seed file that the held-out run leaves out.
 	Holdout string
+	// ListMins are the numbers of list cards that make a list feature
+	// (listFeature), smallest first: a deck with 2 list cards has the
+	// features "1+" and "2+". Empty turns the list features off.
+	ListMins []int
 }
 
 // DefaultOptions returns the options of the research run.
@@ -44,6 +48,7 @@ func DefaultOptions() Options {
 		MaxIter:    12,
 		BlockLift:  10,
 		Holdout:    "user.tsv",
+		ListMins:   []int{1, 2},
 	}
 }
 
@@ -59,16 +64,23 @@ type matrix struct {
 	co   []int32
 	// rules[a][b] is true if a deck rule puts b in every deck with a.
 	rules map[int]map[int]bool
+	// legacy marks the card features of the cards outside the Menagerie
+	// pool: the cards that the decks have as legacy copies.
+	legacy map[int]bool
+	// stride is the number of features of the deck cards. The list
+	// features (listFeature) come after them and have no pair counts.
+	stride int
 }
 
 func newMatrix(decks []Deck, rules map[string][]string) *matrix {
-	m := &matrix{decks: decks, idx: map[string]int{}}
+	m := &matrix{decks: decks, idx: map[string]int{}, legacy: map[int]bool{}}
 	for _, d := range decks {
 		seen := map[int]bool{}
 		for _, f := range d.Features() {
 			i := m.id(f)
 			seen[i] = true
 		}
+		m.markLegacy(d)
 		s := make([]int, 0, len(seen))
 		for i := range seen {
 			s = append(s, i)
@@ -78,6 +90,7 @@ func newMatrix(decks []Deck, rules map[string][]string) *matrix {
 		m.has = append(m.has, seen)
 	}
 	n := len(m.names)
+	m.stride = n
 	m.cnt = make([]int, n)
 	m.co = make([]int32, n*n)
 	for _, s := range m.sets {
@@ -108,6 +121,15 @@ func newMatrix(decks []Deck, rules map[string][]string) *matrix {
 	return m
 }
 
+// markLegacy marks the card features of the legacy copies of a deck.
+func (m *matrix) markLegacy(d Deck) {
+	for _, c := range d.Cards {
+		if c.Legacy && !c.Token {
+			m.legacy[m.idx[c.Feature()]] = true
+		}
+	}
+}
+
 func (m *matrix) id(name string) int {
 	if i, ok := m.idx[name]; ok {
 		return i
@@ -117,7 +139,14 @@ func (m *matrix) id(name string) int {
 	return len(m.names) - 1
 }
 
-func (m *matrix) pair(a, b int) int { return int(m.co[a*len(m.names)+b]) }
+// pair returns the number of decks with both features. A list feature has
+// no pair counts: pair returns 0.
+func (m *matrix) pair(a, b int) int {
+	if a >= m.stride || b >= m.stride {
+		return 0
+	}
+	return int(m.co[a*m.stride+b])
+}
 
 // CardStat is the enrichment of one card in the decks of one packet.
 type CardStat struct {
@@ -170,7 +199,7 @@ func (m *matrix) enrich(set []int) []CardStat {
 			Purity: float64(kc) / float64(m.cnt[c]),
 		})
 	}
-	q := BH(ps, len(m.names))
+	q := BH(ps, m.stride)
 	for i := range stats {
 		stats[i].Q = q[i]
 	}

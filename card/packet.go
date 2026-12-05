@@ -29,7 +29,7 @@ type Packet struct {
 }
 
 // PacketCard is one feature of a packet model: a card, the token creature,
-// or a trait.
+// a trait, or a list of cards.
 type PacketCard struct {
 	// Title is the card title of a card feature.
 	Title string `json:"title,omitempty"`
@@ -38,7 +38,11 @@ type PacketCard struct {
 	// Trait is the trait of a trait feature, in lowercase. The deck has the
 	// feature if Min or more of its card titles have the trait.
 	Trait string `json:"trait,omitempty"`
-	Min   int    `json:"min,omitzero"`
+	// AnyOf are the card titles of a list feature. The deck has the feature
+	// if it has Min or more of the titles (1 if Min is 0). The list cards
+	// are cards outside the Menagerie pool that the packet brings.
+	AnyOf []string `json:"anyOf,omitempty"`
+	Min   int      `json:"min,omitzero"`
 	// Signature is true for a feature of which a deck with the packet has at
 	// least one.
 	Signature bool `json:"signature,omitzero"`
@@ -76,6 +80,14 @@ func (d *PacketDeck) Add(title string, traits []string) {
 // Has reports whether the deck has a feature.
 func (d PacketDeck) Has(c PacketCard) bool {
 	switch {
+	case len(c.AnyOf) > 0:
+		n := 0
+		for _, t := range c.AnyOf {
+			if d.Cards[t] {
+				n++
+			}
+		}
+		return n >= max(1, c.Min)
 	case c.Trait != "":
 		return d.Traits[c.Trait] >= c.Min
 	case c.Token:

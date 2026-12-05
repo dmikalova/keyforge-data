@@ -34,7 +34,9 @@ func (r *Result) Published() []card.Packet {
 					Signature: slices.Contains(p.sig, c),
 					In:        digits(md.q[i]), Out: digits(md.p[i]),
 				}
-				if t, n, ok := ParseTraitFeature(r.m.names[c]); ok {
+				if l, n, ok := ParseListFeature(r.m.names[c]); ok {
+					pc.AnyOf, pc.Min = l, n
+				} else if t, n, ok := ParseTraitFeature(r.m.names[c]); ok {
 					pc.Trait, pc.Min = t, n
 				} else {
 					pc.Title, pc.Token = strings.CutSuffix(r.m.names[c], tokenSuffix)

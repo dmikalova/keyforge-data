@@ -547,7 +547,8 @@ func (r *Result) fitCore(p *Packet, set []int, allowed func(int) bool) []int {
 	o := r.opts
 	var core []int
 	p.Anchors, p.Core, p.Optional, p.sig = nil, nil, nil, nil
-	for _, s := range r.m.enrich(set) {
+	stats := r.m.enrich(set)
+	for _, s := range stats {
 		if s.Q > o.CoreQ || s.Lift < o.MinLift || s.Rate < o.CoreRate || !allowed(s.idx) {
 			continue
 		}
@@ -565,7 +566,7 @@ func (r *Result) fitCore(p *Packet, set []int, allowed func(int) bool) []int {
 			p.Optional = append(p.Optional, s)
 		}
 	}
-	return core
+	return r.listFeature(p, set, core, stats)
 }
 
 // step classifies every deck with the model of the packet and returns the

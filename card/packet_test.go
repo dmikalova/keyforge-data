@@ -1,6 +1,9 @@
 package card
 
-import "testing"
+import (
+	"encoding/json/v2"
+	"testing"
+)
 
 // TestPacketTrait checks a trait feature and the signature rule.
 func TestPacketTrait(t *testing.T) {
@@ -62,5 +65,62 @@ func TestPacketLikely(t *testing.T) {
 		if got := c.p.Likely(); got != c.want {
 			t.Errorf("%s: Likely = %v, want %v", name, got, c.want)
 		}
+	}
+}
+
+// TestPacketAnyOf checks a list feature: the deck needs Min of the titles,
+// or 1 if Min is 0.
+func TestPacketAnyOf(t *testing.T) {
+	list := []string{"Saury About That", "Epic Poem", "City Gates"}
+	one := PacketCard{AnyOf: list}
+	two := PacketCard{AnyOf: list, Min: 2}
+	d := PacketDeck{Cards: map[string]bool{"Exile": true, "Epic Poem": true}}
+	if !d.Has(one) || d.Has(two) {
+		t.Errorf("1 list card: Has(1+) = %v, Has(2+) = %v", d.Has(one), d.Has(two))
+	}
+	d.Cards["City Gates"] = true
+	if !d.Has(two) {
+		t.Error("2 list cards: want Has(2+)")
+	}
+	if (PacketDeck{Cards: map[string]bool{"Exile": true}}).Has(one) {
+		t.Error("no list card: want not Has(1+)")
+	}
+	p := Packet{Prior: -4, Cards: []PacketCard{
+		{Title: "Exile", In: 0.99, Out: 0.04},
+		{AnyOf: list, Min: 1, Signature: true, In: 0.9, Out: 0.001},
+	}}
+	if !p.Has(d) {
+		t.Error("Exile and the list: want the packet")
+	}
+	if p.Has(PacketDeck{Cards: map[string]bool{"Exile": true}}) {
+		t.Error("only Exile: want no packet")
+	}
+}
+
+// TestPacketJSON checks that a model without list features still reads,
+// and that a list feature keeps its titles and minimum.
+func TestPacketJSON(t *testing.T) {
+	var old Packet
+	if err := json.Unmarshal([]byte(`{"name":"Clocks","confidence":"high",`+
+		`"cards":[{"trait":"clock","min":3,"signature":true,"in":0.9,"out":0.01}],`+
+		`"prior":-3,"decks":238}`), &old); err != nil {
+		t.Fatal(err)
+	}
+	if c := old.Cards[0]; c.Trait != "clock" || c.Min != 3 || c.AnyOf != nil {
+		t.Errorf("old model: %+v", c)
+	}
+	p := Packet{Name: "Dino Piñata", Cards: []PacketCard{
+		{AnyOf: []string{"City Gates", "Epic Poem"}, Min: 2, In: 0.4, Out: 0.0001},
+	}}
+	b, err := json.Marshal(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var back Packet
+	if err := json.Unmarshal(b, &back); err != nil {
+		t.Fatal(err)
+	}
+	if c := back.Cards[0]; len(c.AnyOf) != 2 || c.Min != 2 || c.Title != "" {
+		t.Errorf("round trip of %s: %+v", b, c)
 	}
 }
