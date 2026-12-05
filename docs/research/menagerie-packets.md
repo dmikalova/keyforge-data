@@ -3,7 +3,7 @@
 Research of 2026-12-04. A Menagerie deck (Master Vault expansion 722) gets themed bundles of
 cards, the packets. Master Vault does not list the packets. The raw deck object has no packet
 field: it has only the name, the houses, the card IDs, the bonus icons and `set_era_cards`. This
-page infers the packets from the card lists of all Menagerie decks. The dataset publishes the
+page finds the packets from the card lists of all Menagerie decks. The dataset publishes the
 packet models. The deck page, the deck list and the gallery card view show the packets of a
 deck.
 
@@ -11,45 +11,52 @@ deck.
 
 Updated 2026-12-05.
 
+- **Rules decide.** Since 2026-12-05, hand-maintained rule files in `sources/packets` decide
+  the packets of a deck. The statistics only suggest changes to the rules. See "Rules".
 - **Decks:** 7,364 Menagerie decks in the deck index of 2026-12-05, with 1,096 distinct cards
   (token creatures included).
-- **Packets:** 57 known packets (44 with high confidence) and 4 proposed unknown packets.
-  Capture Chaos has no model yet.
-- **Held-out accuracy:** precision 0.875, recall 0.778 on 1 in 5 of the confirmed decks (the
-  method did not see them).
-- **Two per deck:** the strongly anchored packets agree with "2 per deck". Some weak pool
-  packets (see below) also fire on decks that have 2 other packets.
-- **Pool lists:** many packets are one anchor card and 1 to 3 cards from a list of cards that
-  are not in the Menagerie pool. See "Theme check".
-- **To look up:** Kaspara, Precision Exploiters and all unknown packets have no description.
+- **Packets:** 57 packets in the rules. Capture Chaos has no rule rows yet. The analysis
+  proposes 4 unknown packets (see "Proposed unknown packets").
+- **Test:** the rules find 167 of the 177 confirmed labels (recall 0.944) and give 26 extra
+  labels (precision 0.865). The old statistical models gave 0.921 and 0.832 on the same decks.
+- **Two per deck:** with the rules, 6,767 decks have 2 packets, 218 have 1, 6 have 0, 354 have
+  3 and 19 have 4.
 
 ## Files
 
-- `packets`: the analyzer (statistics, seeds, blocks, iteration).
-- `cmd/kfdata/packets.go`: the `kfdata packets` command.
+- `sources/packets/packet-list.tsv`: the rules, one row per packet. See "Rules".
+- `sources/packets/packet-cards.tsv`: the rules, one row per packet and card.
+- `sources/packets/card-sources.tsv`: one row per card: does the card come only from a packet?
 - `sources/packets/confirmed.tsv`: the packets that a person confirmed, one row per deck and
-  packet. The columns are packet, deck ID, description and guesses.
-- `sources/packets/titular.tsv`: the titular packets.
-- `sources/packets/curation.tsv`: the thematic check (cards taken out of a packet).
-- `overrides/_threads.json`: the deck rules. The analysis adds the "Always" rules of the file to the
-  rules of the dataset, for example Shadys and Purse-a-phone, which every deck of every set has
-  together.
-- `sources/packets/packets.json`: the proposal, one entry per packet.
-- `overrides/_packets.json`: the published models of the known packets. `kfdata packets` writes
-  it. Do not edit it.
-- `tmp/packets/deck-packets.tsv`: one line per deck with the 2 packets and their scores. A score
-  is the log odds: 0 is a posterior of 0.5, and 4.6 is 0.99.
-- `tmp/packets/report.txt`: the full per-card statistics of each packet.
-- `tmp/packets/packets.tsv`: one row per packet, for a spreadsheet: an empty Notes column, the
-  name, description, confidence, decks, confirmed decks, and the anchor, core and optional
-  cards with their deck counts.
-- `tmp/packets/review-<n>-packets.tsv`: the decks with n confident packets, for each n that is
-  not 2. Paste or import a file into Google Sheets. The Notes column is empty for your notes,
-  and the Deck column links to the deck page. The other columns are the houses, the confident
-  packets and the possible packets, with their log odds.
-- `tmp/packets/ask.tsv`: the decks of a Decks of KeyForge export to ask about.
+  packet. The columns are packet, deck ID, description and guesses. The confirmed decks are a
+  test set only. The rules do not read them.
+- `overrides/_threads.json`: the deck rules. The analysis adds the "Always" rules of the file to
+  the rules of the dataset, for example Shadys and Purse-a-phone, which every deck of every set
+  has together.
+- `overrides/_packets.json`: the published models of the packets of the rules. `kfdata packets`
+  writes it. Do not edit it.
+- `packets`: the rules (`rules.go`), the detector (`detect.go`), the publish step, the test, the
+  suggestions, and the statistical analysis.
+- `cmd/kfdata/packets.go`: the `kfdata packets` command.
 
-Run the analysis:
+The command writes these files to `tmp/packets/`:
+
+- `deck-packets.tsv`: one line per deck: the first 2 packets and their scores, the number of
+  packets, and the other packets and the possible packets with their scores.
+- `packets.tsv`: one row per packet, for a spreadsheet: an empty Notes column, the name,
+  description, confidence, titular flag, pool minimum, decks, confirmed decks, missed and extra
+  confirmed decks, and the cards of each role with their deck counts and sources.
+- `review-<n>-packets.tsv`: the decks with n packets, for each n that is not 2. Paste or
+  import a file into Google Sheets. The Notes column is empty for your notes, and the Deck
+  column links to the deck page. The other columns are the houses, the packets and the
+  possible packets (score 0.5 or more), with their scores.
+- `test.txt`: the test of the rules against `confirmed.tsv`: per packet, the confirmed decks,
+  the missed decks and the extra decks, with links.
+- `suggestions.txt`: the suggestions of the statistics. See "Suggestions".
+- `report.txt` and `analysis.json`: the full statistical analysis.
+- `ask.tsv`: the decks of a Decks of KeyForge export to ask about (`-ask`).
+
+Run the command:
 
 ```sh
 gsutil cp gs://mklv-keyforge-data/decks/index/<version>.kfdi.zst tmp/packets/index.kfdi.zst
@@ -58,46 +65,180 @@ go run ./cmd/kfdata packets -ask ~/Downloads/dok-decks-2026-12-04.csv
 
 The first run writes the deck cache `tmp/packets/decks.jsonl`. Delete it to read a newer index.
 
-## Trait features
+## Rules
 
-A packet can pick its cards by trait, so that no single card is in all of its decks. Bräkken is
-an example: Hallafest and 3 or 4 of the Bräkken giants. Each deck has a trait feature for each
-trait that 3 or more of its card titles have (`trait:bräkken 3+`, `trait:bräkken 4+`).
+The rule files are TSV files. Edit them in Google Sheets, then download each tab as TSV
+(File, Download, Tab-separated values) to its file. The command reads the columns by their
+header names, so the column order is free. Add a column for your own notes if you want: the
+command does not read it. The examples below show the tabs as spaces.
 
-- Only a packet whose name is the trait can use a trait feature. A common trait (alien, imp)
-  otherwise looks like a packet because of the deck houses.
-- A trait feature does not make a block, so it does not start an unknown packet.
-- A card title matches a packet name without the plural ending: Moor Wolf matches Moor Wolves.
+### Packet list (`packet-list.tsv`)
 
-The published model has the trait features too: `card.PacketCard.Trait` and `Min`. Build a
-`card.PacketDeck` with the titles and traits of the deck, and call `card.Packet.Has`.
+| Column      | Value                                                                       |
+| ----------- | --------------------------------------------------------------------------- |
+| packet      | The packet name on the reference card.                                      |
+| description | The text of the reference card, or empty.                                   |
+| pool_min    | The number of pool cards that the packet adds. Empty is 0.                  |
+| titular     | `yes` for a titular packet: a leader, Antiquities Dealer, a gigantic.       |
+| note        | Free text. `analysis` marks a row that the analysis filled.                 |
+
+Example:
+
+```text
+packet    description    pool_min    titular    note
+Antiquities Dealer    Antiquities Dealer has appeared with his strange and unique wares.    1    yes    analysis
+```
+
+### Packet cards (`packet-cards.tsv`)
+
+| Column | Value                                                                    |
+| ------ | ------------------------------------------------------------------------ |
+| packet | The packet name of the packet list.                                      |
+| card   | The card title, exactly as on the card. For a trait row, the trait.      |
+| role   | `anchor`, `core`, `pool`, `trait` or `ignore`. See "Roles".              |
+| legacy | Empty, `yes`, `only` or `no`. See "Legacy column".                       |
+| note   | Free text. `analysis` marks a row that the analysis filled.              |
+
+Example:
+
+```text
+packet    card    role    legacy    note
+Pennys for Æmber    Bad Penny    anchor        analysis: always a legacy copy, and no other packet names it (226 decks)
+Pennys for Æmber    Rad Penny    core        analysis
+Dark Æmber Vault    Rad Penny    pool        analysis: a mutant
+Shadows Weapons    Miasma    ignore        Miasma is an action, not a weapon.
+```
+
+### Card sources (`card-sources.tsv`)
+
+One row per card, because a card can be in the rows of more than one packet.
+
+| Column | Value                                                                           |
+| ------ | ------------------------------------------------------------------------------- |
+| card   | The card title.                                                                 |
+| source | `packet`: only a packet brings the card. `pool`: the card also comes from the   |
+|        | normal deck generation. Empty: not known.                                       |
+| note   | The basis of the value. `analysis` marks a row that the analysis filled.        |
+
+The analysis filled the file on 2026-12-05 for each card of the rules and each legacy card:
+
+- `packet`: all copies in the Menagerie decks are legacy copies. In the Menagerie decks, a copy
+  is a legacy copy exactly if its card has no Menagerie printing. So a deck gets the card only
+  from a packet, or from a deck rule.
+- `pool`: no copy is a legacy copy, so the card has a Menagerie printing.
+- Empty: the token creatures, and 2 uncertain legacy cards (Citizen Shrix, Xeno-Fiend). See the
+  note of each row.
+
+### Roles
+
+| Role     | Meaning                                                                         |
+| -------- | ------------------------------------------------------------------------------- |
+| `anchor` | A card that is enough alone.                                                    |
+| `core`   | A card that the packet usually has. One core card is not enough alone.          |
+| `pool`   | A card of the list that the packet picks pool_min or more cards from.           |
+| `trait`  | The card column is a trait. Each card with the trait is a pool card.            |
+| `ignore` | A card that comes with the packet but is not part of it. It counts for nothing, |
+|          | and the suggestions leave it out.                                               |
+
+Use card lists, not card text. Use a trait row only for a packet that picks its cards by
+trait (Bräkken). A packet cannot have a trait row and pool rows.
+
+To add a role, add it in `packets/rules.go` (`Role`, `roleWeight`) and in `Rules.Score`, then
+document it here.
+
+### Legacy column
+
+| Value  | Meaning                                                                           |
+| ------ | --------------------------------------------------------------------------------- |
+| empty  | A legacy copy is strong evidence if the card source is `packet`.                  |
+| `yes`  | A legacy copy is strong evidence for this packet.                                 |
+| `only` | Only a legacy copy counts, and as strong evidence.                                |
+| `no`   | A legacy copy is never strong evidence for this packet. Use it for a card that    |
+|        | the rows of several packets have (Rad Penny in Pennys for Æmber and Dark Æmber    |
+|        | Vault).                                                                           |
+
+## Scoring
+
+The score of a packet in a deck is the sum of the evidence of the rows:
+
+| Evidence                                                        | Score |
+| --------------------------------------------------------------- | ----: |
+| An anchor card                                                  |  0.75 |
+| A core card                                                     |  0.50 |
+| pool_min or more pool cards (at least 1), once                  |  0.50 |
+| Strong evidence: an anchor, core or pool card as a legacy copy  | +0.25 |
+| of a packet-only card (see "Legacy column")                     |       |
+
+A deck has 2 packets. The detector gives a deck:
+
+1. Each packet that is not titular with a score of 1.0 or more (Enough).
+2. If the deck has fewer than 2 packets, the fill-in packets, best score first, up to 2
+   packets in all. A fill-in packet is a titular packet with a score of 0.75 or more, or
+   another packet with a score of 0.75 or more (Fill).
+
+Examples:
+
+- A packet-only anchor (Bad Penny, 1.0) is enough alone.
+- A pool anchor (Antiquities Dealer, 0.75) only fills a deck with fewer than 2 packets.
+- A packet-only core card (Nightmare Inducer, 0.75) only fills a deck.
+- 2 core cards (1.0), or a core card and pool_min pool cards (1.0), are enough.
+
+The scores are constants in `packets/rules.go`. A decision of 2026-12-05 made a card that
+comes only from a packet strong evidence, and a card that can come from the normal deck
+generation weaker evidence.
 
 ## Publish
 
-The raw data is in `sources/packets/`. The analysis makes the distilled data from it:
-
-1. Edit `confirmed.tsv` or `curation.tsv`.
-2. Run `go run ./cmd/kfdata packets`. It writes `packets.json` and `overrides/_packets.json`.
+1. Edit the rule files.
+2. Run `go run ./cmd/kfdata packets`. It writes `overrides/_packets.json` and the files of
+   `tmp/packets/`. Read `test.txt` and `suggestions.txt`.
 3. Run `mage dataset:distill`. The dataset gets a `packets` section (`card.Packet`).
 4. Commit the files, then run `mage dataset:publish`.
 
-The dataset has only the known packets. An unknown packet stays out until a person names it in
-`confirmed.tsv`. A packet without a model (no labelled deck in the data) has only its name and
-description, with the confidence `none`.
+Each published packet is a rule model: `card.Packet.MinScore` (1.0), `Fill` (0.75), and for
+each feature a `weight` and `packetOnly`. The anchor and core rows are card features, the pool
+rows are one list feature (`anyOf`, `min`), a trait row is one trait feature, and each strong
+pool card adds a card feature of 0.25. In the Menagerie decks a legacy copy is a copy of a
+card without a Menagerie printing, so the model knows the strong evidence by the card title.
+`card.Packet.Score` and `card.Packet.Has` read the model, and `card.DeckPackets` applies the
+fill-in rule. `kfdata packets` checks that the models give the packets of the rules in every
+deck, and warns if they do not.
 
-Each published packet is a naive Bayes model: a prior, and for each card the share of the packet
-decks (`in`) and of the other decks (`out`) that have it. A deck has the packet if it has a
-signature card and its log odds are 4.6 (a posterior of 0.99) or more. Use `card.Packet.Has` to
-find the packets of a deck. `kfdata packets` checks that the published models give the counts of
-the analysis, and warns if they do not.
+The model also keeps the naive Bayes fields (`prior`, `in`, `out`), fitted on the decks of the
+rules. A reader with keyforge-data v1.91.0 or older ignores the new fields and reads these
+fields: its packets are near the rules, but not the same. The sites (keyforge-decks,
+keyforge-gallery) need only a bump of keyforge-data to read the rule models. Their code does
+not change.
 
-In `packets.json`, each packet has a name, a description or null, the anchor, core and
-optional cards with their statistics, the number of decks, the seed hits, a confidence and 5
-example decks. Each card has `rate` (share of the packet decks), `base` (share of all decks),
-`lift`, `q` (BH q-value), `purity` (share of the decks with the card that have the packet),
-and the share of copies that are mavericks, legacies, or out of the card's own house.
+The confidence of a published packet comes from its rows: `high` with an anchor row, `low`
+for a titular packet without an anchor row (the sites show "likely"), `medium` for the other
+packets, and `none` without rows.
 
-## Method
+## Suggestions
+
+`suggestions.txt` has 3 parts:
+
+1. For each packet: the cards that its decks (the decks of the rules and the confirmed decks)
+   have far more often than all decks (q ≤ 0.001, lift ≥ 5, rate ≥ 3%), and that its rows do
+   not name.
+2. The legacy cards that no packet of the deck names, with the number of decks, and the decks
+   without a packet.
+3. The candidate packets of the statistical analysis that the rules do not have.
+
+Add a row to the rules only after you check a suggestion.
+
+## Trait features
+
+A packet can pick its cards by trait, so that no single card is in all of its decks. Bräkken is
+an example: Hallafest and 3 or 4 of the Bräkken giants. In the rules, a trait row does this.
+The published model has a trait feature: `card.PacketCard.Trait` and `Min`.
+
+## Statistical analysis
+
+The statistical analysis decided the packets until 2026-12-05. Now it only makes the
+suggestions. The sections below describe it, and the results before the rules.
+
+### Method
 
 1. **Seeds.** Read `confirmed.tsv`. Fold the names (case, "Æ", accents) and map the spellings
    to one name ("Dark AEmber Vault" and "Sark Aember Vault" are "Dark Æmber Vault"). Split a
@@ -247,7 +388,7 @@ Notes:
   Keyfrog, Hastatus Raptor, Infurnace) or as out-of-house mavericks (Curses, Favor of Rex). The
   `maverick`, `legacy` and `outOfHouse` fields show it per card. The analysis does not use these
   fields as features yet.
-- **Curation.** `curation.tsv` takes Miasma out of Shadows Weapons. Miasma is an action, not a
+- **Curation.** An ignore row of the rules (before 2026-12-05, `curation.tsv`) takes Miasma out of Shadows Weapons. Miasma is an action, not a
   weapon, but it comes with Miasma Bomb in every deck.
 - **Saurian Laws.** The user confirmed that Edict of Nerotaurus and Election are Saurian Laws.
 - **Total Exhaustion.** The 6 labelled decks have Sparkfist (5), Nightmare Inducer (4), Call of
@@ -261,7 +402,7 @@ Notes:
 
 ## Proposed unknown packets
 
-Updated 2026-12-05. Edict of Nerotaurus is now Saurian Laws. Flash Freeze and Deep Priest Glebe
+Updated 2026-12-05. Edict of Nerotaurus is now Saurian Laws. Witch Queen is the Leader packet (see "Witch Queen and the Leaders"). Flash Freeze and Deep Priest Glebe
 are no longer separate unknown packets: their cards are part of Total Exhaustion.
 
 - **Grey Monks** (155 decks): Batariel of the Grey, Disciple token, Grey Abbess, Revered Monk,
@@ -490,22 +631,67 @@ Banner, 2 Ironyx Rebel and 2 Ironyx Vatminder. The check:
 Result: a third Ironyx packet is unlikely. The community entry for this deck also lists only
 Super Charged Infurnace.
 
-## Next steps
-
-1. Add the pool feature to the models and measure it.
-2. Get the user's approval of the deck rules above, then add them to `_threads.json`.
-3. Look up the missing descriptions, Capture Chaos decks and the decks to ask about.
-4. Add the answers to `confirmed.tsv` and run the analysis again.
-
 ## Titular packets (2026-12-05)
 
 Some packets are one titular card that a deck can also get without the packet: the leaders,
-Antiquities Dealer, and the gigantic creatures (Deusillus, Niffle Kong, Ultra Gravitron).
-`sources/packets/titular.tsv` lists them, and the published model has `titular: true`.
+Antiquities Dealer, and the gigantic creatures (Deusillus, Niffle Kong, Ultra Gravitron). The
+titular column of the packet list marks them (before 2026-12-05, `titular.tsv`), and the
+published model has `titular: true`.
 
-- A deck has 2 packets. If a deck has 2 confident packets that are not titular, it does not get a
-  titular packet. `card.DeckPackets` applies the rule for the sites, and `Result.Assigned` applies
-  it in the analysis.
+- A titular packet only fills a deck with fewer than 2 other packets (see "Scoring").
+  `card.DeckPackets` applies the rule for the sites, and `Rules.Assign` in the detector.
 - Example: 42f7a620 (Keyraken + Shadows Weapons) has the Antiquities Dealer card and a maverick
   legacy artifact. Before the rule, Antiquities Dealer took the place of Shadows Weapons.
-- Held-out result: recall 0.845 to 0.879, precision 0.875 to 0.911.
+
+## Witch Queen and the Leaders (2026-12-05)
+
+- Witch Queen is a leader card (trait leader). It has no Menagerie printing: all 150 copies
+  are legacy copies, in 150 decks, always in Untamed.
+- 14 legacy witch cards (Harmonia, Duskwitch, The Feathered Shaman and others) are only in
+  Witch Queen decks (purity 1.00). A Witch Queen deck has 0 to 9 of them (median 2).
+- The confirmed Leader deck d31049c9 (Leader and Mars Abduction) has Witch Queen as its only
+  leader, with the witches Harmonia and Dharna.
+- Result: the Leader packet brings Witch Queen, with some witches. The rules put Witch Queen as a
+  Leader anchor and the 14 witches as Leader pool cards. "Unknown: Witch Queen" of the analysis
+  is the Leader packet.
+- The other leaders (The Shadow Council 358 decks, Kaloch Stonefather 275, Captain Val Jericho
+  266, Eldest Bear 218, Zenzizenzizenzic 199, Lord Invidius 189, Saurus Rex 172) have
+  Menagerie printings. A normal rare is in about 40 decks (median), so most of their decks have
+  the Leader packet. In the decks of their own house, no other card comes with them (lift below
+  1.4). So their packet is one card.
+- Mad Prophet Gizelhart is a leader too: 160 decks have it without the other Gizelhart's
+  Legacy cards. It is a Leader anchor and a Gizelhart's Legacy core card.
+- 163 decks have 2 leader cards and 9 have 3.
+
+## Pennys for Æmber (2026-12-05)
+
+- Bad Penny (226 decks), Rad Penny (312), Throwing Stars (100) and Mack the Knife (89) have no
+  Menagerie printing. One Last Job (133) has one.
+- Throwing Stars and Mack the Knife are only in decks with a Penny.
+- Rad Penny is a mutant. 109 decks have Rad Penny and Dark Æmber Vault but no Bad Penny, and
+  100 of them have no other Pennys card. So Dark Æmber Vault brings Rad Penny as a mutant. The
+  rules put Rad Penny in the Dark Æmber Vault pool.
+- Bad Penny is now an anchor: no other packet names it.
+- In the Shadows decks, no pool card that deals 1 damage (A. Vinda, J. Vinda, Kerwollop,
+  Seeker Needle) is more common with Bad Penny (lift below 1.4). The data does not show them as
+  Pennys cards. The other legacy cards of the Bad Penny decks belong to other packets.
+
+## Uncertain legacy cards (2026-12-05)
+
+A legacy card usually comes from a packet, but not always:
+
+- **Citizen Shrix** (239 decks): the deck rule "Monument to Shrix always with Citizen Shrix"
+  brings it with a pool card in 146 decks. 2 confirmed decks have it without a packet that names
+  it.
+- **Xeno-Fiend** (157 decks): no card comes with it, 157 decks is normal for a Special card, and
+  2 confirmed decks have it without a packet that names it.
+
+`card-sources.tsv` has an empty source for both.
+
+## Next steps
+
+1. Review the analysis rows of the rules, and the proposed changes of 2026-12-05 (Grey Monks,
+   Shadys, Total Exhaustion).
+2. Get the user's approval of the deck rules above, then add them to `_threads.json`.
+3. Look up the missing descriptions, Capture Chaos decks and the decks to ask about.
+4. Add the answers to `confirmed.tsv`, and run `kfdata packets` again.
