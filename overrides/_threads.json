@@ -1840,6 +1840,69 @@
         "Flint’s Stash",
         "Flint’s Map"
       ]
+    },
+    {
+      "kind": "fixed",
+      "label": "Always together",
+      "with": [
+        "Narl Gibbus",
+        "Werewolf Curse"
+      ]
+    },
+    {
+      "kind": "fixed",
+      "label": "Always together",
+      "with": [
+        "Open the Seal",
+        "Thing from the Deep"
+      ]
+    },
+    {
+      "kind": "fixed",
+      "label": "Always together",
+      "with": [
+        "Kaspara",
+        "Precocious Fragment"
+      ]
+    },
+    {
+      "kind": "fixed",
+      "label": "Always together",
+      "with": [
+        "Ancestral Timekeeper",
+        "Chronometer",
+        "Synchronizer",
+        "Tick-Tock"
+      ]
+    },
+    {
+      "kind": "always",
+      "label": "Always with",
+      "cards": [
+        "Miss Chievous"
+      ],
+      "with": [
+        "Protective Playmate"
+      ]
+    },
+    {
+      "kind": "fixed",
+      "label": "Always together",
+      "with": [
+        "Help From Another Self",
+        "Omega TT"
+      ]
+    },
+    {
+      "kind": "others",
+      "label": "Always with one of",
+      "cards": [
+        "Tranquil Reiner"
+      ],
+      "with": [
+        "Arcane Relief",
+        "Zartoo, the Swift"
+      ]
     }
   ],
   "notes": [
@@ -2391,7 +2454,7 @@
     {
       "kind": "special",
       "title": "Witch Queen",
-      "text": "Always with other Witch creatures"
+      "text": "Always with other Witch creatures, which can be from any set"
     },
     {
       "kind": "copies",
