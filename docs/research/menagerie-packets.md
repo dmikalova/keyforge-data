@@ -40,6 +40,10 @@ Updated 2026-12-05.
 - `tmp/packets/deck-packets.tsv`: one line per deck with the 2 packets and their scores. A score
   is the log odds: 0 is a posterior of 0.5, and 4.6 is 0.99.
 - `tmp/packets/report.txt`: the full per-card statistics of each packet.
+- `tmp/packets/review-<n>-packets.tsv`: the decks with n confident packets, for each n that is
+  not 2. Paste or import a file into Google Sheets. The Notes column is empty for your notes,
+  and the Deck column links to the deck page. The other columns are the houses, the confident
+  packets and the possible packets, with their log odds.
 - `tmp/packets/ask.tsv`: the decks of a Decks of KeyForge export to ask about.
 
 Run the analysis:

@@ -80,6 +80,9 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	if err := writeWith(filepath.Join(*out, "report.txt"), res.WriteReport); err != nil {
 		return err
 	}
+	if err := writeReview(*out, res); err != nil {
+		return err
+	}
 	if err := writeWith(*proposal, res.WriteJSON); err != nil {
 		return err
 	}
@@ -330,4 +333,28 @@ func checkPublished(log *slog.Logger, decks []packets.Deck, pub []card.Packet) {
 			log.Warn("published model differs", "packet", p.Name, "decks", n, "want", p.Decks)
 		}
 	}
+}
+
+// writeReview writes review-<n>-packets.tsv for each number n of confident
+// packets other than 2 (packets.Result.WriteReviewTSV). It removes the
+// review files of an earlier run first, so that no old file stays.
+func writeReview(dir string, res *packets.Result) error {
+	old, err := filepath.Glob(filepath.Join(dir, "review-*-packets.tsv"))
+	if err != nil {
+		return err
+	}
+	for _, f := range old {
+		if err := os.Remove(f); err != nil {
+			return err
+		}
+	}
+	for _, n := range res.ReviewCounts() {
+		path := filepath.Join(dir, fmt.Sprintf("review-%d-packets.tsv", n))
+		if err := writeWith(path, func(w io.Writer) error {
+			return res.WriteReviewTSV(w, n)
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
