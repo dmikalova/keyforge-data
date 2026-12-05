@@ -515,6 +515,21 @@
       ]
     },
     {
+      "name": "Bräkken",
+      "description": null,
+      "known": true,
+      "anchors": [],
+      "core": [],
+      "optional": [],
+      "decks": 1,
+      "seeds": 1,
+      "seedHits": 0,
+      "confidence": "none",
+      "examples": [
+        "b7a3b23a-b24b-426e-aa67-948947fe3b0c"
+      ]
+    },
+    {
       "name": "Buggies",
       "description": "Conductor Jãrroyã has arrived and brings all the buggies.",
       "known": true,
@@ -920,8 +935,8 @@
         }
       ],
       "decks": 1323,
-      "seeds": 10,
-      "seedHits": 10,
+      "seeds": 11,
+      "seedHits": 11,
       "confidence": "high",
       "examples": [
         "006c7278-2bc4-4f08-a3ae-6311c9d9bf8f",
