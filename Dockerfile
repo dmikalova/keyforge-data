@@ -12,7 +12,9 @@ RUN go mod download
 COPY . .
 
 ENV CGO_ENABLED=0 GOOS=linux
-RUN go build -trimpath -ldflags="-s -w" -o /out/kfdata ./cmd/kfdata
+# nodynamic makes the WebP encoder use only its Go code. The distroless image
+# has no libwebp to load.
+RUN go build -tags nodynamic -trimpath -ldflags="-s -w" -o /out/kfdata ./cmd/kfdata
 
 # Run as a non-root user with no shell and no package manager. The raw store
 # is a volume at /data/raw.

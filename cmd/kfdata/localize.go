@@ -104,10 +104,7 @@ func localesCmd(args []string, stdout io.Writer) error {
 		if err := json.Unmarshal(b, &l); err != nil {
 			return fmt.Errorf("%s: %w", f, err)
 		}
-		list[l.Locale] = card.LocaleEntry{
-			Version: l.Version, URL: publicBase + card.LocalizedPath(l.Locale, l.Version),
-			Generated: l.Generated, Cards: l.Cards, Translated: l.Translated,
-		}
+		list[l.Locale] = localeEntry(l)
 		_, _ = fmt.Fprintf(
 			stdout,
 			"%s %s: %d of %d cards\n",

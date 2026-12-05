@@ -6,6 +6,7 @@
 //	kfdata [-root dir] crawl-sets [-crawl id] <set...|all>
 //	kfdata [-root dir] crawl-decks [-crawl id] [-seed id] [-tail 10m]
 //	kfdata [-root dir] build-index -out gs://bucket/prefix [-dataset url] [-every 1h]
+//	kfdata [-root dir] publish-locales [-dataset url] [-every 1h]
 //	kfdata diff-index a.kfdi.zst b.kfdi.zst
 //	kfdata [-root dir] cover -crawl id <set...|all>
 //	kfdata [-root dir] refresh [-crawl id] [-locales en,de,...] <set...|all>
@@ -96,6 +97,8 @@ commands:
   localize -locale l [-dataset f] [-out f] [-fills f]
                                         write the file of one language and the images to fill
   locales [-out f] <file...>             write the list of the published languages
+  publish-locales [-dataset url|file] [-every d]
+                                        publish the files and the images of each language
   artists-scan [-dataset file] [-ocr bin] [-dir dir] [-cache dir]
                                         OCR the artist of each printing without one
   groups <check|import|qr> ...           validate or import the local groups file (sources/groups)
@@ -226,6 +229,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return localizeCmd(ctx, store, rest, stdout)
 	case "locales":
 		return localesCmd(rest, stdout)
+	case "publish-locales":
+		return publishLocales(ctx, log, store, rest)
 	case "packets":
 		return packetsCmd(ctx, log, rest, stdout)
 	case "distill":

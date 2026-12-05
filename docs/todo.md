@@ -99,11 +99,16 @@ Done 2026-12-04 (`distill.Localize`, `mage dataset:localize`):
 - Master Vault has 12 languages. A language that Master Vault does not have
   cannot come from the crawl.
 
-Run it again as the crawl adds languages: `mage raw:pullLocales` and then
-`mage dataset:localize`. It publishes only the files that changed, and
-`mage dataset:publish` runs it too. It is not scheduled yet. To schedule
-it, run the two targets on den after the hourly copy of the raw store, for
-example in the index build job. That job needs `cwebp` and `gcloud`.
+Scheduled 2026-12-05: den runs `kfdata publish-locales -every 1h` in the
+`keyforge-data-locales` quadlet. It reads the raw store of the crawler,
+so a new language is public within an hour of its crawl. It publishes only
+the files that changed. It encodes the images in Go (`gen2brain/webp`,
+quality 80), because the den image has no `cwebp`. The `keyforge-data-den`
+service account writes to the public bucket for it.
+
+To run it by hand: `mage raw:pullLocales` and then `mage dataset:localize`,
+which runs `kfdata publish-locales` one time. `mage dataset:publish` runs
+it too.
 
 The sites read the language files. `card.Localized` has `Title` and
 `Printing`, with the English value for each field without a translation, and
