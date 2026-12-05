@@ -758,8 +758,8 @@
       "core": [],
       "optional": [],
       "decks": 238,
-      "seeds": 2,
-      "seedHits": 2,
+      "seeds": 3,
+      "seedHits": 3,
       "confidence": "high",
       "examples": [
         "015b8159-bdf1-4714-bf7e-68a61c92983c",
@@ -815,8 +815,8 @@
       ],
       "optional": [],
       "decks": 346,
-      "seeds": 5,
-      "seedHits": 5,
+      "seeds": 6,
+      "seedHits": 6,
       "confidence": "high",
       "examples": [
         "00a1387f-d714-4a4c-9a3c-76ee9be51179",
@@ -1024,8 +1024,8 @@
         }
       ],
       "decks": 1323,
-      "seeds": 11,
-      "seedHits": 11,
+      "seeds": 13,
+      "seedHits": 13,
       "confidence": "high",
       "examples": [
         "006c7278-2bc4-4f08-a3ae-6311c9d9bf8f",
@@ -2151,8 +2151,8 @@
         }
       ],
       "decks": 172,
-      "seeds": 1,
-      "seedHits": 1,
+      "seeds": 2,
+      "seedHits": 2,
       "confidence": "high",
       "examples": [
         "00e63521-ddf7-4b22-974a-6bf1751d1cd1",
@@ -2228,8 +2228,8 @@
       ],
       "optional": [],
       "decks": 575,
-      "seeds": 4,
-      "seedHits": 4,
+      "seeds": 5,
+      "seedHits": 5,
       "confidence": "high",
       "examples": [
         "014e3683-d567-4948-9c44-fbe2fde7f813",
@@ -2948,9 +2948,9 @@
         {
           "card": "Kaloch Stonefather",
           "in": 275,
-          "rate": 0.41,
+          "rate": 0.331,
           "base": 0.0373,
-          "lift": 11,
+          "lift": 8.9,
           "q": 0,
           "purity": 1,
           "maverick": 0,
@@ -2960,21 +2960,9 @@
         {
           "card": "Eldest Bear",
           "in": 218,
-          "rate": 0.325,
+          "rate": 0.262,
           "base": 0.0296,
-          "lift": 11,
-          "q": 0,
-          "purity": 1,
-          "maverick": 0,
-          "legacy": 0,
-          "outOfHouse": 0
-        },
-        {
-          "card": "Lord Invidius",
-          "in": 189,
-          "rate": 0.282,
-          "base": 0.0257,
-          "lift": 11,
+          "lift": 8.9,
           "q": 0,
           "purity": 1,
           "maverick": 0,
@@ -2982,10 +2970,35 @@
           "outOfHouse": 0
         }
       ],
-      "optional": [],
-      "decks": 671,
-      "seeds": 8,
-      "seedHits": 6,
+      "optional": [
+        {
+          "card": "Lord Invidius",
+          "in": 189,
+          "rate": 0.227,
+          "base": 0.0257,
+          "lift": 8.9,
+          "q": 0,
+          "purity": 1,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Saurus Rex",
+          "in": 172,
+          "rate": 0.207,
+          "base": 0.0234,
+          "lift": 8.9,
+          "q": 0,
+          "purity": 1,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        }
+      ],
+      "decks": 832,
+      "seeds": 9,
+      "seedHits": 7,
       "confidence": "low",
       "examples": [
         "0010ed2e-2d0b-48df-afc2-dbabfefdc57f",
@@ -3387,8 +3400,8 @@
         }
       ],
       "decks": 326,
-      "seeds": 5,
-      "seedHits": 5,
+      "seeds": 7,
+      "seedHits": 7,
       "confidence": "high",
       "examples": [
         "00c08521-8523-4869-930b-c2361c5a0da1",
@@ -4389,8 +4402,8 @@
         }
       ],
       "decks": 75,
-      "seeds": 2,
-      "seedHits": 2,
+      "seeds": 3,
+      "seedHits": 3,
       "confidence": "medium",
       "examples": [
         "03b70369-6a92-47a6-a24b-0a0fa72a70f9",
@@ -4744,8 +4757,8 @@
         }
       ],
       "decks": 283,
-      "seeds": 4,
-      "seedHits": 4,
+      "seeds": 5,
+      "seedHits": 5,
       "confidence": "high",
       "examples": [
         "004390cf-6ef6-42f4-8505-5dc34334fd1a",
@@ -5436,8 +5449,8 @@
       "core": [],
       "optional": [],
       "decks": 178,
-      "seeds": 1,
-      "seedHits": 1,
+      "seeds": 2,
+      "seedHits": 2,
       "confidence": "high",
       "examples": [
         "0274d66b-f39b-4cfa-89fb-a014d4893d37",
@@ -5658,8 +5671,8 @@
       "core": [],
       "optional": [],
       "decks": 229,
-      "seeds": 33,
-      "seedHits": 33,
+      "seeds": 30,
+      "seedHits": 30,
       "confidence": "high",
       "examples": [
         "01202ca5-98af-40a9-9861-c850a387daec",

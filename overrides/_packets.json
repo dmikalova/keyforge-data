@@ -1321,24 +1321,30 @@
         {
           "title": "Kaloch Stonefather",
           "signature": true,
-          "in": 0.40997,
-          "out": 0.0000746938
+          "in": 0.330732,
+          "out": 0.0000765345
         },
         {
           "title": "Eldest Bear",
           "signature": true,
-          "in": 0.325149,
-          "out": 0.0000746938
+          "in": 0.262305,
+          "out": 0.0000765345
         },
         {
           "title": "Lord Invidius",
           "signature": true,
-          "in": 0.281994,
-          "out": 0.0000746938
+          "in": 0.227491,
+          "out": 0.0000765345
+        },
+        {
+          "title": "Saurus Rex",
+          "signature": true,
+          "in": 0.207083,
+          "out": 0.0000765345
         }
       ],
-      "prior": -2.29938,
-      "decks": 669
+      "prior": -2.06011,
+      "decks": 830
     },
     {
       "name": "Logos Draw-ma",
