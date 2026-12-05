@@ -18,23 +18,25 @@ func TestRules(t *testing.T) {
 		{ID: "envy-dis", Title: "Envy"},
 	}
 	overrides := map[string]Override{
-		threadsKey: {Threads: []Thread{{Label: "The sins", Titles: []string{"Pride", "Envy"}}}},
-		rulesKey: {Rules: []Rule{
-			{
-				Kind:  "always",
-				Label: "Always with 2+",
-				Cards: []string{"Faygin"},
-				With:  []string{"Urchin"},
+		threadsKey: {
+			Threads: []Thread{{Label: "The sins", Titles: []string{"Pride", "Envy"}}},
+			Rules: []Rule{
+				{
+					Kind:  "always",
+					Label: "Always with 2+",
+					Cards: []string{"Faygin"},
+					With:  []string{"Urchin"},
+				},
+				{
+					Kind:  "sometimes",
+					Label: "Sometimes with",
+					Cards: []string{"Theory or Conjecture"},
+					With:  []string{"Prof. Garwynne", "Prof. Garwynne (Evil Twin)"},
+				},
+				// The curated thread has these cards, so the group adds nothing.
+				{Kind: "others", Label: "Always with another", With: []string{"Pride", "Envy"}},
 			},
-			{
-				Kind:  "sometimes",
-				Label: "Sometimes with",
-				Cards: []string{"Theory or Conjecture"},
-				With:  []string{"Prof. Garwynne", "Prof. Garwynne (Evil Twin)"},
-			},
-			// The curated thread has these cards, so the group adds nothing.
-			{Kind: "others", Label: "Always with another", With: []string{"Pride", "Envy"}},
-		}},
+		},
 	}
 	linkCards(cards, overrides)
 	related := func(id string) []string {
@@ -74,7 +76,7 @@ func TestNotes(t *testing.T) {
 		{ID: "orbofwonder-sanctum", Title: "Orb of Wonder", House: "sanctum"},
 	}
 	overrides := map[string]Override{
-		rulesKey: {Notes: []NoteRule{
+		threadsKey: {Notes: []NoteRule{
 			{Kind: "copies", Title: "Plague Rat", Text: "Always 3+ copies"},
 			{
 				Kind:  "houseswap",
@@ -92,9 +94,6 @@ func TestNotes(t *testing.T) {
 				Title: "Orb of Wonder (Anomaly)",
 				Text:  "Appears in house Sanctum in Mass Mutation",
 			},
-			{Kind: "special", Title: "Exchange Officer", Text: "A long sheet note"},
-		}},
-		threadsKey: {Notes: []NoteRule{
 			{Kind: "special", Title: "Exchange Officer", Text: "Always a Maverick"},
 		}},
 	}

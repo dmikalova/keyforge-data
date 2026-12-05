@@ -622,121 +622,115 @@
     {
       "name": "Dino Piñata",
       "description": "Pile Æmber onto your creatures and exile them!",
-      "confidence": "high",
+      "confidence": "medium",
       "cards": [
         {
           "title": "Exile",
           "signature": true,
-          "in": 0.996094,
-          "out": 0.0373722
+          "in": 0.995868,
+          "out": 0.0383023
         },
         {
           "title": "Saury About That",
           "signature": true,
-          "in": 0.292969,
-          "out": 0.00020724
-        },
-        {
-          "title": "Crassosaurus",
-          "signature": true,
-          "in": 0.253906,
-          "out": 0.00379939
+          "in": 0.318182,
+          "out": 0.0000690131
         },
         {
           "title": "Hedonistic Intent",
           "signature": true,
-          "in": 0.167969,
-          "out": 0.0000690799
+          "in": 0.177686,
+          "out": 0.0000690131
         },
         {
           "title": "Tertiate",
-          "in": 0.238281,
-          "out": 0.00504283
+          "in": 0.252066,
+          "out": 0.00503796
         },
         {
           "title": "Centurion Stenopius",
           "signature": true,
-          "in": 0.152344,
-          "out": 0.0000690799
-        },
-        {
-          "title": "Tribune Pompitus",
-          "signature": true,
-          "in": 0.152344,
-          "out": 0.000483559
+          "in": 0.161157,
+          "out": 0.0000690131
         },
         {
           "title": "Chant of Hubris",
           "signature": true,
-          "in": 0.136719,
-          "out": 0.0000690799
+          "in": 0.144628,
+          "out": 0.0000690131
         },
         {
           "title": "Epic Poem",
           "signature": true,
-          "in": 0.136719,
-          "out": 0.00020724
+          "in": 0.144628,
+          "out": 0.000207039
+        },
+        {
+          "title": "Tribune Pompitus",
+          "signature": true,
+          "in": 0.152893,
+          "out": 0.000621118
         },
         {
           "title": "Thero Centurion",
           "signature": true,
-          "in": 0.128906,
-          "out": 0.00020724
+          "in": 0.136364,
+          "out": 0.000207039
+        },
+        {
+          "title": "Crassosaurus",
+          "in": 0.202479,
+          "out": 0.00489993
         },
         {
           "title": "City-State Interest",
           "signature": true,
-          "in": 0.128906,
-          "out": 0.000345399
+          "in": 0.136364,
+          "out": 0.000345066
         },
         {
           "title": "Decadence",
           "signature": true,
-          "in": 0.121094,
-          "out": 0.00020724
+          "in": 0.128099,
+          "out": 0.000207039
         },
         {
           "title": "Altruist’s Rostrum",
           "signature": true,
-          "in": 0.136719,
-          "out": 0.0010362
+          "in": 0.144628,
+          "out": 0.0010352
         },
         {
           "title": "City Gates",
           "signature": true,
-          "in": 0.121094,
-          "out": 0.000345399
+          "in": 0.128099,
+          "out": 0.000345066
         },
         {
           "title": "Aquilia, Lone Hero",
           "signature": true,
-          "in": 0.113281,
-          "out": 0.00020724
+          "in": 0.119835,
+          "out": 0.000207039
         },
         {
           "title": "Cincinnatus Rex",
-          "in": 0.152344,
-          "out": 0.00476651
+          "in": 0.161157,
+          "out": 0.0047619
         },
         {
           "title": "Spoils of Battle",
           "signature": true,
-          "in": 0.0976562,
-          "out": 0.000483559
+          "in": 0.103306,
+          "out": 0.000483092
         },
         {
           "title": "Primus Unguis",
-          "in": 0.0976562,
-          "out": 0.00490467
-        },
-        {
-          "title": "Saurian Egg",
-          "in": 0.167969,
-          "out": 0.0303261
+          "in": 0.103306,
+          "out": 0.00489993
         }
       ],
-      "prior": -4.03891,
-      "decks": 116
+      "prior": -4.09635,
+      "decks": 117
     },
     {
       "name": "Dis Damage",

@@ -50,9 +50,11 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		return err
 	}
 	log.Info("decks", "n", len(decks))
-	if err := packets.ReadRules(*seedDir, rules); err != nil {
+	threads, err := overlay.Load(*overrides, overlay.ThreadsFile)
+	if err != nil {
 		return err
 	}
+	packets.AddRules(threads.Rules, rules)
 	seeds, err := packets.ReadSeedDir(*seedDir)
 	if err != nil {
 		return err

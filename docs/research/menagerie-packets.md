@@ -25,8 +25,9 @@ review. The sites do not change yet.
 - `sources/packets/friend.tsv`: the friend's sheet (packet, deck ID, description, guesses).
 - `sources/packets/user.tsv`: the user's decks, one row per packet.
 - `sources/packets/curation.tsv`: the thematic check (cards taken out of a packet).
-- `sources/packets/rules.tsv`: deck rules that the Archon Arcana sheet does not have, for example
-  Shadys and Purse-a-phone, which every deck of every set has together.
+- `overrides/_threads.json`: the deck rules. The analysis adds the "Always" rules of the file to the
+  rules of the dataset, for example Shadys and Purse-a-phone, which every deck of every set has
+  together.
 - `sources/packets/packets.json`: the proposal, one entry per packet.
 - `overrides/_packets.json`: the published models of the known packets. `kfdata packets` writes
   it. Do not edit it.

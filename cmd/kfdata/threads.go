@@ -24,8 +24,8 @@ const threadsUsage = `usage: kfdata threads <todo|add|rules> [flags]
   add [-overrides dir] [-dataset file] -label "Label" "Title" "Title" ...
         add a curated thread, or add titles to the thread with that label
   rules [-overrides dir] [-dataset file] [-in file]
-        write overrides/_deckrules.json from the Archon Arcana
-        relationships_and_notes sheet (TSV)
+        add the new rules and notes of the Archon Arcana
+        relationships_and_notes sheet (TSV) to overrides/_threads.json
 `
 
 // threadsCmd edits the curated threads of related cards in
@@ -56,7 +56,7 @@ func threadsCmd(args []string, stdout io.Writer) error {
 	case "todo":
 		return threadsTodo(stdout, cards, threads)
 	case "rules":
-		return threadsRules(stdout, *in, filepath.Join(*overrides, "_deckrules.json"), cards)
+		return threadsRules(stdout, *in, *overrides, cards)
 	case "add":
 		if *label == "" || fs.NArg() < 2 {
 			return errors.New(`usage: kfdata threads add -label "Label" "Title" "Title"`)

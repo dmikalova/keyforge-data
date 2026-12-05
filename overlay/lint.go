@@ -17,9 +17,9 @@ import (
 // Finding is one problem that Lint finds in the override files.
 type Finding struct {
 	File string
-	// Error is true for a mistake in a file that people edit. A finding in
-	// the generated _deckrules.json is a warning: it names a card of a set
-	// that the crawl does not have yet.
+	// Error is true for a mistake. A warning is for an entry that can be
+	// correct, for example an artist of a printing that the crawl does not
+	// have yet.
 	Error bool
 	Msg   string
 }
@@ -178,7 +178,7 @@ func (l *linter) rules(file string, rs []Rule) {
 		}
 	}
 	for _, t := range slices.Sorted(maps.Keys(missing)) {
-		l.add(file, file != RulesFile, "rule: no card has the title %q", t)
+		l.add(file, true, "rule: no card has the title %q", t)
 	}
 }
 
@@ -190,7 +190,7 @@ func (l *linter) notes(file string, ns []NoteRule) {
 		}
 		seen[n] = true
 		if !l.title(n.Title) {
-			l.add(file, file != RulesFile, "note: no card has the title %q", n.Title)
+			l.add(file, true, "note: no card has the title %q", n.Title)
 		}
 		if strings.TrimSpace(n.Text) == "" {
 			l.add(file, true, "note of %q has no text", n.Title)

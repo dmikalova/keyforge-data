@@ -26,9 +26,12 @@ where it can.
    `overlay.File`. A section that a file does not use is empty.
    - `<set>.json` has the data of one set: `cards` (fixes), `artists`,
      `kinds`, and `aliases`.
-   - `_threads.json` has the curated `threads` and `notes`. People edit it.
-   - `_deckrules.json` has the `rules` and `notes` of the Archon Arcana
-     sheet. `mage threads:rules` writes it. Do not edit it.
+   - `_threads.json` has all the links of related cards: the curated
+     `threads`, the deck `rules`, and the card `notes`. People edit it.
+     `mage threads:rules` adds the new rules and notes of the Archon Arcana
+     sheet, and keeps the entries of the file. (Changed 2026-12-05: before,
+     a generated `_deckrules.json` had the sheet rules, and people could not
+     add a rule that the sheet did not have.)
    - `_artists.json` has the `knownArtists` and the `artistAliases`.
    - `_labels.json` has `labels`: names for people of the data values,
      such as the houseless group labels and the ability names. They win

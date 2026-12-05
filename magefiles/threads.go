@@ -26,8 +26,9 @@ func (Threads) Todo() error {
 const deckRulesURL = "https://docs.google.com/spreadsheets/d/" +
 	"1EsGk3hEQ-65MB39hB0Cs6zWPg4cO99UB9Ulx8xLtYpU/export?format=tsv"
 
-// Rules downloads the Archon Arcana deck rules to tmp/deckrules.tsv and
-// writes overrides/_deckrules.json. It prints the titles that no card has.
+// Rules downloads the Archon Arcana deck rules to tmp/deckrules.tsv and adds
+// the new rules and notes to overrides/_threads.json. It prints the rules of
+// the file that the sheet does not have, and the titles that no card has.
 func (Threads) Rules() error {
 	if err := sh.Run("curl", "-sfL", "-o", "tmp/deckrules.tsv", deckRulesURL); err != nil {
 		return err

@@ -12,6 +12,8 @@ import (
 	"strings"
 
 	"golang.org/x/text/unicode/norm"
+
+	"github.com/dmikalova/keyforge-data/overlay"
 )
 
 // Seed is one labelled deck of one packet.
@@ -130,7 +132,7 @@ func ReadSeedDir(dir string) ([]Seed, error) {
 	}
 	var out []Seed
 	for _, path := range files {
-		if filepath.Base(path) == CurationFile || filepath.Base(path) == RulesFile {
+		if filepath.Base(path) == CurationFile {
 			continue
 		}
 		f, err := os.Open(path)
@@ -178,43 +180,31 @@ func ReadCuration(dir string) (map[string][]string, error) {
 	return out, sc.Err()
 }
 
-// RulesFile is the file of the deck rules that the Archon Arcana sheet does
-// not have, in the seed directory: the columns card, with, and note. With
-// is a list of titles with ", ". Each row puts the with cards in every deck
-// with the card, and the card in every deck with a with card.
-const RulesFile = "rules.tsv"
-
-// ReadRules reads the rules file and adds its rules to rules, in both
-// directions. A missing file adds no rules.
-func ReadRules(dir string, rules map[string][]string) error {
-	f, err := os.Open(filepath.Join(dir, RulesFile))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	defer func() { _ = f.Close() }()
+// AddRules adds the deck rules of the override file _threads.json to rules,
+// so that the analysis uses the rules of the file before the dataset has
+// them. Only a rule with a label that starts with "Always" puts cards in the
+// same deck:
+//   - A rule with Cards maps each of the Cards to the With cards.
+//   - A rule without Cards is a group: it maps each of the With cards to
+//     the others.
+func AddRules(rs []overlay.Rule, rules map[string][]string) {
 	add := func(a, b string) {
-		if !slices.Contains(rules[a], b) {
+		if a != b && !slices.Contains(rules[a], b) {
 			rules[a] = append(rules[a], b)
 		}
 	}
-	sc := bufio.NewScanner(f)
-	line := 0
-	for sc.Scan() {
-		line++
-		cols := strings.Split(sc.Text(), "\t")
-		if line == 1 || len(cols) < 2 {
+	for _, r := range rs {
+		if !strings.HasPrefix(r.Label, "Always") {
 			continue
 		}
-		a := strings.TrimSpace(cols[0])
-		for b := range strings.SplitSeq(cols[1], ",") {
-			if b = strings.TrimSpace(b); b != "" {
+		from := r.Cards
+		if len(from) == 0 {
+			from = r.With
+		}
+		for _, a := range from {
+			for _, b := range r.With {
 				add(a, b)
-				add(b, a)
 			}
 		}
 	}
-	return sc.Err()
 }

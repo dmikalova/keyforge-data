@@ -79,10 +79,14 @@ deck. Each row has a type, the cards, and a note. The types are:
 | `anomaly` | 6 | Orb of Wonder first appeared as an Anomaly in Worlds Collide. |
 | `special` | 3 | Exchange Officer always appears as a Maverick. |
 
-`mage threads:rules` downloads the sheet to `tmp/deckrules.tsv` and writes
-the `fixed`, `always`, `sometimes`, `others`, and `variant` rules to
-`overrides/_deckrules.json`. Distillation adds each rule to the related
-threads of its cards:
+`mage threads:rules` downloads the sheet to `tmp/deckrules.tsv` and adds
+the new `fixed`, `always`, `sometimes`, `others`, and `variant` rules to the
+`rules` of `overrides/_threads.json`. It does not change or remove the rules
+of the file, so people can edit them and add rules that the sheet does not
+have. It prints the rules of the file that the sheet does not have: curated
+rules, or rules that the sheet removed. Distillation reads the rules only
+from `overrides/_threads.json`, and adds each rule to the related threads of
+its cards:
 
 - A rule with page cards links each page card to the other cards, for
   example "Faygin: Always with Urchin". The label does not give the number
@@ -103,13 +107,14 @@ sets that the crawl does not have yet. Run `mage threads:rules` again after a
 crawl adds a set.
 
 The `copies`, `house`, `houseswap`, `anomaly`, and `special` rules are about
-one card. The command writes them as notes to `overrides/_deckrules.json`.
+one card. The command adds them as notes to `overrides/_threads.json`, but
+not a note of a card and kind that has a note in the file.
 Distillation adds each note to the `notes` of its card, for example "Always 3+
 copies" on Plague Rat. A title with a house in parentheses, such as "Armageddon
 Cloak (Redemption)", is the card of that house. If the dataset does not have
-that card yet, the note is dropped. A note in `overrides/_threads.json`
-replaces the imported notes of the same card and kind, for example to fix a
-long note or a misspelling in the sheet.
+that card yet, the note is dropped. To fix a long note or a misspelling of
+the sheet, edit the note in `overrides/_threads.json`. The next import keeps
+the edit.
 
 ### Other data
 

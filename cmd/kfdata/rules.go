@@ -2,8 +2,6 @@ package main
 
 import (
 	"bufio"
-	"encoding/json/jsontext"
-	"encoding/json/v2"
 	"fmt"
 	"io"
 	"os"
@@ -15,6 +13,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/distill"
+	"github.com/dmikalova/keyforge-data/overlay"
 )
 
 // ruleKinds are the rule types of the Archon Arcana relationships_and_notes
@@ -169,8 +168,10 @@ func megaPair(titles []string) bool {
 	return a == "Mega "+b || b == "Mega "+a
 }
 
-// threadsRules writes overrides/_deckrules.json from the sheet TSV.
-func threadsRules(w io.Writer, in, file string, cards []card.Card) error {
+// threadsRules adds the new rules and notes of the sheet TSV to
+// overrides/_threads.json. It keeps the entries of the file, so that a
+// person can change or remove an imported entry.
+func threadsRules(w io.Writer, in, dir string, cards []card.Card) error {
 	f, err := os.Open(in)
 	if err != nil {
 		return err
@@ -185,29 +186,62 @@ func threadsRules(w io.Writer, in, file string, cards []card.Card) error {
 	missing = append(missing, noteMissing...)
 	slices.Sort(missing)
 	missing = slices.Compact(missing)
-	b, err := json.Marshal(
-		distill.Override{Rules: rules, Notes: notes},
-		jsontext.Multiline(true),
-		jsontext.WithIndent("  "),
-	)
-	if err != nil {
+	var m merged
+	if err := overlay.Update(dir, overlay.ThreadsFile, func(o *overlay.File) {
+		m = mergeSheet(o, rules, notes)
+	}); err != nil {
 		return err
 	}
-	if err := os.WriteFile(file, append(b, '\n'), 0o600); err != nil {
-		return err
+	_, _ = fmt.Fprintf(w, "new: %d rules, %d notes\n", m.rules, m.notes)
+	for _, r := range m.notInSheet {
+		_, _ = fmt.Fprintf(w, "the sheet does not have the rule %s %q %q %q\n",
+			r.Kind, r.Label, r.Cards, r.With)
 	}
-	counts := map[string]int{}
-	for _, r := range rules {
-		counts[r.Kind]++
-	}
-	for _, k := range ruleKinds {
-		_, _ = fmt.Fprintf(w, "%s: %d rules\n", k, counts[k])
-	}
-	_, _ = fmt.Fprintf(w, "notes: %d\n", len(notes))
-	for _, m := range missing {
-		_, _ = fmt.Fprintf(w, "no card has the title %q\n", m)
+	for _, t := range missing {
+		_, _ = fmt.Fprintf(w, "no card has the title %q\n", t)
 	}
 	return nil
+}
+
+// merged is the result of mergeSheet.
+type merged struct {
+	// rules and notes are the numbers of new entries.
+	rules, notes int
+	// notInSheet are the rules of the file that the sheet does not have:
+	// curated rules, or rules that the sheet removed.
+	notInSheet []distill.Rule
+}
+
+// mergeSheet adds the sheet rules that the file does not have, and the
+// sheet notes of a card and kind that has no note in the file.
+func mergeSheet(o *overlay.File, rules []distill.Rule, notes []distill.NoteRule) merged {
+	var m merged
+	same := func(a distill.Rule) func(distill.Rule) bool {
+		return func(b distill.Rule) bool {
+			return a.Kind == b.Kind && a.Label == b.Label &&
+				slices.Equal(a.Cards, b.Cards) && slices.Equal(a.With, b.With)
+		}
+	}
+	for _, r := range o.Rules {
+		if !slices.ContainsFunc(rules, same(r)) {
+			m.notInSheet = append(m.notInSheet, r)
+		}
+	}
+	for _, r := range rules {
+		if !slices.ContainsFunc(o.Rules, same(r)) {
+			o.Rules = append(o.Rules, r)
+			m.rules++
+		}
+	}
+	for _, n := range notes {
+		if !slices.ContainsFunc(o.Notes, func(x distill.NoteRule) bool {
+			return x.Title == n.Title && x.Kind == n.Kind
+		}) {
+			o.Notes = append(o.Notes, n)
+			m.notes++
+		}
+	}
+	return m
 }
 
 // noteKinds are the rule types of the sheet that are about one card.

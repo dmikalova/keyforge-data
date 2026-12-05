@@ -33,8 +33,6 @@ func TestLint(t *testing.T) {
 			Notes: []NoteRule{
 				{Kind: "copies", Title: "Urchin (Shadows)", Text: "Always 2+ copies"},
 			},
-		},
-		RulesFile: {
 			Rules: []Rule{
 				{
 					Kind:  "always",
@@ -51,10 +49,10 @@ func TestLint(t *testing.T) {
 	}
 	want := []string{
 		`error: _artists.json: alias "Nobody" names "Nobody Else", which is not a known artist`,
-		`warning: _deckrules.json: rule: no card has the title "Zealot"`,
 		`error: _threads.json: threads "Pair" and "Same" have the same cards`,
 		`error: _threads.json: thread "Lonely": no card has the title "Missing Card"`,
 		`error: _threads.json: thread "Lonely" links fewer than 2 cards`,
+		`error: _threads.json: rule: no card has the title "Zealot"`,
 		`error: massmutation.json: card fix 999: no printing has this number`,
 		`error: massmutation.json: card fix 999 changes nothing`,
 		`error: massmutation.json: artist of 028 is "Brolkn", an alias of "Brolken"`,

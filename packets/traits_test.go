@@ -2,11 +2,11 @@ package packets
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"testing"
+
+	"github.com/dmikalova/keyforge-data/overlay"
 )
 
 // TestNameMatch checks the plural endings and that a trait must be the
@@ -63,27 +63,38 @@ func TestFeatures(t *testing.T) {
 	}
 }
 
-// TestReadRules checks that a rule goes both ways.
-func TestReadRules(t *testing.T) {
-	dir := t.TempDir()
-	body := "card\twith\tnote\nShadys\tPurse-a-phone, Boo!\tnote\n"
-	if err := os.WriteFile(filepath.Join(dir, RulesFile), []byte(body), 0o600); err != nil {
-		t.Fatal(err)
-	}
+// TestAddRules checks that a group rule links each card to the others, a
+// card rule links its cards to the With cards, and a rule that is not
+// "Always" adds nothing.
+func TestAddRules(t *testing.T) {
 	rules := map[string][]string{"Shadys": {"Purse-a-phone"}}
-	if err := ReadRules(dir, rules); err != nil {
-		t.Fatal(err)
+	AddRules([]overlay.Rule{
+		{
+			Kind:  "fixed",
+			Label: "Always together",
+			With:  []string{"Shadys", "Purse-a-phone", "Boo!"},
+		},
+		{
+			Kind:  "always",
+			Label: "Always with",
+			Cards: []string{"Niffle Kong"},
+			With:  []string{"Niffle Ape"},
+		},
+		{Kind: "sometimes", Label: "Sometimes with", Cards: []string{"A"}, With: []string{"B"}},
+	}, rules)
+	want := map[string][]string{
+		"Shadys":        {"Purse-a-phone", "Boo!"},
+		"Purse-a-phone": {"Shadys", "Boo!"},
+		"Boo!":          {"Shadys", "Purse-a-phone"},
+		"Niffle Kong":   {"Niffle Ape"},
 	}
-	if !slices.Equal(rules["Shadys"], []string{"Purse-a-phone", "Boo!"}) ||
-		!slices.Equal(rules["Boo!"], []string{"Shadys"}) {
+	if len(rules) != len(want) {
 		t.Errorf("rules: %v", rules)
 	}
-	seeds, err := ReadSeedDir(dir)
-	if err != nil || len(seeds) != 0 {
-		t.Errorf("the rules file is not a seed file: %v %v", seeds, err)
-	}
-	if err := ReadRules(t.TempDir(), rules); err != nil {
-		t.Errorf("missing file: %v", err)
+	for k, v := range want {
+		if !slices.Equal(rules[k], v) {
+			t.Errorf("rules[%q] = %v, want %v", k, rules[k], v)
+		}
 	}
 }
 

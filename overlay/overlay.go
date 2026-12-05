@@ -8,10 +8,11 @@
 //
 //   - <set>.json has the data of one set, by set slug: card fixes, artists,
 //     houseless kinds, and name aliases.
-//   - _threads.json has the curated threads and notes. kfdata threads add
-//     writes it. People edit it.
-//   - _deckrules.json has the deck rules and notes of the Archon Arcana
-//     sheet. kfdata threads rules writes it. Do not edit it.
+//   - _threads.json has all the links of related cards: the curated
+//     threads, the deck rules, and the card notes. Distillation reads the
+//     links only from this file. People edit it. kfdata threads add adds a
+//     thread. kfdata threads rules adds the new rules and notes of the
+//     Archon Arcana sheet, and keeps the entries that are in the file.
 //   - _packets.json has the known packets of the Menagerie set. kfdata
 //     packets writes it. Do not edit it.
 //   - _artists.json has the known artists and the artist aliases.
@@ -34,7 +35,6 @@ import (
 // The names of the files that are not a set.
 const (
 	ThreadsFile = "_threads"
-	RulesFile   = "_deckrules"
 	PacketsFile = "_packets"
 	ArtistsFile = "_artists"
 	LabelsFile  = "_labels"
@@ -81,10 +81,9 @@ type File struct {
 	// Threads are curated threads of related cards. A curated thread wins
 	// over a deck rule with the same cards or fewer. _threads.json.
 	Threads []Thread `json:"threads,omitempty"`
-	// Rules are the deck rules of related cards. _deckrules.json.
+	// Rules are the deck rules of related cards. _threads.json.
 	Rules []Rule `json:"rules,omitempty"`
-	// Notes are the notes of single cards. A note in _threads.json replaces
-	// the notes of _deckrules.json of the same card and kind.
+	// Notes are the notes of single cards. _threads.json.
 	Notes []NoteRule `json:"notes,omitempty"`
 	// KnownArtists are the artist names that the artist scan can choose.
 	// _artists.json.

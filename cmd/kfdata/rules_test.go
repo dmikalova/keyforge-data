@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/distill"
+	"github.com/dmikalova/keyforge-data/overlay"
 )
 
 func TestRuleLabel(t *testing.T) {
@@ -132,5 +134,41 @@ func TestNoteText(t *testing.T) {
 		if got := noteText(c.kind, c.note); got != c.want {
 			t.Errorf("noteText(%q) = %q, want %q", c.note, got, c.want)
 		}
+	}
+}
+
+// TestMergeSheet checks that the import adds only the new sheet entries and
+// keeps the entries of the file.
+func TestMergeSheet(t *testing.T) {
+	kept := distill.Rule{
+		Kind:  "always",
+		Label: "Always with",
+		Cards: []string{"A"},
+		With:  []string{"B"},
+	}
+	curated := distill.Rule{Kind: "fixed", Label: "Always together", With: []string{"C", "D"}}
+	added := distill.Rule{
+		Kind:  "always",
+		Label: "Always with",
+		Cards: []string{"E"},
+		With:  []string{"F"},
+	}
+	o := overlay.File{
+		Rules: []distill.Rule{kept, curated},
+		Notes: []distill.NoteRule{{Kind: "special", Title: "G", Text: "Edited note"}},
+	}
+	m := mergeSheet(&o, []distill.Rule{kept, added}, []distill.NoteRule{
+		{Kind: "special", Title: "G", Text: "Sheet note"},
+		{Kind: "copies", Title: "G", Text: "Always 2+ copies"},
+	})
+	if m.rules != 1 || m.notes != 1 || len(m.notInSheet) != 1 ||
+		m.notInSheet[0].Label != curated.Label {
+		t.Errorf("merged = %+v", m)
+	}
+	if len(o.Rules) != 3 || o.Rules[2].Cards[0] != "E" {
+		t.Errorf("rules = %+v", o.Rules)
+	}
+	if len(o.Notes) != 2 || o.Notes[0].Text != "Edited note" || o.Notes[1].Kind != "copies" {
+		t.Errorf("notes = %+v", o.Notes)
 	}
 }

@@ -23,11 +23,9 @@ type Rule = overlay.Rule
 // NoteRule is a note about one card (package overlay).
 type NoteRule = overlay.NoteRule
 
-// The override files of the threads and the deck rules.
-const (
-	threadsKey = overlay.ThreadsFile
-	rulesKey   = overlay.RulesFile
-)
+// threadsKey is the override file of the threads, the deck rules, and the
+// card notes.
+const threadsKey = overlay.ThreadsFile
 
 // evilTwinSuffix marks the evil twin in a rule title: "Prof. Garwynne (Evil
 // Twin)".
@@ -50,8 +48,8 @@ func linkCards(cards []card.Card, overrides map[string]Override) {
 	l.evilTwins()
 	l.megas()
 	l.threads(overrides[threadsKey].Threads)
-	l.rules(overrides[rulesKey].Rules)
-	l.notes(overrides[rulesKey].Notes, overrides[threadsKey].Notes)
+	l.rules(overrides[threadsKey].Rules)
+	l.notes(overrides[threadsKey].Notes)
 	for _, id := range slices.Sorted(maps.Keys(mentionedBy)) {
 		l.add(id, "Mentioned by", mentionedBy[id])
 	}
@@ -353,44 +351,28 @@ func nameRe(title string) *regexp.Regexp {
 	return re
 }
 
-// notes adds the notes to the cards. A curated note replaces the imported
-// notes of the same card and kind.
-func (l *linker) notes(imported, curated []NoteRule) {
-	type key struct{ id, kind string }
-	replaced := map[key]bool{}
-	for _, n := range curated {
-		if id, ok := l.noteCard(n.Title); ok {
-			replaced[key{id, n.Kind}] = true
-		}
-	}
-	add := func(n NoteRule) {
+// notes adds the notes to the cards.
+func (l *linker) notes(ns []NoteRule) {
+	for _, n := range ns {
 		id, ok := l.noteCard(n.Title)
 		if !ok {
-			return
+			continue
 		}
 		c := &l.cards[l.index[id]]
 		// A card with a printing in its second house shows that house on the
 		// printing, so the house swap note says nothing new.
 		if n.Kind == "houseswap" &&
 			slices.ContainsFunc(c.Printings, func(p card.Printing) bool { return p.House != "" }) {
-			return
+			continue
 		}
 		if flag, ok := copiesFlag(n); ok {
 			c.Flags = sortedUnique(append(c.Flags, flag))
-			return
+			continue
 		}
 		note := card.Note{Kind: n.Kind, Text: n.Text}
 		if !slices.Contains(c.Notes, note) {
 			c.Notes = append(c.Notes, note)
 		}
-	}
-	for _, n := range imported {
-		if id, ok := l.noteCard(n.Title); ok && !replaced[key{id, n.Kind}] {
-			add(n)
-		}
-	}
-	for _, n := range curated {
-		add(n)
 	}
 }
 
