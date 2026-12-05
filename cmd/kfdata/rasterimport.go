@@ -48,6 +48,9 @@ func rasterImport(args []string, stdout io.Writer) error {
 		return err
 	}
 	master, cover := keyMagenta(img, boxBlur(mask, 1), strings.HasPrefix(*part, "ribbon"))
+	if strings.HasPrefix(*part, "plate") {
+		darkRim(master, mask)
+	}
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		return err
 	}
@@ -82,6 +85,28 @@ func fitSize(img image.Image, w, h int, fit bool) (*image.NRGBA, error) {
 		)
 	}
 	return scaleImage(img, w, h), nil
+}
+
+// The dark rim of a plate: the radius in pixels of the 4x master, the
+// blurred mask values where the rim starts and ends, and the brightness at
+// the outer edge.
+const (
+	rimRadius = 5
+	rimOuter  = 0.5
+	rimInner  = 0.92
+	rimDark   = 0.12
+)
+
+// darkRim darkens the edge band of a plate, so that it has the dark outline
+// of the printed plates. A Gemini result has the surface paint only.
+func darkRim(img *image.NRGBA, mask *scan.Gray) {
+	soft := boxBlur(mask, rimRadius)
+	for i, v := range soft.Pix {
+		f := rimDark + (1-rimDark)*smoothstep(rimOuter, rimInner, float64(v))
+		for ch := range 3 {
+			img.Pix[4*i+ch] = uint8(float64(img.Pix[4*i+ch])*f + 0.5)
+		}
+	}
 }
 
 // keyMagenta makes the alpha from the distance to magenta, removes the

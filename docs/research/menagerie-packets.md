@@ -3,19 +3,24 @@
 Research of 2026-12-04. A Menagerie deck (Master Vault expansion 722) gets themed bundles of
 cards, the packets. Master Vault does not list the packets. The raw deck object has no packet
 field: it has only the name, the houses, the card IDs, the bonus icons and `set_era_cards`. This
-page infers the packets from the card lists of all Menagerie decks. It is phase 1: data for
-review. The sites do not change yet.
+page infers the packets from the card lists of all Menagerie decks. The dataset publishes the
+packet models. The deck page, the deck list and the gallery card view show the packets of a
+deck.
 
 ## Summary
 
+Updated 2026-12-05.
+
 - **Decks:** 7,364 Menagerie decks in the deck index of 2026-12-05, with 1,096 distinct cards
   (token creatures included).
-- **Packets:** 56 named packets and 7 proposed unknown packets. 38 named packets have high
-  confidence.
-- **Held-out accuracy:** precision 0.90, recall 0.81 on the user's decks (the method did not
+- **Packets:** 57 known packets (44 with high confidence) and 4 proposed unknown packets.
+  Capture Chaos has no model yet.
+- **Held-out accuracy:** precision 0.891, recall 0.845 on the user's decks (the method did not
   see them).
 - **Two per deck:** the strongly anchored packets agree with "2 per deck". Some weak pool
   packets (see below) also fire on decks that have 2 other packets.
+- **Pool lists:** many packets are one anchor card and 1 to 3 cards from a list of cards that
+  are not in the Menagerie pool. See "Theme check".
 - **To look up:** Kaspara, Precision Exploiters and all unknown packets have no description.
 
 ## Files
@@ -24,6 +29,7 @@ review. The sites do not change yet.
 - `cmd/kfdata/packets.go`: the `kfdata packets` command.
 - `sources/packets/friend.tsv`: the friend's sheet (packet, deck ID, description, guesses).
 - `sources/packets/user.tsv`: the user's decks, one row per packet.
+- `sources/packets/community.tsv`: the decks of the community form, one row per packet.
 - `sources/packets/curation.tsv`: the thematic check (cards taken out of a packet).
 - `overrides/_threads.json`: the deck rules. The analysis adds the "Always" rules of the file to the
   rules of the dataset, for example Shadys and Purse-a-phone, which every deck of every set has
@@ -118,13 +124,15 @@ and the share of copies that are mavericks, legacies, or out of the card's own h
 
 ## Held-out accuracy
 
-The held-out run uses only the friend's sheet. On the 31 user decks, it finds 43 correct
-labels, 5 wrong ones and misses 10. 9 labels are packets that only the user named.
+The held-out run leaves out `user.tsv`. On the user's decks of 2026-12-05, it finds 49 correct
+labels, 6 wrong ones and misses 9. 10 labels are packets without a model in the held-out run.
 
 | Measure   | Value |
 | --------- | ----- |
-| Precision | 0.896 |
-| Recall    | 0.811 |
+| Precision | 0.891 |
+| Recall    | 0.845 |
+
+The 3 community decks of 2026-12-05 (6 packets) got the correct labels before they were seeds.
 
 The misses are mostly packets with a weak signal: Total Exhaustion (4), Leader (2), Brobnar
 Weapons, Treachery, Exchange Officer and Mars Abduction. The wrong labels are Bot Team, Miss
@@ -154,17 +162,17 @@ our reading of the card names and texts. "Fits" means that they match the packet
   Martian Revolution. Fits.
 - **Bot Team** (high, 652): Bot Bookton. Check: Bot Bookton is a common card, so 652 decks is
   likely too many.
-- **Brobnar Weapons** (medium, 736): core Might Club, 8 optional weapons. Check: Might Club is a
+- **Brobnar Weapons** (medium, 697): core Might Club, 8 optional weapons. Check: Might Club is a
   common card.
 - **Buggies** (high, 323): Conductor Jărroyă and the 3 buggies. Fits.
 - **Clocks** (high, 238): Tick-Tock, Ancestral Timekeeper, Chronometer, Synchronizer. Fits.
 - **Cursed Relic** (high, 346): Cursed Relic; core Market Fluctuation, Ravening Morphazoid. Fits.
 - **Dark Discovery** (high, 259): Dark Discovery, Dive Deep, Drawn Down. Fits.
 - **Dark Æmber Vault** (high, 1,323): Dark Æmber Vault, plus 10 optional mutants. Fits.
-- **Data Forge** (high, 167): Data Forge, plus 22 optional cards. Fits: a random pool.
+- **Data Forge** (high, 157): Data Forge, plus 22 optional cards. Fits: a random pool.
 - **Deusillus** (high, 261): Deusillus, It's Coming.... Fits: a gigantic.
-- **Dino Piñata** (high, 127): Exile; core Saury About That, Crassosaurus; 16 optional Saurian
-  cards. Fits.
+- **Dino Piñata** (medium, 117): Exile; core Saury About That; 14 optional Saurian cards. Fits.
+  The model misses the user's deck `b17d2b56`, which has only Exile of these cards.
 - **Dis Damage** (medium, 355): core Maleficorn, Hystricog, Dark Minion. Fits.
 - **Epic Quest** (high, 172): Epic Quest; core Round Table; 35 optional knights. Fits.
 - **Exchange Officer** (high, 285): Exchange Officer. Fits: one card.
@@ -175,7 +183,7 @@ our reading of the card names and texts. "Fits" means that they match the packet
 - **Kaspara** (high, 236): Kaspara, Precocious Fragment. Fits.
 - **Kelifi Dragon** (high, 261): Kelifi Dragon; core The Warchest, The Flex. Fits.
 - **Keyraken** (high, 716): Legendary Keyraken; 12 core tentacle and tide cards. Fits.
-- **Leader** (low, 671): core Kaloch Stonefather, Eldest Bear, Lord Invidius. A pool of single
+- **Leader** (low, 669): core Kaloch Stonefather, Eldest Bear, Lord Invidius. A pool of single
   leaders. These cards also come without the packet.
 - **Logos Draw-ma** (medium, 73): core Fission Bloom, Infomorph, Chronus, Wild Bounty. Fits.
 - **Lycanthropy** (high, 164): Narl Gibbus, Werewolf Curse. Fits.
@@ -193,8 +201,12 @@ our reading of the card names and texts. "Fits" means that they match the packet
   One Last Job. Fits.
 - **Precision Exploiters** (high, 150): Anomaly Exploiter; core Groupthink Tank, Poke, Dino-Bot;
   8 optional. Fits.
+- **Rocket Tezzy** (high, 169): Rocket Boots, always a maverick legacy. Tezmal is in each deck,
+  but it is a pool card, so it is not a signature. Fits: the Rocket Boots and Tezmal combo.
 - **Revna Starsong** (high, 236): Revna Starsong, Berserker token; core Endless Hordes. Fits.
 - **Sanctum Laws** (medium, 310): core Redhand Registry, Heavy Subsidies. Fits.
+- **Saurian Laws** (high, 152): Edict of Nerotaurus; Election in about half of the decks.
+  Fits.
 - **Saurian Philosophers** (medium, 75): core Eclectic Ambrosius, Rhetor Gallim, Platopelta,
   Socraterosaurus, Aristotlmimus, Livia the Elder, Philophosaurus. Fits.
 - **Shadows Weapons** (medium, 244): core Miasma Bomb, Longfused Mines, Spike Trap. Fits after
@@ -206,15 +218,15 @@ our reading of the card names and texts. "Fits" means that they match the packet
 - **Tangaika** (high, 283): Tangaika, Primordial Vault, Cultist token. Fits.
 - **The Sins** (medium, 157): core the 7 Sins. Fits.
 - **Thing from the Deep** (high, 261): Thing from the Deep, Open the Seal. Fits.
-- **Total Exhaustion** (low, 570): core Sleep with the Fishes, Sparkfist. Check: see below.
+- **Total Exhaustion** (medium, 33): core Nightmare Inducer, Echo Pearl. Check: see below.
 - **Training Costs** (high, 161): Training Costs, Bellatoran Warrior token. Fits.
 - **Treachery** (medium, 175): Infiltrator; core the 7 Curses. Fits.
 - **Ultra Gravitron** (high, 155): Ultra Gravitron, It's Coming.... Fits: a gigantic.
 - **Varad** (high, 234): Varad the Indulgent, Tribute Collector. Fits.
 - **Verokter's Theorem** (high, 178): Dr. Verokter and his 3 cards. Fits.
 
-Not found (no block in the seed decks): Capture Chaos, Rocket Tezzy and Saurian Laws (1 seed
-deck each).
+Not found (no block in the seed decks): Capture Chaos (1 seed deck, which has only the
+Lycanthropy legacies).
 
 Notes:
 
@@ -226,36 +238,35 @@ Notes:
   fields as features yet.
 - **Curation.** `curation.tsv` takes Miasma out of Shadows Weapons. Miasma is an action, not a
   weapon, but it comes with Miasma Bomb in every deck.
-- **Saurian Laws.** The unknown packet "Edict of Nerotaurus" (Edict of Nerotaurus, Election, 197
-  decks) is in the user's Saurian Laws deck `fb2c6e0f`. It is likely Saurian Laws.
-- **Total Exhaustion.** Sparkfist and Sleep with the Fishes are common cards, so 570 decks is
-  likely too many. The unknown packets "Flash Freeze" and "Deep Priest Glebe" (Unfathomable
-  cards: Frigorific Rod, Nightmare Inducer, Echo Pearl) are likely parts of the same packet:
-  the description names Unfathomable.
+- **Saurian Laws.** The user confirmed that Edict of Nerotaurus and Election are Saurian Laws.
+- **Total Exhaustion.** The 6 labelled decks have Sparkfist (5), Nightmare Inducer (4), Call of
+  the Void (3), Sleep with the Fishes (3) and Echo Pearl (2). Nightmare Inducer and Echo Pearl
+  are not in the Menagerie pool (85 and 86 decks), so only a packet brings them. Sparkfist,
+  Sleep with the Fishes and Call of the Void are pool cards. The model of 2026-12-04 used the
+  pool cards and found 570 decks (too many). The model of 2026-12-05 uses the non-pool cards and
+  finds 33 decks (too few). The pool feature (see "Theme check") is the planned fix.
 - **Weak pools.** Leader, Brobnar Weapons, Bot Team and Total Exhaustion have anchors that also
   come without a packet (3% to 9% of all decks). Their deck counts are too high.
 
 ## Proposed unknown packets
 
+Updated 2026-12-05. Edict of Nerotaurus is now Saurian Laws. Flash Freeze and Deep Priest Glebe
+are no longer separate unknown packets: their cards are part of Total Exhaustion.
+
 - **Grey Monks** (155 decks): Batariel of the Grey, Disciple token, Grey Abbess, Revered Monk,
   Grey Augur. Example: <https://decksofkeyforge.com/decks/038ba056-847f-4f11-9471-e22ef69e436d>
-- **Edict of Nerotaurus** (197 decks): Edict of Nerotaurus, Election. Likely Saurian Laws.
-  Example: <https://decksofkeyforge.com/decks/00c1bebf-1cca-4486-bfea-bef4ac48b9d9>
-- **Witch Queen** (150 decks): Witch Queen and 21 optional witches.
+- **Witch Queen** (150 decks): Witch Queen and 21 optional witches. Witch Queen is in about 8
+  times the decks of a normal rare, so it is likely a packet with its name.
   Example: <https://decksofkeyforge.com/decks/00209911-4c34-4cc7-ad23-e9dcc6161c5f>
 - **Lumilu** (413 decks): Lumilu, Witch Queen, Mercy, Malkin Queen, and 16 optional cards.
+  The deck rule "Mercy, Malkin Queen always with one of Floomf, Lumilu, Eunoia" explains a part
+  of it. The rest can be a cat packet.
   Example: <https://decksofkeyforge.com/decks/0011be78-535d-4dc4-943c-e12a83714348>
 - **Flounderight** (229 decks): Flounderight, Soleft.
   Example: <https://decksofkeyforge.com/decks/01202ca5-98af-40a9-9861-c850a387daec>
-- **Flash Freeze** (20 decks): Flash Freeze, Sobogg's Thingamabob, Nightmare Inducer, Frigorific
-  Rod, Unsettling Ancestry.
-  Example: <https://decksofkeyforge.com/decks/330faf0a-da55-442e-83db-e03dae3b5152>
-- **Deep Priest Glebe** (24 decks): Deep Priest Glebe, Frigorific Rod, Nightmare Inducer, Echo
-  Pearl.
-  Example: <https://decksofkeyforge.com/decks/184a6647-90b5-483c-be2c-98b7fe19d9f2>
 
-Caution: Flounderight and Soleft are variants of one card. A deck rule can explain them, so
-this proposal is weak. Witches and Lumilu overlap: they can be one packet.
+Caution: Flounderight and Soleft are always together in every set (a deck rule), so this
+proposal is weak. Witches and Lumilu overlap: they can be one packet.
 
 ## Packets per deck
 
@@ -308,8 +319,8 @@ fewer than 2 known packets in them, so they likely have a packet that we do not 
 decks with a token creature come first: their owners can read the reference card. The list
 leaves out the user's labelled decks.
 
-- **Admin Minkuthai Valerius** (token Cadet): no known packet, no suspicious cards.
-  <https://decksofkeyforge.com/decks/b17d2b56-63ca-4517-b40f-72b4b7339ad1>
+- **Admin Minkuthai Valerius** (token Cadet): answered 2026-12-05: Rocket Tezzy and Dino
+  Piñata. <https://decksofkeyforge.com/decks/b17d2b56-63ca-4517-b40f-72b4b7339ad1>
 - **Moron, Easterwood's Logician** (token Squire): Dark Æmber Vault.
   <https://decksofkeyforge.com/decks/d4272bee-5433-44e2-b42a-aca15b0ac581>
 - **Crocag Khawla Weiwnag** (token Æmberling): Norbyn's Cavern; suspicious Edict of Nerotaurus,
@@ -387,11 +398,90 @@ with exactly 2 confident packets that have an anchor and high confidence (2,377 
 Result: the data does not support hidden third packets or sub-packets. To test it further,
 look at a physical deck with Bot Team or a gigantic packet and 2 other packets.
 
+## Theme check of the user's candidates (2026-12-05)
+
+The user named candidate cards and themes for 11 packets. The check compares each card in the
+decks with the packet and in the other Menagerie decks with the house of the card. "Pool"
+means that the card has a Menagerie printing. A card without one comes only with a packet.
+
+Main result: most packets are an anchor card plus 1 to 3 cards from a list of non-pool cards.
+Each list card is in only 8% to 34% of the packet decks, and in almost no other deck. The
+pool cards that fit the theme (Consul Primus, Library Access, Brikk Nastee) are not more
+common in the packet decks. They come from the pool by chance.
+
+| Packet | Confirmed | Not confirmed | Theme cards per deck |
+| --- | --- | --- | --- |
+| Bot Team | Bot Bookton (all); Doc Bookton and Helper Bot (61% against 33%) | the -Bot mutants | |
+| Brobnar Weapons | Might Club (92%), Autocannon; non-pool The Big One, Irestaff, Screechbomb, Cannon, Soul Bomb, Flamethrower | Mighty Javelin, Broken Axe Outpost | 4+ weapons: 25% against 1.2% |
+| Cursed Relic | Cursed Relic, Market Fluctuation, Ravening Morphazoid; Trade Secrets (2.9 times) | Tutor Bin-Rillo (1.6 times) | discard: 8.9 against 5.8 |
+| Data Forge | Data Forge; non-pool Q-Mechs, Quixo, The Howling Pit, Professor Terato, Archon's Callback, Neuro Syphon, Academy Training, Final Analysis, Brain Eater, Daughter, Tautau Vapors, Babbling Bibliophile, Spectral Tunneler, Library Card, Library of Babble | Titan Guardian, Library Access, Binate Rupture, Doc Bookton, Eclectic Inquiry, Fila (pool cards) | draw: 6.4 against 2.2; archive: 4.3 against 3.0 |
+| Dino Piñata | Exile, Crassosaurus (9 times), Tribune Pompitus, Saury About That; non-pool Centurion Stenopius, Hedonistic Intent, Epic Poem, Chant of Hubris, Thero Centurion, Decadence, Aquilia, City-State Interest, City Gates, Altruist's Rostrum, Spoils of Battle | Praefectus Ludo, Tribute, Imperial Scutum, Curia Saurus, Faust the Great, Consul Primus, Ostracize (pool cards) | exalt: 3.7 against 1.0; move Æmber: 2.3 against 0.9 |
+| Kelifi Dragon | Kelifi Dragon, The Warchest, The Flex; non-pool Warsong, Looter Goblin, Headhunter, Loot the Bodies, Foozle | Brikk Nastee | |
+| Leader | 1 or more Leader cards in all packet decks (23% of others) | | see below |
+| Logos Draw-ma | Fission Bloom, Chronus, Infomorph, Wild Bounty | | draw: 4.5 against 2.2 |
+| Precision Exploiters | Anomaly Exploiter, Groupthink Tank, Poke, Dino-Bot; non-pool Mini Groupthink Tank, Entropic Swirl, Diametric Charge, Twin Bolt Emission, Thorium Plasmate, Static Charge, Positron Bolt, Mind Bullets | Standardized Testing | |
+| Total Exhaustion | Sparkfist, Sleep with the Fishes, Frigorific Rod (3.6 times), Echo Pearl, Nightmare Inducer | Azure Basin Outpost (1.4), Flash Freeze (2.1), Deep Priest Glebe (2.3), Unsettling Ancestry (2.6): weak | exhaust: 3.9 against 0.5 |
+
+Leader: the frequent rares that no packet explains (The Shadow Council, Zenzizenzizenzic and
+others) can be Leader decks. A trait feature "leader 1+" does not separate the packet, because
+23% of the other decks have a Leader card too.
+
+Capture Chaos has 1 seed deck, so the check has no packet decks. The capture cards are in 2.8
+titles per Menagerie deck. More labelled decks are necessary.
+
+Planned fix: a pool feature for each packet, "has 1 or more of the non-pool cards of the
+packet". It counts the list cards together, so that a deck with the anchor and one list card
+gets the packet.
+
+## Deck rules (2026-12-05)
+
+All the card links are now in `overrides/_threads.json`: the curated threads, the deck rules
+and the card notes. `mage threads:rules` adds the new rules of the Archon Arcana sheet and keeps
+the entries of the file. The import of 2026-12-05 added 25 rules and 1 note that the old
+generated file did not have, because the dataset of that import did not have the cards yet.
+The packet analysis reads the "Always" rules of the file.
+
+The packet analysis found the missing links because a pair of cards that is always together
+looks like a packet. With the rules in the file, the analysis knows them.
+
+A scan of all decks of all sets found these pairs, which are always together (every deck with
+the first card has the second) and which the file does not link. They wait for the user's
+approval:
+
+| Cards | Sets and decks | Rule |
+| --- | --- | --- |
+| Narl Gibbus, Werewolf Curse | GR 6,151, Menagerie 164 | always together |
+| Open the Seal, Thing from the Deep | GR 1,897, DM 835, VM24 109, VM25 113, VM26 102, Menagerie 261 | always together |
+| Kaspara, Precocious Fragment | GR 1,896, ÆS 1,582, VM25 81, Menagerie 236 | always together |
+| Ancestral Timekeeper, Chronometer, Synchronizer, Tick-Tock | GR 1,860, Menagerie 238 | always together |
+| Miss Chievous → Protective Playmate | GR 1,901, ToC 721, DM 640, VM25 119, Menagerie 197 | always with (the other way 41% to 86%) |
+| Help From Another Self, Omega TT | PV 177 | always together |
+| Tranquil Reiner → Arcane Relief | DM 948 of 949 | almost always with |
+| Mercy, Malkin Queen → Witch Queen | GR 20 of 20 | too few decks |
+
+The pairs that only Menagerie decks have (Keyraken cards, Gizelhart cards, Rocket Boots and
+Tezmal) are packets, not deck rules. The trait scan found no new trait rule: each one has a
+card rule already (Mutations and Toad with their witch, Mercy with Floomf, Lumilu or Eunoia).
+
+## Third packet check: Ironyx (2026-12-05)
+
+The deck `f09696c9` has Super Charged Infurnace and Niffle Kong. Its Mars cards include Ironyx
+Banner, 2 Ironyx Rebel and 2 Ironyx Vatminder. The check:
+
+- 41% of the Menagerie Mars decks with Ironyx Banner have 3 or more Ironyx cards. Only 15% of
+  the other Mars decks have 3 or more.
+- Winds of Exchange has the same pattern: 43% against 18%. So the deck generation couples
+  Ironyx Banner and the Ironyx cards in all sets. A packet does not cause it.
+- The Ironyx cards are pool cards, and no Ironyx copy in Menagerie is a legacy. Packets
+  usually bring non-pool or legacy cards.
+- 81 of the 1,925 Menagerie Mars decks have 5 or more Ironyx cards, like this deck.
+
+Result: a third Ironyx packet is unlikely. The community entry for this deck also lists only
+Super Charged Infurnace.
+
 ## Next steps
 
-1. Look up the missing descriptions and the decks to ask about.
-2. Review the weak packets (Total Exhaustion, Leader, Bot Team, Brobnar Weapons) and add
-   curation rows.
-3. Add the user's answers to `sources/packets/user.tsv` and run the analysis again.
-4. Phase 2: find the packets of imported Menagerie decks with `card.Packet.Has` and the dataset
-   packets, and show them on the deck page with the description on hover.
+1. Add the pool feature to the models and measure it.
+2. Get the user's approval of the deck rules above, then add them to `_threads.json`.
+3. Look up the missing descriptions, Capture Chaos decks and the decks to ask about.
+4. Add the answers to the seed files and run the analysis again.
