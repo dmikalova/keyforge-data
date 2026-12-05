@@ -1024,8 +1024,8 @@
         }
       ],
       "decks": 1323,
-      "seeds": 13,
-      "seedHits": 13,
+      "seeds": 15,
+      "seedHits": 15,
       "confidence": "high",
       "examples": [
         "006c7278-2bc4-4f08-a3ae-6311c9d9bf8f",
@@ -2946,23 +2946,11 @@
       "anchors": [],
       "core": [
         {
-          "card": "Kaloch Stonefather",
-          "in": 275,
-          "rate": 0.331,
-          "base": 0.0373,
-          "lift": 8.9,
-          "q": 0,
-          "purity": 1,
-          "maverick": 0,
-          "legacy": 0,
-          "outOfHouse": 0
-        },
-        {
-          "card": "Eldest Bear",
-          "in": 218,
-          "rate": 0.262,
-          "base": 0.0296,
-          "lift": 8.9,
+          "card": "The Shadow Council",
+          "in": 358,
+          "rate": 0.305,
+          "base": 0.0486,
+          "lift": 6.3,
           "q": 0,
           "purity": 1,
           "maverick": 0,
@@ -2972,11 +2960,35 @@
       ],
       "optional": [
         {
+          "card": "Kaloch Stonefather",
+          "in": 275,
+          "rate": 0.235,
+          "base": 0.0373,
+          "lift": 6.3,
+          "q": 0,
+          "purity": 1,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        },
+        {
+          "card": "Eldest Bear",
+          "in": 218,
+          "rate": 0.186,
+          "base": 0.0296,
+          "lift": 6.3,
+          "q": 0,
+          "purity": 1,
+          "maverick": 0,
+          "legacy": 0,
+          "outOfHouse": 0
+        },
+        {
           "card": "Lord Invidius",
           "in": 189,
-          "rate": 0.227,
+          "rate": 0.161,
           "base": 0.0257,
-          "lift": 8.9,
+          "lift": 6.3,
           "q": 0,
           "purity": 1,
           "maverick": 0,
@@ -2986,9 +2998,9 @@
         {
           "card": "Saurus Rex",
           "in": 172,
-          "rate": 0.207,
+          "rate": 0.147,
           "base": 0.0234,
-          "lift": 8.9,
+          "lift": 6.3,
           "q": 0,
           "purity": 1,
           "maverick": 0,
@@ -2996,16 +3008,16 @@
           "outOfHouse": 0
         }
       ],
-      "decks": 832,
-      "seeds": 9,
-      "seedHits": 7,
+      "decks": 1172,
+      "seeds": 10,
+      "seedHits": 8,
       "confidence": "low",
       "examples": [
         "0010ed2e-2d0b-48df-afc2-dbabfefdc57f",
         "00393fc5-bdf5-44f2-ae40-768c16a586ad",
+        "00a1387f-d714-4a4c-9a3c-76ee9be51179",
         "00b9709d-1c2f-4211-9c58-322e1637857e",
-        "00c10343-de2e-4831-a975-ca5b6ca28457",
-        "02148979-7746-4495-beff-b04aa33dbe2c"
+        "00c10343-de2e-4831-a975-ca5b6ca28457"
       ]
     },
     {
@@ -5627,8 +5639,8 @@
         }
       ],
       "decks": 155,
-      "seeds": 92,
-      "seedHits": 92,
+      "seeds": 91,
+      "seedHits": 91,
       "confidence": "high",
       "examples": [
         "038ba056-847f-4f11-9471-e22ef69e436d",
@@ -5671,8 +5683,8 @@
       "core": [],
       "optional": [],
       "decks": 229,
-      "seeds": 30,
-      "seedHits": 30,
+      "seeds": 25,
+      "seedHits": 25,
       "confidence": "high",
       "examples": [
         "01202ca5-98af-40a9-9861-c850a387daec",

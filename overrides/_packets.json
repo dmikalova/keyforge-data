@@ -1319,32 +1319,38 @@
       "confidence": "low",
       "cards": [
         {
+          "title": "The Shadow Council",
+          "signature": true,
+          "in": 0.305627,
+          "out": 0.0000807363
+        },
+        {
           "title": "Kaloch Stonefather",
           "signature": true,
-          "in": 0.330732,
-          "out": 0.0000765345
+          "in": 0.234868,
+          "out": 0.0000807363
         },
         {
           "title": "Eldest Bear",
           "signature": true,
-          "in": 0.262305,
-          "out": 0.0000765345
+          "in": 0.186275,
+          "out": 0.0000807363
         },
         {
           "title": "Lord Invidius",
           "signature": true,
-          "in": 0.227491,
-          "out": 0.0000765345
+          "in": 0.161552,
+          "out": 0.0000807363
         },
         {
           "title": "Saurus Rex",
           "signature": true,
-          "in": 0.207083,
-          "out": 0.0000765345
+          "in": 0.147059,
+          "out": 0.0000807363
         }
       ],
-      "prior": -2.06011,
-      "decks": 830
+      "prior": -1.6642,
+      "decks": 1170
     },
     {
       "name": "Logos Draw-ma",
