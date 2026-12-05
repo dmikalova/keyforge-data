@@ -145,6 +145,16 @@ type dumpBonus struct {
 
 // Decks calls fn with the record of each deck, in the order of the dump.
 func (d *Dump) Decks(ctx context.Context, fn func(raw.Record) error) error {
+	return d.DecksWhere(ctx, nil, fn)
+}
+
+// DecksWhere calls fn with the record of each deck whose ID keep accepts,
+// in the order of the dump. A nil keep accepts every deck.
+func (d *Dump) DecksWhere(
+	ctx context.Context,
+	keep func(id string) bool,
+	fn func(raw.Record) error,
+) error {
 	rows, err := d.db.QueryContext(ctx, `SELECT uuid, name, expansion, power_level,
 		chains, wins, losses, flavor_text, houses, cards_json, bonus_icons_json FROM decks`)
 	if err != nil {
@@ -159,6 +169,9 @@ func (d *Dump) Decks(ctx context.Context, fn func(raw.Record) error) error {
 		if err := rows.Scan(&deck.ID, &deck.Name, &exp, &deck.PowerLevel, &deck.Chains,
 			&deck.Wins, &deck.Losses, &flavor, &houses, &cards, &bonus); err != nil {
 			return err
+		}
+		if keep != nil && !keep(deck.ID) {
+			continue
 		}
 		deck.Expansion = int(exp.Int64)
 		if flavor.Valid {

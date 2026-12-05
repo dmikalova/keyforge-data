@@ -126,6 +126,28 @@ func TestDecks(t *testing.T) {
 	}
 }
 
+// TestDecksWhere checks that DecksWhere gives only the decks that keep
+// accepts.
+func TestDecksWhere(t *testing.T) {
+	d := fixture(t)
+	for _, tc := range []struct {
+		keep string
+		want int
+	}{{deckID, 1}, {"00000000-0000-4000-8000-000000000000", 0}} {
+		n := 0
+		keep := func(id string) bool { return id == tc.keep }
+		if err := d.DecksWhere(context.Background(), keep, func(raw.Record) error {
+			n++
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if n != tc.want {
+			t.Errorf("keep %s: %d records, want %d", tc.keep, n, tc.want)
+		}
+	}
+}
+
 // TestCards checks that a card row becomes a card object in the Master
 // Vault form, with house_variant as a number.
 func TestCards(t *testing.T) {

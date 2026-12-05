@@ -4,7 +4,10 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log/slog"
+	"os"
+	"strings"
 
 	"github.com/dmikalova/keyforge-data/dump"
 	"github.com/dmikalova/keyforge-data/mv"
@@ -19,17 +22,26 @@ func importDump(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	fs := flag.NewFlagSet("import-dump", flag.ContinueOnError)
 	path := fs.String("db", "", "the dump file (SQLite)")
 	id := fs.String("crawl", "", "the crawl ID of the import, for example dump-20261118")
+	idsPath := fs.String("ids", "", "a file of deck IDs: import only these decks (readIDs)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if *path == "" || *id == "" {
-		return errors.New("usage: import-dump -db file -crawl id")
+		return errors.New("usage: import-dump -db file -crawl id [-ids file]")
 	}
 	d, err := dump.Open(ctx, *path)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = d.Close() }()
+	var keep func(string) bool
+	if *idsPath != "" {
+		ids, err := readIDs(*idsPath)
+		if err != nil {
+			return err
+		}
+		keep = func(id string) bool { return ids[id] }
+	}
 
 	added, err := importCards(ctx, store, d)
 	if err != nil {
@@ -48,7 +60,7 @@ func importDump(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		)
 	}
 	n := 0
-	err = d.Decks(ctx, func(rec raw.Record) error {
+	err = d.DecksWhere(ctx, keep, func(rec raw.Record) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -83,4 +95,26 @@ func importCards(ctx context.Context, store *raw.Store, d *dump.Dump) (int, erro
 		}
 	}
 	return store.PutLinked("en", map[string][]mv.Object{"cards": add})
+}
+
+// readIDs reads a file of deck IDs: the first tab-separated field of each
+// line. It skips empty lines and lines that start with "#".
+func readIDs(path string) (map[string]bool, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	ids := map[string]bool{}
+	for line := range strings.Lines(string(b)) {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		id, _, _ := strings.Cut(line, "\t")
+		ids[strings.ToLower(strings.TrimSpace(id))] = true
+	}
+	if len(ids) == 0 {
+		return nil, fmt.Errorf("%s: no deck IDs", path)
+	}
+	return ids, nil
 }
