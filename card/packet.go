@@ -108,3 +108,36 @@ func (p Packet) Has(d PacketDeck) bool {
 	odds, ok := p.LogOdds(d)
 	return ok && odds >= PacketThreshold
 }
+
+// PacketLow is the confidence of a model that the analysis is not sure of.
+const PacketLow = "low"
+
+// likelyShare is the share In of a feature that makes a model of more than
+// one card.
+const likelyShare = 0.5
+
+// Likely reports whether the model of the packet is not sure. Show the
+// packet of such a model as "likely". A model is not sure if:
+//   - its confidence is PacketLow, or
+//   - it is a model of one card: it has 1 signature feature, the feature is
+//     a card title, and no other feature has an In of 0.5 or more.
+//
+// The card of a model of one card can be a random card of the deck. The
+// rules of the deck can then add the other cards (for example Niffle Kong).
+func (p Packet) Likely() bool {
+	if p.Confidence == PacketLow {
+		return true
+	}
+	signatures, common := 0, 0
+	plain := false
+	for _, c := range p.Cards {
+		switch {
+		case c.Signature:
+			signatures++
+			plain = c.Title != "" && c.Trait == "" && !c.Token
+		case c.In >= likelyShare:
+			common++
+		}
+	}
+	return signatures == 1 && plain && common == 0
+}

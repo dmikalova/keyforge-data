@@ -25,3 +25,42 @@ func TestPacketTrait(t *testing.T) {
 		t.Error("no signature feature: want not ok")
 	}
 }
+
+// TestPacketLikely checks the rule for a model that is not sure.
+func TestPacketLikely(t *testing.T) {
+	one := Packet{Confidence: "high", Cards: []PacketCard{
+		{Title: "Niffle Kong", Signature: true, In: 1},
+		{Title: "Niffle Ape", In: 0.4},
+	}}
+	trait := Packet{Confidence: "high", Cards: []PacketCard{
+		{Trait: "niffle", Min: 3, Signature: true, In: 1},
+	}}
+	token := Packet{Confidence: "high", Cards: []PacketCard{
+		{Title: "Grumpus", Token: true, Signature: true, In: 1},
+	}}
+	pulled := Packet{Confidence: "high", Cards: []PacketCard{
+		{Title: "Niffle Kong", Signature: true, In: 1},
+		{Title: "Niffle Queen", In: 0.6},
+	}}
+	two := Packet{Confidence: "high", Cards: []PacketCard{
+		{Title: "Clock", Signature: true, In: 0.6},
+		{Title: "Chronometer", Signature: true, In: 0.6},
+	}}
+	low := Packet{Confidence: PacketLow, Cards: pulled.Cards}
+	for name, c := range map[string]struct {
+		p    Packet
+		want bool
+	}{
+		"one card":       {one, true},
+		"low confidence": {low, true},
+		"a trait":        {trait, false},
+		"a token":        {token, false},
+		"a common card":  {pulled, false},
+		"two signatures": {two, false},
+		"no features":    {Packet{Confidence: "high"}, false},
+	} {
+		if got := c.p.Likely(); got != c.want {
+			t.Errorf("%s: Likely = %v, want %v", name, got, c.want)
+		}
+	}
+}
