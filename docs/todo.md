@@ -105,6 +105,12 @@ Run it again as the crawl adds languages: `mage raw:pullLocales` and then
 it, run the two targets on den after the hourly copy of the raw store, for
 example in the index build job. That job needs `cwebp` and `gcloud`.
 
+The sites read the language files. `card.Localized` has `Title` and
+`Printing`, with the English value for each field without a translation, and
+`card.LocaleTag` gives the BCP 47 tag ("zhhans" is "zh-Hans"). The plan of
+the sites is in keyforge-gallery `docs/todo.md`, section "Languages". The
+gallery shows the cards in each language since 2026-12-05.
+
 ## When the crawl adds a set
 
 - Run `mage artists:scan`, then review the artists with the user
@@ -147,7 +153,6 @@ says yes.
 - "Seen in N decks" on the card view, and the cards that a card is often
   with. This needs the deck crawl.
 - A full breakdown of each card and its mechanics. This needs vex first.
-- Localization: translate the whole search page, with a language button
-  ("en") next to the download button. Use the official translated terms.
-  This needs the Languages section first.
+- Localization of the page text: see keyforge-gallery `docs/todo.md`,
+  section "Languages".
 - Print proxies of the results. This is only an idea. It is not planned.
