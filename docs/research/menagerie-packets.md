@@ -26,6 +26,8 @@ review. The sites do not change yet.
 - `sources/packets/user.tsv`: the user's decks, one row per packet.
 - `sources/packets/curation.tsv`: the thematic check (cards taken out of a packet).
 - `sources/packets/packets.json`: the proposal, one entry per packet.
+- `overrides/_packets.json`: the published models of the known packets. `kfdata packets` writes
+  it. Do not edit it.
 - `tmp/packets/deck-packets.tsv`: one line per deck with the 2 packets and their scores. A score
   is the log odds: 0 is a posterior of 0.5, and 4.6 is 0.99.
 - `tmp/packets/report.txt`: the full per-card statistics of each packet.
@@ -39,6 +41,25 @@ go run ./cmd/kfdata packets -ask ~/Downloads/dok-decks-2026-12-04.csv
 ```
 
 The first run writes the deck cache `tmp/packets/decks.jsonl`. Delete it to read a newer index.
+
+## Publish
+
+The raw data is in `sources/packets/`. The analysis makes the distilled data from it:
+
+1. Edit the seed files or `curation.tsv`.
+2. Run `go run ./cmd/kfdata packets`. It writes `packets.json` and `overrides/_packets.json`.
+3. Run `mage dataset:distill`. The dataset gets a `packets` section (`card.Packet`).
+4. Commit the files, then run `mage dataset:publish`.
+
+The dataset has only the known packets. An unknown packet stays out until a person names it in a
+seed file. A packet without a model (no labelled deck in the data) has only its name and
+description, with the confidence `none`.
+
+Each published packet is a naive Bayes model: a prior, and for each card the share of the packet
+decks (`in`) and of the other decks (`out`) that have it. A deck has the packet if it has a
+signature card and its log odds are 4.6 (a posterior of 0.99) or more. Use `card.Packet.Has` to
+find the packets of a deck. `kfdata packets` checks that the published models give the counts of
+the analysis, and warns if they do not.
 
 In `packets.json`, each packet has a name, a description or null, the anchor, core and
 optional cards with their statistics, the number of decks, the seed hits, a confidence and 5
@@ -315,5 +336,5 @@ it can be a single card, like Exchange Officer or a Leader. Ask for the referenc
 2. Review the weak packets (Total Exhaustion, Leader, Bot Team, Brobnar Weapons) and add
    curation rows.
 3. Add the user's answers to `sources/packets/user.tsv` and run the analysis again.
-4. Phase 2: identify the packets of imported Menagerie decks from `packets.json`, and show them
-   on the deck page with the description on hover.
+4. Phase 2: find the packets of imported Menagerie decks with `card.Packet.Has` and the dataset
+   packets, and show them on the deck page with the description on hover.

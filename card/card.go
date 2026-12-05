@@ -264,7 +264,7 @@ func (c *Card) HasFlag(flag string) bool {
 //   - The fields that Card.Overlay names.
 type Dataset struct {
 	// Version changes each time the content changes. It is a hash of the
-	// sets and the cards.
+	// sets, the cards, the labels, and the packets.
 	Version string `json:"version"`
 	// Generated is when distillation made the dataset.
 	Generated time.Time `json:"generated"`
@@ -285,6 +285,9 @@ type Dataset struct {
 	// traits whose name is not the title case of the slug, for example "ai"
 	// to "AI". Show a trait that has no label in title case.
 	Labels map[string]map[string]string `json:"labels,omitempty"`
+	// Packets are the known packets of the Menagerie set, by name. The
+	// packet analysis writes them to overrides/_packets.json.
+	Packets []Packet `json:"packets,omitempty"`
 }
 
 // ImageBase is the public URL that Printing.Image and Localization.Image are

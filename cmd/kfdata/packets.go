@@ -17,7 +17,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/deckindex"
+	"github.com/dmikalova/keyforge-data/overlay"
 	"github.com/dmikalova/keyforge-data/packets"
 )
 
@@ -34,6 +36,7 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	seedDir := fs.String("seeds", "sources/packets", "directory with the seed files")
 	out := fs.String("out", "tmp/packets", "output directory")
 	proposal := fs.String("proposal", "sources/packets/packets.json", "packet data file to write")
+	overrides := fs.String("overrides", "overrides", "override directory for _packets.json")
 	ask := fs.String(
 		"ask",
 		"",
@@ -66,6 +69,15 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		return err
 	}
 	if err := writeWith(*proposal, res.WriteJSON); err != nil {
+		return err
+	}
+	pub := res.Published()
+	checkPublished(log, decks, pub)
+	if err := overlay.Save(
+		*overrides,
+		overlay.PacketsFile,
+		overlay.File{Packets: pub},
+	); err != nil {
 		return err
 	}
 	if *ask != "" {
@@ -287,6 +299,27 @@ func addRules(v *deckindex.View, titles map[string]string, related map[string][]
 			if strings.HasPrefix(rel.Label, "Always") {
 				related[c.Card.Title] = append(related[c.Card.Title], rel.Cards...)
 			}
+		}
+	}
+}
+
+// checkPublished counts the decks of each published packet with its model
+// and warns if the count is not the count of the analysis.
+func checkPublished(log *slog.Logger, decks []packets.Deck, pub []card.Packet) {
+	for _, p := range pub {
+		n := 0
+		for _, d := range decks {
+			has := func(title string, token bool) bool {
+				return slices.ContainsFunc(d.Cards, func(c packets.Copy) bool {
+					return c.Title == title && c.Token == token
+				})
+			}
+			if p.Has(has) {
+				n++
+			}
+		}
+		if n != p.Decks {
+			log.Warn("published model differs", "packet", p.Name, "decks", n, "want", p.Decks)
 		}
 	}
 }

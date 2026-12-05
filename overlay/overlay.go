@@ -12,6 +12,8 @@
 //     writes it. People edit it.
 //   - _deckrules.json has the deck rules and notes of the Archon Arcana
 //     sheet. kfdata threads rules writes it. Do not edit it.
+//   - _packets.json has the known packets of the Menagerie set. kfdata
+//     packets writes it. Do not edit it.
 //   - _artists.json has the known artists and the artist aliases.
 //   - _labels.json has the names for people of the data values.
 package overlay
@@ -33,6 +35,7 @@ import (
 const (
 	ThreadsFile = "_threads"
 	RulesFile   = "_deckrules"
+	PacketsFile = "_packets"
 	ArtistsFile = "_artists"
 	LabelsFile  = "_labels"
 )
@@ -93,6 +96,8 @@ type File struct {
 	// "groups": {"anomaly": "Anomaly"}. They win over the names that the
 	// Master Vault data gives. _labels.json.
 	Labels map[string]map[string]string `json:"labels,omitempty"`
+	// Packets are the known packets of the Menagerie set. _packets.json.
+	Packets []card.Packet `json:"packets,omitempty"`
 }
 
 // CardFix corrects a Master Vault mistake.

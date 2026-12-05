@@ -1,0 +1,2333 @@
+{
+  "packets": [
+    {
+      "name": "Antiquities Dealer",
+      "description": "Antiquities Dealer has appeared with his strange and unique wares.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Antiquities Dealer",
+          "signature": true,
+          "in": 0.998428,
+          "out": 0.0000709421
+        },
+        {
+          "title": "Gambling Den",
+          "in": 0.0393082,
+          "out": 0.0000709421
+        },
+        {
+          "title": "Æmberheart",
+          "in": 0.0393082,
+          "out": 0.0000709421
+        },
+        {
+          "title": "Screaming Cave",
+          "in": 0.0361635,
+          "out": 0.0000709421
+        },
+        {
+          "title": "Haedroth’s Wall",
+          "in": 0.0361635,
+          "out": 0.0000709421
+        },
+        {
+          "title": "Bracchanalia",
+          "in": 0.0361635,
+          "out": 0.0000709421
+        },
+        {
+          "title": "Widespread Corruption",
+          "in": 0.0330189,
+          "out": 0.0000709421
+        },
+        {
+          "title": "Brackish Shoreline",
+          "in": 0.0330189,
+          "out": 0.0000709421
+        },
+        {
+          "title": "Cauldron",
+          "in": 0.0330189,
+          "out": 0.0000709421
+        }
+      ],
+      "prior": -3.09995,
+      "decks": 317
+    },
+    {
+      "name": "Auto-Frog",
+      "description": "Keep the chazzawazzers in check with some handy extermination options.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Keyfrog",
+          "signature": true,
+          "in": 0.997207,
+          "out": 0.00020871
+        },
+        {
+          "title": "Unsuspecting Prey",
+          "signature": true,
+          "in": 0.321229,
+          "out": 0.0000695701
+        },
+        {
+          "title": "The Common Cold",
+          "signature": true,
+          "in": 0.293296,
+          "out": 0.0000695701
+        },
+        {
+          "title": "Unnatural Selection",
+          "signature": true,
+          "in": 0.243017,
+          "out": 0.0000695701
+        },
+        {
+          "title": "Fangtooth Cavern",
+          "signature": true,
+          "in": 0.265363,
+          "out": 0.00104355
+        },
+        {
+          "title": "Waste Not",
+          "signature": true,
+          "in": 0.231844,
+          "out": 0.0000695701
+        },
+        {
+          "title": "Blernean Hydra",
+          "signature": true,
+          "in": 0.22067,
+          "out": 0.0000695701
+        },
+        {
+          "title": "Cooperative Hunting",
+          "signature": true,
+          "in": 0.209497,
+          "out": 0.0000695701
+        },
+        {
+          "title": "Dino-Beast",
+          "in": 0.354749,
+          "out": 0.020384
+        }
+      ],
+      "prior": -3.69537,
+      "decks": 178
+    },
+    {
+      "name": "Blorb Hive",
+      "description": "A hive for you and as many Blorbs as you can make.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Blorb",
+          "token": true,
+          "signature": true,
+          "in": 0.99835,
+          "out": 0.0000707914
+        },
+        {
+          "title": "Blorb Hive",
+          "signature": true,
+          "in": 0.99835,
+          "out": 0.0000707914
+        },
+        {
+          "title": "Mk.2 Generator",
+          "in": 0.315182,
+          "out": 0.000637123
+        },
+        {
+          "title": "Borka Rikk",
+          "in": 0.354785,
+          "out": 0.00545094
+        },
+        {
+          "title": "Grondal",
+          "in": 0.325083,
+          "out": 0.00559252
+        },
+        {
+          "title": "Martian Revolution",
+          "in": 0.278878,
+          "out": 0.00474303
+        }
+      ],
+      "prior": -3.15047,
+      "decks": 302
+    },
+    {
+      "name": "Bot Team",
+      "description": "Momo and Bookton appear in force!",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Bot Bookton",
+          "signature": true,
+          "in": 0.999234,
+          "out": 0.0000744823
+        }
+      ],
+      "prior": -2.33092,
+      "decks": 652
+    },
+    {
+      "name": "Brobnar Weapons",
+      "description": "You can never have too many weapons.",
+      "confidence": "medium",
+      "cards": [
+        {
+          "title": "Might Club",
+          "signature": true,
+          "in": 0.898915,
+          "out": 0.0000754262
+        },
+        {
+          "title": "The Big One",
+          "signature": true,
+          "in": 0.118725,
+          "out": 0.0000754262
+        },
+        {
+          "title": "Irestaff",
+          "signature": true,
+          "in": 0.0739484,
+          "out": 0.00309247
+        },
+        {
+          "title": "Iron Obelisk",
+          "signature": true,
+          "in": 0.050882,
+          "out": 0.0000754262
+        },
+        {
+          "title": "Screechbomb",
+          "signature": true,
+          "in": 0.068521,
+          "out": 0.00339418
+        },
+        {
+          "title": "Cannon",
+          "signature": true,
+          "in": 0.0658073,
+          "out": 0.00354503
+        },
+        {
+          "title": "Soul Bomb",
+          "signature": true,
+          "in": 0.068521,
+          "out": 0.00414844
+        },
+        {
+          "title": "Autocannon",
+          "signature": true,
+          "in": 0.0630936,
+          "out": 0.00384673
+        },
+        {
+          "title": "Flamethrower",
+          "signature": true,
+          "in": 0.0549525,
+          "out": 0.00354503
+        }
+      ],
+      "prior": -2.19722,
+      "decks": 697
+    },
+    {
+      "name": "Buggies",
+      "description": "Conductor Jãrroyã has arrived and brings all the buggies.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Shĭsnyasĭ Buggy",
+          "signature": true,
+          "in": 0.998457,
+          "out": 0.0000710026
+        },
+        {
+          "title": "Shĭzyokŭ Buggy",
+          "signature": true,
+          "in": 0.998457,
+          "out": 0.0000710026
+        },
+        {
+          "title": "Shĭgzisŏ Buggy",
+          "signature": true,
+          "in": 0.998457,
+          "out": 0.0000710026
+        },
+        {
+          "title": "Conductor Jărroyă",
+          "signature": true,
+          "in": 0.998457,
+          "out": 0.0000710026
+        }
+      ],
+      "prior": -3.08038,
+      "decks": 323
+    },
+    {
+      "name": "Capture Chaos",
+      "description": "All your opponent's Aember will captured.",
+      "confidence": "none",
+      "decks": 0
+    },
+    {
+      "name": "Clocks",
+      "description": "Geistoid Clocks and Synchronizer have appeared in this deck.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Tick-Tock",
+          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000701557
+        },
+        {
+          "title": "Ancestral Timekeeper",
+          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000701557
+        },
+        {
+          "title": "Chronometer",
+          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000701557
+        },
+        {
+          "title": "Synchronizer",
+          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000701557
+        }
+      ],
+      "prior": -3.39721,
+      "decks": 238
+    },
+    {
+      "name": "Cursed Relic",
+      "description": "A relic stops by along with the tools to make it leave.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Cursed Relic",
+          "signature": true,
+          "in": 0.998559,
+          "out": 0.0000712352
+        },
+        {
+          "title": "Market Fluctuation",
+          "in": 0.306916,
+          "out": 0.0000712352
+        },
+        {
+          "title": "Ravening Morphazoid",
+          "in": 0.269452,
+          "out": 0.0000712352
+        }
+      ],
+      "prior": -3.00842,
+      "decks": 346
+    },
+    {
+      "name": "Dark Discovery",
+      "description": "A classic Unfathomable combo to forge a free key.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Dive Deep",
+          "in": 0.998077,
+          "out": 0.0000703631
+        },
+        {
+          "title": "Dark Discovery",
+          "signature": true,
+          "in": 0.998077,
+          "out": 0.0000703631
+        },
+        {
+          "title": "Drawn Down",
+          "in": 0.998077,
+          "out": 0.0000703631
+        }
+      ],
+      "prior": -3.30987,
+      "decks": 259
+    },
+    {
+      "name": "Dark Æmber Vault",
+      "description": "The Dark Æmber Vault has opened and mutants have gathered.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Dark Æmber Vault",
+          "signature": true,
+          "in": 0.999622,
+          "out": 0.0000827541
+        },
+        {
+          "title": "Boss Zarek",
+          "in": 0.0796828,
+          "out": 0.0000827541
+        },
+        {
+          "title": "Johnny Longfingers",
+          "in": 0.0774169,
+          "out": 0.0000827541
+        },
+        {
+          "title": "The Shadowsmith",
+          "in": 0.0759063,
+          "out": 0.0000827541
+        },
+        {
+          "title": "Gladiodontus",
+          "in": 0.0630665,
+          "out": 0.0000827541
+        },
+        {
+          "title": "Ensign El-Samra",
+          "in": 0.0600453,
+          "out": 0.0000827541
+        },
+        {
+          "title": "LCdr. Trigon",
+          "in": 0.0547583,
+          "out": 0.0000827541
+        },
+        {
+          "title": "Ambassador Liu",
+          "in": 0.0524924,
+          "out": 0.0000827541
+        },
+        {
+          "title": "Snarette",
+          "in": 0.0426737,
+          "out": 0.0000827541
+        },
+        {
+          "title": "Commander Dhrxgar",
+          "in": 0.0351208,
+          "out": 0.0000827541
+        },
+        {
+          "title": "Trimble",
+          "in": 0.0320997,
+          "out": 0.0000827541
+        }
+      ],
+      "prior": -1.51837,
+      "decks": 1323
+    },
+    {
+      "name": "Data Forge",
+      "description": "Logos capitalizing on drawing by forging a key.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Data Forge",
+          "signature": true,
+          "in": 0.997024,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Archon’s Callback",
+          "in": 0.169643,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Babbling Bibliophile",
+          "in": 0.139881,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Neuro Syphon",
+          "in": 0.139881,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Spectral Tunneler",
+          "in": 0.151786,
+          "out": 0.000625174
+        },
+        {
+          "title": "Academy Training",
+          "in": 0.116071,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Final Analysis",
+          "in": 0.110119,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Quixo the “Adventurer”",
+          "in": 0.110119,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Poke",
+          "in": 0.169643,
+          "out": 0.00562656
+        },
+        {
+          "title": "Q-Mechs",
+          "in": 0.0922619,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Brain Eater",
+          "in": 0.0922619,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Professor Terato",
+          "in": 0.110119,
+          "out": 0.00131981
+        },
+        {
+          "title": "Sacro-Bot",
+          "in": 0.1875,
+          "out": 0.0135454
+        },
+        {
+          "title": "Library Card",
+          "in": 0.0982143,
+          "out": 0.000625174
+        },
+        {
+          "title": "The Howling Pit",
+          "in": 0.0922619,
+          "out": 0.000486246
+        },
+        {
+          "title": "Hyde",
+          "in": 0.127976,
+          "out": 0.00395943
+        },
+        {
+          "title": "Velum",
+          "in": 0.127976,
+          "out": 0.00395943
+        },
+        {
+          "title": "Daughter",
+          "in": 0.0803571,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Tautau Vapors",
+          "in": 0.0744048,
+          "out": 0.0000694637
+        },
+        {
+          "title": "Timetraveller",
+          "in": 0.110119,
+          "out": 0.00395943
+        },
+        {
+          "title": "Help from Future Self",
+          "in": 0.110119,
+          "out": 0.00395943
+        },
+        {
+          "title": "Library of Babble",
+          "in": 0.0744048,
+          "out": 0.000764101
+        },
+        {
+          "title": "Hapsis",
+          "in": 0.0863095,
+          "out": 0.00284801
+        }
+      ],
+      "prior": -3.76051,
+      "decks": 157
+    },
+    {
+      "name": "Deusillus",
+      "description": "A gigantic Saurian creature!",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Deusillus",
+          "signature": true,
+          "in": 0.998092,
+          "out": 0.0000703829
+        },
+        {
+          "title": "It’s Coming...",
+          "in": 0.998092,
+          "out": 0.0491976
+        },
+        {
+          "title": "Gladiodontus",
+          "in": 0.14313,
+          "out": 0.00654561
+        }
+      ],
+      "prior": -3.30191,
+      "decks": 261
+    },
+    {
+      "name": "Dino Piñata",
+      "description": "Pile Æmber onto your creatures and exile them!",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Exile",
+          "signature": true,
+          "in": 0.996094,
+          "out": 0.0373722
+        },
+        {
+          "title": "Saury About That",
+          "signature": true,
+          "in": 0.292969,
+          "out": 0.00020724
+        },
+        {
+          "title": "Crassosaurus",
+          "signature": true,
+          "in": 0.253906,
+          "out": 0.00379939
+        },
+        {
+          "title": "Hedonistic Intent",
+          "signature": true,
+          "in": 0.167969,
+          "out": 0.0000690799
+        },
+        {
+          "title": "Tertiate",
+          "in": 0.238281,
+          "out": 0.00504283
+        },
+        {
+          "title": "Centurion Stenopius",
+          "signature": true,
+          "in": 0.152344,
+          "out": 0.0000690799
+        },
+        {
+          "title": "Tribune Pompitus",
+          "signature": true,
+          "in": 0.152344,
+          "out": 0.000483559
+        },
+        {
+          "title": "Chant of Hubris",
+          "signature": true,
+          "in": 0.136719,
+          "out": 0.0000690799
+        },
+        {
+          "title": "Epic Poem",
+          "signature": true,
+          "in": 0.136719,
+          "out": 0.00020724
+        },
+        {
+          "title": "Thero Centurion",
+          "signature": true,
+          "in": 0.128906,
+          "out": 0.00020724
+        },
+        {
+          "title": "City-State Interest",
+          "signature": true,
+          "in": 0.128906,
+          "out": 0.000345399
+        },
+        {
+          "title": "Decadence",
+          "signature": true,
+          "in": 0.121094,
+          "out": 0.00020724
+        },
+        {
+          "title": "Altruist’s Rostrum",
+          "signature": true,
+          "in": 0.136719,
+          "out": 0.0010362
+        },
+        {
+          "title": "City Gates",
+          "signature": true,
+          "in": 0.121094,
+          "out": 0.000345399
+        },
+        {
+          "title": "Aquilia, Lone Hero",
+          "signature": true,
+          "in": 0.113281,
+          "out": 0.00020724
+        },
+        {
+          "title": "Cincinnatus Rex",
+          "in": 0.152344,
+          "out": 0.00476651
+        },
+        {
+          "title": "Spoils of Battle",
+          "signature": true,
+          "in": 0.0976562,
+          "out": 0.000483559
+        },
+        {
+          "title": "Primus Unguis",
+          "in": 0.0976562,
+          "out": 0.00490467
+        },
+        {
+          "title": "Saurian Egg",
+          "in": 0.167969,
+          "out": 0.0303261
+        }
+      ],
+      "prior": -4.03891,
+      "decks": 116
+    },
+    {
+      "name": "Dis Damage",
+      "description": "Maleficorn has stacked the deck with damage enhancements.",
+      "confidence": "medium",
+      "cards": [
+        {
+          "title": "Maleficorn",
+          "signature": true,
+          "in": 0.757022,
+          "out": 0.0000713267
+        },
+        {
+          "title": "Hystricog",
+          "signature": true,
+          "in": 0.599719,
+          "out": 0.0000713267
+        },
+        {
+          "title": "Dark Minion",
+          "signature": true,
+          "in": 0.478933,
+          "out": 0.0000713267
+        },
+        {
+          "title": "Snarette",
+          "signature": true,
+          "in": 0.139045,
+          "out": 0.0010699
+        }
+      ],
+      "prior": -2.9815,
+      "decks": 244
+    },
+    {
+      "name": "Epic Quest",
+      "description": "The knights of Sanctum embark on the most Epic Quest.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Epic Quest",
+          "signature": true,
+          "in": 0.99711,
+          "out": 0.000069512
+        },
+        {
+          "title": "Round Table",
+          "in": 0.83526,
+          "out": 0.00549145
+        },
+        {
+          "title": "Sanctum Guardian",
+          "in": 0.153179,
+          "out": 0.000069512
+        },
+        {
+          "title": "Martyr of the Vault",
+          "in": 0.130058,
+          "out": 0.000069512
+        },
+        {
+          "title": "Aubade the Grim",
+          "in": 0.130058,
+          "out": 0.000069512
+        },
+        {
+          "title": "Urien the Circumspect",
+          "in": 0.118497,
+          "out": 0.000069512
+        },
+        {
+          "title": "Colonel Mariana",
+          "in": 0.118497,
+          "out": 0.000069512
+        },
+        {
+          "title": "Prince Derric, Unifier",
+          "in": 0.112717,
+          "out": 0.000069512
+        },
+        {
+          "title": "Lady Loreena",
+          "in": 0.112717,
+          "out": 0.000069512
+        },
+        {
+          "title": "Francus",
+          "in": 0.106936,
+          "out": 0.000069512
+        },
+        {
+          "title": "Lieutenant Gorvenal",
+          "in": 0.106936,
+          "out": 0.000069512
+        },
+        {
+          "title": "Hebe the Huge",
+          "in": 0.101156,
+          "out": 0.000069512
+        },
+        {
+          "title": "Almsmaster",
+          "in": 0.101156,
+          "out": 0.000069512
+        },
+        {
+          "title": "Maruck the Marked",
+          "in": 0.0953757,
+          "out": 0.000069512
+        },
+        {
+          "title": "Sariel the Steadfast",
+          "in": 0.0953757,
+          "out": 0.000069512
+        },
+        {
+          "title": "Raiding Knight",
+          "in": 0.0953757,
+          "out": 0.000069512
+        },
+        {
+          "title": "Rothais the Fierce",
+          "in": 0.0953757,
+          "out": 0.000069512
+        },
+        {
+          "title": "Sergeant Zakiel",
+          "in": 0.0953757,
+          "out": 0.000069512
+        },
+        {
+          "title": "Baron Mengevin",
+          "in": 0.0895954,
+          "out": 0.000069512
+        },
+        {
+          "title": "Commander Remiel",
+          "in": 0.0895954,
+          "out": 0.000069512
+        },
+        {
+          "title": "Berinon",
+          "in": 0.0895954,
+          "out": 0.000069512
+        },
+        {
+          "title": "Protectrix",
+          "in": 0.083815,
+          "out": 0.000069512
+        },
+        {
+          "title": "Staunch Knight",
+          "in": 0.083815,
+          "out": 0.000069512
+        },
+        {
+          "title": "Challe the Safeguard",
+          "in": 0.0780347,
+          "out": 0.000069512
+        },
+        {
+          "title": "Bulwark",
+          "in": 0.0780347,
+          "out": 0.000069512
+        },
+        {
+          "title": "Lady Maxena",
+          "in": 0.0780347,
+          "out": 0.000069512
+        },
+        {
+          "title": "Brammo",
+          "in": 0.0780347,
+          "out": 0.000069512
+        },
+        {
+          "title": "Opal Knight",
+          "in": 0.118497,
+          "out": 0.00396219
+        },
+        {
+          "title": "Baldric the Bold",
+          "in": 0.0722543,
+          "out": 0.000069512
+        },
+        {
+          "title": "Champion Tabris",
+          "in": 0.0722543,
+          "out": 0.000069512
+        },
+        {
+          "title": "Pandulf the Provoker",
+          "in": 0.0722543,
+          "out": 0.000069512
+        },
+        {
+          "title": "Kassiel the Benevolent",
+          "in": 0.0606936,
+          "out": 0.000069512
+        },
+        {
+          "title": "Onyx Knight",
+          "in": 0.106936,
+          "out": 0.0052134
+        },
+        {
+          "title": "The Vaultkeeper",
+          "in": 0.101156,
+          "out": 0.00493535
+        },
+        {
+          "title": "Lord Golgotha",
+          "in": 0.0549133,
+          "out": 0.000069512
+        },
+        {
+          "title": "Sir Marrows",
+          "in": 0.0491329,
+          "out": 0.000069512
+        },
+        {
+          "title": "Battlefield Evangelist",
+          "in": 0.0722543,
+          "out": 0.00424023
+        }
+      ],
+      "prior": -3.7304,
+      "decks": 144
+    },
+    {
+      "name": "Exchange Officer",
+      "description": "Star Alliance has assigned the Exchange Officer to this deck.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Exchange Officer",
+          "signature": true,
+          "in": 0.998252,
+          "out": 0.0000706215
+        }
+      ],
+      "prior": -3.21072,
+      "decks": 285
+    },
+    {
+      "name": "GenKA",
+      "description": "The Iconic Mars combo of Martian Generosity and Key Abduction.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Key Abduction",
+          "signature": true,
+          "in": 0.96441,
+          "out": 0.0000736377
+        },
+        {
+          "title": "Martian Generosity",
+          "signature": true,
+          "in": 0.66059,
+          "out": 0.0000736377
+        }
+      ],
+      "prior": -2.46789,
+      "decks": 555
+    },
+    {
+      "name": "Gizelhart's Legacy",
+      "description": "The entire Gizelhart cadre makes an appearance.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Fangs of Gizelhart",
+          "signature": true,
+          "in": 0.997093,
+          "out": 0.0000695024
+        },
+        {
+          "title": "Gizelhart’s Wrath",
+          "signature": true,
+          "in": 0.997093,
+          "out": 0.00410064
+        },
+        {
+          "title": "Mad Prophet Gizelhart",
+          "signature": true,
+          "in": 0.997093,
+          "out": 0.0223103
+        },
+        {
+          "title": "Gizelhart’s Standard",
+          "signature": true,
+          "in": 0.997093,
+          "out": 0.0246733
+        }
+      ],
+      "prior": -3.73635,
+      "decks": 171
+    },
+    {
+      "name": "Hastatus Raptor",
+      "description": "Raptors hunt in packs. Eons of evolution haven't changed that.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Hastatus Raptor",
+          "signature": true,
+          "in": 0.996988,
+          "out": 0.0000694444
+        }
+      ],
+      "prior": -3.7728,
+      "decks": 165
+    },
+    {
+      "name": "Horseman",
+      "description": "The Four Horseman will bring doom to your opponents.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Horseman of War",
+          "signature": true,
+          "in": 0.997006,
+          "out": 0.0000694541
+        },
+        {
+          "title": "Horseman of Death",
+          "signature": true,
+          "in": 0.997006,
+          "out": 0.0000694541
+        },
+        {
+          "title": "Horseman of Famine",
+          "signature": true,
+          "in": 0.997006,
+          "out": 0.0000694541
+        },
+        {
+          "title": "Horseman of Pestilence",
+          "signature": true,
+          "in": 0.997006,
+          "out": 0.0000694541
+        }
+      ],
+      "prior": -3.76663,
+      "decks": 166
+    },
+    {
+      "name": "Kaspara",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Precocious Fragment",
+          "in": 0.99789,
+          "out": 0.0000701361
+        },
+        {
+          "title": "Kaspara",
+          "signature": true,
+          "in": 0.99789,
+          "out": 0.0000701361
+        }
+      ],
+      "prior": -3.40591,
+      "decks": 236
+    },
+    {
+      "name": "Kelifi Dragon",
+      "description": "Kelifi Dragon hordes it's epic treasure",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Kelifi Dragon",
+          "signature": true,
+          "in": 0.998092,
+          "out": 0.0000703829
+        },
+        {
+          "title": "The Warchest",
+          "in": 0.276718,
+          "out": 0.00049268
+        },
+        {
+          "title": "The Flex",
+          "in": 0.257634,
+          "out": 0.0000703829
+        },
+        {
+          "title": "Warsong",
+          "in": 0.223282,
+          "out": 0.0000703829
+        },
+        {
+          "title": "Foozle",
+          "in": 0.219466,
+          "out": 0.0000703829
+        },
+        {
+          "title": "Headhunter",
+          "in": 0.219466,
+          "out": 0.0000703829
+        },
+        {
+          "title": "Looter Goblin",
+          "in": 0.204198,
+          "out": 0.0000703829
+        },
+        {
+          "title": "Loot the Bodies",
+          "in": 0.192748,
+          "out": 0.0000703829
+        }
+      ],
+      "prior": -3.30191,
+      "decks": 222
+    },
+    {
+      "name": "Keyraken",
+      "description": "The Keyraken emerges to join its power with the Archons.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Lashing Tentacle",
+          "in": 0.699442,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Slippery Tentacle",
+          "in": 0.711994,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Legendary Keyraken",
+          "signature": true,
+          "in": 0.997908,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Grappling Tentacle",
+          "in": 0.7106,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Tenacious Tentacle",
+          "in": 0.727336,
+          "out": 0.000225598
+        },
+        {
+          "title": "Crushing Tentacle",
+          "in": 0.691074,
+          "out": 0.000225598
+        },
+        {
+          "title": "Shield Tentacle",
+          "in": 0.675732,
+          "out": 0.000225598
+        },
+        {
+          "title": "Preternatural Will",
+          "in": 0.331241,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Crimson Churning",
+          "in": 0.324268,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Emergence",
+          "in": 0.322873,
+          "out": 0.000225598
+        },
+        {
+          "title": "Ascending Jet",
+          "in": 0.322873,
+          "out": 0.000225598
+        },
+        {
+          "title": "Defend the Keyraken!",
+          "signature": true,
+          "in": 0.318689,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Race to the Surface",
+          "in": 0.31311,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Left in Its Wake",
+          "in": 0.184798,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Tidal Trouble",
+          "in": 0.170851,
+          "out": 0.0000751993
+        },
+        {
+          "title": "The Evil in the Ranks",
+          "in": 0.169456,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Primordial",
+          "in": 0.165272,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Into the Abyss",
+          "in": 0.162483,
+          "out": 0.000225598
+        },
+        {
+          "title": "Zealot’s Revelation",
+          "in": 0.158298,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Behold Its Grandeur",
+          "in": 0.155509,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Drag to Your Doom",
+          "in": 0.144351,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Devour Whole",
+          "in": 0.142957,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Whirpool Eddy",
+          "in": 0.131799,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Titanic Maw",
+          "in": 0.0746165,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Beast of Dark Legend",
+          "in": 0.0690377,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Swift Current",
+          "in": 0.0592748,
+          "out": 0.0000751993
+        },
+        {
+          "title": "Tide Down",
+          "in": 0.0509066,
+          "out": 0.0000751993
+        }
+      ],
+      "prior": -2.22777,
+      "decks": 716
+    },
+    {
+      "name": "Leader",
+      "description": "A fearless house leader makes an appearance!",
+      "confidence": "low",
+      "cards": [
+        {
+          "title": "Kaloch Stonefather",
+          "signature": true,
+          "in": 0.40997,
+          "out": 0.0000746938
+        },
+        {
+          "title": "Eldest Bear",
+          "signature": true,
+          "in": 0.325149,
+          "out": 0.0000746938
+        },
+        {
+          "title": "Lord Invidius",
+          "signature": true,
+          "in": 0.281994,
+          "out": 0.0000746938
+        }
+      ],
+      "prior": -2.29938,
+      "decks": 669
+    },
+    {
+      "name": "Logos Draw-ma",
+      "description": "Logos with a explosive draw power",
+      "confidence": "medium",
+      "cards": [
+        {
+          "title": "Fission Bloom",
+          "signature": true,
+          "in": 0.885135,
+          "out": 0.000754251
+        },
+        {
+          "title": "Infomorph",
+          "signature": true,
+          "in": 0.695946,
+          "out": 0.0043198
+        },
+        {
+          "title": "Chronus",
+          "signature": true,
+          "in": 0.655405,
+          "out": 0.00390839
+        },
+        {
+          "title": "Wild Bounty",
+          "in": 0.695946,
+          "out": 0.0328442
+        }
+      ],
+      "prior": -4.59718,
+      "decks": 60
+    },
+    {
+      "name": "Lycanthropy",
+      "description": "The curse spreads when the moon is full.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Narl Gibbus",
+          "signature": true,
+          "in": 0.99697,
+          "out": 0.0000694348
+        },
+        {
+          "title": "Werewolf Curse",
+          "signature": true,
+          "in": 0.99697,
+          "out": 0.0000694348
+        },
+        {
+          "title": "Untamed Ambassador",
+          "in": 0.0454545,
+          "out": 0.00229135
+        }
+      ],
+      "prior": -3.779,
+      "decks": 164
+    },
+    {
+      "name": "Mars Abduction",
+      "description": "Mars takes what it wants and capitalizes on the opportunity.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Memrox the Red",
+          "signature": true,
+          "in": 0.998031,
+          "out": 0.0367688
+        },
+        {
+          "title": "Collector Worm",
+          "signature": true,
+          "in": 0.372047,
+          "out": 0.0000703037
+        },
+        {
+          "title": "Sample Collection",
+          "signature": true,
+          "in": 0.36811,
+          "out": 0.0000703037
+        },
+        {
+          "title": "Suspended Animation",
+          "signature": true,
+          "in": 0.356299,
+          "out": 0.0000703037
+        },
+        {
+          "title": "Mass Abduction",
+          "signature": true,
+          "in": 0.301181,
+          "out": 0.0000703037
+        }
+      ],
+      "prior": -3.3341,
+      "decks": 253
+    },
+    {
+      "name": "Miss Chievous",
+      "description": "Miss Chievous is up to no good along with her band of playmates",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Miss Chievous",
+          "signature": true,
+          "in": 0.997475,
+          "out": 0.0000697545
+        },
+        {
+          "title": "Protective Playmate",
+          "in": 0.997475,
+          "out": 0.00439453
+        }
+      ],
+      "prior": -3.59157,
+      "decks": 197
+    },
+    {
+      "name": "Molluscaller",
+      "description": "The Strange Shell appears. What do they contain?",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Strange Shell",
+          "token": true,
+          "in": 0.998471,
+          "out": 0.0000710328
+        },
+        {
+          "title": "Molluscaller",
+          "signature": true,
+          "in": 0.998471,
+          "out": 0.0000710328
+        },
+        {
+          "title": "Avid Collecting",
+          "in": 0.172783,
+          "out": 0.0000710328
+        },
+        {
+          "title": "Hire On",
+          "in": 0.169725,
+          "out": 0.0000710328
+        },
+        {
+          "title": "Exo-shell System",
+          "in": 0.157492,
+          "out": 0.00049723
+        },
+        {
+          "title": "Gĕzdrutyŏ the Arcane",
+          "in": 0.14526,
+          "out": 0.0000710328
+        },
+        {
+          "title": "The Visible Hand",
+          "in": 0.14526,
+          "out": 0.0000710328
+        },
+        {
+          "title": "Tourist Trap",
+          "in": 0.157492,
+          "out": 0.00106549
+        },
+        {
+          "title": "Ornate Talking Tray",
+          "in": 0.151376,
+          "out": 0.000781361
+        },
+        {
+          "title": "Token of Appreciation",
+          "in": 0.102446,
+          "out": 0.0000710328
+        },
+        {
+          "title": "Staff Up",
+          "in": 0.142202,
+          "out": 0.00447507
+        }
+      ],
+      "prior": -3.07072,
+      "decks": 326
+    },
+    {
+      "name": "Moor Wolves",
+      "description": "The adorable pack animal blinks into existence.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Moor Wolf",
+          "signature": true,
+          "in": 0.997382,
+          "out": 0.0000696864
+        }
+      ],
+      "prior": -3.62864,
+      "decks": 190
+    },
+    {
+      "name": "Nautilixian",
+      "description": "The Aeronauts combine their powerful robots into the ultimate weapon!",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Purple Aeronaut",
+          "in": 0.99848,
+          "out": 0.000071053
+        },
+        {
+          "title": "Nautilixian",
+          "signature": true,
+          "in": 0.99848,
+          "out": 0.000071053
+        },
+        {
+          "title": "White Aeronaut",
+          "in": 0.99848,
+          "out": 0.000071053
+        },
+        {
+          "title": "Green Aeronaut",
+          "in": 0.99848,
+          "out": 0.000071053
+        },
+        {
+          "title": "Red Aeronaut",
+          "in": 0.99848,
+          "out": 0.000071053
+        }
+      ],
+      "prior": -3.06433,
+      "decks": 328
+    },
+    {
+      "name": "Niffle Kong",
+      "description": "The colossal Niffle wrecks havoc downtown!",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Niffle Kong",
+          "signature": true,
+          "in": 0.997537,
+          "out": 0.0000698032
+        },
+        {
+          "title": "It’s Coming...",
+          "in": 0.997537,
+          "out": 0.0570292
+        }
+      ],
+      "prior": -3.56587,
+      "decks": 202
+    },
+    {
+      "name": "Norbyn's Cavern",
+      "description": "The Rare Star Alliance token turns your team into Aember-like creatures",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Æmberling",
+          "token": true,
+          "in": 0.997653,
+          "out": 0.0000699007
+        },
+        {
+          "title": "Norbyn’s Cavern",
+          "signature": true,
+          "in": 0.997653,
+          "out": 0.0000699007
+        },
+        {
+          "title": "Grunt Work",
+          "in": 0.265258,
+          "out": 0.0000699007
+        },
+        {
+          "title": "Scout Chief Korijir",
+          "in": 0.246479,
+          "out": 0.0000699007
+        },
+        {
+          "title": "Uplink",
+          "in": 0.21831,
+          "out": 0.0000699007
+        },
+        {
+          "title": "SV3 Lander",
+          "in": 0.2277,
+          "out": 0.000489305
+        },
+        {
+          "title": "Recruiting Station",
+          "in": 0.21831,
+          "out": 0.000489305
+        },
+        {
+          "title": "Mirror Shell",
+          "in": 0.152582,
+          "out": 0.0000699007
+        }
+      ],
+      "prior": -3.51628,
+      "decks": 212
+    },
+    {
+      "name": "Obsidian Forge",
+      "description": "A fearsome forge of Dis gets a boost from some additional abilities.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Obsidian Forge",
+          "signature": true,
+          "in": 0.997354,
+          "out": 0.000069667
+        },
+        {
+          "title": "Soul Snatcher",
+          "in": 0.388889,
+          "out": 0.000905671
+        },
+        {
+          "title": "Neffru",
+          "in": 0.320106,
+          "out": 0.00341368
+        },
+        {
+          "title": "Truebaru",
+          "in": 0.314815,
+          "out": 0.00536436
+        }
+      ],
+      "prior": -3.63947,
+      "decks": 188
+    },
+    {
+      "name": "Omnipus",
+      "description": "A powerful and dynamic creature emerges from the sea",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Tentaclid",
+          "in": 0.997984,
+          "out": 0.0000702445
+        },
+        {
+          "title": "Omnipus",
+          "signature": true,
+          "in": 0.997984,
+          "out": 0.0000702445
+        }
+      ],
+      "prior": -3.3589,
+      "decks": 247
+    },
+    {
+      "name": "Pennys for Æmber",
+      "description": "Aember for sale. All it costs is a Penny.",
+      "confidence": "medium",
+      "cards": [
+        {
+          "title": "Bad Penny",
+          "signature": true,
+          "in": 0.790749,
+          "out": 0.00665359
+        },
+        {
+          "title": "Rad Penny",
+          "signature": true,
+          "in": 0.795154,
+          "out": 0.01856
+        },
+        {
+          "title": "Throwing Stars",
+          "signature": true,
+          "in": 0.442731,
+          "out": 0.0000700378
+        },
+        {
+          "title": "Mack the Knife",
+          "signature": true,
+          "in": 0.394273,
+          "out": 0.0000700378
+        },
+        {
+          "title": "One Last Job",
+          "in": 0.292952,
+          "out": 0.00945511
+        }
+      ],
+      "prior": -3.45051,
+      "decks": 182
+    },
+    {
+      "name": "Precision Exploiters",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Anomaly Exploiter",
+          "signature": true,
+          "in": 0.996689,
+          "out": 0.0326403
+        },
+        {
+          "title": "Groupthink Tank",
+          "signature": true,
+          "in": 0.261589,
+          "out": 0.0000693001
+        },
+        {
+          "title": "Mind Bullets",
+          "signature": true,
+          "in": 0.248344,
+          "out": 0.0002079
+        },
+        {
+          "title": "Poke",
+          "signature": true,
+          "in": 0.301325,
+          "out": 0.0032571
+        },
+        {
+          "title": "Mini Groupthink Tank",
+          "signature": true,
+          "in": 0.235099,
+          "out": 0.0000693001
+        },
+        {
+          "title": "Twin Bolt Emission",
+          "signature": true,
+          "in": 0.228477,
+          "out": 0.0002079
+        },
+        {
+          "title": "Static Charge",
+          "signature": true,
+          "in": 0.228477,
+          "out": 0.0003465
+        },
+        {
+          "title": "Positron Bolt",
+          "signature": true,
+          "in": 0.208609,
+          "out": 0.0002079
+        },
+        {
+          "title": "Entropic Swirl",
+          "signature": true,
+          "in": 0.195364,
+          "out": 0.0000693001
+        },
+        {
+          "title": "Thorium Plasmate",
+          "signature": true,
+          "in": 0.195364,
+          "out": 0.0000693001
+        },
+        {
+          "title": "Dino-Bot",
+          "in": 0.334437,
+          "out": 0.0139293
+        },
+        {
+          "title": "Diametric Charge",
+          "signature": true,
+          "in": 0.188742,
+          "out": 0.0000693001
+        }
+      ],
+      "prior": -3.86989,
+      "decks": 134
+    },
+    {
+      "name": "Revna Starsong",
+      "description": "Revna brings her horde of Berserkers to the battlefield",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Berserker",
+          "token": true,
+          "in": 0.99789,
+          "out": 0.0000701361
+        },
+        {
+          "title": "Revna Starsong",
+          "signature": true,
+          "in": 0.99789,
+          "out": 0.0000701361
+        },
+        {
+          "title": "Endless Hordes",
+          "in": 0.310127,
+          "out": 0.00511993
+        },
+        {
+          "title": "Stratosmack",
+          "in": 0.208861,
+          "out": 0.0000701361
+        },
+        {
+          "title": "Nirbor Flamewing",
+          "in": 0.204641,
+          "out": 0.0000701361
+        },
+        {
+          "title": "Feats of Strength",
+          "in": 0.166667,
+          "out": 0.0000701361
+        },
+        {
+          "title": "Brawl In",
+          "in": 0.14135,
+          "out": 0.0000701361
+        }
+      ],
+      "prior": -3.40591,
+      "decks": 236
+    },
+    {
+      "name": "Rocket Tezzy",
+      "description": "Lock your opponent out of the game.",
+      "confidence": "none",
+      "decks": 0
+    },
+    {
+      "name": "Sanctum Laws",
+      "description": "The laws of Sanctum are numerous and fair.",
+      "confidence": "medium",
+      "cards": [
+        {
+          "title": "Redhand Registry",
+          "signature": true,
+          "in": 0.892283,
+          "out": 0.0000708717
+        },
+        {
+          "title": "Heavy Subsidies",
+          "signature": true,
+          "in": 0.255627,
+          "out": 0.0000708717
+        },
+        {
+          "title": "Proclamation 346E",
+          "signature": true,
+          "in": 0.213826,
+          "out": 0.00517364
+        },
+        {
+          "title": "Book of Malefaction",
+          "signature": true,
+          "in": 0.184887,
+          "out": 0.00318923
+        }
+      ],
+      "prior": -3.12324,
+      "decks": 303
+    },
+    {
+      "name": "Saurian Laws",
+      "description": "The laws of Saurian have been debated and enforced for ages.",
+      "confidence": "none",
+      "decks": 0
+    },
+    {
+      "name": "Saurian Philosophers",
+      "description": "Philosophers gather to debate in the Saurian battleline.",
+      "confidence": "medium",
+      "cards": [
+        {
+          "title": "Eclectic Ambrosius",
+          "signature": true,
+          "in": 0.638158,
+          "out": 0.000891632
+        },
+        {
+          "title": "Rhetor Gallim",
+          "signature": true,
+          "in": 0.598684,
+          "out": 0.00116598
+        },
+        {
+          "title": "Platopelta",
+          "in": 0.361842,
+          "out": 0.00624143
+        },
+        {
+          "title": "Socraterosaurus",
+          "in": 0.361842,
+          "out": 0.00624143
+        },
+        {
+          "title": "Aristotlmimus",
+          "in": 0.361842,
+          "out": 0.00624143
+        },
+        {
+          "title": "Livia the Elder",
+          "in": 0.309211,
+          "out": 0.00816187
+        },
+        {
+          "title": "Philophosaurus",
+          "in": 0.401316,
+          "out": 0.034225
+        },
+        {
+          "title": "Grammaticus Thrax",
+          "in": 0.151316,
+          "out": 0.00432099
+        }
+      ],
+      "prior": -4.57006,
+      "decks": 57
+    },
+    {
+      "name": "Shadows Weapons",
+      "description": "Weapons are a fun and effective last resort.",
+      "confidence": "medium",
+      "cards": [
+        {
+          "title": "Miasma Bomb",
+          "signature": true,
+          "in": 0.663265,
+          "out": 0.0000702149
+        },
+        {
+          "title": "Longfused Mines",
+          "signature": true,
+          "in": 0.655102,
+          "out": 0.0000702149
+        },
+        {
+          "title": "Spike Trap",
+          "signature": true,
+          "in": 0.438776,
+          "out": 0.00540654
+        }
+      ],
+      "prior": -3.37152,
+      "decks": 159
+    },
+    {
+      "name": "Shadys",
+      "description": "Shadys and Pursaphone interact to bring each other back.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Purse-a-phone",
+          "in": 0.997863,
+          "out": 0.0000701066
+        },
+        {
+          "title": "Shadys",
+          "signature": true,
+          "in": 0.997863,
+          "out": 0.0000701066
+        }
+      ],
+      "prior": -3.41909,
+      "decks": 233
+    },
+    {
+      "name": "Star Alliance Laws",
+      "description": "The laws of Star Alliance are available to all.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Peace Accord",
+          "signature": true,
+          "in": 0.99697,
+          "out": 0.0000694348
+        },
+        {
+          "title": "General Order 24",
+          "signature": true,
+          "in": 0.518182,
+          "out": 0.0109013
+        },
+        {
+          "title": "Ceaseforge",
+          "in": 0.524242,
+          "out": 0.0146507
+        }
+      ],
+      "prior": -3.779,
+      "decks": 141
+    },
+    {
+      "name": "Super Charged Infurnace",
+      "description": "A feared demon gets a boost",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Infurnace",
+          "signature": true,
+          "in": 0.997093,
+          "out": 0.0000695024
+        },
+        {
+          "title": "Favor of Rex",
+          "in": 0.421512,
+          "out": 0.0000695024
+        },
+        {
+          "title": "Sci. Officer Morpheus",
+          "in": 0.293605,
+          "out": 0.0000695024
+        },
+        {
+          "title": "Kompsos Haruspex",
+          "in": 0.293605,
+          "out": 0.0000695024
+        },
+        {
+          "title": "Hysteria",
+          "in": 0.491279,
+          "out": 0.0307895
+        }
+      ],
+      "prior": -3.73635,
+      "decks": 171
+    },
+    {
+      "name": "Tangaika",
+      "description": "A group of Unfathomable cultists have summoned a creature with immense power.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Primordial Vault",
+          "in": 0.998239,
+          "out": 0.0000706015
+        },
+        {
+          "title": "Cultist",
+          "token": true,
+          "in": 0.998239,
+          "out": 0.0000706015
+        },
+        {
+          "title": "Tangaika",
+          "signature": true,
+          "in": 0.998239,
+          "out": 0.0000706015
+        },
+        {
+          "title": "Watch Your Step",
+          "in": 0.100352,
+          "out": 0.0000706015
+        },
+        {
+          "title": "Extrematode Infection",
+          "in": 0.0933099,
+          "out": 0.0000706015
+        },
+        {
+          "title": "Timoti the Dammed",
+          "in": 0.0933099,
+          "out": 0.0000706015
+        },
+        {
+          "title": "Kamalani",
+          "in": 0.068662,
+          "out": 0.0000706015
+        },
+        {
+          "title": "Giltspine School",
+          "in": 0.103873,
+          "out": 0.00374188
+        }
+      ],
+      "prior": -3.21803,
+      "decks": 283
+    },
+    {
+      "name": "The Sins",
+      "description": "The mighty team of Sins for house Dis.",
+      "confidence": "medium",
+      "cards": [
+        {
+          "title": "Wrath",
+          "signature": true,
+          "in": 0.636076,
+          "out": 0.0000693674
+        },
+        {
+          "title": "Greed",
+          "signature": true,
+          "in": 0.623418,
+          "out": 0.0000693674
+        },
+        {
+          "title": "Pride",
+          "signature": true,
+          "in": 0.610759,
+          "out": 0.0000693674
+        },
+        {
+          "title": "Envy",
+          "signature": true,
+          "in": 0.591772,
+          "out": 0.0000693674
+        },
+        {
+          "title": "Desire",
+          "signature": true,
+          "in": 0.591772,
+          "out": 0.0000693674
+        },
+        {
+          "title": "Gluttony",
+          "signature": true,
+          "in": 0.591772,
+          "out": 0.0000693674
+        },
+        {
+          "title": "Sloth",
+          "signature": true,
+          "in": 0.566456,
+          "out": 0.0000693674
+        },
+        {
+          "title": "Noname",
+          "in": 0.0474684,
+          "out": 0.00381521
+        }
+      ],
+      "prior": -3.82345,
+      "decks": 157
+    },
+    {
+      "name": "Thing from the Deep",
+      "description": "A group of Unfathomable zealots have released that which had been locked away.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Thing from the Deep",
+          "signature": true,
+          "in": 0.998092,
+          "out": 0.0000703829
+        },
+        {
+          "title": "Open the Seal",
+          "in": 0.998092,
+          "out": 0.0000703829
+        }
+      ],
+      "prior": -3.30191,
+      "decks": 261
+    },
+    {
+      "name": "Total Exhaustion",
+      "description": "Unfathomable will take advantage of an opponent caught sleeping.",
+      "confidence": "low",
+      "cards": [
+        {
+          "title": "Sleep with the Fishes",
+          "signature": true,
+          "in": 0.568301,
+          "out": 0.0000735835
+        },
+        {
+          "title": "Sparkfist",
+          "signature": true,
+          "in": 0.550788,
+          "out": 0.0000735835
+        }
+      ],
+      "prior": -2.47736,
+      "decks": 570
+    },
+    {
+      "name": "Training Costs",
+      "description": "Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Training Costs",
+          "signature": true,
+          "in": 0.996914,
+          "out": 0.0000694059
+        },
+        {
+          "title": "Bellatoran Warrior",
+          "token": true,
+          "in": 0.996914,
+          "out": 0.0000694059
+        },
+        {
+          "title": "Inspiring Oration",
+          "in": 0.225309,
+          "out": 0.0000694059
+        },
+        {
+          "title": "Arm the Plebeians",
+          "in": 0.219136,
+          "out": 0.0000694059
+        },
+        {
+          "title": "Aedile Tullia",
+          "in": 0.188272,
+          "out": 0.0000694059
+        },
+        {
+          "title": "Rampaging Brutodon",
+          "in": 0.16358,
+          "out": 0.0000694059
+        },
+        {
+          "title": "Phalanx Leader",
+          "in": 0.157407,
+          "out": 0.0000694059
+        },
+        {
+          "title": "Conscription",
+          "in": 0.200617,
+          "out": 0.00465019
+        }
+      ],
+      "prior": -3.79782,
+      "decks": 161
+    },
+    {
+      "name": "Treachery",
+      "description": "Treat your opponent to a variety of cards featuring Treachery.",
+      "confidence": "medium",
+      "cards": [
+        {
+          "title": "Infiltrator",
+          "signature": true,
+          "in": 0.997159,
+          "out": 0.0399861
+        },
+        {
+          "title": "Curse of Confusion",
+          "signature": true,
+          "in": 0.627841,
+          "out": 0.00132128
+        },
+        {
+          "title": "Curse of Obstinacy",
+          "signature": true,
+          "in": 0.644886,
+          "out": 0.00215577
+        },
+        {
+          "title": "Curse of Fertility",
+          "signature": true,
+          "in": 0.627841,
+          "out": 0.00146036
+        },
+        {
+          "title": "Curse of Spontaneity",
+          "signature": true,
+          "in": 0.565341,
+          "out": 0.00173853
+        },
+        {
+          "title": "Curse of Cowardice",
+          "signature": true,
+          "in": 0.633523,
+          "out": 0.00744089
+        },
+        {
+          "title": "Curse of Forgetfulness",
+          "signature": true,
+          "in": 0.582386,
+          "out": 0.00465925
+        },
+        {
+          "title": "Curse of Disappearances",
+          "in": 0.571023,
+          "out": 0.0170376
+        }
+      ],
+      "prior": -3.71274,
+      "decks": 160
+    },
+    {
+      "name": "Ultra Gravitron",
+      "description": "The gigantic Logos Robot will crush your opponent.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Ultra Gravitron",
+          "signature": true,
+          "in": 0.996795,
+          "out": 0.0000693481
+        },
+        {
+          "title": "It’s Coming...",
+          "in": 0.996795,
+          "out": 0.0631761
+        }
+      ],
+      "prior": -3.83651,
+      "decks": 155
+    },
+    {
+      "name": "Varad",
+      "description": "The mighty Varad will use Æmber to become stronger.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Varad the Indulgent",
+          "signature": true,
+          "in": 0.997872,
+          "out": 0.0000701164
+        },
+        {
+          "title": "Tribute Collector",
+          "in": 0.997872,
+          "out": 0.0342869
+        }
+      ],
+      "prior": -3.41468,
+      "decks": 234
+    },
+    {
+      "name": "Verokter's Theorem",
+      "description": "The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Dr. Verokter",
+          "signature": true,
+          "in": 0.997207,
+          "out": 0.0000695701
+        },
+        {
+          "title": "Rooftop Laboratory",
+          "signature": true,
+          "in": 0.997207,
+          "out": 0.0000695701
+        },
+        {
+          "title": "Reckless Experimentation",
+          "signature": true,
+          "in": 0.997207,
+          "out": 0.0000695701
+        },
+        {
+          "title": "Groundbreaking Discovery",
+          "signature": true,
+          "in": 0.997207,
+          "out": 0.0000695701
+        }
+      ],
+      "prior": -3.69537,
+      "decks": 178
+    }
+  ]
+}

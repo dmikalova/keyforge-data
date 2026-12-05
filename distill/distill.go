@@ -122,6 +122,7 @@ const (
 	ProblemMissingGigantic = "missing gigantic image"
 	ProblemForeignText     = "flavor text not in English"
 	ProblemAnomalyNoSet    = "anomaly without a set"
+	ProblemPacketCard      = "packet card without a card"
 )
 
 // referenceHouses are the Master Vault pseudo-houses of reference cards.
@@ -548,6 +549,7 @@ func (r *run) dataset(cards map[string]*card.Card) card.Dataset {
 			ss = append(ss, s)
 		}
 	}
+	packets := r.packets(out)
 	slices.SortFunc(r.problems, func(a, b Problem) int {
 		return cmp.Or(
 			strings.Compare(a.Kind, b.Kind), strings.Compare(a.Set, b.Set),
@@ -559,13 +561,15 @@ func (r *run) dataset(cards map[string]*card.Card) card.Dataset {
 		Generated: r.in.Now.UTC(), Sets: ss, Cards: out,
 		ArtistAliases: usedAliases(r.in.ArtistAliases, out),
 		Labels:        r.datasetLabels(),
+		Packets:       packets,
 	}
 	b, err := json.Marshal(struct {
 		Sets    []sets.Set
 		Cards   []card.Card
 		Aliases map[string]string
 		Labels  map[string]map[string]string
-	}{ss, out, d.ArtistAliases, d.Labels}, json.Deterministic(true))
+		Packets []card.Packet
+	}{ss, out, d.ArtistAliases, d.Labels, d.Packets}, json.Deterministic(true))
 	if err == nil {
 		sum := sha256.Sum256(b)
 		d.Version = hex.EncodeToString(sum[:6])
