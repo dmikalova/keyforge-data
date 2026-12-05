@@ -96,9 +96,9 @@ func TestFoldAndCanonical(t *testing.T) {
 }
 
 func TestReadSeeds(t *testing.T) {
-	in := "packet\tdeck_id\tdescription\tcards_guess\n" +
-		"Tangaika, Leader\thttps://x/deck-details/AA5668FF-B1BD-4851-9828-623C581E086C\t\t\n" +
-		"Treachery\tb0160d50-46ac-4b2c-aea0-207323be8553\tTreat.\tCurse of Confusion\n"
+	in := "source\tpacket\tdeck_id\tdescription\tcards_guess\n" +
+		"user\tTangaika, Leader\thttps://x/deck-details/AA5668FF-B1BD-4851-9828-623C581E086C\t\t\n" +
+		"friend\tTreachery\tb0160d50-46ac-4b2c-aea0-207323be8553\tTreat.\tCurse of Confusion\n"
 	seeds, err := ReadSeeds(strings.NewReader(in), "f.tsv")
 	if err != nil {
 		t.Fatal(err)
@@ -109,13 +109,16 @@ func TestReadSeeds(t *testing.T) {
 	if seeds[0].Packet != "Tangaika" || seeds[1].Packet != "Leader" {
 		t.Errorf("packets = %q, %q", seeds[0].Packet, seeds[1].Packet)
 	}
+	if seeds[0].Source != "user" || seeds[2].Source != "friend" {
+		t.Errorf("sources = %q, %q", seeds[0].Source, seeds[2].Source)
+	}
 	if seeds[0].Deck != "aa5668ff-b1bd-4851-9828-623c581e086c" {
 		t.Errorf("deck = %q", seeds[0].Deck)
 	}
 	if seeds[2].Deck != "b0160d50-46ac-4b2c-aea0-207323be8443" {
 		t.Errorf("the typo correction did not apply: %q", seeds[2].Deck)
 	}
-	if _, err := ReadSeeds(strings.NewReader("h\nX\tno id\n"), "f.tsv"); err == nil {
+	if _, err := ReadSeeds(strings.NewReader("h\nuser\tX\tno id\n"), "f.tsv"); err == nil {
 		t.Error("want an error for a row without a deck ID")
 	}
 }

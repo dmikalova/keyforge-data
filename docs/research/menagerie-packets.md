@@ -27,9 +27,10 @@ Updated 2026-12-05.
 
 - `packets`: the analyzer (statistics, seeds, blocks, iteration).
 - `cmd/kfdata/packets.go`: the `kfdata packets` command.
-- `sources/packets/friend.tsv`: the friend's sheet (packet, deck ID, description, guesses).
-- `sources/packets/user.tsv`: the user's decks, one row per packet.
-- `sources/packets/community.tsv`: the decks of the community form, one row per packet.
+- `sources/packets/confirmed.tsv`: the packets that a person confirmed, one row per deck and
+  packet. The columns are source, packet, deck ID, description and guesses. The source is
+  `friend` (the friend's sheet), `user` (the user's decks) or `community` (the community form).
+- `sources/packets/titular.tsv`: the titular packets.
 - `sources/packets/curation.tsv`: the thematic check (cards taken out of a packet).
 - `overrides/_threads.json`: the deck rules. The analysis adds the "Always" rules of the file to the
   rules of the dataset, for example Shadys and Purse-a-phone, which every deck of every set has
@@ -69,13 +70,13 @@ The published model has the trait features too: `card.PacketCard.Trait` and `Min
 
 The raw data is in `sources/packets/`. The analysis makes the distilled data from it:
 
-1. Edit the seed files or `curation.tsv`.
+1. Edit `confirmed.tsv` or `curation.tsv`.
 2. Run `go run ./cmd/kfdata packets`. It writes `packets.json` and `overrides/_packets.json`.
 3. Run `mage dataset:distill`. The dataset gets a `packets` section (`card.Packet`).
 4. Commit the files, then run `mage dataset:publish`.
 
-The dataset has only the known packets. An unknown packet stays out until a person names it in a
-seed file. A packet without a model (no labelled deck in the data) has only its name and
+The dataset has only the known packets. An unknown packet stays out until a person names it in
+`confirmed.tsv`. A packet without a model (no labelled deck in the data) has only its name and
 description, with the confidence `none`.
 
 Each published packet is a naive Bayes model: a prior, and for each card the share of the packet
@@ -92,7 +93,7 @@ and the share of copies that are mavericks, legacies, or out of the card's own h
 
 ## Method
 
-1. **Seeds.** Read both seed files. Fold the names (case, "Æ", accents) and map the spellings
+1. **Seeds.** Read `confirmed.tsv`. Fold the names (case, "Æ", accents) and map the spellings
    to one name ("Dark AEmber Vault" and "Sark Aember Vault" are "Dark Æmber Vault"). Split a
    cell with two packets ("Tangaika, Leader"). Correct the deck link typo
    `b0160d50-...-8553` to `...-8443`.
@@ -120,11 +121,11 @@ and the share of copies that are mavericks, legacies, or out of the card's own h
 9. **Discover.** In the decks with fewer than 2 packets, find the blocks that no packet
    explains and that no deck rule explains. A block that 10 or more decks share starts an
    unknown packet. Its most common card names it. A card of a named packet does not start one.
-10. **Hold out.** Run steps 1 to 9 without `user.tsv` and score the user's decks.
+10. **Hold out.** Run steps 1 to 9 without the `user` rows and score the user's decks.
 
 ## Held-out accuracy
 
-The held-out run leaves out `user.tsv`. On the user's decks of 2026-12-05, it finds 49 correct
+The held-out run leaves out the `user` rows. On the user's decks of 2026-12-05, it finds 49 correct
 labels, 6 wrong ones and misses 9. 10 labels are packets without a model in the held-out run.
 
 | Measure   | Value |
@@ -484,7 +485,7 @@ Super Charged Infurnace.
 1. Add the pool feature to the models and measure it.
 2. Get the user's approval of the deck rules above, then add them to `_threads.json`.
 3. Look up the missing descriptions, Capture Chaos decks and the decks to ask about.
-4. Add the answers to the seed files and run the analysis again.
+4. Add the answers to `confirmed.tsv` and run the analysis again.
 
 ## Titular packets (2026-12-05)
 

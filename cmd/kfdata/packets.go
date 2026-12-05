@@ -33,7 +33,11 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	fs := flag.NewFlagSet("packets", flag.ContinueOnError)
 	index := fs.String("index", "tmp/packets/index.kfdi.zst", "deck index snapshot file")
 	decksFile := fs.String("decks", "tmp/packets/decks.jsonl", "Menagerie deck cache file")
-	seedDir := fs.String("seeds", "sources/packets", "directory with the seed files")
+	seedDir := fs.String(
+		"seeds",
+		"sources/packets",
+		"directory with confirmed.tsv, curation.tsv and titular.tsv",
+	)
 	out := fs.String("out", "tmp/packets", "output directory")
 	proposal := fs.String("proposal", "sources/packets/packets.json", "packet data file to write")
 	overrides := fs.String("overrides", "overrides", "override directory for _packets.json")
@@ -55,7 +59,7 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		return err
 	}
 	packets.AddRules(threads.Rules, rules)
-	seeds, err := packets.ReadSeedDir(*seedDir)
+	seeds, err := packets.ReadConfirmed(*seedDir)
 	if err != nil {
 		return err
 	}

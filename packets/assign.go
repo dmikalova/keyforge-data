@@ -75,7 +75,7 @@ type Result struct {
 	HoldoutRows []string
 }
 
-// Analyze runs the analysis: one run without the held-out seed file to
+// Analyze runs the analysis: one run without the held-out source to
 // measure the accuracy, then the run with every seed.
 func Analyze(decks []Deck, rules map[string][]string, seeds []Seed, o Options) *Result {
 	m := newMatrix(decks, rules)

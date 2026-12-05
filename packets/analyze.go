@@ -28,7 +28,7 @@ type Options struct {
 	// Exclude are the cards that the thematic check takes out of a packet,
 	// by packet name (ReadCuration).
 	Exclude map[string][]string
-	// Holdout is the seed file that the held-out run leaves out.
+	// Holdout is the source that the held-out run leaves out.
 	Holdout string
 	// ListMins are the numbers of list cards that make a list feature
 	// (listFeature), smallest first: a deck with 2 list cards has the
@@ -50,7 +50,7 @@ func DefaultOptions() Options {
 		Confident:  0.99,
 		MaxIter:    12,
 		BlockLift:  10,
-		Holdout:    "user.tsv",
+		Holdout:    "user",
 		ListMins:   []int{1, 2},
 	}
 }
