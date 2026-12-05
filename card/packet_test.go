@@ -2,6 +2,7 @@ package card
 
 import (
 	"encoding/json/v2"
+	"math"
 	"testing"
 )
 
@@ -152,5 +153,58 @@ func TestDeckPackets(t *testing.T) {
 	one := deck("Keyraken", "Antiquities Dealer")
 	if got := DeckPackets(ps, one); len(got) != 2 || got[0] != 0 || got[1] != 1 {
 		t.Errorf("1 other packet: got %v, want [0 1]", got)
+	}
+}
+
+// TestPacketScore checks a rule model: the weights of the features that the
+// deck has add up, and the deck has the packet at MinScore.
+func TestPacketScore(t *testing.T) {
+	p := Packet{Name: "Total Exhaustion", Confidence: "medium", MinScore: 1, Cards: []PacketCard{
+		{Title: "Nightmare Inducer", Weight: 0.75, PacketOnly: true},
+		{Title: "Echo Pearl", Weight: 0.75, PacketOnly: true},
+		{AnyOf: []string{"Sparkfist", "Sleep with the Fishes"}, Min: 2, Weight: 0.5},
+	}}
+	cases := []struct {
+		cards []string
+		score float64
+		has   bool
+	}{
+		{[]string{"Nightmare Inducer"}, 0.75, false},
+		{[]string{"Nightmare Inducer", "Sparkfist"}, 0.75, false},
+		{[]string{"Nightmare Inducer", "Sparkfist", "Sleep with the Fishes"}, 1.25, true},
+		{[]string{"Nightmare Inducer", "Echo Pearl"}, 1.5, true},
+	}
+	for _, c := range cases {
+		var d PacketDeck
+		for _, t := range c.cards {
+			d.Add(t, nil)
+		}
+		if got := p.Score(d); math.Abs(got-c.score) > 1e-9 || p.Has(d) != c.has {
+			t.Errorf("%v: score %v has %v, want %v %v", c.cards, got, p.Has(d), c.score, c.has)
+		}
+	}
+}
+
+// TestDeckPacketsFill checks that the titular packets only fill a deck up
+// to 2 packets, the strongest first.
+func TestDeckPacketsFill(t *testing.T) {
+	rule := func(name string, titular bool, cards ...PacketCard) Packet {
+		return Packet{Name: name, Confidence: "high", Titular: titular, MinScore: 1, Cards: cards}
+	}
+	ps := []Packet{
+		rule("Leader", true, PacketCard{AnyOf: []string{"Eldest Bear"}, Weight: 1}),
+		rule("Deusillus", true, PacketCard{Title: "Deusillus", Weight: 1},
+			PacketCard{Title: "It’s Coming...", Weight: 0.5}),
+		rule("Antiquities Dealer", true, PacketCard{Title: "Antiquities Dealer", Weight: 1}),
+		rule("Keyraken", false, PacketCard{Title: "Legendary Keyraken", Weight: 1}),
+	}
+	var d PacketDeck
+	for _, c := range []string{
+		"Eldest Bear", "Deusillus", "It’s Coming...", "Antiquities Dealer", "Legendary Keyraken",
+	} {
+		d.Add(c, nil)
+	}
+	if got := DeckPackets(ps, d); len(got) != 2 || got[0] != 1 || got[1] != 3 {
+		t.Errorf("got %v, want [1 3]", got)
 	}
 }

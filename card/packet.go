@@ -1,6 +1,7 @@
 package card
 
 import (
+	"cmp"
 	"math"
 	"slices"
 )
@@ -10,9 +11,16 @@ import (
 // (kfdata packets) finds them from the cards of the Menagerie decks, and
 // the model of a packet finds them in a new deck.
 //
-// The model is naive Bayes: Prior plus one term for each feature of Cards. A
-// deck has the packet if it has a signature feature and its log odds are
-// PacketThreshold or more.
+// A packet has one of two models:
+//   - A rule model (MinScore is more than 0): the hand-maintained rules of
+//     sources/packets. A deck has the packet if the sum of the Weight of
+//     the features that it has is MinScore or more (Score).
+//   - A naive Bayes model: Prior plus one term for each feature of Cards. A
+//     deck has the packet if it has a signature feature and its log odds
+//     are PacketThreshold or more (LogOdds).
+//
+// A rule model also has the Bayes fields (Prior, In, Out), fitted on the
+// decks of the rules, so that an older reader of the data still works.
 type Packet struct {
 	// Name is the name of the packet on its reference card.
 	Name string `json:"name"`
@@ -34,6 +42,13 @@ type Packet struct {
 	// creature. A deck has 2 packets, so a deck with 2 other packets does
 	// not get a titular packet (DeckPackets).
 	Titular bool `json:"titular,omitzero"`
+	// MinScore is the least Score of a deck with the packet, for a rule
+	// model. 0 is a naive Bayes model.
+	MinScore float64 `json:"minScore,omitzero"`
+	// Fill is the least Score of a rule model that is not titular for a
+	// fill-in packet: a deck with fewer than 2 other packets gets it, as a
+	// titular packet (DeckPackets). 0 is no fill-in.
+	Fill float64 `json:"fill,omitzero"`
 }
 
 // PacketCard is one feature of a packet model: a card, the token creature,
@@ -58,6 +73,13 @@ type PacketCard struct {
 	In float64 `json:"in"`
 	// Out is the share of the other Menagerie decks that have the feature.
 	Out float64 `json:"out"`
+	// Weight is the evidence of the feature in a rule model: the amount that
+	// the feature adds to the Score of a deck that has it.
+	Weight float64 `json:"weight,omitzero"`
+	// PacketOnly is true for a card that a deck gets only from a packet: the
+	// card never comes from the normal deck generation (it has no Menagerie
+	// printing, so each copy is a legacy copy).
+	PacketOnly bool `json:"packetOnly,omitzero"`
 }
 
 // PacketDeck is the part of a deck that the packet models read.
@@ -123,8 +145,24 @@ func (p Packet) LogOdds(d PacketDeck) (odds float64, ok bool) {
 	return odds, ok
 }
 
-// Has reports whether a deck has the packet.
+// Score returns the sum of the Weight of the features that a deck has: the
+// evidence of a rule model.
+func (p Packet) Score(d PacketDeck) float64 {
+	s := 0.0
+	for _, c := range p.Cards {
+		if d.Has(c) {
+			s += c.Weight
+		}
+	}
+	return s
+}
+
+// Has reports whether a deck has the packet: the Score of a rule model, or
+// the log odds of a naive Bayes model.
 func (p Packet) Has(d PacketDeck) bool {
+	if p.MinScore > 0 {
+		return p.Score(d) >= p.MinScore
+	}
 	odds, ok := p.LogOdds(d)
 	return ok && odds >= PacketThreshold
 }
@@ -162,24 +200,43 @@ func (p Packet) Likely() bool {
 	return signatures == 1 && plain && common == 0
 }
 
+// strength returns how far a deck is over the bar of the packet: the Score
+// over MinScore of a rule model, or the log odds over PacketThreshold.
+func (p Packet) strength(d PacketDeck) float64 {
+	if p.MinScore > 0 {
+		return p.Score(d) - p.MinScore
+	}
+	odds, _ := p.LogOdds(d)
+	return odds - PacketThreshold
+}
+
 // DeckPackets returns the indexes of the packets of ps that a deck has, in
-// the order of ps. It skips a packet without a model. A deck has 2 packets:
-// if it has 2 or more packets that are not titular, it does not get the
-// titular packets.
+// the order of ps. It skips a packet without a model. A deck has 2 packets,
+// and a titular packet only fills in: if the deck has fewer than 2 packets
+// that are not titular, it gets the strongest fill-in packets up to 2
+// packets in all. A fill-in packet is a titular packet that the deck has,
+// or a rule model with a Score of Fill or more.
 func DeckPackets(ps []Packet, d PacketDeck) []int {
-	var out []int
-	plain := 0
+	var out, titular []int
 	for i, p := range ps {
-		if p.Confidence == "none" || len(p.Cards) == 0 || !p.Has(d) {
+		if p.Confidence == "none" || len(p.Cards) == 0 {
 			continue
 		}
-		out = append(out, i)
-		if !p.Titular {
-			plain++
+		has := p.Has(d)
+		switch {
+		case has && !p.Titular:
+			out = append(out, i)
+		case has || p.Fill > 0 && p.MinScore > 0 && p.Score(d) >= p.Fill:
+			titular = append(titular, i)
 		}
 	}
-	if plain < 2 {
+	if len(out) >= 2 || len(titular) == 0 {
 		return out
 	}
-	return slices.DeleteFunc(out, func(i int) bool { return ps[i].Titular })
+	slices.SortStableFunc(titular, func(a, b int) int {
+		return cmp.Compare(ps[b].strength(d), ps[a].strength(d))
+	})
+	out = append(out, titular[:min(2-len(out), len(titular))]...)
+	slices.Sort(out)
+	return out
 }
