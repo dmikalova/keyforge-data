@@ -167,6 +167,11 @@ func (j *partsJob) proof(plate, ribbon *rasterPart) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	cardRow, err := j.plateCardRow(plate)
+	if err != nil {
+		return "", err
+	}
+	rows = append(rows, cardRow)
 	fit, aemberRow, err := j.aemberRow()
 	if err != nil {
 		return "", err
@@ -285,6 +290,26 @@ func (j *partsJob) plateRows(p *rasterPart) ([][]panel, error) {
 		rows = append(rows, row)
 	}
 	return rows, nil
+}
+
+// plateCardRow composes the plate master on the Master Vault image of each
+// plate sample, at 2 x, next to the scan of the card.
+func (j *partsJob) plateCardRow(p *rasterPart) ([]panel, error) {
+	var row []panel
+	for _, c := range p.cuts {
+		icons, err := j.iconLayer(c.icons, 0)
+		if err != nil {
+			return nil, err
+		}
+		ours := onColor(scaleImage(c.ref.Image(), cardW4, cardH4), color.Black)
+		paste(ours, p.master, p.Box.Min.Mul(partScale))
+		paste(ours, icons, image.Point{})
+		row = append(row,
+			panel{"composed " + c.name + " 2x", down(ours, 2)},
+			panel{"scan 2x", down(scaleImage(c.crop.Image(), cardW4, cardH4), 2)},
+		)
+	}
+	return row, nil
 }
 
 // pipFit is the place of the printed Æmber asset that matches the scan:

@@ -870,6 +870,8 @@ bonus icons without printed Æmber (`plate-0-3`) and the ribbon of 1 printed Æm
    `-fit` if the result has another size with the same aspect ratio.
 5. The command also writes a proof: `tmp/raster/proof/sheet.png` and `index.html`. The proof
    shows the masters and the composed cards at 1 x and 2 x next to the scans.
+6. Run `kfdata raster-parts -painted tmp/raster/painted` to compose the painted masters in
+   the proof. A row shows the plate on each scanned plate card next to its scan.
 
 - The composer tints the gray ribbon with overlay. It reads the house color from the Master
   Vault image. This fails if the Master Vault image has a gray ribbon, for example Digging Up

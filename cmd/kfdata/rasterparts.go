@@ -85,6 +85,11 @@ func rasterParts(log *slog.Logger, args []string, stdout io.Writer) error {
 		"comma list of print-and-play card JPEGs with a ribbon",
 	)
 	keyteki := fs.String("keyteki", "", "local Keyteki base-N.png directory, for the proof only")
+	painted := fs.String(
+		"painted",
+		"",
+		"directory of imported painted masters (raster-import), for the proof only",
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -116,6 +121,11 @@ func rasterParts(log *slog.Logger, args []string, stdout io.Writer) error {
 			return err
 		}
 		if err := j.writePack(p); err != nil {
+			return err
+		}
+	}
+	if *painted != "" {
+		if err := usePainted(*painted, plate, ribbon); err != nil {
 			return err
 		}
 	}
@@ -534,4 +544,25 @@ func flood(ok []bool, w, h int, seeds []int) []bool {
 		}
 	}
 	return seen
+}
+
+// usePainted replaces the masters with the painted masters of a directory,
+// so that the proof composes the painted parts. A part without a painted
+// master keeps the scan master.
+func usePainted(dir string, parts ...*rasterPart) error {
+	for _, p := range parts {
+		img, err := readImageFile(filepath.Join(dir, p.Name+".png"))
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if img.Bounds().Size() != p.master.Rect.Size() {
+			return fmt.Errorf("%s: painted size %v, master size %v", p.Name, img.Bounds().Size(),
+				p.master.Rect.Size())
+		}
+		p.master = scan.ToNRGBA(img)
+	}
+	return nil
 }
