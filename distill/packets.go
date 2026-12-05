@@ -8,8 +8,9 @@ import (
 	"github.com/dmikalova/keyforge-data/overlay"
 )
 
-// packets returns the packets of overrides/_packets.json, by name. A packet
-// card (not a trait feature) whose title no card has is a problem.
+// packets returns the packets of overrides/_packets.json, by name. A title
+// of a card feature or of a list feature (AnyOf) that no card has is a
+// problem. A trait feature has no title.
 func (r *run) packets(cards []card.Card) []card.Packet {
 	in := r.in.Overrides[overlay.PacketsFile].Packets
 	if len(in) == 0 {
@@ -23,13 +24,27 @@ func (r *run) packets(cards []card.Card) []card.Packet {
 	slices.SortFunc(out, func(a, b card.Packet) int { return cmp.Compare(a.Name, b.Name) })
 	for _, p := range out {
 		for _, c := range p.Cards {
-			if c.Trait == "" && !titles[c.Title] {
-				r.problem(Problem{
-					Kind: ProblemPacketCard, Set: "menagerie", Title: c.Title,
-					Detail: p.Name,
-				})
+			for _, t := range packetTitles(c) {
+				if !titles[t] {
+					r.problem(Problem{
+						Kind: ProblemPacketCard, Set: "menagerie", Title: t,
+						Detail: p.Name,
+					})
+				}
 			}
 		}
 	}
 	return out
+}
+
+// packetTitles returns the card titles of a packet feature: the titles of
+// a list feature, none for a trait feature, or the title.
+func packetTitles(c card.PacketCard) []string {
+	switch {
+	case len(c.AnyOf) > 0:
+		return c.AnyOf
+	case c.Trait != "":
+		return nil
+	}
+	return []string{c.Title}
 }

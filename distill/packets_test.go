@@ -17,6 +17,7 @@ func TestPackets(t *testing.T) {
 				{Title: "Kaspara", Signature: true, In: 0.99, Out: 0.001},
 				{Title: "Nobody", In: 0.5, Out: 0.01},
 				{Trait: "bräkken", Min: 3, In: 0.9, Out: 0.01},
+				{AnyOf: []string{"Kaspara", "Ghost"}, Min: 1, In: 0.8, Out: 0.001},
 			}},
 		}},
 	}}}
@@ -24,8 +25,10 @@ func TestPackets(t *testing.T) {
 	if len(got) != 2 || got[0].Name != "Kaspara" || got[1].Name != "Zed" {
 		t.Fatalf("packets: %+v", got)
 	}
-	if len(r.problems) != 1 || r.problems[0].Kind != ProblemPacketCard ||
-		r.problems[0].Title != "Nobody" || r.problems[0].Detail != "Kaspara" {
+	// The list feature is a problem only for its title that no card has.
+	if len(r.problems) != 2 || r.problems[0].Kind != ProblemPacketCard ||
+		r.problems[0].Title != "Nobody" || r.problems[0].Detail != "Kaspara" ||
+		r.problems[1].Title != "Ghost" || r.problems[1].Detail != "Kaspara" {
 		t.Errorf("problems: %+v", r.problems)
 	}
 	if (&run{}).packets(nil) != nil {
