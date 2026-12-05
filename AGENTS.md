@@ -34,6 +34,8 @@ Conventions for this repository. The vocabulary is in
 | `groups/qr`         | The QR reader of the Community card images                  |
 | `scan`              | The card scan pipeline: find, align, clean, read the icons  |
 | `sources/scans`     | The scan manifest; the scans are in the private bucket      |
+| `packets`           | The Menagerie packets: seeds, enrichment, classification    |
+| `sources/packets`   | The packet seeds, the curation, and the packet proposal     |
 
 ## Rules
 

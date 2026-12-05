@@ -98,6 +98,8 @@ commands:
   artists-scan [-dataset file] [-ocr bin] [-dir dir] [-cache dir]
                                         OCR the artist of each printing without one
   groups <check|import|qr> ...           validate or import the local groups file (sources/groups)
+  packets [-index f] [-decks f] [-ask dok.csv]
+                                        infer the packets of the Menagerie decks
   artists-review [-show auto|kitty|inline|open|none] [-dir dir] [-cache dir]
                                         ask for the artists that the scan was not sure of
 `
@@ -223,6 +225,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return localizeCmd(ctx, store, rest, stdout)
 	case "locales":
 		return localesCmd(rest, stdout)
+	case "packets":
+		return packetsCmd(ctx, log, rest, stdout)
 	case "distill":
 		return distillCmd(ctx, store, rest, stdout)
 	case "artists-scan":

@@ -1,0 +1,319 @@
+# Menagerie packets
+
+Research of 2026-12-04. A Menagerie deck (Master Vault expansion 722) gets themed bundles of
+cards, the packets. Master Vault does not list the packets. The raw deck object has no packet
+field: it has only the name, the houses, the card IDs, the bonus icons and `set_era_cards`. This
+page infers the packets from the card lists of all Menagerie decks. It is phase 1: data for
+review. The sites do not change yet.
+
+## Summary
+
+- **Decks:** 7,364 Menagerie decks in the deck index of 2026-12-05, with 1,096 distinct cards
+  (token creatures included).
+- **Packets:** 56 named packets and 7 proposed unknown packets. 38 named packets have high
+  confidence.
+- **Held-out accuracy:** precision 0.90, recall 0.81 on the user's decks (the method did not
+  see them).
+- **Two per deck:** the strongly anchored packets agree with "2 per deck". Some weak pool
+  packets (see below) also fire on decks that have 2 other packets.
+- **To look up:** Kaspara, Precision Exploiters and all unknown packets have no description.
+
+## Files
+
+- `packets`: the analyzer (statistics, seeds, blocks, iteration).
+- `cmd/kfdata/packets.go`: the `kfdata packets` command.
+- `sources/packets/friend.tsv`: the friend's sheet (packet, deck ID, description, guesses).
+- `sources/packets/user.tsv`: the user's decks, one row per packet.
+- `sources/packets/curation.tsv`: the thematic check (cards taken out of a packet).
+- `sources/packets/packets.json`: the proposal, one entry per packet.
+- `tmp/packets/deck-packets.tsv`: one line per deck with the 2 packets and their scores. A score
+  is the log odds: 0 is a posterior of 0.5, and 4.6 is 0.99.
+- `tmp/packets/report.txt`: the full per-card statistics of each packet.
+- `tmp/packets/ask.tsv`: the decks of a Decks of KeyForge export to ask about.
+
+Run the analysis:
+
+```sh
+gsutil cp gs://mklv-keyforge-data/decks/index/<version>.kfdi.zst tmp/packets/index.kfdi.zst
+go run ./cmd/kfdata packets -ask ~/Downloads/dok-decks-2026-12-04.csv
+```
+
+The first run writes the deck cache `tmp/packets/decks.jsonl`. Delete it to read a newer index.
+
+In `packets.json`, each packet has a name, a description or null, the anchor, core and
+optional cards with their statistics, the number of decks, the seed hits, a confidence and 5
+example decks. Each card has `rate` (share of the packet decks), `base` (share of all decks),
+`lift`, `q` (BH q-value), `purity` (share of the decks with the card that have the packet),
+and the share of copies that are mavericks, legacies, or out of the card's own house.
+
+## Method
+
+1. **Seeds.** Read both seed files. Fold the names (case, "Æ", accents) and map the spellings
+   to one name ("Dark AEmber Vault" and "Sark Aember Vault" are "Dark Æmber Vault"). Split a
+   cell with two packets ("Tangaika, Leader"). Correct the deck link typo
+   `b0160d50-...-8553` to `...-8443`.
+2. **Blocks.** In each seed deck, link two cards if they co-occur in 5 or more decks with a
+   lift of 10 or more over all Menagerie decks. A block is a connected group of linked cards.
+   Packet cards co-occur far above chance, so a packet is a block.
+3. **Claim.** Each named packet claims one block in each seed deck. A block scores 2 for a card
+   with the packet name, 0.5 plus the guessed share for cards that the guesses name, the share
+   of the other seed decks with a card of the block, and -1 if only deck rules ("Always with")
+   link it. A packet without any block takes the last free block of a seed deck by
+   elimination, if the other packets of the deck have theirs.
+4. **Enrichment.** For the packet decks, compute the lift of each card, the one-sided Fisher
+   exact p-value (hypergeometric upper tail), and the Benjamini-Hochberg q-value over all 1,096
+   cards. A core card has q ≤ 0.001, lift ≥ 5 and rate ≥ 3%. It must also be a start card, have
+   a link to one, or come with one in 90% of its decks. If the packet has a card with its name,
+   only links to that card count.
+5. **Sort.** An anchor has rate ≥ 0.9. A core card has rate ≥ 0.25. The rest are optional:
+   random pulls from the theme pool.
+6. **Classify.** A naive Bayes model over the core cards gives the log odds of the packet in
+   each deck. A deck needs a signature card (an anchor, or a core card with purity ≥ 0.5).
+7. **Iterate.** Add the decks with a posterior ≥ 0.99, keep the decks with ≥ 0.5, refit, and
+   repeat until the decks do not change (at most 12 steps). The seeds stay fixed, the named
+   anchors stay fixed, and one step adds at most max(20, current size) decks.
+8. **Two per deck.** Each deck gets the best 2 packets with a posterior ≥ 0.5.
+9. **Discover.** In the decks with fewer than 2 packets, find the blocks that no packet
+   explains and that no deck rule explains. A block that 10 or more decks share starts an
+   unknown packet. Its most common card names it. A card of a named packet does not start one.
+10. **Hold out.** Run steps 1 to 9 without `user.tsv` and score the user's decks.
+
+## Held-out accuracy
+
+The held-out run uses only the friend's sheet. On the 31 user decks, it finds 43 correct
+labels, 5 wrong ones and misses 10. 9 labels are packets that only the user named.
+
+| Measure   | Value |
+| --------- | ----- |
+| Precision | 0.896 |
+| Recall    | 0.811 |
+
+The misses are mostly packets with a weak signal: Total Exhaustion (4), Leader (2), Brobnar
+Weapons, Treachery, Exchange Officer and Mars Abduction. The wrong labels are Bot Team, Miss
+Chievous, Shadys, Dis Damage and Dark Æmber Vault.
+
+The discovery step also works on held-out data. Without the user's labels, it finds
+"Unknown: Kaspara" in the user's Kaspara deck. It finds the unknown packets "Flash Freeze" and
+"Unsettling Ancestry" in 3 of the 4 user decks with Total Exhaustion.
+
+## Results per packet
+
+Confidence:
+
+- **High:** anchors, 20 or more decks, 80% of the seeds found.
+- **Medium:** anchors or core cards, 10 or more decks, 50% of the seeds found.
+- **Low:** a pool of single cards with no links, or a weak result. The cards also come
+  without the packet, so the decks can be wrong.
+
+Each line gives the confidence, the decks, the anchors, the core cards and a thematic check:
+our reading of the card names and texts. "Fits" means that they match the packet theme.
+
+- **Antiquities Dealer** (high, 317 decks): Antiquities Dealer, plus 8 optional legacy wares.
+  Fits.
+- **Auto-Frog** (high, 178): Keyfrog; core Unsuspecting Prey, The Common Cold, Fangtooth
+  Cavern, Dino-Beast. Fits: Keyfrog and removal.
+- **Blorb Hive** (high, 302): Blorb Hive, Blorb token; core Mk.2 Generator, Borka Rikk, Grondal,
+  Martian Revolution. Fits.
+- **Bot Team** (high, 652): Bot Bookton. Check: Bot Bookton is a common card, so 652 decks is
+  likely too many.
+- **Brobnar Weapons** (medium, 736): core Might Club, 8 optional weapons. Check: Might Club is a
+  common card.
+- **Buggies** (high, 323): Conductor Jărroyă and the 3 buggies. Fits.
+- **Clocks** (high, 238): Tick-Tock, Ancestral Timekeeper, Chronometer, Synchronizer. Fits.
+- **Cursed Relic** (high, 346): Cursed Relic; core Market Fluctuation, Ravening Morphazoid. Fits.
+- **Dark Discovery** (high, 259): Dark Discovery, Dive Deep, Drawn Down. Fits.
+- **Dark Æmber Vault** (high, 1,323): Dark Æmber Vault, plus 10 optional mutants. Fits.
+- **Data Forge** (high, 167): Data Forge, plus 22 optional cards. Fits: a random pool.
+- **Deusillus** (high, 261): Deusillus, It's Coming.... Fits: a gigantic.
+- **Dino Piñata** (high, 127): Exile; core Saury About That, Crassosaurus; 16 optional Saurian
+  cards. Fits.
+- **Dis Damage** (medium, 355): core Maleficorn, Hystricog, Dark Minion. Fits.
+- **Epic Quest** (high, 172): Epic Quest; core Round Table; 35 optional knights. Fits.
+- **Exchange Officer** (high, 285): Exchange Officer. Fits: one card.
+- **GenKA** (high, 575): Key Abduction; core Martian Generosity. Fits.
+- **Gizelhart's Legacy** (high, 171): the 4 Gizelhart cards. Fits.
+- **Hastatus Raptor** (high, 165): Hastatus Raptor, as legacy copies. Fits.
+- **Horseman** (high, 166): the 4 Horsemen. Fits.
+- **Kaspara** (high, 236): Kaspara, Precocious Fragment. Fits.
+- **Kelifi Dragon** (high, 261): Kelifi Dragon; core The Warchest, The Flex. Fits.
+- **Keyraken** (high, 716): Legendary Keyraken; 12 core tentacle and tide cards. Fits.
+- **Leader** (low, 671): core Kaloch Stonefather, Eldest Bear, Lord Invidius. A pool of single
+  leaders. These cards also come without the packet.
+- **Logos Draw-ma** (medium, 73): core Fission Bloom, Infomorph, Chronus, Wild Bounty. Fits.
+- **Lycanthropy** (high, 164): Narl Gibbus, Werewolf Curse. Fits.
+- **Mars Abduction** (high, 253): Memrox the Red; core Collector Worm, Sample Collection,
+  Suspended Animation, Mass Abduction. Fits.
+- **Miss Chievous** (high, 197): Miss Chievous, Protective Playmate. Fits.
+- **Molluscaller** (high, 326): Molluscaller, Strange Shell token; 9 optional. Fits.
+- **Moor Wolves** (high, 190): Moor Wolf. Fits.
+- **Nautilixian** (high, 328): Nautilixian and the 4 Aeronauts. Fits.
+- **Niffle Kong** (high, 202): Niffle Kong, It's Coming.... Fits: a gigantic.
+- **Norbyn's Cavern** (high, 212): Norbyn's Cavern, Æmberling token; core Grunt Work. Fits.
+- **Obsidian Forge** (high, 188): Obsidian Forge; core Soul Snatcher, Neffru, Truebaru. Fits.
+- **Omnipus** (high, 247): Omnipus, Tentaclid. Fits.
+- **Pennys for Æmber** (medium, 226): core Bad Penny, Rad Penny, Throwing Stars, Mack the Knife,
+  One Last Job. Fits.
+- **Precision Exploiters** (high, 150): Anomaly Exploiter; core Groupthink Tank, Poke, Dino-Bot;
+  8 optional. Fits.
+- **Revna Starsong** (high, 236): Revna Starsong, Berserker token; core Endless Hordes. Fits.
+- **Sanctum Laws** (medium, 310): core Redhand Registry, Heavy Subsidies. Fits.
+- **Saurian Philosophers** (medium, 75): core Eclectic Ambrosius, Rhetor Gallim, Platopelta,
+  Socraterosaurus, Aristotlmimus, Livia the Elder, Philophosaurus. Fits.
+- **Shadows Weapons** (medium, 244): core Miasma Bomb, Longfused Mines, Spike Trap. Fits after
+  the curation.
+- **Shadys** (high, 233): Shadys, Purse-a-phone. Fits.
+- **Star Alliance Laws** (high, 164): Peace Accord; core General Order 24, Ceaseforge. Fits.
+- **Super Charged Infurnace** (high, 171): Infurnace; core Favor of Rex, Sci. Officer Morpheus,
+  Kompsos Haruspex, Hysteria. Fits.
+- **Tangaika** (high, 283): Tangaika, Primordial Vault, Cultist token. Fits.
+- **The Sins** (medium, 157): core the 7 Sins. Fits.
+- **Thing from the Deep** (high, 261): Thing from the Deep, Open the Seal. Fits.
+- **Total Exhaustion** (low, 570): core Sleep with the Fishes, Sparkfist. Check: see below.
+- **Training Costs** (high, 161): Training Costs, Bellatoran Warrior token. Fits.
+- **Treachery** (medium, 175): Infiltrator; core the 7 Curses. Fits.
+- **Ultra Gravitron** (high, 155): Ultra Gravitron, It's Coming.... Fits: a gigantic.
+- **Varad** (high, 234): Varad the Indulgent, Tribute Collector. Fits.
+- **Verokter's Theorem** (high, 178): Dr. Verokter and his 3 cards. Fits.
+
+Not found (no block in the seed decks): Capture Chaos, Rocket Tezzy and Saurian Laws (1 seed
+deck each).
+
+Notes:
+
+- **Gigantics.** "It's Coming..." comes with every gigantic packet (Deusillus, Niffle Kong,
+  Ultra Gravitron). Only the named card is the signature of these packets.
+- **Mavericks and legacies.** Many pool cards arrive as legacies (Antiquities Dealer wares,
+  Keyfrog, Hastatus Raptor, Infurnace) or as out-of-house mavericks (Curses, Favor of Rex). The
+  `maverick`, `legacy` and `outOfHouse` fields show it per card. The analysis does not use these
+  fields as features yet.
+- **Curation.** `curation.tsv` takes Miasma out of Shadows Weapons. Miasma is an action, not a
+  weapon, but it comes with Miasma Bomb in every deck.
+- **Saurian Laws.** The unknown packet "Edict of Nerotaurus" (Edict of Nerotaurus, Election, 197
+  decks) is in the user's Saurian Laws deck `fb2c6e0f`. It is likely Saurian Laws.
+- **Total Exhaustion.** Sparkfist and Sleep with the Fishes are common cards, so 570 decks is
+  likely too many. The unknown packets "Flash Freeze" and "Deep Priest Glebe" (Unfathomable
+  cards: Frigorific Rod, Nightmare Inducer, Echo Pearl) are likely parts of the same packet:
+  the description names Unfathomable.
+- **Weak pools.** Leader, Brobnar Weapons, Bot Team and Total Exhaustion have anchors that also
+  come without a packet (3% to 9% of all decks). Their deck counts are too high.
+
+## Proposed unknown packets
+
+- **Grey Monks** (155 decks): Batariel of the Grey, Disciple token, Grey Abbess, Revered Monk,
+  Grey Augur. Example: <https://decksofkeyforge.com/decks/038ba056-847f-4f11-9471-e22ef69e436d>
+- **Edict of Nerotaurus** (197 decks): Edict of Nerotaurus, Election. Likely Saurian Laws.
+  Example: <https://decksofkeyforge.com/decks/00c1bebf-1cca-4486-bfea-bef4ac48b9d9>
+- **Witch Queen** (150 decks): Witch Queen and 21 optional witches.
+  Example: <https://decksofkeyforge.com/decks/00209911-4c34-4cc7-ad23-e9dcc6161c5f>
+- **Lumilu** (413 decks): Lumilu, Witch Queen, Mercy, Malkin Queen, and 16 optional cards.
+  Example: <https://decksofkeyforge.com/decks/0011be78-535d-4dc4-943c-e12a83714348>
+- **Flounderight** (229 decks): Flounderight, Soleft.
+  Example: <https://decksofkeyforge.com/decks/01202ca5-98af-40a9-9861-c850a387daec>
+- **Flash Freeze** (20 decks): Flash Freeze, Sobogg's Thingamabob, Nightmare Inducer, Frigorific
+  Rod, Unsettling Ancestry.
+  Example: <https://decksofkeyforge.com/decks/330faf0a-da55-442e-83db-e03dae3b5152>
+- **Deep Priest Glebe** (24 decks): Deep Priest Glebe, Frigorific Rod, Nightmare Inducer, Echo
+  Pearl.
+  Example: <https://decksofkeyforge.com/decks/184a6647-90b5-483c-be2c-98b7fe19d9f2>
+
+Caution: Flounderight and Soleft are variants of one card. A deck rule can explain them, so
+this proposal is weak. Witches and Lumilu overlap: they can be one packet.
+
+## Packets per deck
+
+| Packets with posterior ≥ 0.99 | Decks |
+| ----------------------------- | ----: |
+| 0                             |   117 |
+| 1                             | 1,278 |
+| 2                             | 3,717 |
+| 3                             | 1,780 |
+| 4 or more                     |   472 |
+
+If we count only the packets with a strong anchor (all but Total Exhaustion, Brobnar Weapons,
+Bot Team, Leader, Lumilu, Witches, Sanctum Laws, Star Alliance Laws, Dis Damage, Exchange
+Officer, Moor Wolves and Hastatus Raptor), 3,378 decks have 2, 2,787 have 1, 554 have 0, and
+645 have 3 or more. The data agrees with "2 per deck" for the strong packets. The extra
+packets come mostly from the weak pools. The decks with fewer than 2 are likely decks with a
+packet that we do not know yet, or with a weak packet that the model misses.
+
+`deck-packets.tsv` gives each deck its best 2 packets. The `more` column lists the other
+packets with a posterior ≥ 0.5, for review.
+
+## Packets without a description
+
+Only a deck with a token creature has a reference card with the packet descriptions. Each
+example deck below has a token creature.
+
+- Kaspara (token Diplomat):
+  <https://decksofkeyforge.com/decks/010aae96-734d-4168-be30-9c18d627642c>
+- Precision Exploiters (token Defender):
+  <https://decksofkeyforge.com/decks/010dc1b6-2c8f-4476-a479-e07f377d8e19>
+- Unknown: Batariel of the Grey (token Disciple):
+  <https://decksofkeyforge.com/decks/038ba056-847f-4f11-9471-e22ef69e436d>
+- Unknown: Edict of Nerotaurus (token B0-T):
+  <https://decksofkeyforge.com/decks/00c1bebf-1cca-4486-bfea-bef4ac48b9d9>
+- Unknown: Witch Queen (token Researcher):
+  <https://decksofkeyforge.com/decks/00209911-4c34-4cc7-ad23-e9dcc6161c5f>
+- Unknown: Lumilu (token Priest):
+  <https://decksofkeyforge.com/decks/0011be78-535d-4dc4-943c-e12a83714348>
+- Unknown: Flounderight (token Strange Shell):
+  <https://decksofkeyforge.com/decks/01202ca5-98af-40a9-9861-c850a387daec>
+- Unknown: Flash Freeze (token Priest):
+  <https://decksofkeyforge.com/decks/330faf0a-da55-442e-83db-e03dae3b5152>
+- Unknown: Deep Priest Glebe (token Raider):
+  <https://decksofkeyforge.com/decks/184a6647-90b5-483c-be2c-98b7fe19d9f2>
+
+## Decks to ask about
+
+These decks are in the user's Decks of KeyForge export (local community). The analysis finds
+fewer than 2 known packets in them, so they likely have a packet that we do not know. The
+decks with a token creature come first: their owners can read the reference card. The list
+leaves out the user's labelled decks.
+
+- **Admin Minkuthai Valerius** (token Cadet): no known packet, no suspicious cards.
+  <https://decksofkeyforge.com/decks/b17d2b56-63ca-4517-b40f-72b4b7339ad1>
+- **Moron, Easterwood's Logician** (token Squire): Dark Æmber Vault.
+  <https://decksofkeyforge.com/decks/d4272bee-5433-44e2-b42a-aca15b0ac581>
+- **Crocag Khawla Weiwnag** (token Æmberling): Norbyn's Cavern; suspicious Edict of Nerotaurus,
+  Election. <https://decksofkeyforge.com/decks/779bded1-6c87-4f95-8f94-1baba4009ae7>
+- **Rustihammer of the Crony's Alleyway** (token Fish): Super Charged Infurnace.
+  <https://decksofkeyforge.com/decks/b3b6090a-5e2b-4d2a-a9f5-e238fa249971>
+- **Maric of Dowtunnel Amphitheater** (token Warrior): Treachery.
+  <https://decksofkeyforge.com/decks/dcb15d2d-3565-4795-b493-b72c0bbda15a>
+- **Chair Zenjoker, the Elderly Madre** (token Defender): Omnipus; suspicious Flounderight,
+  Soleft. <https://decksofkeyforge.com/decks/0d9bd282-395e-4c07-aace-465218272330>
+- **Svidana, the Diviner of the Einherjar** (token Cleric): Keyraken.
+  <https://decksofkeyforge.com/decks/edbcf637-c1cd-4f40-942c-c7bf6c3c6166>
+- **Misteress "Arsenal" Sagittarii** (token Prospector): Horseman; suspicious Witch Queen,
+  Lumilu. <https://decksofkeyforge.com/decks/6c9054b2-6159-4f2f-b0fa-b5cbeddfc88e>
+- **V. Creighton, the College Interpreter** (token Cleric): Lycanthropy.
+  <https://decksofkeyforge.com/decks/57856acc-ff78-4bdc-b7ac-8842b8fc0438>
+- **The Counterfeit Distiller** (token Senator): Dark Æmber Vault.
+  <https://decksofkeyforge.com/decks/ada39e03-024e-4eca-9302-be6269174178>
+- **R. Wren, the Marketplace Spiritcaller** (token Senator): Precision Exploiters.
+  <https://decksofkeyforge.com/decks/439c340c-0384-4d39-806c-8f3765238deb>
+- **"No-Fingers" Ynez, Gridiron Viceroy** (no token): Leader; suspicious General Order 24,
+  Ceaseforge. <https://decksofkeyforge.com/decks/b7d6a871-91a8-4bdd-84d9-ddc4c9f47726>
+- **Digibog, the Shield-holder of Conquest** (no token): Cursed Relic.
+  <https://decksofkeyforge.com/decks/980a6ca6-f018-4d9f-a6a8-4f64c35e8f50>
+
+"No suspicious cards" means that the unknown packet has no co-occurring cards:
+it can be a single card, like Exchange Officer or a Leader. Ask for the reference card.
+
+## Seed data problems
+
+- The Keyraken and Treachery deck `b0160d50-...-8443` (and the typo `...-8553`) is not in the
+  index. Crawl it to use it.
+- The friend's Moor Wolves row for `fab1e9df` has the description and the cards in the right
+  columns in the TSV export. The guess column says only "Moor Wolves".
+- The friend's "Dino Piñata" guess lists cards of Dark Æmber Vault in the same deck. The
+  blocks separate them.
+
+## Next steps
+
+1. Look up the missing descriptions and the decks to ask about.
+2. Review the weak packets (Total Exhaustion, Leader, Bot Team, Brobnar Weapons) and add
+   curation rows.
+3. Add the user's answers to `sources/packets/user.tsv` and run the analysis again.
+4. Phase 2: identify the packets of imported Menagerie decks from `packets.json`, and show them
+   on the deck page with the description on hover.
