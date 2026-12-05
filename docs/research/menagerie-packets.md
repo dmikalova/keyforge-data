@@ -485,3 +485,16 @@ Super Charged Infurnace.
 2. Get the user's approval of the deck rules above, then add them to `_threads.json`.
 3. Look up the missing descriptions, Capture Chaos decks and the decks to ask about.
 4. Add the answers to the seed files and run the analysis again.
+
+## Titular packets (2026-12-05)
+
+Some packets are one titular card that a deck can also get without the packet: the leaders,
+Antiquities Dealer, and the gigantic creatures (Deusillus, Niffle Kong, Ultra Gravitron).
+`sources/packets/titular.tsv` lists them, and the published model has `titular: true`.
+
+- A deck has 2 packets. If a deck has 2 confident packets that are not titular, it does not get a
+  titular packet. `card.DeckPackets` applies the rule for the sites, and `Result.Assigned` applies
+  it in the analysis.
+- Example: 42f7a620 (Keyraken + Shadows Weapons) has the Antiquities Dealer card and a maverick
+  legacy artifact. Before the rule, Antiquities Dealer took the place of Shadows Weapons.
+- Held-out result: recall 0.845 to 0.879, precision 0.875 to 0.911.

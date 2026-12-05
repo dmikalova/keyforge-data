@@ -125,11 +125,11 @@ func (r *Result) WriteDeckTSV(w io.Writer) error {
 		return err
 	}
 	for d, dk := range r.m.decks {
-		found := r.Found(d, 0.5)
+		assigned := r.Assigned(d)
 		cols := []string{dk.ID}
 		for k := range 2 {
-			if k < len(found) {
-				i := found[k]
+			if k < len(assigned) {
+				i := assigned[k]
 				cols = append(cols, r.Packets[i].Name, fmt.Sprintf("%.1f", r.Post[d][i]))
 			} else {
 				cols = append(cols, "", "")
@@ -137,7 +137,10 @@ func (r *Result) WriteDeckTSV(w io.Writer) error {
 		}
 		cols = append(cols, strconv.Itoa(len(r.Found(d, r.opts.Confident))))
 		var more []string
-		for _, i := range found[min(2, len(found)):] {
+		for _, i := range r.Found(d, 0.5) {
+			if slices.Contains(assigned, i) {
+				continue
+			}
 			more = append(more, fmt.Sprintf("%s=%.1f", r.Packets[i].Name, r.Post[d][i]))
 		}
 		cols = append(cols, strings.Join(more, "; "))

@@ -217,7 +217,8 @@
         }
       ],
       "prior": -3.09995,
-      "decks": 307
+      "decks": 307,
+      "titular": true
     },
     {
       "name": "Auto-Frog",
@@ -740,7 +741,8 @@
         }
       ],
       "prior": -3.30191,
-      "decks": 261
+      "decks": 261,
+      "titular": true
     },
     {
       "name": "Dino Piñata",
@@ -1350,7 +1352,8 @@
         }
       ],
       "prior": -1.6642,
-      "decks": 1170
+      "decks": 1170,
+      "titular": true
     },
     {
       "name": "Logos Draw-ma",
@@ -1592,7 +1595,8 @@
         }
       ],
       "prior": -3.56587,
-      "decks": 202
+      "decks": 202,
+      "titular": true
     },
     {
       "name": "Norbyn's Cavern",
@@ -2392,7 +2396,8 @@
         }
       ],
       "prior": -3.83651,
-      "decks": 155
+      "decks": 155,
+      "titular": true
     },
     {
       "name": "Varad",

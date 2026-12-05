@@ -124,7 +124,7 @@ func ReadSeeds(r io.Reader, source string) ([]Seed, error) {
 }
 
 // ReadSeedDir reads every *.tsv seed file of a directory, but not the
-// curation file.
+// curation file and the titular file.
 func ReadSeedDir(dir string) ([]Seed, error) {
 	files, err := filepath.Glob(filepath.Join(dir, "*.tsv"))
 	if err != nil {
@@ -132,7 +132,7 @@ func ReadSeedDir(dir string) ([]Seed, error) {
 	}
 	var out []Seed
 	for _, path := range files {
-		if filepath.Base(path) == CurationFile {
+		if b := filepath.Base(path); b == CurationFile || b == TitularFile {
 			continue
 		}
 		f, err := os.Open(path)
@@ -207,4 +207,33 @@ func AddRules(rs []overlay.Rule, rules map[string][]string) {
 			}
 		}
 	}
+}
+
+// TitularFile is the file of the titular packets in the seed directory:
+// the columns packet and note (card.Packet.Titular).
+const TitularFile = "titular.tsv"
+
+// ReadTitular reads the titular file: the names of the titular packets. A
+// missing file has no rows.
+func ReadTitular(dir string) (map[string]bool, error) {
+	f, err := os.Open(filepath.Join(dir, TitularFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	out := map[string]bool{}
+	sc := bufio.NewScanner(f)
+	line := 0
+	for sc.Scan() {
+		line++
+		cols := strings.Split(sc.Text(), "\t")
+		if line == 1 || strings.TrimSpace(cols[0]) == "" {
+			continue
+		}
+		out[Canonical(cols[0])] = true
+	}
+	return out, sc.Err()
 }

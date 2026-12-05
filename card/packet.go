@@ -1,6 +1,9 @@
 package card
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // Packet is a themed group of cards that the Menagerie set adds to a deck.
 // Master Vault does not tell which packets a deck has. The packet analysis
@@ -26,6 +29,11 @@ type Packet struct {
 	// Decks is the number of Menagerie decks of the analysis that have the
 	// packet.
 	Decks int `json:"decks"`
+	// Titular is true for a packet of one titular card that a deck can also
+	// get without the packet: a leader, Antiquities Dealer, or a gigantic
+	// creature. A deck has 2 packets, so a deck with 2 other packets does
+	// not get a titular packet (DeckPackets).
+	Titular bool `json:"titular,omitzero"`
 }
 
 // PacketCard is one feature of a packet model: a card, the token creature,
@@ -152,4 +160,26 @@ func (p Packet) Likely() bool {
 		}
 	}
 	return signatures == 1 && plain && common == 0
+}
+
+// DeckPackets returns the indexes of the packets of ps that a deck has, in
+// the order of ps. It skips a packet without a model. A deck has 2 packets:
+// if it has 2 or more packets that are not titular, it does not get the
+// titular packets.
+func DeckPackets(ps []Packet, d PacketDeck) []int {
+	var out []int
+	plain := 0
+	for i, p := range ps {
+		if p.Confidence == "none" || len(p.Cards) == 0 || !p.Has(d) {
+			continue
+		}
+		out = append(out, i)
+		if !p.Titular {
+			plain++
+		}
+	}
+	if plain < 2 {
+		return out
+	}
+	return slices.DeleteFunc(out, func(i int) bool { return ps[i].Titular })
 }

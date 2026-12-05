@@ -124,3 +124,33 @@ func TestPacketJSON(t *testing.T) {
 		t.Errorf("round trip of %s: %+v", b, c)
 	}
 }
+
+// TestDeckPackets checks that a deck with 2 packets that are not titular
+// does not get a titular packet, and that a deck with 1 such packet does.
+func TestDeckPackets(t *testing.T) {
+	model := func(name, title string, titular bool) Packet {
+		return Packet{Name: name, Confidence: "high", Titular: titular, Prior: 0,
+			Cards: []PacketCard{{Title: title, Signature: true, In: 0.99, Out: 0.001}}}
+	}
+	ps := []Packet{
+		model("Keyraken", "Keyraken", false),
+		model("Antiquities Dealer", "Antiquities Dealer", true),
+		model("Shadows Weapons", "Miasma Bomb", false),
+		{Name: "Capture Chaos", Confidence: "none"},
+	}
+	deck := func(titles ...string) PacketDeck {
+		d := PacketDeck{Cards: map[string]bool{}}
+		for _, c := range titles {
+			d.Cards[c] = true
+		}
+		return d
+	}
+	all := deck("Keyraken", "Antiquities Dealer", "Miasma Bomb")
+	if got := DeckPackets(ps, all); len(got) != 2 || got[0] != 0 || got[1] != 2 {
+		t.Errorf("2 other packets: got %v, want [0 2]", got)
+	}
+	one := deck("Keyraken", "Antiquities Dealer")
+	if got := DeckPackets(ps, one); len(got) != 2 || got[0] != 0 || got[1] != 1 {
+		t.Errorf("1 other packet: got %v, want [0 1]", got)
+	}
+}

@@ -21,7 +21,8 @@ func (r *Result) Published() []card.Packet {
 		}
 		cp := card.Packet{
 			Name: p.Name, Description: p.Description, Confidence: p.Confidence,
-			Decks: r.count(i),
+			Decks:   r.count(i),
+			Titular: r.opts.Titular[p.Name],
 		}
 		if cp.Confidence == "" {
 			cp.Confidence = "none"

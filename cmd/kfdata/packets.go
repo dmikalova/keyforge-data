@@ -63,6 +63,9 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	if opts.Exclude, err = packets.ReadCuration(*seedDir); err != nil {
 		return err
 	}
+	if opts.Titular, err = packets.ReadTitular(*seedDir); err != nil {
+		return err
+	}
 	res := packets.Analyze(decks, rules, seeds, opts)
 	if err := os.MkdirAll(*out, 0o750); err != nil {
 		return err

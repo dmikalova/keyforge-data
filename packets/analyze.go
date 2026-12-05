@@ -34,6 +34,9 @@ type Options struct {
 	// (listFeature), smallest first: a deck with 2 list cards has the
 	// features "1+" and "2+". Empty turns the list features off.
 	ListMins []int
+	// Titular are the names of the titular packets (card.Packet.Titular,
+	// ReadTitular). A deck with 2 other packets does not get one.
+	Titular map[string]bool
 }
 
 // DefaultOptions returns the options of the research run.
@@ -340,9 +343,19 @@ func (r *Result) confidence(p *Packet) string {
 }
 
 // Assigned returns the packets of deck d: the best two with a posterior of
-// 0.5 or more. A deck has two packets.
+// 0.5 or more. A deck has two packets. If the deck has 2 confident packets
+// that are not titular, it does not get a titular packet.
 func (r *Result) Assigned(d int) []int {
 	f := r.Found(d, 0.5)
+	plain := 0
+	for _, i := range r.Found(d, r.opts.Confident) {
+		if !r.opts.Titular[r.Packets[i].Name] {
+			plain++
+		}
+	}
+	if plain >= 2 {
+		f = slices.DeleteFunc(f, func(i int) bool { return r.opts.Titular[r.Packets[i].Name] })
+	}
 	return f[:min(2, len(f))]
 }
 
