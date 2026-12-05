@@ -254,26 +254,31 @@ The user collected these official token images on 2026-12-01 (ADR 0010). Each fi
 
 ### Token SVG files
 
-The status counter SVG files are traces of the punchboard cut-outs above.
-They keep the shapes of the token: the dark cut shape, the colored badge with its points and its dark lower edge, and the white mark with its dark outline and its shadow.
-Only the texture is removed: the facets of the dark area, the shine and the rays of the badge.
+The token SVG files are our own drawings of the punchboard cut-outs above (visual reference only).
+We wrote each path by hand: straight lines, arcs and a few curves, symmetric where the token is symmetric.
+We measured the points on the cut-out, and we put the drawing over the cut-out at 50 % to check the outlines.
+The units in the group are the pixels of the cut-out, so a drawing lines up with its PNG file.
+The drawings keep the shapes of the token: the dark cut shape, the colored badge with its points and its dark lower edge, and the white mark with its dark outline and its shadow.
+Only the texture is removed: the facets of the dark area, the shine, the rays, the lightning and the glow.
 Each shape has one flat color.
-The tracer is a scratch Go program with github.com/dennwc/gotrace.
-It sorts each pixel by saturation and brightness into white, grey, bright color, dark color and dark.
-It looks for the badge only in a circle around the badge, so the facets of the dark area stay dark.
-It blurs each mask, cuts it at the half value, and traces it at three times the size.
-The outer shape and the badge outline get a stronger blur, so they are smooth.
-The dark outline of the white mark is a band of one width (2.4 px) around the mark, not a trace of the dark pixels.
-In stun and enrage, the dark lines inside the mark (the bolt, the eyes) come from the dark pixels.
+The colored badge is the badge shape in the dark edge color, and on it the same shape a few pixels higher in the face color.
+Redrawn on 2026-12-04. The old files were traces with a scratch Go program (github.com/dennwc/gotrace). The traces lost the small points of the badges.
 
 | File | Reference | Notes |
 | --- | --- | --- |
-| `token/ward.svg` | `token/ward.png` | Traced on 2026-12-04. The old file was our own simple drawing of the rulebook image. |
-| `token/stun.svg` | `token/stun.png` | Traced on 2026-12-04. The grey shadow of the bolt stays. The old file was our own simple drawing. |
-| `token/enrage.svg` | `token/enrage.png` | Traced on 2026-12-04. The old file was our own simple drawing. |
-| `token/key-forged.svg` | Rulebook page 17 (`_refs/rulebook/key-forged-mrb-p17.png`) | Our own drawing: a yellow key with a rough round rim, three swirl blades, a center ring and five glowing orbs. |
-| `token/key-unforged.svg` | Rulebook page 17 (`_refs/rulebook/key-unforged-mrb-p17.png`) | The same key in grey, with dark orbs. |
+| `token/ward.svg` | `token/ward.png` | An octagon badge with a wing point at each corner. The mark is a diamond with four rings. Each ring has a round hole with a chevron that points out. |
+| `token/stun.svg` | `token/stun.png` | A round triangle badge with a point on each side and a point at the bottom. The mark is a seven-point burst and a zigzag bolt with a sharp tail. The grey shadow of the bolt stays. |
+| `token/enrage.svg` | `token/enrage.png` | A pentagon badge with five small points. The mark is a crown of three spikes on a burst of eight spikes, with an eye and a brow line. |
+| `token/key-yellow-forged.svg` | `token/key-yellow-forged.png` | A key: a stone rim, the colored energy, three silver bands at the edge, a silver ring, a curved blade under the center and one at the lower right. Six gems in silver mounts: one in the center and five at different sizes around it. |
+| `token/key-blue-forged.svg` | `token/key-blue-forged.png` | The same drawing with blue energy. |
+| `token/key-red-forged.svg` | `token/key-red-forged.png` | The same drawing with red energy. |
+| `token/key-yellow-unforged.svg` | `token/key-yellow-unforged.png` | The same drawing in grey metal with empty sockets and a thin yellow ring at the center. |
+| `token/key-blue-unforged.svg` | `token/key-blue-unforged.png` | The unforged key with a thin blue ring. |
+| `token/key-red-unforged.svg` | `token/key-red-unforged.png` | The unforged key with a thin red ring. |
 
+The key colors differ only in the energy and the center ring, but an image tag cannot change a fill, so each color has a file.
+The gems are orange in all colors, as on the tokens.
+The keys replaced `token/key-forged.svg` and `token/key-unforged.svg` (our drawings of the rulebook image, `_refs/rulebook/key-forged-mrb-p17.png` and `_refs/rulebook/key-unforged-mrb-p17.png`).
 The rulebook references are the token images in the KeyForge Master Rulebook v18.4, which we got with `pdfcpu extract -m image`.
 
 ## Bonus icons

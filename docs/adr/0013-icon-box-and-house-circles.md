@@ -30,7 +30,8 @@ in a colored circle. The user wants Cards and Decks to look like Master Vault.
 - The +1 power bonus icon is our own drawing of the Master Vault icon.
 - New SVG tokens: `token/ward`, `token/stun`, `token/enrage`,
   `token/key-forged` and `token/key-unforged`. They are our own drawings of
-  the rulebook tokens, with flat colors.
+  the rulebook tokens, with flat colors. On 2026-12-04 the two key files
+  became one file for each key color and state, `token/key-<color>-<state>`.
 - New group `house-circle/`: the Master Vault round house badges. Cards and
   Decks show them for a house. Learn and the minigames keep `house/`.
 - `assets/icons/SOURCES.md` records the source of each file.
