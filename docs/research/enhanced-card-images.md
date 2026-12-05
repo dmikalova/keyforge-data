@@ -882,6 +882,31 @@ bonus icons without printed Æmber (`plate-0-3`) and the ribbon of 1 printed Æm
   private bucket. Keyteki is AGPL-3.0: the proof can show its plate from a local copy, but
   the repo does not keep it.
 
+### Composed proof
+
+`kfdata raster-compose` composes each scanned enhanced card on its Master Vault image and
+writes comparison sheets next to the scans. It is a proof, not the composer.
+
+- The plate outline comes from the scans. A plate has 3 windows: the top cap above the
+  first place, a middle window between 2 places, and the bottom cap below the last place.
+  The command takes the median of each window over all scanned plates. A pixel is plate
+  where the scan differs from the Master Vault image after a color match. The house badge
+  and the ribbon are the same on both, so the top cap angles in under them, as on the
+  print.
+- There are 2 top caps: under the house badge (0 printed Æmber) and under the ribbon (1 or
+  more printed Æmber).
+- The fill is the painted plate (`tmp/raster/painted/plate-0-3-surface.png`, the Gemini
+  paint without the dark rim). The command adds the dark rim and a bevel: light on the
+  edges that face the top left, dark on the edges that face the bottom right.
+- The icons are the clean assets. The bonus Æmber uses the gem art of
+  `assets/icons/stat/aember.png`. The capture icon is that gem under the gray bar of
+  `assets/icons/bonus/capture.png`. The command fits each icon on the scanned icon.
+- Proof A draws the full plate, then the scan-built ribbon end and the printed Æmber art
+  over it. The printed Æmber art has a dark outline and covers the printed pip of the
+  Master Vault images (the median silhouette at the Master Vault places).
+- Proof B draws only the visible part of the plate and keeps the ribbon and the pip of the
+  Master Vault image.
+
 ## Decisions
 
 Decided on 2026-12-04.

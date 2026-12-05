@@ -88,6 +88,8 @@ commands:
                                         build the raster part masters, the Gemini packs and the proof
   raster-import -part name -in file [-fit]
                                         import a Gemini result as a raster part master
+  raster-compose [-texture f] [-out dir]
+                                        compose the enhanced scanned cards from the parts, next to the scans
   threads <todo|add|rules> ...           list and edit the curated threads of related cards
   overrides lint [-dataset f]            check the override files against the dataset
   feed [-dataset f] [-old f] [-old-feed f]
@@ -215,6 +217,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return scanSprites(ctx, log, rest, stdout)
 	case "raster-parts":
 		return rasterParts(log, rest, stdout)
+	case "raster-compose":
+		return rasterCompose(log, rest, stdout)
 	case "raster-import":
 		return rasterImport(rest, stdout)
 	case "threads":
