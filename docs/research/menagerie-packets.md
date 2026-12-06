@@ -848,6 +848,16 @@ Checks without a change:
     confirmed Leader of d4272bee. So Favian is a member row, and the rules do not find
     Capture Chaos yet. Ask the owners of decks with Favian and fewer than 2 packets.
 
+- **Scrivener Favian in Dark Æmber Vault (2026-12-06).** Favian is a mutant. 63% of the
+  Sanctum decks with the vault in Sanctum have it, against 22% of the other Sanctum decks. It
+  is a pool row of Dark Æmber Vault now: 2 more confirmed vault decks, 2 fewer false Niffle
+  Kong packets, 24 changed decks. Only 7 of the 76 Favian decks with fewer than 2 packets have
+  the vault, so Favian is still the Capture Chaos clue there.
+- **The Chosen One in Total Exhaustion (2026-12-06).** 17% of the Unfathomable decks with the
+  packet have it, against 4.5% of the other Unfathomable decks. 7 of the 11 Chosen One decks
+  with fewer than 2 packets have 1 other Total Exhaustion card. It is a pool row now: 5 decks
+  with 1 packet get Total Exhaustion, 19 decks change, no confirmed deck changes.
+
 ## Next steps
 
 1. Ask the owners of the decks with 4 packets, with Shards and with Grey Monks (the
