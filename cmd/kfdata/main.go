@@ -106,6 +106,8 @@ commands:
   groups <check|import|qr> ...           validate or import the local groups file (sources/groups)
   packets [-index f] [-decks f] [-ask dok.csv]
                                         infer the packets of the Menagerie decks
+  packets-doc [-seeds dir] [-overrides dir] [-out f]
+                                        write the packet rules as Markdown (docs/packets.md)
   artists-review [-show auto|kitty|inline|open|none] [-dir dir] [-cache dir]
                                         ask for the artists that the scan was not sure of
 `
@@ -237,6 +239,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return publishLocales(ctx, log, store, rest)
 	case "packets":
 		return packetsCmd(ctx, log, rest, stdout)
+	case "packets-doc":
+		return packetsDocCmd(rest)
 	case "distill":
 		return distillCmd(ctx, store, rest, stdout)
 	case "artists-scan":

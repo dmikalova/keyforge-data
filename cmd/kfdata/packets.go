@@ -104,6 +104,9 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	); err != nil {
 		return err
 	}
+	if err := writePacketsDoc(packets.DocFile, pr, pub); err != nil {
+		return err
+	}
 	if *ask != "" {
 		if err := writeWith(filepath.Join(*out, "ask.tsv"), func(w io.Writer) error {
 			return writeAsk(w, det, res, seeds, *ask)
@@ -414,4 +417,36 @@ func writeReview(dir string, res *packets.Detection) error {
 		}
 	}
 	return nil
+}
+
+// packetsDocCmd writes the packet rules of the -seeds directory as a
+// Markdown page, with the deck counts of the published packets
+// (_packets.json in -overrides). It needs no deck index.
+func packetsDocCmd(args []string) error {
+	fs := flag.NewFlagSet("packets-doc", flag.ContinueOnError)
+	seedDir := fs.String("seeds", "sources/packets", "directory with the rule files")
+	overrides := fs.String("overrides", "overrides", "override directory for _packets.json")
+	out := fs.String("out", packets.DocFile, "Markdown file")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	pr, err := packets.ReadRules(*seedDir)
+	if err != nil {
+		return err
+	}
+	pub, err := overlay.Load(*overrides, overlay.PacketsFile)
+	if err != nil {
+		return err
+	}
+	return writePacketsDoc(*out, pr, pub.Packets)
+}
+
+// writePacketsDoc writes the rules page with the deck counts of the
+// published packets.
+func writePacketsDoc(path string, pr *packets.Rules, pub []card.Packet) error {
+	decks := map[string]int{}
+	for _, p := range pub {
+		decks[p.Name] = p.Decks
+	}
+	return writeWith(path, func(w io.Writer) error { return pr.WriteDoc(w, decks) })
 }
