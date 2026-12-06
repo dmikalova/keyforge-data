@@ -215,10 +215,11 @@ func TestLocalesPlan(t *testing.T) {
 }
 
 // TestLocalesNotServed checks that a language stops when Master Vault sends
-// no planned card in it.
+// no planned card in it for notServedAfter decks in a row, and that
+// another language goes on.
 func TestLocalesNotServed(t *testing.T) {
 	f := &fakeMV{
-		decks:   [][]string{{"c1"}, {"c2"}},
+		decks:   [][]string{{"c1"}, {"c2"}, {"c3"}, {"c4"}, {"c5"}},
 		english: map[string]bool{"ko-ko": true},
 	}
 	srv := httptest.NewServer(f)
@@ -231,10 +232,14 @@ func TestLocalesNotServed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	putCards(t, store, "en", "en", "c1", "c2")
+	putCards(t, store, "en", "en", "c1", "c2", "c3", "c4", "c5")
+	decks := map[string][]string{}
+	for i := range 5 {
+		decks["deck-"+strconv.Itoa(i)] = []string{"c" + strconv.Itoa(i+1)}
+	}
 	l := &Locales{
 		Crawl: c, Store: store, Langs: []string{"ko", "de"},
-		Decks:  map[string][]string{"deck-0": {"c1"}, "deck-1": {"c2"}},
+		Decks:  decks,
 		Exists: func(context.Context, string) (bool, error) { return true, nil },
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -252,10 +257,12 @@ func TestLocalesNotServed(t *testing.T) {
 			break
 		}
 	}
-	want := []string{
-		"/api/decks/deck-0/?links=cards ko-ko",
-		"/api/decks/deck-0/?links=cards de-de",
-		"/api/decks/deck-1/?links=cards de-de",
+	var want []string
+	for i := range notServedAfter {
+		want = append(want, "/api/decks/deck-"+strconv.Itoa(i)+"/?links=cards ko-ko")
+	}
+	for i := range 5 {
+		want = append(want, "/api/decks/deck-"+strconv.Itoa(i)+"/?links=cards de-de")
 	}
 	if !slices.Equal(f.requests, want) {
 		t.Errorf("requests = %q, want %q", f.requests, want)

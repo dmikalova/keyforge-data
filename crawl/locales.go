@@ -30,6 +30,10 @@ var BackfillLangs = []string{
 // each language.
 const LocalesEvery = 7 * 24 * time.Hour
 
+// notServedAfter is the count of decks in a row without a planned card in
+// the language that stops the language until the next plan.
+const notServedAfter = 3
+
 // probeWorkers is the number of image checks that run at one time. The
 // images are on S3, not on the Master Vault API, so the pacer does not
 // count them.
@@ -67,6 +71,9 @@ type Locales struct {
 	planning bool
 	planned  time.Time
 	fetched  map[string]int
+	// misses is the count of decks in a row of each language that sent
+	// no planned card in the language.
+	misses map[string]int
 }
 
 // Plan checks the translated images of each language and keeps the cards
@@ -195,11 +202,25 @@ func (l *Locales) Step(ctx context.Context, log *slog.Logger, client *mv.Client)
 	for _, id := range l.Decks[deck] {
 		delete(l.plans[lang], id)
 	}
-	if p != nil && got == 0 {
-		// Master Vault sent no planned card in the language: it does not
-		// serve the language. Stop it until the next plan.
-		log.Warn("locale not served", "locale", lang, "deck", deck, "planned", n)
-		clear(l.plans[lang])
+	if l.misses == nil {
+		l.misses = map[string]int{}
+	}
+	switch {
+	case p == nil:
+	case got > 0:
+		l.misses[lang] = 0
+	default:
+		// Master Vault sent no planned card in the language. A card can
+		// have a translated image and no translated text, so one deck does
+		// not stop the language. notServedAfter decks in a row tell that
+		// Master Vault does not serve the language: stop it until the next
+		// plan.
+		l.misses[lang]++
+		if l.misses[lang] >= notServedAfter {
+			log.Warn("locale not served", "locale", lang, "deck", deck, "planned", n,
+				"left", len(l.plans[lang]))
+			clear(l.plans[lang])
+		}
 	}
 	if l.fetched == nil {
 		// The count of fetched decks of each language, for the log. An

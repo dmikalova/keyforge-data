@@ -24,7 +24,8 @@ Master Vault has the card in that language.
 2. **Fetch.** The crawler fetches the cover deck with the most planned cards
    of the language, until no cover deck has a planned card. It does one
    language at a time, in the order above, before the feed backfill.
-3. **Stop a language.** If Master Vault sends no planned card in the
+3. **Stop a language.** A card can have a translated image and no
+   translated text. If 3 decks in a row send no planned card in the
    language, the crawler stops that language until the next plan.
 
 The store is the state, so a restart plans again and continues. A new plan
