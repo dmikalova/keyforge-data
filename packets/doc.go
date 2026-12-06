@@ -41,8 +41,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
   have a leader packet in each of 2 houses.
 - The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.
-  A packet card that a deck rule brings with another card counts as one more card of the
-  packet, but the rules do not need it.
+  If natural decks also get the cards of a deck rule, the rule cards count once: one card
+  counts, and the cards that it brings are member rows (Shadys, Thing from the Deep,
+  Nautilixian, Verokter's Theorem, Bräkken). If only the packet brings them, each card counts
+  (Buggies).
 - A member card is in the packet, but it counts for nothing: other decks have it often too, or
   another card of the packet is enough. An ignore card comes with the packet, but it is not in
   the packet.

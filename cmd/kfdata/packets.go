@@ -103,8 +103,8 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	t := eval.Total
 	_, err = fmt.Fprintf(stdout,
 		"%d decks, %d packets; confirmed decks: precision %.3f recall %.3f "+
-			"(found %d, missed %d, extra %d)\n",
-		len(decks), len(pr.Packets), t.Precision(), t.Recall(), t.TP, t.FN, t.FP)
+			"(found %d, missed %d, extra %d, unconfirmed %d)\n",
+		len(decks), len(pr.Packets), t.Precision(), t.Recall(), t.TP, t.FN, t.FP, t.Unconfirmed)
 	return err
 }
 

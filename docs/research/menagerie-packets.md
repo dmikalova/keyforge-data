@@ -9,7 +9,7 @@ deck.
 
 ## Summary
 
-Updated 2026-12-05.
+Updated 2026-12-06.
 
 - **Rules decide.** Since 2026-12-05, hand-maintained rule files in `sources/packets` decide
   the packets of a deck. The statistics only suggest changes to the rules. See "Rules".
@@ -19,10 +19,10 @@ Updated 2026-12-05.
   Chaos has no rule rows yet. See "Review of the rules (2026-12-05)".
 - **One engine.** The rules become the published rule models (`card.Packet`), and
   `card.DeckPackets` decides the packets for `kfdata packets` and for the sites alike.
-- **Test:** the rules find 181 of the 195 confirmed labels (recall 0.928) and give 33 extra
-  labels (precision 0.846).
-- **Two per deck:** with the rules, 6,847 decks have 2 packets, 134 have 1, 0 have 0, 363 have
-  3 and 20 have 4.
+- **Test:** the rules find 187 of the 198 confirmed labels (recall 0.944) and give 17 extra
+  labels (precision 0.917). See "Test and deck rule changes (2026-12-06)".
+- **Two per deck:** with the rules, 6,960 decks have 2 packets, 135 have 1, 0 have 0, 257 have
+  3 and 12 have 4.
 
 ## Files
 
@@ -857,6 +857,33 @@ Checks without a change:
   packet have it, against 4.5% of the other Unfathomable decks. 7 of the 11 Chosen One decks
   with fewer than 2 packets have 1 other Total Exhaustion card. It is a pool row now: 5 decks
   with 1 packet get Total Exhaustion, 19 decks change, no confirmed deck changes.
+
+## Test and deck rule changes (2026-12-06)
+
+The misses of the confirmed decks were almost all trades: a wrong packet took the slot of the
+confirmed packet. These changes fix the causes:
+
+| Change | Found | Missed | Extra | Unconfirmed | Precision | Recall | Decks with 3 packets |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 183 | 12 | 31 | — | 0.855 | 0.938 | 377 |
+| After | 187 | 11 | 17 | 4 | 0.917 | 0.944 | 257 |
+
+- **Deck rules count once.** A natural copy of Shadys, Thing from the Deep, Nautilixian, Dr.
+  Verokter or Hallafest brings its deck rule partners. The partners are now member rows, so
+  one natural card is not a full packet. Shadys took the slot of Dark Æmber Vault (b7a3b23a)
+  and Saurian Laws (fb2c6e0f). Verokter's Theorem took the slot of Leader (e9b7d4bd) and Moor
+  Wolves (6aa03d37). Bräkken went from 4 extra decks to 1.
+- **Not all deck rules.** A rule for all packets lost 10 confirmed labels: all 6 Buggies decks,
+  for example. Natural decks do not get the Buggies cards, so each card is evidence. Make a
+  partner a member row only if natural decks also get the rule cards.
+- **Keyraken from the house.** Each of the 717 decks with the Keyraken house has the Keyraken
+  packet. The test adds Keyraken to a confirmed deck with the Keyraken house
+  (`houseSeeds`): 49b7a844, af5a34e6 and fab1e9df.
+- **Open slots.** A confirmed deck with 1 known packet has an open slot. The test counts a
+  packet in that slot as unconfirmed, not as extra.
+- **No tie rule.** A tie of 2 fill-in packets still goes to the first name. A tie rule by
+  packet frequency moved hundreds of decks (Leader 1,011 to 1,549) for a change of 1 confirmed
+  deck either way. The confirmed decks cannot tell the tie rules apart.
 
 ## Next steps
 

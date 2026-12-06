@@ -36,9 +36,9 @@ Brobnar Weapons	Cannon	pool		analysis
 Brobnar Weapons	Autocannon	pool		analysis
 Brobnar Weapons	Flamethrower	pool		analysis
 Bräkken	Hallafest	anchor		analysis
-Bräkken	Harmal Atoon	anchor		analysis
-Bräkken	Vulka	anchor		analysis
-Bräkken	Ged Hammer	anchor		analysis
+Bräkken	Harmal Atoon	member		deck rule: Hallafest brings it, so it counts once with it
+Bräkken	Vulka	member		deck rule: Hallafest brings it, so it counts once with it
+Bräkken	Ged Hammer	member		deck rule: Hallafest brings it, so it counts once with it
 Bräkken	bräkken	trait		analysis: 3 or more card titles with the trait
 Buggies	Shĭsnyasĭ Buggy	core		review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule)
 Buggies	Shĭgzisŏ Buggy	core		review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule)
@@ -250,10 +250,10 @@ Molluscaller	Ornate Talking Tray	pool		analysis
 Molluscaller	Token of Appreciation	pool		analysis
 Molluscaller	Staff Up	pool		analysis
 Moor Wolves	Moor Wolf	anchor		analysis
-Nautilixian	Red Aeronaut	anchor		analysis
-Nautilixian	White Aeronaut	anchor		analysis
-Nautilixian	Purple Aeronaut	anchor		analysis
-Nautilixian	Green Aeronaut	anchor		analysis
+Nautilixian	Red Aeronaut	member		deck rule: Nautilixian brings it, so it counts once with it
+Nautilixian	White Aeronaut	member		deck rule: Nautilixian brings it, so it counts once with it
+Nautilixian	Purple Aeronaut	member		deck rule: Nautilixian brings it, so it counts once with it
+Nautilixian	Green Aeronaut	member		deck rule: Nautilixian brings it, so it counts once with it
 Nautilixian	Nautilixian	anchor		analysis
 Niffle Kong	Niffle Kong	anchor		analysis
 Niffle Kong	It’s Coming...	core		analysis: an anchor of 3 packets, so core
@@ -314,7 +314,7 @@ Shadows Weapons	Miasma Bomb	core		analysis
 Shadows Weapons	Longfused Mines	core		analysis
 Shadows Weapons	Spike Trap	core		analysis
 Shadows Weapons	Miasma	ignore		Miasma is an action, not a weapon. It comes with Miasma Bomb in every deck.
-Shadys	Purse-a-phone	anchor		analysis
+Shadys	Purse-a-phone	member		deck rule: Shadys brings it, so it counts once with it
 Shadys	Shadys	anchor		analysis
 Star Alliance Laws	Peace Accord	anchor		analysis
 Star Alliance Laws	General Order 24	core		analysis
@@ -339,7 +339,7 @@ The Sins	Desire	core		analysis
 The Sins	Envy	core		analysis
 The Sins	Gluttony	core		analysis
 The Sins	Sloth	core		analysis
-Thing from the Deep	Open the Seal	anchor		analysis
+Thing from the Deep	Open the Seal	member		deck rule: Thing from the Deep brings it, so it counts once with it
 Thing from the Deep	Thing from the Deep	anchor		analysis
 Total Exhaustion	Nightmare Inducer	core		analysis
 Total Exhaustion	Echo Pearl	core		analysis
@@ -372,9 +372,9 @@ Ultra Gravitron	It’s Coming...	core		analysis: an anchor of 3 packets, so core
 Varad	Varad the Indulgent	anchor		analysis
 Varad	Tribute Collector	anchor		analysis
 Verokter's Theorem	Dr. Verokter	anchor		analysis
-Verokter's Theorem	Rooftop Laboratory	anchor		analysis
-Verokter's Theorem	Reckless Experimentation	anchor		analysis
-Verokter's Theorem	Groundbreaking Discovery	anchor		analysis
+Verokter's Theorem	Rooftop Laboratory	member		deck rule: Dr. Verokter brings it, so it counts once with it
+Verokter's Theorem	Reckless Experimentation	member		deck rule: Dr. Verokter brings it, so it counts once with it
+Verokter's Theorem	Groundbreaking Discovery	member		deck rule: Dr. Verokter brings it, so it counts once with it
 Grey Monks	Batariel of the Grey	anchor		review 2026-12-05: in 155 decks, always with the Disciple token
 Grey Monks	Grey Abbess	pool		review 2026-12-05: in 72 of 155 Batariel decks and no other Sanctum deck
 Grey Monks	Revered Monk	pool		review 2026-12-05: in 60 of 155 Batariel decks and no other Sanctum deck

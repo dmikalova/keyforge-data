@@ -277,3 +277,57 @@ func TestMemberRow(t *testing.T) {
 		t.Errorf("a deck with only Tezmal: %v", got)
 	}
 }
+
+// TestEvaluateUnconfirmed checks the extra packets of a deck with fewer than
+// 2 confirmed packets: they fill the open slots as unconfirmed, and only the
+// rest are extra.
+func TestEvaluateUnconfirmed(t *testing.T) {
+	seeds := []Seed{
+		{Packet: "A", Deck: "1"},
+		{Packet: "A", Deck: "2"},
+		{Packet: "Leader", Deck: "3"},
+	}
+	found := map[string][]string{
+		// A slot is open for B.
+		"1": {"A", "B"},
+		// A is missed, so it fills one slot: B is unconfirmed, D is extra.
+		"2": {"B", "D"},
+		// Leader twice fills both slots: X is extra.
+		"3": {"Leader", "Leader", "X"},
+	}
+	e := Evaluate(seeds, func(id string) ([]string, bool) {
+		f, ok := found[id]
+		return f, ok
+	}, func(string) bool { return true })
+	if e.Total != (Score{TP: 2, FN: 1, FP: 2, Unconfirmed: 2}) {
+		t.Errorf("total %+v", e.Total)
+	}
+	if b := e.Packets["B"]; !slices.Equal(b.Unconfirmed, []string{"1", "2"}) || len(b.Extra) != 0 {
+		t.Errorf("B: %+v", b)
+	}
+	if d, x := e.Packets["D"], e.Packets["X"]; !slices.Equal(d.Extra, []string{"2"}) ||
+		!slices.Equal(x.Extra, []string{"3"}) {
+		t.Errorf("D: %+v, X: %+v", d, x)
+	}
+}
+
+// TestImpliedSeeds checks that a confirmed deck with the Keyraken house
+// also has the Keyraken packet.
+func TestImpliedSeeds(t *testing.T) {
+	seeds := []Seed{
+		{Packet: "A", Deck: "1"},
+		{Packet: "Keyraken", Deck: "2"},
+		{Packet: "A", Deck: "3"},
+	}
+	decks := []Deck{
+		{ID: "1", Houses: []string{"keyraken", "logos", "mars"}},
+		{ID: "2", Houses: []string{"keyraken", "logos", "mars"}},
+		{ID: "3", Houses: []string{"dis", "logos", "mars"}},
+		{ID: "4", Houses: []string{"keyraken", "logos", "mars"}},
+	}
+	got := impliedSeeds(seeds, decks)
+	want := append(slices.Clone(seeds), Seed{Packet: "Keyraken", Deck: "1"})
+	if !slices.Equal(got, want) {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+}

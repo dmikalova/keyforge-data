@@ -27,6 +27,10 @@ type PacketEval struct {
 	// Extra are the confirmed decks that get the packet, but that a person
 	// confirmed with other packets.
 	Extra []string
+	// Unconfirmed are the confirmed decks with fewer than 2 known packets
+	// that get the packet in an open slot: it can be the packet that the
+	// person did not name.
+	Unconfirmed []string
 	// Unmodelled is true for a confirmed packet that the rules do not know.
 	Unmodelled bool
 }
@@ -76,8 +80,15 @@ func Evaluate(
 				e.Total.FN++
 			}
 		}
+		open := openSlots(labels[id], found)
 		for _, name := range found {
-			if !slices.Contains(labels[id], name) {
+			switch {
+			case slices.Contains(labels[id], name):
+			case open > 0:
+				open--
+				get(name).Unconfirmed = append(get(name).Unconfirmed, id)
+				e.Total.Unconfirmed++
+			default:
 				get(name).Extra = append(get(name).Extra, id)
 				e.Total.FP++
 			}
@@ -86,8 +97,61 @@ func Evaluate(
 	return e
 }
 
-// Evaluate tests the packets of the rules against the confirmed decks.
+// deckPackets is the number of packets of a deck.
+const deckPackets = 2
+
+// openSlots returns the number of packets of a deck that no confirmed
+// packet fills: 2, less one for each confirmed packet, or less the number of
+// times that the deck gets it (Leader twice).
+func openSlots(labels, found []string) int {
+	known := 0
+	for _, name := range labels {
+		n := 0
+		for _, f := range found {
+			if f == name {
+				n++
+			}
+		}
+		known += max(1, n)
+	}
+	return max(0, deckPackets-known)
+}
+
+// houseSeeds are the packets that a house of a deck proves: each Menagerie
+// deck with the Keyraken house has the Keyraken packet (717 of 717 decks on
+// 2026-12-06).
+var houseSeeds = map[string]string{"keyraken": "Keyraken"}
+
+// impliedSeeds returns the seeds, and the packets that the houses of the
+// confirmed decks prove (houseSeeds) if the confirmed file does not name
+// them.
+func impliedSeeds(seeds []Seed, decks []Deck) []Seed {
+	has := map[string]map[string]bool{}
+	for _, s := range seeds {
+		if has[s.Deck] == nil {
+			has[s.Deck] = map[string]bool{}
+		}
+		has[s.Deck][s.Packet] = true
+	}
+	out := slices.Clone(seeds)
+	for _, d := range decks {
+		if has[d.ID] == nil {
+			continue
+		}
+		for _, h := range d.Houses {
+			if p, ok := houseSeeds[h]; ok && !has[d.ID][p] {
+				has[d.ID][p] = true
+				out = append(out, Seed{Packet: p, Deck: d.ID})
+			}
+		}
+	}
+	return out
+}
+
+// Evaluate tests the packets of the rules against the confirmed decks, and
+// the packets that their houses prove (impliedSeeds).
 func (x *Detection) Evaluate(seeds []Seed) Eval {
+	seeds = impliedSeeds(seeds, x.Decks)
 	byID := map[string]int{}
 	for d, dk := range x.Decks {
 		byID[dk.ID] = d
@@ -109,8 +173,11 @@ func (x *Detection) Evaluate(seeds []Seed) Eval {
 func (e Eval) Write(w io.Writer) error {
 	var b strings.Builder
 	t := e.Total
-	fmt.Fprintf(&b, "confirmed labels: found %d, missed %d, extra %d, unmodelled %d\n",
-		t.TP, t.FN, t.FP, t.Unmodelled)
+	fmt.Fprintf(
+		&b,
+		"confirmed labels: found %d, missed %d, extra %d, unconfirmed %d, unmodelled %d\n",
+		t.TP, t.FN, t.FP, t.Unconfirmed, t.Unmodelled,
+	)
 	fmt.Fprintf(&b, "precision %.3f recall %.3f\n\n", t.Precision(), t.Recall())
 	names := make([]string, 0, len(e.Packets))
 	for n := range e.Packets {
@@ -131,6 +198,9 @@ func (e Eval) Write(w io.Writer) error {
 		for _, id := range p.Extra {
 			fmt.Fprintf(&b, "  extra  %s\n", SiteDeckURL(id))
 		}
+		for _, id := range p.Unconfirmed {
+			fmt.Fprintf(&b, "  open   %s\n", SiteDeckURL(id))
+		}
 	}
 	_, err := io.WriteString(w, b.String())
 	return err
@@ -141,6 +211,9 @@ type Score struct {
 	TP, FP, FN int
 	// Unmodelled counts the labels of packets that the rules do not know.
 	Unmodelled int
+	// Unconfirmed counts the packets of the open slots of the decks with
+	// fewer than 2 confirmed packets: neither found nor extra.
+	Unconfirmed int
 }
 
 // Recall is TP / (TP + FN).
