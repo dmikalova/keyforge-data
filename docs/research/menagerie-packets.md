@@ -819,6 +819,19 @@ Checks without a change:
   the packet is there with 2 other packets that the rules find. Not titular.
 - **Rocket Tezzy.** All 169 decks with Rocket Boots have Tezmal. Rocket Boots is packet-only,
   so it is enough alone. Tezmal is a member row: in the packet, but it counts for nothing.
+- **Shards.** 50 decks have the packet, the fewest of all packets (the next is Logos Draw-ma
+  with 77). A deck rule ("Always with another") puts a second shard with each shard, so 2
+  shards together are normal: 38 decks have 2 shards, 12 have 3, and none have 1. Without the
+  Shards rule, 24 of the 50 shard decks (48%) have fewer than 2 packets, against 1.7% of the
+  other decks, and none have 3 packets, against 5.2%. So about half of the shard decks look
+  like a real packet. The other 26 have 2 other packets; Bot Team (11), Bräkken (8) and
+  Brobnar Weapons (7) are frequent there. Shards is likely a real packet, but some of those
+  decks can have shards from the normal deck generation.
+- **Decks with fewer than 2 packets.** 134 decks, none with 0 packets. 76 have Scrivener
+  Favian (see Capture Chaos). Sanctum is in 2.8 times its normal share of these decks, and
+  Unfathomable in 1.3 times. Of the other 58 decks, 16 have Ceaseforge (a core card of Star
+  Alliance Laws, so the deck has only part of that packet) and 9 have The Chosen One
+  (Unfathomable, lift 4.3). 124 of the 134 have a token creature (86% of all decks).
 - **Capture Chaos.** The confirmed deck is 5bfa046f. Its 4 bonus icons are all capture
   icons, on Blood Money, Request Donations, Floomf and Growth Surge. It has 6 Sanctum cards
   with capture in the text: Absolve, General Xalvador, Lightbringer Outpost, Request
