@@ -12,7 +12,7 @@ import (
 // house of their old printing. The printed deck has the copy in another of
 // its houses: the house with 11 cards. The Master Vault report lists these
 // copies (OddOutsideHouses, OddWrongHouse). The index moves the copies
-// (correctHouses), so deckhouse:, pod() and the deck pages use the house of the printed
+// (correctHouses), so house:, deckhouse:, pod() and the deck pages use the house of the printed
 // deck.
 var legacyOldHouse = map[string]bool{
 	// Tokens of Change: Redemption decks.

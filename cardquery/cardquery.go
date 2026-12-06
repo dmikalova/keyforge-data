@@ -30,6 +30,10 @@ type Item struct {
 	// DeckHouse is the house slug that the copy is in. A maverick is in a
 	// house that is not the card's house.
 	DeckHouse string
+	// House is the house of the printed copy, if it is not the house of
+	// Printing: the deck index sets it for a copy that Master Vault links
+	// to an old printing in another house (deckindex.correctHouses).
+	House string
 	// Maverick is true for a maverick copy.
 	Maverick bool
 	// Anomaly is true for an anomaly copy.
@@ -132,8 +136,12 @@ func fields(
 		{
 			// The house of the printing: a card that Tokens of Change prints
 			// in Redemption has the house redemption in that printing.
+			// Item.House replaces it for a copy that the deck index moved.
 			Name: "house", Alias: "h", Kind: query.KindEnum, Values: houses,
 			Strings: func(it *Item) []string {
+				if it.House != "" {
+					return []string{it.House}
+				}
 				if it.Printing == nil {
 					return []string{HouseOf(it.Card)}
 				}

@@ -176,7 +176,7 @@ var reportKinds = []struct{ kind, about string }{
 		"A copy in a house that the deck does not have. Most are legacy cards of Tokens of " +
 			"Change decks: the printed deck has them in Redemption, and Master Vault keeps " +
 			"them in their old house. The index moves the known cards to the house with 11 " +
-			"cards, for deckhouse:, pod() and the deck pages.",
+			"cards, for house:, deckhouse:, pod() and the deck pages.",
 	},
 	{
 		deckindex.OddWrongHouse,

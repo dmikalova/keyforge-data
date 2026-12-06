@@ -268,6 +268,9 @@ func (x *Index) rebuildCards() error {
 		if p.Printing >= 0 && int(p.Printing) < len(c.Printings) {
 			it.Printing = &c.Printings[p.Printing]
 		}
+		if p.Moved {
+			it.House = p.DeckHouse
+		}
 		x.items[i] = it
 	}
 	reg, err := cardquery.New(x.items, x.setValues(), x.setNames)

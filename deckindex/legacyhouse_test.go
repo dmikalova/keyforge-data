@@ -113,6 +113,21 @@ func TestBuildCorrectHouses(t *testing.T) {
 	if got := ids(t, x, `card(n:æmberheart deckhouse:sanctum)`); len(got) != 0 {
 		t.Errorf("deckhouse:sanctum = %v", got)
 	}
+	// The printed copy is a card of the corrected house, so house: is that
+	// house too, and the copy is not a maverick.
+	if got := ids(
+		t,
+		x,
+		`card(n:æmberheart house:logos -maverick)`,
+	); !slices.Equal(
+		got,
+		[]string{deckA},
+	) {
+		t.Errorf("house:logos = %v", got)
+	}
+	if got := ids(t, x, `card(n:æmberheart house:sanctum)`); len(got) != 0 {
+		t.Errorf("house:sanctum = %v", got)
+	}
 	v, _ := x.Deck(deckA)
 	i := slices.IndexFunc(v.Cards, func(c Copy) bool { return c.Card.Title == "Æmberheart" })
 	if i < 0 || v.Cards[i].Print.DeckHouse != "logos" || !v.Cards[i].Legacy {
