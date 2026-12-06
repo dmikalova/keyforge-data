@@ -1,101 +1,128 @@
 package deckindex
 
 import (
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/dmikalova/keyforge-data/card"
 )
 
-// legacyDeck returns the copies of a deck: n cards in each house of counts,
-// plus the extra copies.
-func legacyDeck(counts map[string]int, extra ...Copy) []Copy {
-	var out []Copy
+// houseDeck returns the copies of a deck: n cards in each house of counts,
+// then the extra copies.
+func houseDeck(counts map[string]int, extra ...houseCopy) []houseCopy {
+	var out []houseCopy
 	for h, n := range counts {
 		for range n {
-			out = append(out, Copy{Card: &card.Card{Title: "Filler"}, Print: Print{DeckHouse: h}})
+			out = append(out, houseCopy{card: &card.Card{Title: "Filler"}, house: h})
 		}
 	}
 	return append(out, extra...)
 }
 
-func TestFixLegacyHouses(t *testing.T) {
+func TestCorrectHouses(t *testing.T) {
 	houses := []string{"redemption", "shadows", "untamed"}
-	legacy := func(title, house string) Copy {
-		return Copy{Card: &card.Card{Title: title}, Print: Print{DeckHouse: house}, Legacy: true}
+	short := map[string]int{"redemption": 11, "shadows": 12, "untamed": 12}
+	legacy := func(title, house string) houseCopy {
+		return houseCopy{card: &card.Card{Title: title}, house: house, legacy: true}
 	}
 	cases := []struct {
 		name  string
-		cards []Copy
+		cards []houseCopy
 		moved int
 		want  string
 	}{
-		{
-			"outside the houses",
-			legacyDeck(map[string]int{"redemption": 11, "shadows": 12, "untamed": 12},
-				legacy("Æmberheart", "sanctum")),
-			1,
-			"redemption",
-		},
+		{"outside the houses", houseDeck(short, legacy("Æmberheart", "sanctum")), 1, "redemption"},
 		{
 			"house with 13 cards",
-			legacyDeck(map[string]int{"redemption": 11, "shadows": 12, "untamed": 12},
-				legacy("Sacro-Beast", "untamed")),
+			houseDeck(short, legacy("Sacro-Beast", "untamed")),
 			1,
 			"redemption",
 		},
-		{
-			"not a known card",
-			legacyDeck(map[string]int{"redemption": 11, "shadows": 12, "untamed": 12},
-				legacy("Troll", "sanctum")),
-			0,
-			"sanctum",
-		},
-		{
-			"not legacy",
-			legacyDeck(
-				map[string]int{"redemption": 11, "shadows": 12, "untamed": 12},
-				Copy{
-					Card:  &card.Card{Title: "Æmberheart"},
-					Print: Print{DeckHouse: "sanctum"},
-				},
-			),
-			0,
-			"sanctum",
-		},
-		{
-			"2 short houses",
-			legacyDeck(map[string]int{"redemption": 11, "shadows": 11, "untamed": 12},
-				legacy("Æmberheart", "sanctum")),
-			0,
-			"sanctum",
-		},
+		{"not a known card", houseDeck(short, legacy("Troll", "sanctum")), 0, "sanctum"},
+		{"not legacy", houseDeck(short,
+			houseCopy{card: &card.Card{Title: "Æmberheart"}, house: "sanctum"}), 0, "sanctum"},
+		{"2 short houses", houseDeck(map[string]int{"redemption": 11, "shadows": 11, "untamed": 12},
+			legacy("Æmberheart", "sanctum")), 0, "sanctum"},
 		{
 			"a full house stays",
-			legacyDeck(map[string]int{"redemption": 11, "shadows": 12, "untamed": 11},
+			houseDeck(map[string]int{"redemption": 11, "shadows": 12, "untamed": 11},
 				legacy("Sacro-Beast", "untamed")),
 			0,
 			"untamed",
 		},
+		{
+			"card object without data",
+			houseDeck(
+				short,
+				houseCopy{
+					card: &card.Card{ID: synthPrefix + "a6", Title: unknownTitle},
+				},
+			),
+			1,
+			"redemption",
+		},
 	}
 	for _, tc := range cases {
-		moved := fixLegacyHouses(houses, tc.cards)
-		got := tc.cards[len(tc.cards)-1].Print.DeckHouse
+		moved := correctHouses(houses, tc.cards)
+		got := tc.cards[len(tc.cards)-1].house
 		if moved != tc.moved || got != tc.want {
 			t.Errorf("%s: moved %d to %s, want %d to %s", tc.name, moved, got, tc.moved, tc.want)
 		}
 	}
 }
 
-// TestFixMissingData checks that a card object without data goes to the
-// house with 11 cards.
-func TestFixMissingData(t *testing.T) {
-	cards := legacyDeck(map[string]int{"brobnar": 12, "skyborn": 12, "unfathomable": 11},
-		Copy{Card: &card.Card{ID: synthPrefix + "a6060474", Title: unknownTitle}})
-	if moved := fixLegacyHouses(
-		[]string{"brobnar", "skyborn", "unfathomable"},
-		cards,
-	); moved != 1 ||
-		cards[len(cards)-1].Print.DeckHouse != "unfathomable" {
-		t.Errorf("moved %d to %q", moved, cards[len(cards)-1].Print.DeckHouse)
+// TestBuildCorrectHouses checks that the index moves a legacy Æmberheart to
+// the house with 11 cards: deckhouse: and the deck view use the moved house,
+// and the Master Vault report still lists the copy in Sanctum.
+func TestBuildCorrectHouses(t *testing.T) {
+	const mvAember = "11111111-0000-0000-0000-0000000000ae"
+	ds := fixtureDataset()
+	ds.Cards = append(ds.Cards, card.Card{
+		ID: "aemberheart", Title: "Æmberheart", House: "sanctum", Type: "creature",
+		Printings: []card.Printing{{Set: "massmutation", Number: "142", MVIDs: []string{mvAember}}},
+	})
+	cards := fixtureMVCards()
+	cards[mvAember] = MVCard{ID: mvAember, House: "Sanctum"}
+	var mvids []string
+	for range 12 {
+		mvids = append(mvids, mvTroll, mvPit)
+	}
+	for range 11 {
+		mvids = append(mvids, mvAccess)
+	}
+	b := NewBuilder(ds, cards, nil)
+	b.Add(
+		Deck{
+			ID:        deckA,
+			Name:      "A",
+			Expansion: 435,
+			Fetched:   time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC),
+			Houses:    []string{"Brobnar", "Dis", "Logos"},
+			Cards:     append(mvids, mvAember),
+			Legacy:    []string{mvAember},
+		},
+	)
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := ids(t, x, `card(n:æmberheart deckhouse:logos)`); !slices.Equal(got, []string{deckA}) {
+		t.Errorf("deckhouse:logos = %v", got)
+	}
+	if got := ids(t, x, `card(n:æmberheart deckhouse:sanctum)`); len(got) != 0 {
+		t.Errorf("deckhouse:sanctum = %v", got)
+	}
+	v, _ := x.Deck(deckA)
+	i := slices.IndexFunc(v.Cards, func(c Copy) bool { return c.Card.Title == "Æmberheart" })
+	if i < 0 || v.Cards[i].Print.DeckHouse != "logos" || !v.Cards[i].Legacy {
+		t.Errorf("deck view: %+v", v.Cards[i])
+	}
+	odd := slices.IndexFunc(x.Oddities(3), func(o Oddity) bool {
+		return o.Kind == OddOutsideHouses && o.Title == "Æmberheart" && o.House == "sanctum" &&
+			o.Decks == 1
+	})
+	if odd < 0 {
+		t.Errorf("oddities: %+v", x.Oddities(3))
 	}
 }

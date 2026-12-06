@@ -175,20 +175,22 @@ var reportKinds = []struct{ kind, about string }{
 		deckindex.OddOutsideHouses,
 		"A copy in a house that the deck does not have. Most are legacy cards of Tokens of " +
 			"Change decks: the printed deck has them in Redemption, and Master Vault keeps " +
-			"them in their old house. The deck pages move the known cards to the house " +
-			"with 11 cards.",
+			"them in their old house. The index moves the known cards to the house with 11 " +
+			"cards, for deckhouse:, pod() and the deck pages.",
 	},
 	{
 		deckindex.OddWrongHouse,
 		"A legacy copy in a house of the deck with 13 cards, while another house has 11. " +
 			"Master Vault keeps the copy in the house of its old printing, and that house is " +
-			"one of the deck's houses. The deck pages move the known cards to the house with " +
-			"11 cards.",
+			"one of the deck's houses. The index moves the known cards to the house with 11 " +
+			"cards.",
 	},
 	{
 		deckindex.OddMissingData,
-		"A card object that the deck lists, but that Master Vault sends without a title " +
-			"or a house. The deck shows an unknown card, and its house has 11 cards.",
+		"A card object that the deck lists, but that the crawl has no data for: no title " +
+			"and no house. This is a gap in the crawl, not in Master Vault: a fetch of the deck " +
+			"again can get the card. The deck pages show an unknown card in the house with 11 " +
+			"cards.",
 	},
 	{
 		deckindex.OddHouselessMaverick,

@@ -8,8 +8,8 @@
         {
           "title": "Antiquities Dealer",
           "signature": true,
-          "in": 0.998092,
-          "out": 0.00795327,
+          "in": 0.998113,
+          "out": 0.00753415,
           "weight": 0.75
         },
         {
@@ -24,69 +24,69 @@
             "Widespread Corruption"
           ],
           "min": 1,
-          "in": 0.246183,
-          "out": 0.0020411,
+          "in": 0.24717,
+          "out": 0.00190114,
           "weight": 0.5
         },
         {
           "title": "Æmberheart",
-          "in": 0.0400763,
-          "out": 0.000351914,
+          "in": 0.0396226,
+          "out": 0.000352063,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Gambling Den",
-          "in": 0.0362595,
-          "out": 0.00049268,
+          "in": 0.0358491,
+          "out": 0.000492888,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Bracchanalia",
-          "in": 0.0400763,
-          "out": 0.000211149,
+          "in": 0.0396226,
+          "out": 0.000211238,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Screaming Cave",
-          "in": 0.0324427,
-          "out": 0.00049268,
+          "in": 0.0320755,
+          "out": 0.000492888,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Haedroth’s Wall",
-          "in": 0.0362595,
-          "out": 0.000351914,
+          "in": 0.0396226,
+          "out": 0.000211238,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Brackish Shoreline",
-          "in": 0.0362595,
-          "out": 0.000211149,
+          "in": 0.0358491,
+          "out": 0.000211238,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Cauldron",
-          "in": 0.0362595,
-          "out": 0.000211149,
+          "in": 0.0358491,
+          "out": 0.000211238,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Widespread Corruption",
-          "in": 0.0324427,
-          "out": 0.000351914,
+          "in": 0.0320755,
+          "out": 0.000352063,
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "prior": -3.30191,
-      "decks": 261,
+      "prior": -3.29008,
+      "decks": 264,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -261,13 +261,13 @@
         {
           "title": "Bot Bookton",
           "signature": true,
-          "in": 0.998408,
-          "out": 0.0481424,
+          "in": 0.998663,
+          "out": 0.0399743,
           "weight": 0.75
         }
       ],
-      "prior": -3.1132,
-      "decks": 313,
+      "prior": -2.92953,
+      "decks": 373,
       "minScore": 1,
       "fill": 0.75
     },
@@ -279,8 +279,8 @@
         {
           "title": "Might Club",
           "signature": true,
-          "in": 0.781013,
-          "out": 0.0508535,
+          "in": 0.789655,
+          "out": 0.0460972,
           "weight": 0.75
         },
         {
@@ -295,55 +295,55 @@
             "Flamethrower"
           ],
           "min": 1,
-          "in": 0.558228,
-          "out": 0.0104002,
+          "in": 0.518391,
+          "out": 0.00973885,
           "weight": 0.5
         },
         {
           "title": "Irestaff",
-          "in": 0.173418,
-          "out": 0.000932434,
+          "in": 0.15977,
+          "out": 0.000793536,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Screechbomb",
-          "in": 0.170886,
-          "out": 0.000788983,
+          "in": 0.157471,
+          "out": 0.000649257,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Soul Bomb",
-          "in": 0.178481,
-          "out": 0.00107589,
+          "in": 0.164368,
+          "out": 0.000937816,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Cannon",
-          "in": 0.170886,
-          "out": 0.000645531,
+          "in": 0.157471,
+          "out": 0.000504978,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Autocannon",
-          "in": 0.168354,
-          "out": 0.000788983,
+          "in": 0.155172,
+          "out": 0.000649257,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Flamethrower",
-          "in": 0.143038,
-          "out": 0.00107589,
+          "in": 0.129885,
+          "out": 0.00108209,
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "prior": -2.87182,
-      "decks": 394,
+      "prior": -2.76949,
+      "decks": 434,
       "minScore": 1,
       "fill": 0.75
     },
@@ -354,41 +354,41 @@
         {
           "title": "Hallafest",
           "signature": true,
-          "in": 0.639949,
-          "out": 0.0000717051,
+          "in": 0.614914,
+          "out": 0.0000718701,
           "weight": 0.75
         },
         {
           "title": "Harmal Atoon",
           "signature": true,
-          "in": 0.673028,
-          "out": 0.00265309,
+          "in": 0.651589,
+          "out": 0.00237171,
           "weight": 0.75
         },
         {
           "title": "Vulka",
           "signature": true,
-          "in": 0.848601,
-          "out": 0.0195755,
+          "in": 0.827628,
+          "out": 0.0189018,
           "weight": 0.75
         },
         {
           "title": "Ged Hammer",
           "signature": true,
-          "in": 0.87659,
-          "out": 0.0207228,
+          "in": 0.864303,
+          "out": 0.0194768,
           "weight": 0.75
         },
         {
           "trait": "bräkken",
           "min": 3,
-          "in": 0.675573,
-          "out": 0.0000717051,
+          "in": 0.649144,
+          "out": 0.0000718701,
           "weight": 0.5
         }
       ],
-      "prior": -2.87719,
-      "decks": 392,
+      "prior": -2.83494,
+      "decks": 408,
       "minScore": 1,
       "fill": 0.75
     },
@@ -477,29 +477,29 @@
         {
           "title": "Cursed Relic",
           "signature": true,
-          "in": 0.998361,
-          "out": 0.00601898,
+          "in": 0.998387,
+          "out": 0.00531463,
           "weight": 0.75
         },
         {
           "title": "Market Fluctuation",
           "signature": true,
-          "in": 0.34918,
-          "out": 0.0000708115,
+          "in": 0.343548,
+          "out": 0.0000708617,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Ravening Morphazoid",
           "signature": true,
-          "in": 0.306557,
-          "out": 0.0000708115,
+          "in": 0.301613,
+          "out": 0.0000708617,
           "weight": 0.75,
           "packetOnly": true
         }
       ],
-      "prior": -3.1436,
-      "decks": 304,
+      "prior": -3.1266,
+      "decks": 309,
       "minScore": 1,
       "fill": 0.75
     },
@@ -543,8 +543,8 @@
         {
           "title": "Dark Æmber Vault",
           "signature": true,
-          "in": 0.983365,
-          "out": 0.0458505,
+          "in": 0.983781,
+          "out": 0.0417528,
           "weight": 0.75
         },
         {
@@ -563,90 +563,90 @@
             "Scrivener Favian"
           ],
           "min": 1,
-          "in": 0.719106,
-          "out": 0.0751505,
+          "in": 0.701112,
+          "out": 0.0754732,
           "weight": 0.5
         },
         {
           "title": "Boss Zarek",
-          "in": 0.100285,
-          "out": 0.0000791891,
+          "in": 0.0977757,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Johnny Longfingers",
-          "in": 0.0974335,
-          "out": 0.0000791891,
+          "in": 0.0949954,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "The Shadowsmith",
-          "in": 0.0955323,
-          "out": 0.0000791891,
+          "in": 0.0931418,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Gladiodontus",
-          "in": 0.0793726,
-          "out": 0.0000791891,
+          "in": 0.0773865,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Ensign El-Samra",
-          "in": 0.0755703,
-          "out": 0.0000791891,
+          "in": 0.0736793,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "LCdr. Trigon",
-          "in": 0.0689163,
-          "out": 0.0000791891,
+          "in": 0.0671918,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Ambassador Liu",
-          "in": 0.0660646,
-          "out": 0.0000791891,
+          "in": 0.0644115,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Snarette",
-          "in": 0.0537072,
-          "out": 0.0000791891,
+          "in": 0.0523633,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Commander Dhrxgar",
-          "in": 0.0442015,
-          "out": 0.0000791891,
+          "in": 0.0430955,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Trimble",
-          "in": 0.0403992,
-          "out": 0.0000791891,
+          "in": 0.0393883,
+          "out": 0.0000795292,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Rad Penny",
-          "in": 0.133555,
-          "out": 0.0273202,
+          "in": 0.130213,
+          "out": 0.0274376,
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "prior": -1.79247,
-      "decks": 1051,
+      "prior": -1.76283,
+      "decks": 1078,
       "minScore": 1,
       "fill": 0.75
     },
@@ -826,20 +826,20 @@
         {
           "title": "Deusillus",
           "signature": true,
-          "in": 0.997436,
-          "out": 0.00941291,
+          "in": 0.997487,
+          "out": 0.00886005,
           "weight": 0.75
         },
         {
           "title": "It’s Coming...",
           "signature": true,
-          "in": 0.997436,
-          "out": 0.0580812,
+          "in": 0.997487,
+          "out": 0.0575555,
           "weight": 0.5
         }
       ],
-      "prior": -3.6073,
-      "decks": 194,
+      "prior": -3.58638,
+      "decks": 198,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -852,15 +852,15 @@
         {
           "title": "Exile",
           "signature": true,
-          "in": 0.988636,
-          "out": 0.0252589,
+          "in": 0.98954,
+          "out": 0.0226603,
           "weight": 0.75
         },
         {
           "title": "Saury About That",
           "signature": true,
-          "in": 0.175,
-          "out": 0.0000699692,
+          "in": 0.161088,
+          "out": 0.0000701557,
           "weight": 0.75,
           "packetOnly": true
         },
@@ -884,97 +884,97 @@
             "Primus Unguis"
           ],
           "min": 1,
-          "in": 0.788636,
-          "out": 0.0143437,
+          "in": 0.725941,
+          "out": 0.0143819,
           "weight": 0.5
         },
         {
           "title": "Hedonistic Intent",
-          "in": 0.0977273,
-          "out": 0.0000699692,
+          "in": 0.0899582,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Centurion Stenopius",
-          "in": 0.0886364,
-          "out": 0.0000699692,
+          "in": 0.08159,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Chant of Hubris",
-          "in": 0.0795455,
-          "out": 0.0000699692,
+          "in": 0.0732218,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Epic Poem",
-          "in": 0.0840909,
-          "out": 0.0000699692,
+          "in": 0.0774059,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Tribune Pompitus",
-          "in": 0.102273,
-          "out": 0.0000699692,
+          "in": 0.0941423,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Thero Centurion",
-          "in": 0.0795455,
-          "out": 0.0000699692,
+          "in": 0.0732218,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "City-State Interest",
-          "in": 0.0840909,
-          "out": 0.0000699692,
+          "in": 0.0774059,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Decadence",
-          "in": 0.075,
-          "out": 0.0000699692,
+          "in": 0.0690377,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Altruist’s Rostrum",
-          "in": 0.0886364,
-          "out": 0.000769661,
+          "in": 0.08159,
+          "out": 0.000771713,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "City Gates",
-          "in": 0.0795455,
-          "out": 0.0000699692,
+          "in": 0.0732218,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Aquilia, Lone Hero",
-          "in": 0.0704545,
-          "out": 0.0000699692,
+          "in": 0.0648536,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Spoils of Battle",
-          "in": 0.0704545,
-          "out": 0.0000699692,
+          "in": 0.0648536,
+          "out": 0.0000701557,
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "prior": -3.48289,
-      "decks": 219,
+      "prior": -3.39721,
+      "decks": 238,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1038,15 +1038,15 @@
         {
           "title": "Epic Quest",
           "signature": true,
-          "in": 0.996795,
-          "out": 0.00242718,
+          "in": 0.996815,
+          "out": 0.00228881,
           "weight": 0.75
         },
         {
           "title": "Round Table",
           "signature": true,
-          "in": 0.926282,
-          "out": 0.0054785,
+          "in": 0.920382,
+          "out": 0.00547926,
           "weight": 0.5
         },
         {
@@ -1090,237 +1090,237 @@
             "The Terror"
           ],
           "min": 2,
-          "in": 0.88141,
-          "out": 0.00852982,
+          "in": 0.875796,
+          "out": 0.008531,
           "weight": 0.5
         },
         {
           "title": "Sanctum Guardian",
-          "in": 0.169872,
-          "out": 0.0000693481,
+          "in": 0.16879,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Martyr of the Vault",
-          "in": 0.144231,
-          "out": 0.0000693481,
+          "in": 0.143312,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Aubade the Grim",
-          "in": 0.144231,
-          "out": 0.0000693481,
+          "in": 0.143312,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Urien the Circumspect",
-          "in": 0.13141,
-          "out": 0.0000693481,
+          "in": 0.130573,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Colonel Mariana",
-          "in": 0.13141,
-          "out": 0.0000693481,
+          "in": 0.130573,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Prince Derric, Unifier",
-          "in": 0.125,
-          "out": 0.0000693481,
+          "in": 0.124204,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Lady Loreena",
-          "in": 0.125,
-          "out": 0.0000693481,
+          "in": 0.124204,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Francus",
-          "in": 0.11859,
-          "out": 0.0000693481,
+          "in": 0.117834,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Lieutenant Gorvenal",
-          "in": 0.11859,
-          "out": 0.0000693481,
+          "in": 0.117834,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Hebe the Huge",
-          "in": 0.112179,
-          "out": 0.0000693481,
+          "in": 0.111465,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Almsmaster",
-          "in": 0.112179,
-          "out": 0.0000693481,
+          "in": 0.111465,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Maruck the Marked",
-          "in": 0.105769,
-          "out": 0.0000693481,
+          "in": 0.105096,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Rothais the Fierce",
-          "in": 0.105769,
-          "out": 0.0000693481,
+          "in": 0.105096,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Sergeant Zakiel",
-          "in": 0.105769,
-          "out": 0.0000693481,
+          "in": 0.105096,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Sariel the Steadfast",
-          "in": 0.105769,
-          "out": 0.0000693481,
+          "in": 0.105096,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Raiding Knight",
-          "in": 0.105769,
-          "out": 0.0000693481,
+          "in": 0.105096,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Berinon",
-          "in": 0.099359,
-          "out": 0.0000693481,
+          "in": 0.0987261,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Baron Mengevin",
-          "in": 0.099359,
-          "out": 0.0000693481,
+          "in": 0.0987261,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Commander Remiel",
-          "in": 0.099359,
-          "out": 0.0000693481,
+          "in": 0.0987261,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Staunch Knight",
-          "in": 0.0929487,
-          "out": 0.0000693481,
+          "in": 0.0923567,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Protectrix",
-          "in": 0.0929487,
-          "out": 0.0000693481,
+          "in": 0.0923567,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Challe the Safeguard",
-          "in": 0.0865385,
-          "out": 0.0000693481,
+          "in": 0.0859873,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Brammo",
-          "in": 0.0865385,
-          "out": 0.0000693481,
+          "in": 0.0859873,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Lady Maxena",
-          "in": 0.0865385,
-          "out": 0.0000693481,
+          "in": 0.0859873,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Bulwark",
-          "in": 0.0865385,
-          "out": 0.0000693481,
+          "in": 0.0859873,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Pandulf the Provoker",
-          "in": 0.0801282,
-          "out": 0.0000693481,
+          "in": 0.0796178,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Champion Tabris",
-          "in": 0.0801282,
-          "out": 0.0000693481,
+          "in": 0.0796178,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Baldric the Bold",
-          "in": 0.0801282,
-          "out": 0.0000693481,
+          "in": 0.0796178,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Kassiel the Benevolent",
-          "in": 0.0673077,
-          "out": 0.0000693481,
+          "in": 0.066879,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Lord Golgotha",
-          "in": 0.0608974,
-          "out": 0.0000693481,
+          "in": 0.0605096,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Sir Marrows",
-          "in": 0.0544872,
-          "out": 0.0000693481,
+          "in": 0.0541401,
+          "out": 0.0000693577,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Battlefield Evangelist",
-          "in": 0.0801282,
-          "out": 0.00423024,
+          "in": 0.0796178,
+          "out": 0.00423082,
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "prior": -3.83651,
-      "decks": 155,
+      "prior": -3.82996,
+      "decks": 156,
       "minScore": 1,
       "fill": 0.75,
       "house": "sanctum"
@@ -1333,13 +1333,13 @@
         {
           "title": "Exchange Officer",
           "signature": true,
-          "in": 0.997585,
-          "out": 0.0111049,
+          "in": 0.997642,
+          "out": 0.0104138,
           "weight": 0.75
         }
       ],
-      "prior": -3.54576,
-      "decks": 206,
+      "prior": -3.52113,
+      "decks": 211,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1405,8 +1405,8 @@
         {
           "title": "Batariel of the Grey",
           "signature": true,
-          "in": 0.996732,
-          "out": 0.000485235,
+          "in": 0.996753,
+          "out": 0.000346644,
           "weight": 0.75
         },
         {
@@ -1424,76 +1424,76 @@
             "Master of the Grey"
           ],
           "min": 1,
-          "in": 0.990196,
-          "out": 0.00672397,
+          "in": 0.983766,
+          "out": 0.0067249,
           "weight": 0.5
         },
         {
           "title": "Grey Abbess",
-          "in": 0.473856,
-          "out": 0.0000693193,
+          "in": 0.470779,
+          "out": 0.0000693289,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Revered Monk",
-          "in": 0.395425,
-          "out": 0.0000693193,
+          "in": 0.392857,
+          "out": 0.0000693289,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Grey Augur",
-          "in": 0.336601,
-          "out": 0.0000693193,
+          "in": 0.334416,
+          "out": 0.0000693289,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Aja the Inconspicuous",
-          "in": 0.245098,
-          "out": 0.0000693193,
+          "in": 0.243506,
+          "out": 0.0000693289,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Renewed Life",
-          "in": 0.22549,
-          "out": 0.0000693193,
+          "in": 0.224026,
+          "out": 0.0000693289,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Zephon the Opulent",
-          "in": 0.19281,
-          "out": 0.0000693193,
+          "in": 0.191558,
+          "out": 0.0000693289,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Squire Recruitment",
-          "in": 0.186275,
-          "out": 0.0000693193,
+          "in": 0.185065,
+          "out": 0.0000693289,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Mother Northelle",
-          "in": 0.179739,
-          "out": 0.0000693193,
+          "in": 0.178571,
+          "out": 0.0000693289,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Halo of Enlightenment",
-          "in": 0.166667,
-          "out": 0.0000693193,
+          "in": 0.165584,
+          "out": 0.0000693289,
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "prior": -3.85641,
-      "decks": 152,
+      "prior": -3.84973,
+      "decks": 153,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1594,23 +1594,23 @@
         {
           "title": "Kelifi Dragon",
           "signature": true,
-          "in": 0.997807,
-          "out": 0.00483329,
+          "in": 0.997826,
+          "out": 0.00455437,
           "weight": 0.75
         },
         {
           "title": "The Warchest",
           "signature": true,
-          "in": 0.317982,
-          "out": 0.000490333,
+          "in": 0.315217,
+          "out": 0.000490471,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "The Flex",
           "signature": true,
-          "in": 0.296053,
-          "out": 0.0000700476,
+          "in": 0.293478,
+          "out": 0.0000700673,
           "weight": 0.75,
           "packetOnly": true
         },
@@ -1623,48 +1623,48 @@
             "Loot the Bodies"
           ],
           "min": 1,
-          "in": 0.826754,
-          "out": 0.0000700476,
+          "in": 0.819565,
+          "out": 0.0000700673,
           "weight": 0.5
         },
         {
           "title": "Warsong",
-          "in": 0.256579,
-          "out": 0.0000700476,
+          "in": 0.254348,
+          "out": 0.0000700673,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Headhunter",
-          "in": 0.252193,
-          "out": 0.0000700476,
+          "in": 0.25,
+          "out": 0.0000700673,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Foozle",
-          "in": 0.252193,
-          "out": 0.0000700476,
+          "in": 0.25,
+          "out": 0.0000700673,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Looter Goblin",
-          "in": 0.234649,
-          "out": 0.0000700476,
+          "in": 0.232609,
+          "out": 0.0000700673,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Loot the Bodies",
-          "in": 0.221491,
-          "out": 0.0000700476,
+          "in": 0.219565,
+          "out": 0.0000700673,
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "prior": -3.44597,
-      "decks": 227,
+      "prior": -3.43693,
+      "decks": 229,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1800,70 +1800,70 @@
         {
           "title": "Captain Val Jericho",
           "signature": true,
-          "in": 0.166667,
-          "out": 0.0130337,
+          "in": 0.164681,
+          "out": 0.0118721,
           "weight": 0.75
         },
         {
           "title": "Eldest Bear",
           "signature": true,
-          "in": 0.141509,
-          "out": 0.00983528,
+          "in": 0.135745,
+          "out": 0.00961073,
           "weight": 0.75
         },
         {
           "title": "Kaloch Stonefather",
           "signature": true,
-          "in": 0.0947889,
-          "out": 0.0272669,
+          "in": 0.0982979,
+          "out": 0.0259247,
           "weight": 0.75
         },
         {
           "title": "Lord Invidius",
           "signature": true,
-          "in": 0.112758,
-          "out": 0.010315,
+          "in": 0.111064,
+          "out": 0.00961073,
           "weight": 0.75
         },
         {
           "title": "Saurus Rex",
           "signature": true,
-          "in": 0.0929919,
-          "out": 0.0111147,
+          "in": 0.0897872,
+          "out": 0.0109029,
           "weight": 0.75
         },
         {
           "title": "The Shadow Council",
           "signature": true,
-          "in": 0.233154,
-          "out": 0.0159124,
+          "in": 0.228511,
+          "out": 0.014618,
           "weight": 0.75
         },
         {
           "title": "Zenzizenzizenzic",
           "signature": true,
-          "in": 0.0840072,
-          "out": 0.0170318,
+          "in": 0.0914894,
+          "out": 0.014941,
           "weight": 0.75
         },
         {
           "title": "Mad Prophet Gizelhart",
           "signature": true,
-          "in": 0.101977,
-          "out": 0.0349432,
+          "in": 0.105106,
+          "out": 0.0336779,
           "weight": 0.75
         },
         {
           "title": "Witch Queen",
           "signature": true,
-          "in": 0.122642,
-          "out": 0.00231889,
+          "in": 0.118723,
+          "out": 0.00185754,
           "weight": 1,
           "packetOnly": true
         }
       ],
-      "prior": -1.72637,
-      "decks": 1112,
+      "prior": -1.66217,
+      "decks": 1174,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1877,37 +1877,37 @@
         {
           "title": "Fission Bloom",
           "signature": true,
-          "in": 0.839744,
-          "out": 0.000754665,
+          "in": 0.829114,
+          "out": 0.000754769,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Infomorph",
           "signature": true,
-          "in": 0.673077,
-          "out": 0.00418496,
+          "in": 0.677215,
+          "out": 0.00404831,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Chronus",
           "signature": true,
-          "in": 0.660256,
-          "out": 0.0034989,
+          "in": 0.651899,
+          "out": 0.00349938,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Wild Bounty",
           "signature": true,
-          "in": 0.660256,
-          "out": 0.0328622,
+          "in": 0.651899,
+          "out": 0.0328667,
           "weight": 0.5
         }
       ],
-      "prior": -4.54364,
-      "decks": 77,
+      "prior": -4.53068,
+      "decks": 78,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1955,45 +1955,45 @@
         {
           "title": "Memrox the Red",
           "signature": true,
-          "in": 0.998382,
-          "out": 0.0292617,
+          "in": 0.998559,
+          "out": 0.0240063,
           "weight": 0.75
         },
         {
           "title": "Collector Worm",
           "signature": true,
-          "in": 0.305825,
-          "out": 0.0000708516,
+          "in": 0.272334,
+          "out": 0.0000712352,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Sample Collection",
           "signature": true,
-          "in": 0.302589,
-          "out": 0.0000708516,
+          "in": 0.269452,
+          "out": 0.0000712352,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Suspended Animation",
           "signature": true,
-          "in": 0.29288,
-          "out": 0.0000708516,
+          "in": 0.260807,
+          "out": 0.0000712352,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Mass Abduction",
           "signature": true,
-          "in": 0.247573,
-          "out": 0.0000708516,
+          "in": 0.220461,
+          "out": 0.0000712352,
           "weight": 0.75,
           "packetOnly": true
         }
       ],
-      "prior": -3.12998,
-      "decks": 308,
+      "prior": -3.00842,
+      "decks": 346,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2005,20 +2005,20 @@
         {
           "title": "Miss Chievous",
           "signature": true,
-          "in": 0.982587,
-          "out": 0.0000697837,
+          "in": 0.972906,
+          "out": 0.0000698032,
           "weight": 0.75
         },
         {
           "title": "Protective Playmate",
           "signature": true,
-          "in": 0.997512,
-          "out": 0.00397767,
+          "in": 0.997537,
+          "out": 0.00369957,
           "weight": 0.75
         }
       ],
-      "prior": -3.57608,
-      "decks": 200,
+      "prior": -3.56587,
+      "decks": 202,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2129,13 +2129,13 @@
         {
           "title": "Moor Wolf",
           "signature": true,
-          "in": 0.996154,
-          "out": 0.00849917,
+          "in": 0.996241,
+          "out": 0.00808793,
           "weight": 0.75
         }
       ],
-      "prior": -4.02307,
-      "decks": 129,
+      "prior": -3.99976,
+      "decks": 132,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2145,43 +2145,15 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Red Aeronaut",
-          "signature": true,
-          "in": 0.99848,
-          "out": 0.000071053,
-          "weight": 0.75
-        },
-        {
-          "title": "White Aeronaut",
-          "signature": true,
-          "in": 0.99848,
-          "out": 0.000071053,
-          "weight": 0.75
-        },
-        {
-          "title": "Purple Aeronaut",
-          "signature": true,
-          "in": 0.99848,
-          "out": 0.000071053,
-          "weight": 0.75
-        },
-        {
-          "title": "Green Aeronaut",
-          "signature": true,
-          "in": 0.99848,
-          "out": 0.000071053,
-          "weight": 0.75
-        },
-        {
           "title": "Nautilixian",
           "signature": true,
-          "in": 0.99848,
-          "out": 0.000071053,
+          "in": 0.997573,
+          "out": 0.0172486,
           "weight": 0.75
         }
       ],
-      "prior": -3.06433,
-      "decks": 328,
+      "prior": -3.55075,
+      "decks": 205,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2193,20 +2165,20 @@
         {
           "title": "Niffle Kong",
           "signature": true,
-          "in": 0.996933,
-          "out": 0.00562266,
+          "in": 0.997059,
+          "out": 0.00465536,
           "weight": 0.75
         },
         {
           "title": "It’s Coming...",
           "signature": true,
-          "in": 0.996933,
-          "out": 0.0622657,
+          "in": 0.997059,
+          "out": 0.0613535,
           "weight": 0.5
         }
       ],
-      "prior": -3.79151,
-      "decks": 162,
+      "prior": -3.74836,
+      "decks": 169,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -2416,47 +2388,47 @@
         {
           "title": "Anomaly Exploiter",
           "signature": true,
-          "in": 0.973054,
-          "out": 0.031046,
+          "in": 0.975138,
+          "out": 0.029158,
           "weight": 0.75
         },
         {
           "title": "Groupthink Tank",
           "signature": true,
-          "in": 0.236527,
-          "out": 0.0000694541,
+          "in": 0.218232,
+          "out": 0.0000695894,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Mind Bullets",
           "signature": true,
-          "in": 0.230539,
-          "out": 0.0000694541,
+          "in": 0.212707,
+          "out": 0.0000695894,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Poke",
           "signature": true,
-          "in": 0.296407,
-          "out": 0.00270871,
+          "in": 0.273481,
+          "out": 0.00271399,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Mini Groupthink Tank",
           "signature": true,
-          "in": 0.212575,
-          "out": 0.0000694541,
+          "in": 0.196133,
+          "out": 0.0000695894,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Dino-Bot",
           "signature": true,
-          "in": 0.326347,
-          "out": 0.0134046,
+          "in": 0.301105,
+          "out": 0.0134308,
           "weight": 0.5
         },
         {
@@ -2469,55 +2441,55 @@
             "Diametric Charge"
           ],
           "min": 1,
-          "in": 0.703593,
-          "out": 0.000208362,
+          "in": 0.649171,
+          "out": 0.000208768,
           "weight": 0.5
         },
         {
           "title": "Twin Bolt Emission",
-          "in": 0.206587,
-          "out": 0.000208362,
+          "in": 0.190608,
+          "out": 0.000208768,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Static Charge",
-          "in": 0.218563,
-          "out": 0.0000694541,
+          "in": 0.201657,
+          "out": 0.0000695894,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Positron Bolt",
-          "in": 0.194611,
-          "out": 0.0000694541,
+          "in": 0.179558,
+          "out": 0.0000695894,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Entropic Swirl",
-          "in": 0.176647,
-          "out": 0.0000694541,
+          "in": 0.162983,
+          "out": 0.0000695894,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Thorium Plasmate",
-          "in": 0.176647,
-          "out": 0.0000694541,
+          "in": 0.162983,
+          "out": 0.0000695894,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Diametric Charge",
-          "in": 0.170659,
-          "out": 0.0000694541,
+          "in": 0.157459,
+          "out": 0.0000695894,
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "prior": -3.76663,
-      "decks": 166,
+      "prior": -3.68395,
+      "decks": 180,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2621,8 +2593,8 @@
         {
           "title": "Redhand Registry",
           "signature": true,
-          "in": 0.77381,
-          "out": 0.0249309,
+          "in": 0.778195,
+          "out": 0.0241255,
           "weight": 0.75
         },
         {
@@ -2632,27 +2604,27 @@
             "Book of Malefaction"
           ],
           "min": 1,
-          "in": 0.900794,
-          "out": 0.00725138,
+          "in": 0.860902,
+          "out": 0.00712014,
           "weight": 0.5
         },
         {
           "title": "Heavy Subsidies",
-          "in": 0.527778,
-          "out": 0.00186464,
+          "in": 0.507519,
+          "out": 0.00172819,
           "weight": 0.25,
           "packetOnly": true
         },
         {
           "title": "Book of Malefaction",
-          "in": 0.519841,
-          "out": 0.00200276,
+          "in": 0.492481,
+          "out": 0.0020047,
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "prior": -4.055,
-      "decks": 125,
+      "prior": -3.99976,
+      "decks": 132,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2664,21 +2636,21 @@
         {
           "title": "Edict of Nerotaurus",
           "signature": true,
-          "in": 0.843511,
-          "out": 0.00587422,
+          "in": 0.839552,
+          "out": 0.00560011,
           "weight": 0.75
         },
         {
           "title": "Election",
           "signature": true,
-          "in": 0.774809,
-          "out": 0.00352453,
+          "in": 0.764925,
+          "out": 0.00338772,
           "weight": 0.75,
           "packetOnly": true
         }
       ],
-      "prior": -4.01524,
-      "decks": 130,
+      "prior": -3.9921,
+      "decks": 133,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2768,30 +2740,30 @@
         {
           "title": "Miasma Bomb",
           "signature": true,
-          "in": 0.636574,
-          "out": 0.00356643,
+          "in": 0.638249,
+          "out": 0.00342705,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Longfused Mines",
           "signature": true,
-          "in": 0.659722,
-          "out": 0.00258741,
+          "in": 0.656682,
+          "out": 0.00258777,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Spike Trap",
           "signature": true,
-          "in": 0.5625,
-          "out": 0.00342657,
+          "in": 0.559908,
+          "out": 0.00342705,
           "weight": 0.75,
           "packetOnly": true
         }
       ],
-      "prior": -3.50184,
-      "decks": 215,
+      "prior": -3.49707,
+      "decks": 216,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2801,22 +2773,15 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Purse-a-phone",
-          "signature": true,
-          "in": 0.997863,
-          "out": 0.0000701066,
-          "weight": 0.75
-        },
-        {
           "title": "Shadys",
           "signature": true,
-          "in": 0.997863,
-          "out": 0.0000701066,
+          "in": 0.996,
+          "out": 0.0151222,
           "weight": 0.75
         }
       ],
-      "prior": -3.41909,
-      "decks": 233,
+      "prior": -4.06314,
+      "decks": 124,
       "minScore": 1,
       "fill": 0.75
     },
@@ -3103,22 +3068,15 @@
       "confidence": "high",
       "cards": [
         {
-          "title": "Open the Seal",
-          "signature": true,
-          "in": 0.998092,
-          "out": 0.0000703829,
-          "weight": 0.75
-        },
-        {
           "title": "Thing from the Deep",
           "signature": true,
-          "in": 0.998092,
-          "out": 0.0000703829,
+          "in": 0.996732,
+          "out": 0.0151809,
           "weight": 0.75
         }
       ],
-      "prior": -3.30191,
-      "decks": 261,
+      "prior": -3.85641,
+      "decks": 152,
       "minScore": 1,
       "fill": 0.75
     },
@@ -3281,66 +3239,66 @@
         {
           "title": "Infiltrator",
           "signature": true,
-          "in": 0.97973,
-          "out": 0.0343645,
+          "in": 0.979821,
+          "out": 0.0342293,
           "weight": 0.75
         },
         {
           "title": "Curse of Confusion",
           "signature": true,
-          "in": 0.497748,
-          "out": 0.00132979,
+          "in": 0.495516,
+          "out": 0.00132997,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Curse of Obstinacy",
           "signature": true,
-          "in": 0.560811,
-          "out": 0.000629899,
+          "in": 0.558296,
+          "out": 0.000629987,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Curse of Fertility",
           "signature": true,
-          "in": 0.506757,
-          "out": 0.00118981,
+          "in": 0.504484,
+          "out": 0.00118998,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Curse of Spontaneity",
           "signature": true,
-          "in": 0.475225,
-          "out": 0.000909854,
+          "in": 0.473094,
+          "out": 0.000909982,
           "weight": 0.75,
           "packetOnly": true
         },
         {
           "title": "Curse of Cowardice",
           "signature": true,
-          "in": 0.542793,
-          "out": 0.006229,
+          "in": 0.540359,
+          "out": 0.00622988,
           "weight": 0.5
         },
         {
           "title": "Curse of Forgetfulness",
           "signature": true,
-          "in": 0.493243,
-          "out": 0.00370941,
+          "in": 0.491031,
+          "out": 0.00370993,
           "weight": 0.5
         },
         {
           "title": "Curse of Disappearances",
           "signature": true,
-          "in": 0.497748,
-          "out": 0.0157475,
+          "in": 0.495516,
+          "out": 0.0157497,
           "weight": 0.5
         }
       ],
-      "prior": -3.47354,
-      "decks": 221,
+      "prior": -3.46889,
+      "decks": 222,
       "minScore": 1,
       "fill": 0.75
     },
@@ -3352,20 +3310,20 @@
         {
           "title": "Ultra Gravitron",
           "signature": true,
-          "in": 0.996296,
-          "out": 0.00297331,
+          "in": 0.996454,
+          "out": 0.00214533,
           "weight": 0.75
         },
         {
           "title": "It’s Coming...",
           "signature": true,
-          "in": 0.996296,
-          "out": 0.0658968,
+          "in": 0.996454,
+          "out": 0.0651211,
           "weight": 0.5
         }
       ],
-      "prior": -3.9845,
-      "decks": 134,
+      "prior": -3.94003,
+      "decks": 140,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -3403,34 +3361,13 @@
         {
           "title": "Dr. Verokter",
           "signature": true,
-          "in": 0.997207,
-          "out": 0.0000695701,
-          "weight": 0.75
-        },
-        {
-          "title": "Rooftop Laboratory",
-          "signature": true,
-          "in": 0.997207,
-          "out": 0.0000695701,
-          "weight": 0.75
-        },
-        {
-          "title": "Reckless Experimentation",
-          "signature": true,
-          "in": 0.997207,
-          "out": 0.0000695701,
-          "weight": 0.75
-        },
-        {
-          "title": "Groundbreaking Discovery",
-          "signature": true,
-          "in": 0.997207,
-          "out": 0.0000695701,
+          "in": 0.993056,
+          "out": 0.0147381,
           "weight": 0.75
         }
       ],
-      "prior": -3.69537,
-      "decks": 178,
+      "prior": -4.62504,
+      "decks": 71,
       "minScore": 1,
       "fill": 0.75
     }

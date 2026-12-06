@@ -26,8 +26,9 @@ const (
 	// cards, while another house has fewer: Master Vault keeps the copy in
 	// the house of its old printing (legacyOldHouse).
 	OddWrongHouse = "legacy copy in the wrong house of the deck"
-	// OddMissingData is a card object that a deck lists, but that Master
-	// Vault sends without a title or a house.
+	// OddMissingData is a card object that a deck lists, but that the raw
+	// store has no data for: no title and no house. The crawl did not store
+	// the linked card; a fetch of the deck again can get it.
 	OddMissingData = "card object without data"
 )
 
@@ -65,14 +66,14 @@ func (x *Index) Oddities(sample int) []Oddity {
 	}
 	out = append(out, x.slotOddities(OddOutsideHouses, x.outsideSlots(), sample)...)
 	out = append(out, x.slotOddities(OddWrongHouse, x.wrongHouseSlots(), sample)...)
+	missing := roaring.New()
 	for i, p := range x.s.Prints {
 		if c := &x.s.Cards[p.Card]; c.Title == unknownTitle &&
 			strings.HasPrefix(c.ID, synthPrefix) {
-			o := x.oddity(OddMissingData, p)
-			o.Decks, o.Sample = x.decksOf(x.s.PrintSlots[i], sample)
-			out = append(out, o)
+			missing.Or(x.s.PrintSlots[i])
 		}
 	}
+	out = append(out, x.slotOddities(OddMissingData, missing, sample)...)
 	slices.SortFunc(out, func(a, b Oddity) int {
 		return cmp.Or(cmp.Compare(a.Kind, b.Kind), cmp.Compare(b.Decks, a.Decks),
 			cmp.Compare(a.Title, b.Title), cmp.Compare(a.MVID, b.MVID))
@@ -102,21 +103,25 @@ func (x *Index) printOddity(i, sample int) (Oddity, bool) {
 }
 
 // slotOddities groups the copies of slots with an error of a kind by card
-// object.
+// object. The moved copies of a card object (Print.Moved) are in the same
+// group.
 func (x *Index) slotOddities(kind string, slots *roaring.Bitmap, sample int) []Oddity {
-	byPrint := map[uint16]*roaring.Bitmap{}
+	byMVID := map[string]*roaring.Bitmap{}
+	first := map[string]uint16{}
 	it := slots.Iterator()
 	for it.HasNext() {
 		slot := it.Next()
 		pi := x.s.SlotPrint[slot] - 1
-		if byPrint[pi] == nil {
-			byPrint[pi] = roaring.New()
+		id := x.s.Prints[pi].MVID
+		if byMVID[id] == nil {
+			byMVID[id] = roaring.New()
+			first[id] = pi
 		}
-		byPrint[pi].Add(slot)
+		byMVID[id].Add(slot)
 	}
-	out := make([]Oddity, 0, len(byPrint))
-	for pi, slots := range byPrint {
-		o := x.oddity(kind, x.s.Prints[pi])
+	out := make([]Oddity, 0, len(byMVID))
+	for id, slots := range byMVID {
+		o := x.oddity(kind, x.s.Prints[first[id]])
 		o.Decks, o.Sample = x.decksOf(slots, sample)
 		if x.s.Legacy.Intersects(slots) {
 			o.Detail = "legacy copy"
@@ -140,7 +145,7 @@ func (x *Index) CardDecks(mvid string, sample int) (int, []string) {
 
 func (x *Index) oddity(kind string, p Print) Oddity {
 	c := &x.s.Cards[p.Card]
-	o := Oddity{Kind: kind, Title: c.Title, MVID: p.MVID, House: p.DeckHouse}
+	o := Oddity{Kind: kind, Title: c.Title, MVID: p.MVID, House: p.mvHouse()}
 	if p.Printing >= 0 {
 		pr := c.Printings[p.Printing]
 		o.Set, o.Number = pr.Set, pr.Number
@@ -190,7 +195,7 @@ func (x *Index) outsideSlots() *roaring.Bitmap {
 			if p.NonDeck || x.s.Cards[p.Card].HasFlag(cardquery.FlagReference) ||
 				slices.ContainsFunc(
 					houses,
-					func(h uint8) bool { return x.s.Houses[h] == p.DeckHouse },
+					func(h uint8) bool { return x.s.Houses[h] == p.mvHouse() },
 				) {
 				continue
 			}
@@ -228,7 +233,7 @@ func (x *Index) wrongHouseSlots() *roaring.Bitmap {
 		count := map[string]int{}
 		for i := range Stride {
 			if p, ok := x.deckPrint(uint32(d*Stride + i)); ok {
-				count[p.DeckHouse]++
+				count[p.mvHouse()]++
 			}
 		}
 		short := false
@@ -243,7 +248,7 @@ func (x *Index) wrongHouseSlots() *roaring.Bitmap {
 		var all, known []uint32
 		for i := range Stride {
 			slot := uint32(d*Stride + i)
-			if p, ok := x.deckPrint(slot); ok && count[p.DeckHouse] > deckCards &&
+			if p, ok := x.deckPrint(slot); ok && count[p.mvHouse()] > deckCards &&
 				x.s.Legacy.Contains(slot) {
 				all = append(all, slot)
 				if legacyOldHouse[x.s.Cards[p.Card].Title] {

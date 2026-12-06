@@ -74,6 +74,29 @@ type Print struct {
 	// NonDeck is true for an object that is not one of the 36 cards, for
 	// example the token creature of the deck.
 	NonDeck bool
+	// Moved is true if the index moved the copies of the print to another
+	// house of their deck (correctHouses). The moved copies of a card object
+	// have their own print, and MVHouse is the house that Master Vault gives
+	// them, or "".
+	Moved   bool
+	MVHouse string
+}
+
+// key is the key of a print in printBuilder.printIdx and Index.byMVID: the
+// card object, and the house of a moved copy.
+func (p Print) key() string {
+	if !p.Moved {
+		return p.MVID
+	}
+	return p.MVID + "@" + p.DeckHouse
+}
+
+// mvHouse is the house that Master Vault gives a copy.
+func (p Print) mvHouse() string {
+	if p.Moved {
+		return p.MVHouse
+	}
+	return p.DeckHouse
 }
 
 // Accolade is a Master Vault accolade, for example a tournament win.
@@ -199,7 +222,7 @@ func newIndex(s snapshot) (*Index, error) {
 		sortCache: newLRU(sortEntries, sortCacheBytes),
 	}
 	for i, p := range s.Prints {
-		x.byMVID[p.MVID] = uint16(i)
+		x.byMVID[p.key()] = uint16(i)
 	}
 	for i, h := range s.Houses {
 		x.houseIdx[h] = uint8(i)

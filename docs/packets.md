@@ -41,71 +41,71 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 | Packet | Decks | Titular | House | Max | Pool minimum | Description |
 | ------ | ----: | ------- | ----- | --: | -----------: | ----------- |
-| [Antiquities Dealer](#antiquities-dealer) | 261 | yes | | | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
+| [Antiquities Dealer](#antiquities-dealer) | 264 | yes | | | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
 | [Auto-Frog](#auto-frog) | 179 | | untamed | | 1 | Keep the chazzawazzers in check with some handy extermination options. |
 | [Blorb Hive](#blorb-hive) | 306 | | | | 0 | A hive for you and as many Blorbs as you can make. |
-| [Bot Team](#bot-team) | 313 | | | | 0 | Momo and Bookton appear in force! |
-| [Brobnar Weapons](#brobnar-weapons) | 394 | | | | 1 | You can never have too many weapons. |
-| [Bräkken](#bräkken) | 392 | | | | 3 | |
+| [Bot Team](#bot-team) | 373 | | | | 0 | Momo and Bookton appear in force! |
+| [Brobnar Weapons](#brobnar-weapons) | 434 | | | | 1 | You can never have too many weapons. |
+| [Bräkken](#bräkken) | 408 | | | | 3 | |
 | [Buggies](#buggies) | 323 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
 | [Capture Chaos](#capture-chaos) | 0 | | | | 0 | All your opponent's Aember will captured. |
 | [Clocks](#clocks) | 238 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
-| [Cursed Relic](#cursed-relic) | 304 | | | | 0 | A relic stops by along with the tools to make it leave. |
+| [Cursed Relic](#cursed-relic) | 309 | | | | 0 | A relic stops by along with the tools to make it leave. |
 | [Dark Discovery](#dark-discovery) | 259 | | | | 0 | A classic Unfathomable combo to forge a free key. |
-| [Dark Æmber Vault](#dark-æmber-vault) | 1051 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
+| [Dark Æmber Vault](#dark-æmber-vault) | 1078 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
 | [Data Forge](#data-forge) | 170 | | | | 2 | Logos capitalizing on drawing by forging a key. |
-| [Deusillus](#deusillus) | 194 | yes | | | 1 | A gigantic Saurian creature! |
-| [Dino Piñata](#dino-piñata) | 219 | | | | 1 | Pile Æmber onto your creatures and exile them! |
+| [Deusillus](#deusillus) | 198 | yes | | | 1 | A gigantic Saurian creature! |
+| [Dino Piñata](#dino-piñata) | 238 | | | | 1 | Pile Æmber onto your creatures and exile them! |
 | [Dis Damage](#dis-damage) | 250 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
-| [Epic Quest](#epic-quest) | 155 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
-| [Exchange Officer](#exchange-officer) | 206 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
+| [Epic Quest](#epic-quest) | 156 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
+| [Exchange Officer](#exchange-officer) | 211 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
 | [GenKA](#genka) | 360 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
 | [Gizelhart's Legacy](#gizelharts-legacy) | 171 | | | | 3 | The entire Gizelhart cadre makes an appearance. |
-| [Grey Monks](#grey-monks) | 152 | | | | 1 | |
+| [Grey Monks](#grey-monks) | 153 | | | | 1 | |
 | [Hastatus Raptor](#hastatus-raptor) | 165 | | | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
 | [Horseman](#horseman) | 166 | | | | 3 | The Four Horseman will bring doom to your opponents. |
 | [Kaspara](#kaspara) | 236 | | | | 0 | |
-| [Kelifi Dragon](#kelifi-dragon) | 227 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
+| [Kelifi Dragon](#kelifi-dragon) | 229 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
 | [Keyraken](#keyraken) | 717 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
-| [Leader](#leader) | 1112 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
-| [Logos Draw-ma](#logos-draw-ma) | 77 | | | | 0 | Logos with a explosive draw power |
+| [Leader](#leader) | 1174 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
+| [Logos Draw-ma](#logos-draw-ma) | 78 | | | | 0 | Logos with a explosive draw power |
 | [Lycanthropy](#lycanthropy) | 164 | | | | 1 | The curse spreads when the moon is full. |
-| [Mars Abduction](#mars-abduction) | 308 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
-| [Miss Chievous](#miss-chievous) | 200 | | | | 0 | Miss Chievous is up to no good along with her band of playmates |
+| [Mars Abduction](#mars-abduction) | 346 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
+| [Miss Chievous](#miss-chievous) | 202 | | | | 0 | Miss Chievous is up to no good along with her band of playmates |
 | [Molluscaller](#molluscaller) | 326 | | | | 1 | The Strange Shell appears. What do they contain? |
-| [Moor Wolves](#moor-wolves) | 129 | | | | 0 | The adorable pack animal blinks into existence. |
-| [Nautilixian](#nautilixian) | 328 | | | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
-| [Niffle Kong](#niffle-kong) | 162 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
+| [Moor Wolves](#moor-wolves) | 132 | | | | 0 | The adorable pack animal blinks into existence. |
+| [Nautilixian](#nautilixian) | 205 | | | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
+| [Niffle Kong](#niffle-kong) | 169 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
 | [Norbyn's Cavern](#norbyns-cavern) | 212 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
 | [Obsidian Forge](#obsidian-forge) | 188 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
 | [Omnipus](#omnipus) | 247 | | | | 0 | A powerful and dynamic creature emerges from the sea |
 | [Pennys for Æmber](#pennys-for-æmber) | 286 | | | | 0 | Aember for sale. All it costs is a Penny. |
-| [Precision Exploiters](#precision-exploiters) | 166 | | | | 1 | |
+| [Precision Exploiters](#precision-exploiters) | 180 | | | | 1 | |
 | [Revna Starsong](#revna-starsong) | 236 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
 | [Rocket Tezzy](#rocket-tezzy) | 169 | | | | 0 | Lock your opponent out of the game. |
-| [Sanctum Laws](#sanctum-laws) | 125 | | | | 1 | The laws of Sanctum are numerous and fair. |
-| [Saurian Laws](#saurian-laws) | 130 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
+| [Sanctum Laws](#sanctum-laws) | 132 | | | | 1 | The laws of Sanctum are numerous and fair. |
+| [Saurian Laws](#saurian-laws) | 133 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
 | [Saurian Philosophers](#saurian-philosophers) | 153 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
-| [Shadows Weapons](#shadows-weapons) | 215 | | | | 0 | Weapons are a fun and effective last resort. |
-| [Shadys](#shadys) | 233 | | | | 0 | Shadys and Pursaphone interact to bring each other back. |
+| [Shadows Weapons](#shadows-weapons) | 216 | | | | 0 | Weapons are a fun and effective last resort. |
+| [Shadys](#shadys) | 124 | | | | 0 | Shadys and Pursaphone interact to bring each other back. |
 | [Shards](#shards) | 50 | | | | 0 | |
 | [Star Alliance Laws](#star-alliance-laws) | 230 | | | | 0 | The laws of Star Alliance are available to all. |
 | [Super Charged Infurnace](#super-charged-infurnace) | 171 | | | | 0 | A feared demon gets a boost |
 | [Tangaika](#tangaika) | 283 | | | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
 | [The Sins](#the-sins) | 157 | | | | 1 | The mighty team of Sins for house Dis. |
-| [Thing from the Deep](#thing-from-the-deep) | 261 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
+| [Thing from the Deep](#thing-from-the-deep) | 152 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
 | [Total Exhaustion](#total-exhaustion) | 276 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
 | [Training Costs](#training-costs) | 161 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
-| [Treachery](#treachery) | 221 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
-| [Ultra Gravitron](#ultra-gravitron) | 134 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
+| [Treachery](#treachery) | 222 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
+| [Ultra Gravitron](#ultra-gravitron) | 140 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
 | [Varad](#varad) | 237 | | | | 0 | The mighty Varad will use Æmber to become stronger. |
-| [Verokter's Theorem](#verokters-theorem) | 178 | | | | 0 | The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams. |
+| [Verokter's Theorem](#verokters-theorem) | 71 | | | | 0 | The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams. |
 
 ## Antiquities Dealer
 
 > Antiquities Dealer has appeared with his strange and unique wares.
 
-- **Decks:** 261
+- **Decks:** 264
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
@@ -166,7 +166,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Momo and Bookton appear in force!
 
-- **Decks:** 313
+- **Decks:** 373
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -178,7 +178,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > You can never have too many weapons.
 
-- **Decks:** 394
+- **Decks:** 434
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -196,7 +196,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 ## Bräkken
 
-- **Decks:** 392
+- **Decks:** 408
 - **Pool minimum:** 3
 - **Note:** analysis
 
@@ -253,7 +253,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A relic stops by along with the tools to make it leave.
 
-- **Decks:** 304
+- **Decks:** 309
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -283,7 +283,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Dark Æmber Vault has opened and mutants have gathered.
 
-- **Decks:** 1051
+- **Decks:** 1078
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-05: the vault is only in the 7 houses of Mass Mutation (Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance, Untamed)
 
@@ -341,7 +341,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A gigantic Saurian creature!
 
-- **Decks:** 194
+- **Decks:** 198
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
@@ -355,7 +355,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Pile Æmber onto your creatures and exile them!
 
-- **Decks:** 219
+- **Decks:** 238
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -400,7 +400,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The knights of Sanctum embark of the most Epic Quest.
 
-- **Decks:** 155
+- **Decks:** 156
 - **House:** sanctum
 - **Pool minimum:** 2
 - **Note:** review 2026-12-05: house sanctum; Siphonapterian and The Terror are knights of other houses that the packet brings to Sanctum
@@ -451,7 +451,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Star Alliance has assigned the Exchange Officer to this deck.
 
-- **Decks:** 206
+- **Decks:** 211
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -489,7 +489,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 ## Grey Monks
 
-- **Decks:** 152
+- **Decks:** 153
 - **Pool minimum:** 1
 - **Note:** temporary name: the reference card is not known yet. Batariel of the Grey brings the Disciple token (deck rule)
 
@@ -551,7 +551,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Kelifi Dragon hordes it's epic treasure
 
-- **Decks:** 227
+- **Decks:** 229
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -608,7 +608,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 1112
+- **Decks:** 1174
 - **Titular:** yes
 - **Max per deck:** 2
 - **Pool minimum:** 1
@@ -644,7 +644,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Logos with a explosive draw power
 
-- **Decks:** 77
+- **Decks:** 78
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -673,7 +673,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Mars takes what it wants and capitalizes on the opportunity.
 
-- **Decks:** 308
+- **Decks:** 346
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -689,7 +689,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Miss Chievous is up to no good along with her band of playmates
 
-- **Decks:** 200
+- **Decks:** 202
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -724,7 +724,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The adorable pack animal blinks into existence.
 
-- **Decks:** 129
+- **Decks:** 132
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -736,23 +736,23 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Aeronauts combine their powerful robots into the ultimate weapon!
 
-- **Decks:** 328
+- **Decks:** 205
 - **Pool minimum:** 0
 - **Note:** analysis
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
-| Red Aeronaut | anchor | no | | analysis |
-| White Aeronaut | anchor | no | | analysis |
-| Purple Aeronaut | anchor | no | | analysis |
-| Green Aeronaut | anchor | no | | analysis |
 | Nautilixian | anchor | no | | analysis |
+| Red Aeronaut | member | no | | analysis |
+| White Aeronaut | member | no | | analysis |
+| Purple Aeronaut | member | no | | analysis |
+| Green Aeronaut | member | no | | analysis |
 
 ## Niffle Kong
 
 > The colossal Niffle wrecks havoc downtown!
 
-- **Decks:** 162
+- **Decks:** 169
 - **Titular:** yes
 - **Pool minimum:** 0
 - **Note:** analysis
@@ -827,7 +827,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 ## Precision Exploiters
 
-- **Decks:** 166
+- **Decks:** 180
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -881,7 +881,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The laws of Sanctum are numerous and fair.
 
-- **Decks:** 125
+- **Decks:** 132
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -896,7 +896,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The laws of Saurian have been debated and enforced for ages.
 
-- **Decks:** 130
+- **Decks:** 133
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -928,7 +928,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Weapons are a fun and effective last resort.
 
-- **Decks:** 215
+- **Decks:** 216
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -943,14 +943,14 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Shadys and Pursaphone interact to bring each other back.
 
-- **Decks:** 233
+- **Decks:** 124
 - **Pool minimum:** 0
 - **Note:** analysis
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
-| Purse-a-phone | anchor | no | | analysis |
 | Shadys | anchor | no | | analysis |
+| Purse-a-phone | member | no | | analysis |
 
 ## Shards
 
@@ -1039,14 +1039,14 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A group of Unfathomable zealots have released that which had been locked away.
 
-- **Decks:** 261
+- **Decks:** 152
 - **Pool minimum:** 0
 - **Note:** analysis
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
-| Open the Seal | anchor | no | | analysis |
 | Thing from the Deep | anchor | no | | analysis |
+| Open the Seal | member | no | | analysis |
 
 ## Total Exhaustion
 
@@ -1093,7 +1093,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Treat your opponent to a variety of cards featuring Treachery.
 
-- **Decks:** 221
+- **Decks:** 222
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -1112,7 +1112,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The gigantic Logos Robot will crush your opponent.
 
-- **Decks:** 134
+- **Decks:** 140
 - **Titular:** yes
 - **Pool minimum:** 0
 - **Note:** analysis
@@ -1139,13 +1139,13 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams.
 
-- **Decks:** 178
+- **Decks:** 71
 - **Pool minimum:** 0
 - **Note:** analysis
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
 | Dr. Verokter | anchor | no | | analysis |
-| Rooftop Laboratory | anchor | no | | analysis |
-| Reckless Experimentation | anchor | no | | analysis |
-| Groundbreaking Discovery | anchor | no | | analysis |
+| Rooftop Laboratory | member | no | | analysis |
+| Reckless Experimentation | member | no | | analysis |
+| Groundbreaking Discovery | member | no | | analysis |

@@ -444,6 +444,24 @@ func (pb *printBuilder) print(mvid string) (uint16, bool) {
 	return i, true
 }
 
+// movedPrint returns the print of the copies of print pi that the index
+// moves to another house of their deck (correctHouses), and adds it when it
+// is new. It reports false when the index is full.
+func (pb *printBuilder) movedPrint(pi uint16, house string) (uint16, bool) {
+	p := pb.prints[pi]
+	p.MVHouse, p.DeckHouse, p.Moved = p.mvHouse(), house, true
+	if i, ok := pb.printIdx[p.key()]; ok {
+		return i, true
+	}
+	if len(pb.prints) >= 1<<16-1 {
+		return 0, false
+	}
+	i := uint16(len(pb.prints))
+	pb.prints = append(pb.prints, p)
+	pb.printIdx[p.key()] = i
+	return i, true
+}
+
 func (pb *printBuilder) addCard(c *card.Card) int32 {
 	if i, ok := pb.cardIdx[c.ID]; ok {
 		return i
@@ -569,35 +587,16 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 	x.s.Expansion[di] = uint16(d.Expansion)
 	x.s.Fetched[di] = unix(d.Fetched)
 
-	type copyOf struct {
-		print uint16
-		house int
-		title string
+	legacy := counts(d.Legacy)
+	if d.Rebuilt && len(d.Legacy) == 0 {
+		legacy = inferLegacy(d, pb)
 	}
-	copies := make([]copyOf, 0, len(d.Cards))
-	for _, mvid := range d.Cards {
-		pi, ok := pb.print(mvid)
-		if !ok {
-			continue
-		}
-		p := pb.prints[pi]
-		house := len(d.Houses)
-		for i, h := range d.Houses {
-			if houseSlug(h) == p.DeckHouse {
-				house = i
-			}
-		}
-		copies = append(copies, copyOf{print: pi, house: house, title: pb.cards[p.Card].Title})
-	}
-	slices.SortStableFunc(copies, func(a, b copyOf) int {
+	copies := pb.deckCopies(d, legacy)
+	slices.SortStableFunc(copies, func(a, b deckCopy) int {
 		return cmp.Or(cmp.Compare(a.house, b.house), cmp.Compare(a.title, b.title))
 	})
 	if len(copies) > Stride {
 		copies = copies[:Stride]
-	}
-	legacy := counts(d.Legacy)
-	if d.Rebuilt && len(d.Legacy) == 0 {
-		legacy = inferLegacy(d, pb)
 	}
 	bonus := map[string][]string{}
 	for _, b := range d.Bonus {
@@ -763,4 +762,60 @@ func unix(t time.Time) uint32 {
 func setNumber(set, number string) string {
 	n := strings.TrimLeft(strings.ToLower(number), "0")
 	return set + "#" + n
+}
+
+// deckCopy is one copy of a deck in fillDeck: its print, the index of its
+// house in the deck's houses (3 for a copy outside them), and its title.
+type deckCopy struct {
+	print uint16
+	house int
+	title string
+}
+
+// deckCopies returns the copies of deck d. It moves the copies that Master
+// Vault keeps in the house of their old printing (correctHouses). legacy
+// counts the legacy copies by card object.
+func (pb *printBuilder) deckCopies(d Deck, legacy map[string]int) []deckCopy {
+	houses := make([]string, len(d.Houses))
+	for i, h := range d.Houses {
+		houses[i] = houseSlug(h)
+	}
+	houseIndex := func(h string) int {
+		if i := slices.Index(houses, h); i >= 0 {
+			return i
+		}
+		return len(houses)
+	}
+	copies := make([]deckCopy, 0, len(d.Cards))
+	hc := make([]houseCopy, 0, len(d.Cards))
+	left := maps.Clone(legacy)
+	for _, mvid := range d.Cards {
+		pi, ok := pb.print(mvid)
+		if !ok {
+			continue
+		}
+		p := pb.prints[pi]
+		copies = append(
+			copies,
+			deckCopy{print: pi, house: houseIndex(p.DeckHouse), title: pb.cards[p.Card].Title},
+		)
+		c := houseCopy{card: &pb.cards[p.Card], house: p.DeckHouse, nonDeck: p.NonDeck}
+		if left[mvid] > 0 {
+			left[mvid]--
+			c.legacy = true
+		}
+		hc = append(hc, c)
+	}
+	if correctHouses(houses, hc) == 0 {
+		return copies
+	}
+	for i := range copies {
+		if hc[i].house == pb.prints[copies[i].print].DeckHouse {
+			continue
+		}
+		if pi, ok := pb.movedPrint(copies[i].print, hc[i].house); ok {
+			copies[i].print, copies[i].house = pi, houseIndex(hc[i].house)
+		}
+	}
+	return copies
 }
