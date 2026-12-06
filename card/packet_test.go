@@ -121,6 +121,22 @@ func TestDeckPackets(t *testing.T) {
 	if got := DeckPackets(ps, one); len(got) != 2 || got[0] != 0 || got[1] != 1 {
 		t.Errorf("1 other packet: got %v, want [0 1]", got)
 	}
+
+	// Confirmed packets win over the rules. An unknown name is skipped,
+	// and a deck without a known confirmed name gets the rules.
+	if got := PacketsOf(
+		ps,
+		[]string{"Shadows Weapons", "Capture Chaos", "Nope"},
+		one,
+	); !slices.Equal(
+		got,
+		[]int{2, 3},
+	) {
+		t.Errorf("confirmed: got %v, want [2 3]", got)
+	}
+	if got := PacketsOf(ps, []string{"Nope"}, one); !slices.Equal(got, []int{0, 1}) {
+		t.Errorf("unknown confirmed name: got %v, want the rules [0 1]", got)
+	}
 }
 
 // TestPacketScore checks a rule model: the weights of the features that the

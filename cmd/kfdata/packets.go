@@ -93,7 +93,7 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	if err := overlay.Save(
 		*overrides,
 		overlay.PacketsFile,
-		overlay.File{Packets: pub},
+		overlay.File{Packets: pub, Confirmed: confirmedPackets(seeds)},
 	); err != nil {
 		return err
 	}
@@ -334,4 +334,17 @@ func writePacketsDoc(path string, pr *packets.Rules, pub []card.Packet) error {
 		decks[p.Name] = p.Decks
 	}
 	return writeWith(path, func(w io.Writer) error { return pr.WriteDoc(w, decks) })
+}
+
+// confirmedPackets returns the confirmed packet names of each deck, sorted:
+// the override of the rules for those decks (card.PacketsOf).
+func confirmedPackets(seeds []packets.Seed) map[string][]string {
+	out := map[string][]string{}
+	for _, s := range seeds {
+		out[s.Deck] = append(out[s.Deck], s.Packet)
+	}
+	for _, names := range out {
+		slices.Sort(names)
+	}
+	return out
 }

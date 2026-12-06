@@ -281,3 +281,22 @@ func DeckPackets(ps []Packet, d PacketDeck) []int {
 	slices.Sort(out)
 	return out
 }
+
+// PacketsOf returns the indexes of the packets of a deck, in the order of
+// ps: the confirmed packets of the deck (Dataset.ConfirmedPackets), or the
+// packets of the rules (DeckPackets) for a deck without them. A confirmed
+// name that ps does not have is skipped. A name that is there twice, such
+// as Leader, gives its index twice.
+func PacketsOf(ps []Packet, confirmed []string, d PacketDeck) []int {
+	var out []int
+	for _, name := range confirmed {
+		if i := slices.IndexFunc(ps, func(p Packet) bool { return p.Name == name }); i >= 0 {
+			out = append(out, i)
+		}
+	}
+	if len(out) == 0 {
+		return DeckPackets(ps, d)
+	}
+	slices.Sort(out)
+	return out
+}

@@ -97,6 +97,9 @@ type File struct {
 	Labels map[string]map[string]string `json:"labels,omitempty"`
 	// Packets are the known packets of the Menagerie set. _packets.json.
 	Packets []card.Packet `json:"packets,omitempty"`
+	// Confirmed are the packet names of the decks whose packets a person
+	// confirmed, by deck ID: sources/packets/confirmed.tsv. _packets.json.
+	Confirmed map[string][]string `json:"confirmed,omitempty"`
 }
 
 // CardFix corrects a Master Vault mistake.

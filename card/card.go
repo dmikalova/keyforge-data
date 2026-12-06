@@ -288,6 +288,9 @@ type Dataset struct {
 	// Packets are the known packets of the Menagerie set, by name. The
 	// packet analysis writes them to overrides/_packets.json.
 	Packets []Packet `json:"packets,omitempty"`
+	// ConfirmedPackets are the packet names of the decks whose packets a
+	// person confirmed, by deck ID. They win over the rules (PacketsOf).
+	ConfirmedPackets map[string][]string `json:"confirmedPackets,omitempty"`
 }
 
 // ImageBase is the public URL that Printing.Image and Localization.Image are
