@@ -21,7 +21,14 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - A titular packet (a leader, Antiquities Dealer, a gigantic creature) only fills a deck with
   fewer than 2 other packets. A titular card can also come without the packet.
 - If a deck has fewer than 2 packets, a packet with a score of 0.75 or more fills it, best
-  score first, up to 2 packets.
+  score first, up to 2 packets. A fill-in packet does not count the cards of the other packets
+  of the deck: a deck with all the Gizelhart's Legacy cards needs another leader for Leader.
+- House: a card counts only if the deck has a copy in this house.
+- Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
+  have a leader packet in each of 2 houses.
+- The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.
+  A packet card that a deck rule brings with another card counts as one more card of the
+  packet, but the rules do not need it.
 - Packet only: no Menagerie printing, so only a packet brings the card.
 - Legacy: "yes" makes a legacy copy strong evidence. "only" counts only a legacy copy. "no"
   never makes the card strong evidence.
@@ -29,71 +36,73 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 ## Packets
 
-| Packet | Decks | Titular | Pool minimum | Description |
-| ------ | ----: | ------- | -----------: | ----------- |
-| [Antiquities Dealer](#antiquities-dealer) | 264 | yes | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
-| [Auto-Frog](#auto-frog) | 179 | | 1 | Keep the chazzawazzers in check with some handy extermination options. |
-| [Blorb Hive](#blorb-hive) | 306 | | 0 | A hive for you and as many Blorbs as you can make. |
-| [Bot Team](#bot-team) | 344 | | 0 | Momo and Bookton appear in force! |
-| [Brobnar Weapons](#brobnar-weapons) | 413 | | 1 | You can never have too many weapons. |
-| [Bräkken](#bräkken) | 406 | | 3 | |
-| [Buggies](#buggies) | 323 | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
-| [Capture Chaos](#capture-chaos) | 0 | | 0 | All your opponent's Aember will captured. |
-| [Clocks](#clocks) | 238 | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
-| [Cursed Relic](#cursed-relic) | 305 | | 0 | A relic stops by along with the tools to make it leave. |
-| [Dark Discovery](#dark-discovery) | 259 | | 0 | A classic Unfathomable combo to forge a free key. |
-| [Dark Æmber Vault](#dark-æmber-vault) | 1055 | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
-| [Data Forge](#data-forge) | 170 | | 2 | Logos capitalizing on drawing by forging a key. |
-| [Deusillus](#deusillus) | 208 | yes | 1 | A gigantic Saurian creature! |
-| [Dino Piñata](#dino-piñata) | 223 | | 1 | Pile Æmber onto your creatures and exile them! |
-| [Dis Damage](#dis-damage) | 268 | | 1 | Maleficorn has stacked the deck with damage enhancements. |
-| [Epic Quest](#epic-quest) | 160 | | 2 | The knights of Sanctum embark of the most Epic Quest. |
-| [Exchange Officer](#exchange-officer) | 203 | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
-| [GenKA](#genka) | 401 | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
-| [Gizelhart's Legacy](#gizelharts-legacy) | 238 | | 0 | The entire Gizelhart cadre makes an appearance. |
-| [Hastatus Raptor](#hastatus-raptor) | 165 | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
-| [Horseman](#horseman) | 166 | | 3 | The Four Horseman will bring doom to your opponents. |
-| [Kaspara](#kaspara) | 236 | | 0 | |
-| [Kelifi Dragon](#kelifi-dragon) | 227 | | 1 | Kelifi Dragon hordes it's epic treasure |
-| [Keyraken](#keyraken) | 717 | | 1 | The Keyraken emerges to join its power with the Archons. |
-| [Leader](#leader) | 1070 | yes | 1 | A fearless house leader makes an appearance! |
-| [Logos Draw-ma](#logos-draw-ma) | 76 | | 0 | Logos with a explosive draw power |
-| [Lycanthropy](#lycanthropy) | 164 | | 1 | The curse spreads when the moon is full. |
-| [Mars Abduction](#mars-abduction) | 302 | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
-| [Miss Chievous](#miss-chievous) | 200 | | 0 | Miss Chievous is up to no good along with her band of playmates |
-| [Molluscaller](#molluscaller) | 326 | | 1 | The Strange Shell appears. What do they contain? |
-| [Moor Wolves](#moor-wolves) | 122 | | 0 | The adorable pack animal blinks into existence. |
-| [Nautilixian](#nautilixian) | 328 | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
-| [Niffle Kong](#niffle-kong) | 166 | yes | 0 | The colossal Niffle wrecks havoc downtown! |
-| [Norbyn's Cavern](#norbyns-cavern) | 212 | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
-| [Obsidian Forge](#obsidian-forge) | 188 | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
-| [Omnipus](#omnipus) | 247 | | 0 | A powerful and dynamic creature emerges from the sea |
-| [Pennys for Æmber](#pennys-for-æmber) | 290 | | 0 | Aember for sale. All it costs is a Penny. |
-| [Precision Exploiters](#precision-exploiters) | 175 | | 1 | |
-| [Revna Starsong](#revna-starsong) | 236 | | 1 | Revna brings her horde of Berserkers to the battlefield |
-| [Rocket Tezzy](#rocket-tezzy) | 169 | | 0 | Lock your opponent out of the game. |
-| [Sanctum Laws](#sanctum-laws) | 130 | | 1 | The laws of Sanctum are numerous and fair. |
-| [Saurian Laws](#saurian-laws) | 126 | | 0 | The laws of Saurian have been debated and enforced for ages. |
-| [Saurian Philosophers](#saurian-philosophers) | 153 | | 1 | Philosophers gather to debate in the Saurian battleline. |
-| [Shadows Weapons](#shadows-weapons) | 213 | | 0 | Weapons are a fun and effective last resort. |
-| [Shadys](#shadys) | 233 | | 0 | Shadys and Pursaphone interact to bring each other back. |
-| [Star Alliance Laws](#star-alliance-laws) | 228 | | 0 | The laws of Star Alliance are available to all. |
-| [Super Charged Infurnace](#super-charged-infurnace) | 171 | | 0 | A feared demon gets a boost |
-| [Tangaika](#tangaika) | 283 | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
-| [The Sins](#the-sins) | 157 | | 1 | The mighty team of Sins for house Dis. |
-| [Thing from the Deep](#thing-from-the-deep) | 261 | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
-| [Total Exhaustion](#total-exhaustion) | 255 | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
-| [Training Costs](#training-costs) | 161 | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
-| [Treachery](#treachery) | 223 | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
-| [Ultra Gravitron](#ultra-gravitron) | 134 | yes | 0 | The gigantic Logos Robot will crush your opponent. |
-| [Varad](#varad) | 239 | | 0 | The mighty Varad will use Æmber to become stronger. |
-| [Verokter's Theorem](#verokters-theorem) | 178 | | 0 | The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams. |
+| Packet | Decks | Titular | House | Max | Pool minimum | Description |
+| ------ | ----: | ------- | ----- | --: | -----------: | ----------- |
+| [Antiquities Dealer](#antiquities-dealer) | 263 | yes | | | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
+| [Auto-Frog](#auto-frog) | 179 | | untamed | | 1 | Keep the chazzawazzers in check with some handy extermination options. |
+| [Blorb Hive](#blorb-hive) | 306 | | | | 0 | A hive for you and as many Blorbs as you can make. |
+| [Bot Team](#bot-team) | 317 | | | | 0 | Momo and Bookton appear in force! |
+| [Brobnar Weapons](#brobnar-weapons) | 398 | | | | 1 | You can never have too many weapons. |
+| [Bräkken](#bräkken) | 394 | | | | 3 | |
+| [Buggies](#buggies) | 323 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
+| [Capture Chaos](#capture-chaos) | 0 | | | | 0 | All your opponent's Aember will captured. |
+| [Clocks](#clocks) | 238 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
+| [Cursed Relic](#cursed-relic) | 304 | | | | 0 | A relic stops by along with the tools to make it leave. |
+| [Dark Discovery](#dark-discovery) | 259 | | | | 0 | A classic Unfathomable combo to forge a free key. |
+| [Dark Æmber Vault](#dark-æmber-vault) | 1027 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
+| [Data Forge](#data-forge) | 170 | | | | 2 | Logos capitalizing on drawing by forging a key. |
+| [Deusillus](#deusillus) | 194 | yes | | | 1 | A gigantic Saurian creature! |
+| [Dino Piñata](#dino-piñata) | 219 | | | | 1 | Pile Æmber onto your creatures and exile them! |
+| [Dis Damage](#dis-damage) | 251 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
+| [Epic Quest](#epic-quest) | 155 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
+| [Exchange Officer](#exchange-officer) | 206 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
+| [GenKA](#genka) | 360 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
+| [Gizelhart's Legacy](#gizelharts-legacy) | 171 | | | | 3 | The entire Gizelhart cadre makes an appearance. |
+| [Grey Monks](#grey-monks) | 152 | | | | 1 | |
+| [Hastatus Raptor](#hastatus-raptor) | 165 | | | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
+| [Horseman](#horseman) | 166 | | | | 3 | The Four Horseman will bring doom to your opponents. |
+| [Kaspara](#kaspara) | 236 | | | | 0 | |
+| [Kelifi Dragon](#kelifi-dragon) | 227 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
+| [Keyraken](#keyraken) | 717 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
+| [Leader](#leader) | 1113 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
+| [Logos Draw-ma](#logos-draw-ma) | 77 | | | | 0 | Logos with a explosive draw power |
+| [Lycanthropy](#lycanthropy) | 164 | | | | 1 | The curse spreads when the moon is full. |
+| [Mars Abduction](#mars-abduction) | 308 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
+| [Miss Chievous](#miss-chievous) | 200 | | | | 0 | Miss Chievous is up to no good along with her band of playmates |
+| [Molluscaller](#molluscaller) | 326 | | | | 1 | The Strange Shell appears. What do they contain? |
+| [Moor Wolves](#moor-wolves) | 129 | | | | 0 | The adorable pack animal blinks into existence. |
+| [Nautilixian](#nautilixian) | 328 | | | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
+| [Niffle Kong](#niffle-kong) | 164 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
+| [Norbyn's Cavern](#norbyns-cavern) | 212 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
+| [Obsidian Forge](#obsidian-forge) | 188 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
+| [Omnipus](#omnipus) | 247 | | | | 0 | A powerful and dynamic creature emerges from the sea |
+| [Pennys for Æmber](#pennys-for-æmber) | 286 | | | | 0 | Aember for sale. All it costs is a Penny. |
+| [Precision Exploiters](#precision-exploiters) | 167 | | | | 1 | |
+| [Revna Starsong](#revna-starsong) | 236 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
+| [Rocket Tezzy](#rocket-tezzy) | 169 | | | | 0 | Lock your opponent out of the game. |
+| [Sanctum Laws](#sanctum-laws) | 126 | | | | 1 | The laws of Sanctum are numerous and fair. |
+| [Saurian Laws](#saurian-laws) | 130 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
+| [Saurian Philosophers](#saurian-philosophers) | 153 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
+| [Shadows Weapons](#shadows-weapons) | 215 | | | | 0 | Weapons are a fun and effective last resort. |
+| [Shadys](#shadys) | 233 | | | | 0 | Shadys and Pursaphone interact to bring each other back. |
+| [Shards](#shards) | 50 | | | | 0 | |
+| [Star Alliance Laws](#star-alliance-laws) | 230 | | | | 0 | The laws of Star Alliance are available to all. |
+| [Super Charged Infurnace](#super-charged-infurnace) | 171 | | | | 0 | A feared demon gets a boost |
+| [Tangaika](#tangaika) | 283 | | | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
+| [The Sins](#the-sins) | 157 | | | | 1 | The mighty team of Sins for house Dis. |
+| [Thing from the Deep](#thing-from-the-deep) | 261 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
+| [Total Exhaustion](#total-exhaustion) | 257 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
+| [Training Costs](#training-costs) | 161 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
+| [Treachery](#treachery) | 221 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
+| [Ultra Gravitron](#ultra-gravitron) | 134 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
+| [Varad](#varad) | 237 | | | | 0 | The mighty Varad will use Æmber to become stronger. |
+| [Verokter's Theorem](#verokters-theorem) | 178 | | | | 0 | The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams. |
 
 ## Antiquities Dealer
 
 > Antiquities Dealer has appeared with his strange and unique wares.
 
-- **Decks:** 264
+- **Decks:** 263
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
@@ -115,8 +124,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 > Keep the chazzawazzers in check with some handy extermination options.
 
 - **Decks:** 179
+- **House:** untamed
 - **Pool minimum:** 1
-- **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
+- **Note:** review 2026-12-05: house untamed, so its Maleficorn and Hystricog do not count for Dis Damage
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
@@ -129,6 +139,8 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Waste Not | pool | yes | | analysis |
 | Blernean Hydra | pool | yes | | analysis |
 | Cooperative Hunting | pool | yes | | analysis |
+| Maleficorn | pool | yes | | review 2026-12-05: in Untamed only in Auto-Frog decks (51 of 179) |
+| Hystricog | pool | yes | | review 2026-12-05: in Untamed only in Auto-Frog decks (31 of 179) |
 
 ## Blorb Hive
 
@@ -151,7 +163,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Momo and Bookton appear in force!
 
-- **Decks:** 344
+- **Decks:** 317
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -163,7 +175,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > You can never have too many weapons.
 
-- **Decks:** 413
+- **Decks:** 398
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -181,7 +193,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 ## Bräkken
 
-- **Decks:** 406
+- **Decks:** 394
 - **Pool minimum:** 3
 - **Note:** analysis
 
@@ -203,10 +215,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
-| Shĭsnyasĭ Buggy | anchor | no | | analysis |
-| Shĭgzisŏ Buggy | anchor | no | | analysis |
 | Conductor Jărroyă | anchor | no | | analysis |
-| Shĭzyokŭ Buggy | anchor | no | | analysis |
+| Shĭsnyasĭ Buggy | core | no | | review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule) |
+| Shĭgzisŏ Buggy | core | no | | review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule) |
+| Shĭzyokŭ Buggy | core | no | | review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule) |
 
 ## Capture Chaos
 
@@ -229,16 +241,14 @@ No card rows yet.
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
 | Ancestral Timekeeper | anchor | no | | analysis |
-| Chronometer | anchor | no | | analysis |
-| Synchronizer | anchor | no | | analysis |
-| Tick-Tock | anchor | no | | analysis |
+| Synchronizer | core | no | | review 2026-12-05: Ancestral Timekeeper is the anchor and brings Synchronizer (deck rule) |
 | clock | trait | | | analysis: 3 or more card titles with the trait |
 
 ## Cursed Relic
 
 > A relic stops by along with the tools to make it leave.
 
-- **Decks:** 305
+- **Decks:** 304
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -258,15 +268,15 @@ No card rows yet.
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
-| Drawn Down | anchor | no | | analysis |
-| Dive Deep | anchor | no | | analysis |
 | Dark Discovery | anchor | no | | analysis |
+| Drawn Down | core | no | | review 2026-12-05: Dark Discovery is the anchor; the 3 cards always come together (deck rule) |
+| Dive Deep | core | no | | review 2026-12-05: Dark Discovery is the anchor; the 3 cards always come together (deck rule) |
 
 ## Dark Æmber Vault
 
 > The Dark Æmber Vault has opened and mutants have gathered.
 
-- **Decks:** 1055
+- **Decks:** 1027
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -323,7 +333,7 @@ No card rows yet.
 
 > A gigantic Saurian creature!
 
-- **Decks:** 208
+- **Decks:** 194
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
@@ -332,13 +342,12 @@ No card rows yet.
 | ---- | ---- | ----------- | ------ | ---- |
 | Deusillus | anchor | no | | analysis |
 | It’s Coming... | core | no | | analysis: an anchor of 3 packets, so core |
-| Gladiodontus | pool | yes | | analysis |
 
 ## Dino Piñata
 
 > Pile Æmber onto your creatures and exile them!
 
-- **Decks:** 223
+- **Decks:** 219
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -367,9 +376,10 @@ No card rows yet.
 
 > Maleficorn has stacked the deck with damage enhancements.
 
-- **Decks:** 268
+- **Decks:** 251
+- **House:** dis
 - **Pool minimum:** 1
-- **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
+- **Note:** review 2026-12-05: house dis; Auto-Frog brings Maleficorn and Hystricog to Untamed
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
@@ -382,9 +392,10 @@ No card rows yet.
 
 > The knights of Sanctum embark of the most Epic Quest.
 
-- **Decks:** 160
+- **Decks:** 155
+- **House:** sanctum
 - **Pool minimum:** 2
-- **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
+- **Note:** review 2026-12-05: house sanctum; Siphonapterian and The Terror are knights of other houses that the packet brings to Sanctum
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
@@ -425,12 +436,14 @@ No card rows yet.
 | Lord Golgotha | pool | yes | | analysis |
 | Sir Marrows | pool | yes | | analysis |
 | Battlefield Evangelist | pool | yes | | analysis |
+| Siphonapterian | pool | no | | review 2026-12-05: a legacy knight in 13 Epic Quest decks and no other Sanctum deck |
+| The Terror | pool | no | | review 2026-12-05: a legacy knight in 14 Epic Quest decks and no other Sanctum deck |
 
 ## Exchange Officer
 
 > Star Alliance has assigned the Exchange Officer to this deck.
 
-- **Decks:** 203
+- **Decks:** 206
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -442,29 +455,50 @@ No card rows yet.
 
 > The Iconic Mars combo of Martian Generocity and Key Abduction.
 
-- **Decks:** 401
+- **Decks:** 360
 - **Pool minimum:** 0
 - **Note:** analysis
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
-| Key Abduction | anchor | no | | analysis |
-| Martian Generosity | core | no | | analysis |
+| Key Abduction | core | no | | review 2026-12-05: Key Abduction without Martian Generosity is as common in decks with 1 other packet (9.8%) as with 2 (10.3%), so it is a natural copy; GenKA needs both cards |
+| Martian Generosity | core | no | | review 2026-12-05: GenKA needs both cards |
 
 ## Gizelhart's Legacy
 
 > The entire Gizelhart cadre makes an appearance.
 
-- **Decks:** 238
-- **Pool minimum:** 0
-- **Note:** analysis
+- **Decks:** 171
+- **Pool minimum:** 3
+- **Note:** review 2026-12-05: the packet brings all 4 cards: Fangs of Gizelhart and the 3 others
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
 | Fangs of Gizelhart | anchor | yes | | analysis |
-| Gizelhart’s Wrath | anchor | no | | analysis |
-| Gizelhart’s Standard | anchor | no | | analysis |
-| Mad Prophet Gizelhart | core | no | | analysis: also a Leader card; 160 decks have it without Fangs of Gizelhart, so core |
+| Gizelhart’s Wrath | pool | no | | review 2026-12-05: the packet brings all 4 cards; 171 decks have all 4, and Fangs of Gizelhart is only in them |
+| Mad Prophet Gizelhart | pool | no | | review 2026-12-05: the packet brings all 4 cards; a fill-in Leader does not count it in a deck with this packet |
+| Gizelhart’s Standard | pool | no | | review 2026-12-05: the packet brings all 4 cards |
+
+## Grey Monks
+
+- **Decks:** 152
+- **Pool minimum:** 1
+- **Note:** temporary name: the reference card is not known yet. Batariel of the Grey brings the Disciple token (deck rule)
+
+| Card | Role | Packet only | Legacy | Note |
+| ---- | ---- | ----------- | ------ | ---- |
+| Batariel of the Grey | anchor | no | | review 2026-12-05: in 155 decks, always with the Disciple token |
+| Grey Abbess | pool | yes | | review 2026-12-05: in 72 of 155 Batariel decks and no other Sanctum deck |
+| Revered Monk | pool | yes | | review 2026-12-05: in 60 of 155 Batariel decks and no other Sanctum deck |
+| Grey Augur | pool | yes | | review 2026-12-05: in 51 of 155 Batariel decks and no other Sanctum deck |
+| Aja the Inconspicuous | pool | yes | | review 2026-12-05: in 37 of 155 Batariel decks and no other Sanctum deck |
+| Renewed Life | pool | yes | | review 2026-12-05: in 34 of 155 Batariel decks and no other Sanctum deck |
+| Zephon the Opulent | pool | yes | | review 2026-12-05: in 29 of 155 Batariel decks and no other Sanctum deck |
+| Squire Recruitment | pool | yes | | review 2026-12-05: in 28 of 155 Batariel decks and no other Sanctum deck |
+| Mother Northelle | pool | yes | | review 2026-12-05: in 27 of 155 Batariel decks and no other Sanctum deck |
+| Halo of Enlightenment | pool | yes | | review 2026-12-05: in 25 of 155 Batariel decks and no other Sanctum deck |
+| Battlefield Evangelist | pool | yes | no | review 2026-12-05: in 30 of 155 Batariel decks, 0.8% of other Sanctum decks; also in Epic Quest |
+| Master of the Grey | pool | no | no | review 2026-12-05: in 27 of 155 Batariel decks, 2.3% of other Sanctum decks |
 
 ## Hastatus Raptor
 
@@ -566,10 +600,11 @@ No card rows yet.
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 1070
+- **Decks:** 1113
 - **Titular:** yes
+- **Max per deck:** 2
 - **Pool minimum:** 1
-- **Note:** analysis: the pool is the witches of Witch Queen
+- **Note:** review 2026-12-05: up to 2, one per house; the witches come with Witch Queen and count for nothing
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
@@ -582,26 +617,26 @@ No card rows yet.
 | Zenzizenzizenzic | anchor | no | | analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60 |
 | Mad Prophet Gizelhart | anchor | no | | analysis: a leader card; 160 decks have it without the other Gizelhart's Legacy cards |
 | Witch Queen | anchor | yes | | analysis: a leader card, always a legacy copy (150 decks); the confirmed Leader deck d31049c9 has Witch Queen as its only leader |
-| Teliga | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Haunting Witch | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Witch of the Spore | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Deepwood Druid | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Duskwitch | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Witch of the Eye | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| The Feathered Shaman | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Witch of the Dawn | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Grovekeeper | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Jervi | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Witch of the Wilds | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Harmonia | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Sabira the Medium | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
-| Dharna | pool | yes | | analysis: a legacy witch that is only in Witch Queen decks |
+| Teliga | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Haunting Witch | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Witch of the Spore | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Deepwood Druid | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Duskwitch | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Witch of the Eye | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| The Feathered Shaman | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Witch of the Dawn | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Grovekeeper | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Jervi | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Witch of the Wilds | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Harmonia | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Sabira the Medium | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
+| Dharna | ignore | yes | | review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet |
 
 ## Logos Draw-ma
 
 > Logos with a explosive draw power
 
-- **Decks:** 76
+- **Decks:** 77
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -630,7 +665,7 @@ No card rows yet.
 
 > Mars takes what it wants and capitalizes on the opportunity.
 
-- **Decks:** 302
+- **Decks:** 308
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -681,7 +716,7 @@ No card rows yet.
 
 > The adorable pack animal blinks into existence.
 
-- **Decks:** 122
+- **Decks:** 129
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -709,7 +744,7 @@ No card rows yet.
 
 > The colossal Niffle wrecks havoc downtown!
 
-- **Decks:** 166
+- **Decks:** 164
 - **Titular:** yes
 - **Pool minimum:** 0
 - **Note:** analysis
@@ -759,7 +794,7 @@ No card rows yet.
 
 - **Decks:** 247
 - **Pool minimum:** 0
-- **Note:** analysis
+- **Note:** review 2026-12-05: not titular; the confirmed decks e9253f93 and 8080327d have the packet with 2 other packets that the rules find
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
@@ -770,7 +805,7 @@ No card rows yet.
 
 > Aember for sale. All it costs is a Penny.
 
-- **Decks:** 290
+- **Decks:** 286
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -784,7 +819,7 @@ No card rows yet.
 
 ## Precision Exploiters
 
-- **Decks:** 175
+- **Decks:** 167
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -837,7 +872,7 @@ No card rows yet.
 
 > The laws of Sanctum are numerous and fair.
 
-- **Decks:** 130
+- **Decks:** 126
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -852,7 +887,7 @@ No card rows yet.
 
 > The laws of Saurian have been debated and enforced for ages.
 
-- **Decks:** 126
+- **Decks:** 130
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -884,7 +919,7 @@ No card rows yet.
 
 > Weapons are a fun and effective last resort.
 
-- **Decks:** 213
+- **Decks:** 215
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -908,11 +943,27 @@ No card rows yet.
 | Purse-a-phone | anchor | no | | analysis |
 | Shadys | anchor | no | | analysis |
 
+## Shards
+
+- **Decks:** 50
+- **Pool minimum:** 0
+- **Note:** temporary name: the reference card is not known yet. 50 decks have 2 or 3 different Shard artifacts, among them all 7 decks without another packet
+
+| Card | Role | Packet only | Legacy | Note |
+| ---- | ---- | ----------- | ------ | ---- |
+| Shard of Strength | core | no | | review 2026-12-05: 2 or more different shards in a deck are rare without the packet |
+| Shard of Pain | core | no | | review 2026-12-05: 2 or more different shards in a deck are rare without the packet |
+| Shard of Knowledge | core | no | | review 2026-12-05: 2 or more different shards in a deck are rare without the packet |
+| Shard of Hate | core | no | | review 2026-12-05: 2 or more different shards in a deck are rare without the packet |
+| Shard of Hope | core | no | | review 2026-12-05: 2 or more different shards in a deck are rare without the packet |
+| Shard of Greed | core | no | | review 2026-12-05: 2 or more different shards in a deck are rare without the packet |
+| Shard of Life | core | no | | review 2026-12-05: 2 or more different shards in a deck are rare without the packet |
+
 ## Star Alliance Laws
 
 > The laws of Star Alliance are available to all.
 
-- **Decks:** 228
+- **Decks:** 230
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -974,7 +1025,6 @@ No card rows yet.
 | Envy | core | no | | analysis |
 | Gluttony | core | no | | analysis |
 | Sloth | core | no | | analysis |
-| Noname | pool | no | | analysis |
 
 ## Thing from the Deep
 
@@ -993,7 +1043,7 @@ No card rows yet.
 
 > Unfathomable will take advantage of an opponent caught sleeping.
 
-- **Decks:** 255
+- **Decks:** 257
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -1033,7 +1083,7 @@ No card rows yet.
 
 > Treat your opponent to a variety of cards featuring Treachery.
 
-- **Decks:** 223
+- **Decks:** 221
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -1066,9 +1116,9 @@ No card rows yet.
 
 > The mighty Varad will use Æmber to become stronger.
 
-- **Decks:** 239
+- **Decks:** 237
 - **Pool minimum:** 0
-- **Note:** analysis
+- **Note:** review 2026-12-05: not titular; the confirmed decks e9253f93 and 8080327d have the packet with 2 other packets that the rules find
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |

@@ -17,6 +17,8 @@ Auto-Frog	Unnatural Selection	pool		analysis
 Auto-Frog	Waste Not	pool		analysis
 Auto-Frog	Blernean Hydra	pool		analysis
 Auto-Frog	Cooperative Hunting	pool		analysis
+Auto-Frog	Maleficorn	pool		review 2026-12-05: in Untamed only in Auto-Frog decks (51 of 179)
+Auto-Frog	Hystricog	pool		review 2026-12-05: in Untamed only in Auto-Frog decks (31 of 179)
 Blorb Hive	Blorb Hive	anchor		analysis
 Blorb Hive	Blorb	anchor		analysis
 Blorb Hive	Mk.2 Generator	core		analysis
@@ -38,20 +40,18 @@ Bräkken	Harmal Atoon	anchor		analysis
 Bräkken	Vulka	anchor		analysis
 Bräkken	Ged Hammer	anchor		analysis
 Bräkken	bräkken	trait		analysis: 3 or more card titles with the trait
-Buggies	Shĭsnyasĭ Buggy	anchor		analysis
-Buggies	Shĭgzisŏ Buggy	anchor		analysis
+Buggies	Shĭsnyasĭ Buggy	core		review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule)
+Buggies	Shĭgzisŏ Buggy	core		review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule)
 Buggies	Conductor Jărroyă	anchor		analysis
-Buggies	Shĭzyokŭ Buggy	anchor		analysis
+Buggies	Shĭzyokŭ Buggy	core		review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule)
 Clocks	Ancestral Timekeeper	anchor		analysis
-Clocks	Chronometer	anchor		analysis
-Clocks	Synchronizer	anchor		analysis
-Clocks	Tick-Tock	anchor		analysis
+Clocks	Synchronizer	core		review 2026-12-05: Ancestral Timekeeper is the anchor and brings Synchronizer (deck rule)
 Clocks	clock	trait		analysis: 3 or more card titles with the trait
 Cursed Relic	Cursed Relic	anchor		analysis
 Cursed Relic	Market Fluctuation	core		analysis
 Cursed Relic	Ravening Morphazoid	core		analysis
-Dark Discovery	Drawn Down	anchor		analysis
-Dark Discovery	Dive Deep	anchor		analysis
+Dark Discovery	Drawn Down	core		review 2026-12-05: Dark Discovery is the anchor; the 3 cards always come together (deck rule)
+Dark Discovery	Dive Deep	core		review 2026-12-05: Dark Discovery is the anchor; the 3 cards always come together (deck rule)
 Dark Discovery	Dark Discovery	anchor		analysis
 Dark Æmber Vault	Dark Æmber Vault	anchor		analysis
 Dark Æmber Vault	Boss Zarek	pool		analysis
@@ -90,7 +90,6 @@ Data Forge	Library of Babble	pool		analysis
 Data Forge	Hapsis	pool		analysis
 Deusillus	Deusillus	anchor		analysis
 Deusillus	It’s Coming...	core		analysis: an anchor of 3 packets, so core
-Deusillus	Gladiodontus	pool		analysis
 Dino Piñata	Exile	anchor		analysis
 Dino Piñata	Saury About That	core		analysis
 Dino Piñata	Hedonistic Intent	pool		analysis
@@ -150,13 +149,15 @@ Epic Quest	The Vaultkeeper	pool		analysis
 Epic Quest	Lord Golgotha	pool		analysis
 Epic Quest	Sir Marrows	pool		analysis
 Epic Quest	Battlefield Evangelist	pool		analysis
+Epic Quest	Siphonapterian	pool		review 2026-12-05: a legacy knight in 13 Epic Quest decks and no other Sanctum deck
+Epic Quest	The Terror	pool		review 2026-12-05: a legacy knight in 14 Epic Quest decks and no other Sanctum deck
 Exchange Officer	Exchange Officer	anchor		analysis
-GenKA	Key Abduction	anchor		analysis
-GenKA	Martian Generosity	core		analysis
+GenKA	Key Abduction	core		review 2026-12-05: Key Abduction without Martian Generosity is as common in decks with 1 other packet (9.8%) as with 2 (10.3%), so it is a natural copy; GenKA needs both cards
+GenKA	Martian Generosity	core		review 2026-12-05: GenKA needs both cards
 Gizelhart's Legacy	Fangs of Gizelhart	anchor		analysis
-Gizelhart's Legacy	Gizelhart’s Wrath	anchor		analysis
-Gizelhart's Legacy	Mad Prophet Gizelhart	core		analysis: also a Leader card; 160 decks have it without Fangs of Gizelhart, so core
-Gizelhart's Legacy	Gizelhart’s Standard	anchor		analysis
+Gizelhart's Legacy	Gizelhart’s Wrath	pool		review 2026-12-05: the packet brings all 4 cards; 171 decks have all 4, and Fangs of Gizelhart is only in them
+Gizelhart's Legacy	Mad Prophet Gizelhart	pool		review 2026-12-05: the packet brings all 4 cards; a fill-in Leader does not count it in a deck with this packet
+Gizelhart's Legacy	Gizelhart’s Standard	pool		review 2026-12-05: the packet brings all 4 cards
 Hastatus Raptor	Hastatus Raptor	anchor		analysis
 Horseman	Horseman of Death	anchor		analysis
 Horseman	Horseman of War	anchor		analysis
@@ -209,20 +210,20 @@ Leader	The Shadow Council	anchor		analysis: a leader card (trait leader) in 170 
 Leader	Zenzizenzizenzic	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
 Leader	Mad Prophet Gizelhart	anchor		analysis: a leader card; 160 decks have it without the other Gizelhart's Legacy cards
 Leader	Witch Queen	anchor		analysis: a leader card, always a legacy copy (150 decks); the confirmed Leader deck d31049c9 has Witch Queen as its only leader
-Leader	Teliga	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Haunting Witch	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Witch of the Spore	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Deepwood Druid	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Duskwitch	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Witch of the Eye	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	The Feathered Shaman	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Witch of the Dawn	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Grovekeeper	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Jervi	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Witch of the Wilds	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Harmonia	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Sabira the Medium	pool		analysis: a legacy witch that is only in Witch Queen decks
-Leader	Dharna	pool		analysis: a legacy witch that is only in Witch Queen decks
+Leader	Teliga	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Haunting Witch	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Witch of the Spore	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Deepwood Druid	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Duskwitch	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Witch of the Eye	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	The Feathered Shaman	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Witch of the Dawn	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Grovekeeper	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Jervi	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Witch of the Wilds	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Harmonia	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Sabira the Medium	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader	Dharna	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
 Logos Draw-ma	Fission Bloom	core		analysis
 Logos Draw-ma	Infomorph	core		analysis
 Logos Draw-ma	Chronus	core		analysis
@@ -338,7 +339,6 @@ The Sins	Desire	core		analysis
 The Sins	Envy	core		analysis
 The Sins	Gluttony	core		analysis
 The Sins	Sloth	core		analysis
-The Sins	Noname	pool		analysis
 Thing from the Deep	Open the Seal	anchor		analysis
 Thing from the Deep	Thing from the Deep	anchor		analysis
 Total Exhaustion	Nightmare Inducer	core		analysis
@@ -375,3 +375,22 @@ Verokter's Theorem	Dr. Verokter	anchor		analysis
 Verokter's Theorem	Rooftop Laboratory	anchor		analysis
 Verokter's Theorem	Reckless Experimentation	anchor		analysis
 Verokter's Theorem	Groundbreaking Discovery	anchor		analysis
+Grey Monks	Batariel of the Grey	anchor		review 2026-12-05: in 155 decks, always with the Disciple token
+Grey Monks	Grey Abbess	pool		review 2026-12-05: in 72 of 155 Batariel decks and no other Sanctum deck
+Grey Monks	Revered Monk	pool		review 2026-12-05: in 60 of 155 Batariel decks and no other Sanctum deck
+Grey Monks	Grey Augur	pool		review 2026-12-05: in 51 of 155 Batariel decks and no other Sanctum deck
+Grey Monks	Aja the Inconspicuous	pool		review 2026-12-05: in 37 of 155 Batariel decks and no other Sanctum deck
+Grey Monks	Renewed Life	pool		review 2026-12-05: in 34 of 155 Batariel decks and no other Sanctum deck
+Grey Monks	Zephon the Opulent	pool		review 2026-12-05: in 29 of 155 Batariel decks and no other Sanctum deck
+Grey Monks	Squire Recruitment	pool		review 2026-12-05: in 28 of 155 Batariel decks and no other Sanctum deck
+Grey Monks	Mother Northelle	pool		review 2026-12-05: in 27 of 155 Batariel decks and no other Sanctum deck
+Grey Monks	Halo of Enlightenment	pool		review 2026-12-05: in 25 of 155 Batariel decks and no other Sanctum deck
+Grey Monks	Battlefield Evangelist	pool	no	review 2026-12-05: in 30 of 155 Batariel decks, 0.8% of other Sanctum decks; also in Epic Quest
+Grey Monks	Master of the Grey	pool	no	review 2026-12-05: in 27 of 155 Batariel decks, 2.3% of other Sanctum decks
+Shards	Shard of Strength	core		review 2026-12-05: 2 or more different shards in a deck are rare without the packet
+Shards	Shard of Pain	core		review 2026-12-05: 2 or more different shards in a deck are rare without the packet
+Shards	Shard of Knowledge	core		review 2026-12-05: 2 or more different shards in a deck are rare without the packet
+Shards	Shard of Hate	core		review 2026-12-05: 2 or more different shards in a deck are rare without the packet
+Shards	Shard of Hope	core		review 2026-12-05: 2 or more different shards in a deck are rare without the packet
+Shards	Shard of Greed	core		review 2026-12-05: 2 or more different shards in a deck are rare without the packet
+Shards	Shard of Life	core		review 2026-12-05: 2 or more different shards in a deck are rare without the packet

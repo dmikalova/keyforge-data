@@ -3,6 +3,7 @@ package card
 import (
 	"encoding/json/v2"
 	"math"
+	"slices"
 	"testing"
 )
 
@@ -206,5 +207,60 @@ func TestDeckPacketsFill(t *testing.T) {
 	}
 	if got := DeckPackets(ps, d); len(got) != 2 || got[0] != 1 || got[1] != 3 {
 		t.Errorf("got %v, want [1 3]", got)
+	}
+}
+
+// TestDeckPacketsHouses checks a packet with a House, a packet twice with
+// Max 2, and a fill-in packet that does not count the cards of another
+// packet.
+func TestDeckPacketsHouses(t *testing.T) {
+	rule := func(name string, titular bool, cards ...PacketCard) Packet {
+		return Packet{
+			Name: name, Confidence: "high", Titular: titular, MinScore: 1, Fill: 0.75,
+			Cards: cards,
+		}
+	}
+	leader := rule("Leader", true,
+		PacketCard{Title: "Eldest Bear", Weight: 0.75},
+		PacketCard{Title: "Lord Invidius", Weight: 0.75},
+		PacketCard{Title: "Mad Prophet Gizelhart", Weight: 0.75})
+	leader.Max = 2
+	damage := rule("Dis Damage", false,
+		PacketCard{Title: "Maleficorn", Weight: 0.5}, PacketCard{Title: "Hystricog", Weight: 0.5})
+	damage.House = "dis"
+	giz := rule("Gizelhart's Legacy", false,
+		PacketCard{Title: "Fangs of Gizelhart", Weight: 1},
+		PacketCard{AnyOf: []string{"Mad Prophet Gizelhart"}, Weight: 0.5})
+	ps := []Packet{damage, giz, leader}
+	deck := func(cards ...[2]string) PacketDeck {
+		var d PacketDeck
+		for _, c := range cards {
+			d.AddIn(c[0], c[1], nil)
+		}
+		return d
+	}
+	cases := []struct {
+		name string
+		deck PacketDeck
+		want []int
+	}{
+		{"2 leaders in 2 houses", deck([2]string{"Eldest Bear", "untamed"},
+			[2]string{"Lord Invidius", "dis"}), []int{2, 2}},
+		{"2 leaders in 1 house", deck([2]string{"Eldest Bear", "untamed"},
+			[2]string{"Lord Invidius", "untamed"}), []int{2}},
+		{"Dis Damage outside dis", deck([2]string{"Maleficorn", "untamed"},
+			[2]string{"Hystricog", "untamed"}), nil},
+		{"Dis Damage in dis", deck([2]string{"Maleficorn", "dis"},
+			[2]string{"Hystricog", "dis"}), []int{0}},
+		{"Gizelhart claims Mad Prophet", deck([2]string{"Fangs of Gizelhart", "sanctum"},
+			[2]string{"Mad Prophet Gizelhart", "sanctum"}), []int{1}},
+		{"Gizelhart and another leader", deck([2]string{"Fangs of Gizelhart", "sanctum"},
+			[2]string{"Mad Prophet Gizelhart", "sanctum"}, [2]string{"Eldest Bear", "untamed"}),
+			[]int{1, 2}},
+	}
+	for _, c := range cases {
+		if got := DeckPackets(ps, c.deck); !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
 	}
 }

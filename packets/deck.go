@@ -1,8 +1,9 @@
 // Package packets finds the packets of Menagerie decks. A Menagerie deck
 // gets themed bundles of cards, the packets, and Master Vault does not list
-// them. The package infers the packets from the card lists: it starts from
-// labelled decks, finds the cards that the labelled decks have more often
-// than the other decks, and classifies every deck (docs/research).
+// them. Hand-maintained rules (sources/packets) decide the packets: they
+// become the rule models that the dataset publishes (card.Packet). The
+// package also checks the rules against the confirmed decks, and suggests
+// changes from the statistics of the decks (docs/research).
 package packets
 
 import (
@@ -10,10 +11,6 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"io"
-	"maps"
-	"slices"
-	"strconv"
-	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
 )
@@ -43,15 +40,6 @@ type Deck struct {
 	Name   string   `json:"n"`
 	Houses []string `json:"hs"`
 	Cards  []Copy   `json:"c"`
-}
-
-// Feature is the name of the feature of a copy: the title, or the title
-// with " (token)" for the token creature.
-func (c Copy) Feature() string {
-	if c.Token {
-		return c.Title + " (token)"
-	}
-	return c.Title
 }
 
 // WriteDecks writes the decks as JSON lines.
@@ -99,75 +87,7 @@ func (d Deck) TokenCreature() string {
 	return ""
 }
 
-// TraitMins are the numbers of card titles with a trait that make a trait
-// feature: a deck with 4 Bräkken cards has the features "trait:bräkken 3+"
-// and "trait:bräkken 4+". A packet can pick its cards by trait, so that no
-// single card is in all of its decks.
-var TraitMins = []int{3, 4}
-
-// traitPrefix starts the name of a trait feature.
-const traitPrefix = "trait:"
-
-// TraitFeature returns the name of a trait feature.
-func TraitFeature(trait string, least int) string {
-	return fmt.Sprintf("%s%s %d+", traitPrefix, trait, least)
-}
-
-// ParseTraitFeature returns the trait and the minimum of a trait feature
-// name. ok is false for a card feature.
-func ParseTraitFeature(name string) (trait string, least int, ok bool) {
-	rest, ok := strings.CutPrefix(name, traitPrefix)
-	if !ok {
-		return "", 0, false
-	}
-	i := strings.LastIndexByte(rest, ' ')
-	if i < 0 {
-		return "", 0, false
-	}
-	n, err := strconv.Atoi(strings.TrimSuffix(rest[i+1:], "+"))
-	if err != nil {
-		return "", 0, false
-	}
-	return rest[:i], n, true
-}
-
-// Features returns the names of the features of the deck: the card
-// features, then the trait features.
-func (d Deck) Features() []string {
-	var out []string
-	titles := map[string]bool{}
-	traits := map[string]int{}
-	for _, c := range d.Cards {
-		out = append(out, c.Feature())
-		if c.Token || titles[c.Title] {
-			continue
-		}
-		titles[c.Title] = true
-		for _, t := range c.Traits {
-			traits[t]++
-		}
-	}
-	for _, t := range slices.Sorted(maps.Keys(traits)) {
-		for _, m := range TraitMins {
-			if traits[t] >= m {
-				out = append(out, TraitFeature(t, m))
-			}
-		}
-	}
-	return out
-}
-
-// featureLabel returns the word of a feature that a packet name can match:
-// the card title, or the trait.
-func featureLabel(name string) string {
-	if t, _, ok := ParseTraitFeature(name); ok {
-		return t
-	}
-	return strings.TrimSuffix(name, " (token)")
-}
-
-// PacketDeck returns the deck in the form that the published packet models
-// read.
+// PacketDeck returns the deck in the form that the rule models read.
 func (d Deck) PacketDeck() card.PacketDeck {
 	var out card.PacketDeck
 	for _, c := range d.Cards {
@@ -175,7 +95,7 @@ func (d Deck) PacketDeck() card.PacketDeck {
 			out.Token = c.Title
 			continue
 		}
-		out.Add(c.Title, c.Traits)
+		out.AddIn(c.Title, c.House, c.Traits)
 	}
 	return out
 }

@@ -31,8 +31,8 @@ func TestWriteDoc(t *testing.T) {
 	}
 	got := b.String()
 	for _, want := range []string{
-		"| [Gizelhart's Legacy](#gizelharts-legacy) | 12 | | 1 | All \\| of them. |\n",
-		"| [Leader](#leader) | | yes | 0 | |\n",
+		"| [Gizelhart's Legacy](#gizelharts-legacy) | 12 | | | | 1 | All \\| of them. |\n",
+		"| [Leader](#leader) | | yes | | | 0 | |\n",
 		"\n## Gizelhart's Legacy\n\n> All | of them.\n\n- **Decks:** 12\n",
 		"| Gizelhart | anchor | yes | | a note |\n" +
 			"| Core Card | core | | no | |\n" +

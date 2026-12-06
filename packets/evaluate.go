@@ -135,3 +135,23 @@ func (e Eval) Write(w io.Writer) error {
 	_, err := io.WriteString(w, b.String())
 	return err
 }
+
+// Score counts the found, missed and extra labels of the confirmed decks.
+type Score struct {
+	TP, FP, FN int
+	// Unmodelled counts the labels of packets that the rules do not know.
+	Unmodelled int
+}
+
+// Recall is TP / (TP + FN).
+func (s Score) Recall() float64 { return ratio(s.TP, s.TP+s.FN) }
+
+// Precision is TP / (TP + FP).
+func (s Score) Precision() float64 { return ratio(s.TP, s.TP+s.FP) }
+
+func ratio(a, b int) float64 {
+	if b == 0 {
+		return 0
+	}
+	return float64(a) / float64(b)
+}

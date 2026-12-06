@@ -45,10 +45,16 @@ type Packet struct {
 	// MinScore is the least Score of a deck with the packet, for a rule
 	// model. 0 is a naive Bayes model.
 	MinScore float64 `json:"minScore,omitzero"`
-	// Fill is the least Score of a rule model that is not titular for a
-	// fill-in packet: a deck with fewer than 2 other packets gets it, as a
-	// titular packet (DeckPackets). 0 is no fill-in.
+	// Fill is the least Score of a rule model for a fill-in packet: a deck
+	// with fewer than 2 other packets gets it (DeckPackets). 0 is no
+	// fill-in.
 	Fill float64 `json:"fill,omitzero"`
+	// House is the house of the cards of a rule model: a card counts only
+	// if the deck has a copy in this house. Empty is any house.
+	House string `json:"house,omitempty"`
+	// Max is the most times that a deck has the packet, once per house: 2
+	// for Leader, with a leader in each of 2 houses. 0 is 1.
+	Max int `json:"max,omitzero"`
 }
 
 // PacketCard is one feature of a packet model: a card, the token creature,
@@ -86,17 +92,28 @@ type PacketCard struct {
 type PacketDeck struct {
 	// Cards are the titles of the cards, without the token creature.
 	Cards map[string]bool
+	// Houses are the houses of the copies of each title, if known.
+	Houses map[string][]string
 	// Token is the title of the token creature, or empty.
 	Token string
 	// Traits are the number of card titles with each trait, in lowercase.
 	Traits map[string]int
 }
 
-// Add adds a card copy of the deck. A title counts once for each trait.
-func (d *PacketDeck) Add(title string, traits []string) {
+// Add adds a card copy of the deck, without its house. A title counts once
+// for each trait.
+func (d *PacketDeck) Add(title string, traits []string) { d.AddIn(title, "", traits) }
+
+// AddIn adds a card copy of the deck in a house. A model with a House, and
+// a model with a Max of more than 1, read the houses.
+func (d *PacketDeck) AddIn(title, house string, traits []string) {
 	if d.Cards == nil {
 		d.Cards = map[string]bool{}
+		d.Houses = map[string][]string{}
 		d.Traits = map[string]int{}
+	}
+	if house != "" && !slices.Contains(d.Houses[title], house) {
+		d.Houses[title] = append(d.Houses[title], house)
 	}
 	if d.Cards[title] {
 		return
@@ -107,13 +124,24 @@ func (d *PacketDeck) Add(title string, traits []string) {
 	}
 }
 
-// Has reports whether the deck has a feature.
-func (d PacketDeck) Has(c PacketCard) bool {
+// in reports whether the deck has a copy of a title in a house. An empty
+// house is any house.
+func (d PacketDeck) in(title, house string) bool {
+	return d.Cards[title] && (house == "" || slices.Contains(d.Houses[title], house))
+}
+
+// Has reports whether the deck has a feature, in any house.
+func (d PacketDeck) Has(c PacketCard) bool { return d.hasIn(c, "") }
+
+// hasIn reports whether the deck has a feature with its cards in a house.
+// An empty house is any house. A trait feature counts the titles of all
+// houses.
+func (d PacketDeck) hasIn(c PacketCard, house string) bool {
 	switch {
 	case len(c.AnyOf) > 0:
 		n := 0
 		for _, t := range c.AnyOf {
-			if d.Cards[t] {
+			if d.in(t, house) {
 				n++
 			}
 		}
@@ -123,8 +151,36 @@ func (d PacketDeck) Has(c PacketCard) bool {
 	case c.Token:
 		return d.Token == c.Title
 	default:
-		return d.Cards[c.Title]
+		return d.in(c.Title, house)
 	}
+}
+
+// without returns the deck without some card titles.
+func (d PacketDeck) without(titles map[string]bool) PacketDeck {
+	if len(titles) == 0 {
+		return d
+	}
+	out := PacketDeck{Cards: map[string]bool{}, Houses: d.Houses, Token: d.Token, Traits: d.Traits}
+	for t := range d.Cards {
+		if !titles[t] {
+			out.Cards[t] = true
+		}
+	}
+	return out
+}
+
+// houses returns the houses of the copies of the deck.
+func (d PacketDeck) houses() []string {
+	var out []string
+	for _, hs := range d.Houses {
+		for _, h := range hs {
+			if !slices.Contains(out, h) {
+				out = append(out, h)
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
 }
 
 // PacketThreshold is the log odds of a posterior of 0.99.
@@ -145,12 +201,15 @@ func (p Packet) LogOdds(d PacketDeck) (odds float64, ok bool) {
 	return odds, ok
 }
 
-// Score returns the sum of the Weight of the features that a deck has: the
-// evidence of a rule model.
-func (p Packet) Score(d PacketDeck) float64 {
+// Score returns the sum of the Weight of the features that a deck has in
+// the House of the packet (any house if empty): the evidence of a rule
+// model.
+func (p Packet) Score(d PacketDeck) float64 { return p.scoreIn(d, p.House) }
+
+func (p Packet) scoreIn(d PacketDeck, house string) float64 {
 	s := 0.0
 	for _, c := range p.Cards {
-		if d.Has(c) {
+		if d.hasIn(c, house) {
 			s += c.Weight
 		}
 	}
@@ -165,6 +224,28 @@ func (p Packet) Has(d PacketDeck) bool {
 	}
 	odds, ok := p.LogOdds(d)
 	return ok && odds >= PacketThreshold
+}
+
+// fills reports whether a rule model has a Score of Fill or more: it can
+// fill a deck with fewer than 2 packets.
+func (p Packet) fills(d PacketDeck) bool {
+	return p.Fill > 0 && p.MinScore > 0 && p.Score(d) >= p.Fill
+}
+
+// copies returns how many times a deck has a packet that it has, or that
+// fills it: 1, or for a Max of more than 1, the number of houses in which
+// the deck has the packet alone, from 1 to Max.
+func (p Packet) copies(d PacketDeck, bar float64) int {
+	if p.Max <= 1 || p.MinScore == 0 {
+		return 1
+	}
+	n := 0
+	for _, h := range d.houses() {
+		if (p.House == "" || p.House == h) && p.scoreIn(d, h) >= bar {
+			n++
+		}
+	}
+	return min(p.Max, max(n, 1))
 }
 
 // PacketLow is the confidence of a model that the analysis is not sure of.
@@ -210,33 +291,67 @@ func (p Packet) strength(d PacketDeck) float64 {
 	return odds - PacketThreshold
 }
 
+// claimed returns the card titles of the features of a packet that a deck
+// has: the cards that the packet brings.
+func (p Packet) claimed(d PacketDeck, out map[string]bool) {
+	for _, c := range p.Cards {
+		for _, t := range append([]string{c.Title}, c.AnyOf...) {
+			if t != "" && !c.Token && d.in(t, p.House) {
+				out[t] = true
+			}
+		}
+	}
+}
+
 // DeckPackets returns the indexes of the packets of ps that a deck has, in
-// the order of ps. It skips a packet without a model. A deck has 2 packets,
-// and a titular packet only fills in: if the deck has fewer than 2 packets
-// that are not titular, it gets the strongest fill-in packets up to 2
-// packets in all. A fill-in packet is a titular packet that the deck has,
-// or a rule model with a Score of Fill or more.
+// the order of ps. An index is there twice for a packet that the deck has
+// twice (Max). It skips a packet without a model. A deck has 2 packets:
+//  1. It gets each packet that is not titular and that it has.
+//  2. If it has fewer than 2, the fill-in packets fill it up to 2, the
+//     strongest first. A fill-in packet is a titular packet that the deck
+//     has, or a rule model with a Score of Fill or more. A fill-in packet
+//     does not count the cards of the packets of step 1: a deck with all
+//     the Gizelhart's Legacy cards does not get Leader for Mad Prophet
+//     Gizelhart.
 func DeckPackets(ps []Packet, d PacketDeck) []int {
-	var out, titular []int
+	var out []int
+	claimed := map[string]bool{}
 	for i, p := range ps {
-		if p.Confidence == "none" || len(p.Cards) == 0 {
+		if p.Confidence == "none" || len(p.Cards) == 0 || p.Titular || !p.Has(d) {
 			continue
 		}
-		has := p.Has(d)
-		switch {
-		case has && !p.Titular:
+		for range p.copies(d, p.MinScore) {
 			out = append(out, i)
-		case has || p.Fill > 0 && p.MinScore > 0 && p.Score(d) >= p.Fill:
-			titular = append(titular, i)
 		}
+		p.claimed(d, claimed)
 	}
-	if len(out) >= 2 || len(titular) == 0 {
+	if len(out) >= 2 {
 		return out
 	}
-	slices.SortStableFunc(titular, func(a, b int) int {
-		return cmp.Compare(ps[b].strength(d), ps[a].strength(d))
+	rest := d.without(claimed)
+	var fill []int
+	for i, p := range ps {
+		if p.Confidence == "none" || len(p.Cards) == 0 || slices.Contains(out, i) {
+			continue
+		}
+		if p.Titular && p.Has(rest) || p.fills(rest) {
+			fill = append(fill, i)
+		}
+	}
+	slices.SortStableFunc(fill, func(a, b int) int {
+		return cmp.Compare(ps[b].strength(rest), ps[a].strength(rest))
 	})
-	out = append(out, titular[:min(2-len(out), len(titular))]...)
+	for _, i := range fill {
+		bar := ps[i].Fill
+		if bar == 0 {
+			bar = ps[i].MinScore
+		}
+		for range ps[i].copies(rest, bar) {
+			if len(out) < 2 {
+				out = append(out, i)
+			}
+		}
+	}
 	slices.Sort(out)
 	return out
 }

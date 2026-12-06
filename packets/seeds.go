@@ -7,12 +7,9 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 
 	"golang.org/x/text/unicode/norm"
-
-	"github.com/dmikalova/keyforge-data/overlay"
 )
 
 // Seed is one labelled deck of one packet.
@@ -133,33 +130,4 @@ func ReadConfirmed(dir string) ([]Seed, error) {
 	}
 	defer func() { _ = f.Close() }()
 	return ReadSeeds(f, ConfirmedFile)
-}
-
-// AddRules adds the deck rules of the override file _threads.json to rules,
-// so that the analysis uses the rules of the file before the dataset has
-// them. Only a rule with a label that starts with "Always" puts cards in the
-// same deck:
-//   - A rule with Cards maps each of the Cards to the With cards.
-//   - A rule without Cards is a group: it maps each of the With cards to
-//     the others.
-func AddRules(rs []overlay.Rule, rules map[string][]string) {
-	add := func(a, b string) {
-		if a != b && !slices.Contains(rules[a], b) {
-			rules[a] = append(rules[a], b)
-		}
-	}
-	for _, r := range rs {
-		if !strings.HasPrefix(r.Label, "Always") {
-			continue
-		}
-		from := r.Cards
-		if len(from) == 0 {
-			from = r.With
-		}
-		for _, a := range from {
-			for _, b := range r.With {
-				add(a, b)
-			}
-		}
-	}
 }

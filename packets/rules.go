@@ -18,7 +18,8 @@ import (
 // only suggest changes (Suggest).
 const (
 	// PacketListFile has one row per packet: the columns packet,
-	// description, pool_min, titular and note.
+	// description, pool_min, titular and note, and the optional columns
+	// house and max.
 	PacketListFile = "packet-list.tsv"
 	// PacketCardsFile has one row per packet and card: the columns packet,
 	// card, role, legacy and note.
@@ -29,7 +30,8 @@ const (
 )
 
 // Role is the kind of a rule row: how a card of the row counts as
-// evidence of the packet. Add a new role here, in roleWeight and in Score.
+// evidence of the packet. Add a new role here, in roleWeight and in
+// Detection.model.
 type Role string
 
 const (
@@ -119,8 +121,14 @@ type RulePacket struct {
 	// Titular marks a packet of one titular card that a deck can also get
 	// without the packet. It only fills a deck up to 2 packets.
 	Titular bool
-	Note    string
-	Rows    []RuleRow
+	// House is the house of the cards of the packet: a card counts only in
+	// this house. Empty is any house.
+	House string
+	// Max is the most times that a deck has the packet, once per house (0
+	// is 1): 2 for Leader.
+	Max  int
+	Note string
+	Rows []RuleRow
 }
 
 // CardSource is one row of the card sources file.
@@ -280,6 +288,11 @@ func parseRules(list, cards, sources *table) (*Rules, error) {
 			return nil, err
 		}
 	}
+	// The models are in the order of the names (Detection.Published).
+	slices.SortFunc(
+		r.Packets,
+		func(a, b *RulePacket) int { return strings.Compare(a.Name, b.Name) },
+	)
 	return r, nil
 }
 
@@ -290,6 +303,7 @@ func (r *Rules) parseList(list *table) error {
 			Name:        Canonical(list.get(i, "packet")),
 			Description: list.get(i, "description"),
 			Titular:     flag(list.get(i, "titular")),
+			House:       strings.ToLower(list.get(i, "house")),
 			Note:        list.get(i, "note"),
 		}
 		if p.Name == "" {
@@ -298,12 +312,20 @@ func (r *Rules) parseList(list *table) error {
 		if r.Packet(p.Name) != nil {
 			return list.errf(i, "packet %q twice", p.Name)
 		}
-		if s := list.get(i, "pool_min"); s != "" {
+		for _, col := range []string{"pool_min", "max"} {
+			s := list.get(i, col)
+			if s == "" {
+				continue
+			}
 			n, err := strconv.Atoi(s)
 			if err != nil || n < 0 {
-				return list.errf(i, "pool_min %q is not a number", s)
+				return list.errf(i, "%s %q is not a number", col, s)
 			}
-			p.PoolMin = n
+			if col == "max" {
+				p.Max = n
+			} else {
+				p.PoolMin = n
+			}
 		}
 		r.Packets = append(r.Packets, p)
 	}

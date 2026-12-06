@@ -230,3 +230,6 @@ func (x *Detection) cardList(p *RulePacket, role Role, decks []int) string {
 	}
 	return strings.Join(parts, "; ")
 }
+
+// DeckURL returns the deck page of a deck on Decks of KeyForge.
+func DeckURL(id string) string { return "https://decksofkeyforge.com/decks/" + id }

@@ -35,7 +35,14 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - A titular packet (a leader, Antiquities Dealer, a gigantic creature) only fills a deck with
   fewer than 2 other packets. A titular card can also come without the packet.
 - If a deck has fewer than 2 packets, a packet with a score of %.2f or more fills it, best
-  score first, up to 2 packets.
+  score first, up to 2 packets. A fill-in packet does not count the cards of the other packets
+  of the deck: a deck with all the Gizelhart's Legacy cards needs another leader for Leader.
+- House: a card counts only if the deck has a copy in this house.
+- Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
+  have a leader packet in each of 2 houses.
+- The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.
+  A packet card that a deck rule brings with another card counts as one more card of the
+  packet, but the rules do not need it.
 - Packet only: no Menagerie printing, so only a packet brings the card.
 - Legacy: "yes" makes a legacy copy strong evidence. "only" counts only a legacy copy. "no"
   never makes the card strong evidence.
@@ -51,12 +58,12 @@ func (r *Rules) WriteDoc(w io.Writer, decks map[string]int) error {
 	fmt.Fprintf(&b, docIntro,
 		anchorWeight, coreWeight, poolWeight, strongWeight, Enough, Fill)
 	b.WriteString("\n## Packets\n\n")
-	b.WriteString("| Packet | Decks | Titular | Pool minimum | Description |\n")
-	b.WriteString("| ------ | ----: | ------- | -----------: | ----------- |\n")
+	b.WriteString("| Packet | Decks | Titular | House | Max | Pool minimum | Description |\n")
+	b.WriteString("| ------ | ----: | ------- | ----- | --: | -----------: | ----------- |\n")
 	for _, p := range r.Packets {
 		tableRow(&b,
 			"["+mdCell(p.Name)+"](#"+docSlug(p.Name)+")", docCount(decks, p.Name),
-			yes(p.Titular), strconv.Itoa(p.PoolMin), mdCell(p.Description))
+			yes(p.Titular), p.House, docMax(p.Max), strconv.Itoa(p.PoolMin), mdCell(p.Description))
 	}
 	for _, p := range r.Packets {
 		r.writePacketDoc(&b, p, decks)
@@ -79,6 +86,12 @@ func (r *Rules) writePacketDoc(b *strings.Builder, p *RulePacket, decks map[stri
 	}
 	if p.Titular {
 		b.WriteString("- **Titular:** yes\n")
+	}
+	if p.House != "" {
+		fmt.Fprintf(b, "- **House:** %s\n", p.House)
+	}
+	if p.Max > 1 {
+		fmt.Fprintf(b, "- **Max per deck:** %d\n", p.Max)
 	}
 	fmt.Fprintf(b, "- **Pool minimum:** %d\n", p.PoolMin)
 	if p.Note != "" {
@@ -130,6 +143,14 @@ func tableRow(b *strings.Builder, cells ...string) {
 func docCount(decks map[string]int, name string) string {
 	n, ok := decks[name]
 	if !ok {
+		return ""
+	}
+	return strconv.Itoa(n)
+}
+
+// docMax returns the Max cell of a packet: empty for 1.
+func docMax(n int) string {
+	if n <= 1 {
 		return ""
 	}
 	return strconv.Itoa(n)

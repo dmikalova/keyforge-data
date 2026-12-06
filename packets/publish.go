@@ -4,47 +4,74 @@ import (
 	"math"
 	"slices"
 	"strconv"
-	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
 )
 
-// Published returns the packets of the rules for the dataset
-// (overrides/_packets.json): a rule model (card.Packet.MinScore) for each
-// packet. The model gives the Score of Rules.Score in every deck:
+// model returns the rule model of a packet (card.Packet.MinScore). The
+// model gives the score of the rules:
 //   - an anchor row is a card feature with anchorWeight,
-//   - a core row is a card feature with coreWeight, plus strongWeight if
-//     its legacy copy is strong evidence,
+//   - a core row is a card feature with coreWeight,
 //   - the pool rows are one list feature (AnyOf) with poolWeight and the
 //     minimum PoolMin, and a trait row is one trait feature,
-//   - each pool card that is strong evidence adds a card feature with
-//     strongWeight.
+//   - a row with a legacy copy that is strong evidence (Rules.strong) adds
+//     strongWeight: on the card feature of an anchor or core row, and as
+//     its own card feature for a pool row.
 //
-// The rules know a legacy copy by the copy. In the Menagerie decks, a copy
-// is a legacy copy exactly if its card is outside the Menagerie pool, so
-// the model knows it by the title (Detection.Legacy). The anchor and core
-// features are the signature features of the naive Bayes fields, which
-// the model fits on the decks of the rules for an older reader. Decks
-// counts the decks of the packet. The packets are in the order of their
-// names.
-func (x *Detection) Published() []card.Packet {
-	out := make([]card.Packet, 0, len(x.Rules.Packets))
-	for i, p := range x.Rules.Packets {
-		cp := card.Packet{
-			Name: p.Name, Description: p.Description, Titular: p.Titular,
-			Decks: x.Count(i), Confidence: confidence(p),
-		}
-		if cp.Confidence != "none" {
-			cp.Cards = x.features(p)
-			cp.MinScore, cp.Fill = Enough, Fill
-			x.fit(&cp, x.DecksOf(i))
-		}
-		out = append(out, cp)
+// In the Menagerie decks a copy is a legacy copy exactly if its card is
+// outside the Menagerie pool, so the model knows a legacy copy by the
+// title. A legacy "only" row of a card without a legacy copy never counts.
+func (x *Detection) model(p *RulePacket) card.Packet {
+	m := card.Packet{
+		Name: p.Name, Description: p.Description, Titular: p.Titular,
+		Confidence: confidence(p), House: p.House, Max: p.Max,
 	}
-	// The dataset has the packets by name (distill), and a tie of 2 fill-in
-	// packets goes to the first name (Rules.Assign, card.DeckPackets).
-	slices.SortFunc(out, func(a, b card.Packet) int { return strings.Compare(a.Name, b.Name) })
-	return out
+	if m.Confidence == "none" {
+		return m
+	}
+	m.MinScore, m.Fill = Enough, Fill
+	var pool []string
+	var bonus []card.PacketCard
+	for _, row := range p.Rows {
+		if row.Legacy == LegacyOnly && !x.legacy[row.Card] {
+			continue
+		}
+		strong := x.legacy[row.Card] && x.Rules.strong(row)
+		only := x.Rules.Sources[row.Card].Source == SourcePacket
+		switch row.Role {
+		case RoleAnchor, RoleCore:
+			f := card.PacketCard{
+				Title: row.Card, Token: x.token[row.Card], Signature: true,
+				Weight: roleWeight[row.Role], PacketOnly: only,
+			}
+			if strong {
+				f.Weight += strongWeight
+			}
+			m.Cards = append(m.Cards, f)
+		case RolePool:
+			pool = append(pool, row.Card)
+			if strong {
+				bonus = append(bonus, card.PacketCard{
+					Title:      row.Card,
+					Token:      x.token[row.Card],
+					Weight:     strongWeight,
+					PacketOnly: only,
+				})
+			}
+		case RoleTrait:
+			m.Cards = append(m.Cards, card.PacketCard{
+				Trait: row.Card, Min: max(1, p.PoolMin), Weight: poolWeight,
+			})
+		}
+	}
+	if len(pool) > 0 {
+		m.Cards = append(
+			m.Cards,
+			card.PacketCard{AnyOf: pool, Min: max(1, p.PoolMin), Weight: poolWeight},
+		)
+	}
+	m.Cards = append(m.Cards, bonus...)
+	return m
 }
 
 // confidence returns the confidence of the published packet:
@@ -68,49 +95,23 @@ func confidence(p *RulePacket) string {
 	return "medium"
 }
 
-// features returns the features of the rule model of a packet.
-func (x *Detection) features(p *RulePacket) []card.PacketCard {
-	var out []card.PacketCard
-	var pool []string
-	var bonus []card.PacketCard
-	for _, row := range p.Rows {
-		// A legacy "only" row of a card without a legacy copy never counts.
-		if row.Legacy == LegacyOnly && !x.legacy[row.Card] {
-			continue
+// Published returns the models of the packets for the dataset
+// (overrides/_packets.json), in the order of their names: the order that
+// breaks a tie of 2 fill-in packets (card.DeckPackets). Decks counts the
+// decks of each packet. Each model also has the naive Bayes fields (Prior,
+// In, Out), fitted on the decks of the rules, for the sites that still read
+// them (keyforge-data v1.91.0 and older).
+func (x *Detection) Published() []card.Packet {
+	out := make([]card.Packet, 0, len(x.Models))
+	for i, m := range x.Models {
+		m.Cards = slices.Clone(m.Cards)
+		m.Decks = x.Count(i)
+		if m.Confidence != "none" {
+			x.fit(&m, x.DecksOf(i))
 		}
-		strong := x.legacy[row.Card] && x.Rules.strong(row)
-		only := x.Rules.Sources[row.Card].Source == SourcePacket
-		switch row.Role {
-		case RoleAnchor, RoleCore:
-			f := x.cardFeature(row.Card)
-			f.Weight, f.Signature, f.PacketOnly = roleWeight[row.Role], true, only
-			if strong {
-				f.Weight += strongWeight
-			}
-			out = append(out, f)
-		case RolePool:
-			pool = append(pool, row.Card)
-			if strong {
-				f := x.cardFeature(row.Card)
-				f.Weight, f.PacketOnly = strongWeight, only
-				bonus = append(bonus, f)
-			}
-		case RoleTrait:
-			out = append(out, card.PacketCard{
-				Trait: row.Card, Min: max(1, p.PoolMin), Weight: poolWeight,
-			})
-		}
+		out = append(out, m)
 	}
-	if len(pool) > 0 {
-		out = append(out, card.PacketCard{AnyOf: pool, Min: max(1, p.PoolMin), Weight: poolWeight})
-	}
-	return append(out, bonus...)
-}
-
-// cardFeature returns the feature of a card title: the token creature for
-// the title of a token creature.
-func (x *Detection) cardFeature(title string) card.PacketCard {
-	return card.PacketCard{Title: title, Token: x.token[title]}
+	return out
 }
 
 // fit sets the naive Bayes fields of a model: the prior and the share of

@@ -141,7 +141,7 @@ func TestScore(t *testing.T) {
 		{"Dark Æmber Vault", testDeck("c", "Dark Æmber Vault", "L:Rad Penny"), 0.75},
 		// 2 pool cards.
 		{"Dark Æmber Vault", testDeck("d", "Dark Æmber Vault", "L:Rad Penny", "Trimble"), 1.25},
-		// Legacy "only": a copy that is not a legacy copy does not count.
+		// Legacy "only": a card without a legacy copy does not count.
 		{"Dark Æmber Vault", testDeck("e", "Trimble", "Snarette"), 0},
 		{"Dark Æmber Vault", testDeck("f", "Trimble", "L:Snarette"), 0.75},
 		// A trait row: 3 titles with the trait, Hallafest among them.
@@ -149,38 +149,17 @@ func TestScore(t *testing.T) {
 		{"Bräkken", testDeck("h", "Hallafest", "Bräkken A"), 0.5},
 	}
 	for _, c := range cases {
-		if got := r.Score(r.Packet(c.packet), newRuleDeck(c.deck)); math.Abs(got-c.want) > 1e-9 {
+		x := Detect([]Deck{c.deck}, r)
+		i := slices.IndexFunc(r.Packets, func(p *RulePacket) bool { return p.Name == c.packet })
+		if got := x.Scores[0][i]; math.Abs(got-c.want) > 1e-9 {
 			t.Errorf("%s in %s: score %v, want %v", c.packet, c.deck.ID, got, c.want)
 		}
 	}
 }
 
-// TestAssign checks that a titular packet and a packet with a score of
-// Fill only fill a deck up to 2 packets, best first.
-func TestAssign(t *testing.T) {
-	r := &Rules{Packets: []*RulePacket{
-		{Name: "A"}, {Name: "B"}, {Name: "C"}, {Name: "Leader", Titular: true},
-	}}
-	cases := []struct {
-		scores []float64
-		want   []int
-	}{
-		{[]float64{1, 1.5, 1, 2}, []int{1, 0, 2}},
-		{[]float64{1, 0.75, 0, 1}, []int{0, 3}},
-		{[]float64{1, 0.75, 0, 0}, []int{0, 1}},
-		{[]float64{0.75, 0.5, 0.75, 0.75}, []int{0, 2}},
-		{[]float64{0.5, 0, 0, 0}, nil},
-	}
-	for _, c := range cases {
-		if got := r.Assign(c.scores); !slices.Equal(got, c.want) {
-			t.Errorf("%v: got %v, want %v", c.scores, got, c.want)
-		}
-	}
-}
-
-// TestPublishedRules checks that the published rule models give the
-// packets of the rules in every deck (card.DeckPackets).
-func TestPublishedRules(t *testing.T) {
+// TestDetect checks the packets of the decks, the deck counts and the
+// published models, in the order of the names.
+func TestDetect(t *testing.T) {
 	r, err := testRules(t, testList, testCards, testSources)
 	if err != nil {
 		t.Fatal(err)
@@ -194,25 +173,29 @@ func TestPublishedRules(t *testing.T) {
 		testDeck("f", "Trimble"),
 	}
 	x := Detect(decks, r)
+	want := [][]string{
+		{"Pennys for Æmber"},
+		{"Dark Æmber Vault", "Pennys for Æmber"},
+		{"Dark Æmber Vault", "Leader"},
+		{"Dark Æmber Vault", "Pennys for Æmber"},
+		{"Bräkken", "Leader"},
+		nil,
+	}
+	for d := range decks {
+		if got := x.Names(d); !slices.Equal(got, want[d]) {
+			t.Errorf("deck %s: %v, want %v", decks[d].ID, got, want[d])
+		}
+	}
 	pub := x.Published()
 	if len(pub) != 4 || pub[0].Name != "Bräkken" || pub[0].Confidence != "medium" ||
-		pub[3].Confidence != "high" || pub[1].MinScore < Enough || pub[1].Fill < Fill {
+		pub[3].Confidence != "high" || math.Abs(pub[1].MinScore-Enough) > 1e-9 || math.Abs(pub[1].Fill-Fill) > 1e-9 ||
+		pub[2].Decks != 2 {
 		t.Fatalf("published: %+v", pub)
 	}
 	for d, dk := range decks {
-		var got []string
-		for _, i := range card.DeckPackets(pub, dk.PacketDeck()) {
-			got = append(got, pub[i].Name)
+		if got := card.DeckPackets(pub, dk.PacketDeck()); !slices.Equal(got, x.Assigned[d]) {
+			t.Errorf("deck %s: published %v, detection %v", dk.ID, got, x.Assigned[d])
 		}
-		want := x.Names(d)
-		slices.Sort(got)
-		slices.Sort(want)
-		if !slices.Equal(got, want) {
-			t.Errorf("deck %s: published %v, rules %v", dk.ID, got, want)
-		}
-	}
-	if pub[2].Decks != 2 {
-		t.Errorf("Leader decks = %d, want 2", pub[2].Decks)
 	}
 }
 
@@ -241,5 +224,32 @@ func TestEvaluate(t *testing.T) {
 	var w strings.Builder
 	if err := e.Write(&w); err != nil || !strings.Contains(w.String(), "C\t1\t0\t0\t0\tno rules") {
 		t.Errorf("write: %v\n%s", err, w.String())
+	}
+}
+
+// TestReadRulesHouseMax checks the optional house and max columns, and the
+// order of the packets by name.
+func TestReadRulesHouseMax(t *testing.T) {
+	list := "packet\tdescription\tpool_min\ttitular\thouse\tmax\n" +
+		"Leader\t\t\tyes\t\t2\n" +
+		"Dis Damage\t\t1\t\tDis\t\n"
+	cards := "packet\tcard\trole\tlegacy\n" +
+		"Leader\tEldest Bear\tanchor\t\n" +
+		"Dis Damage\tMaleficorn\tcore\t\n"
+	r, err := testRules(t, list, cards, "card\tsource\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Packets[0].Name != "Dis Damage" || r.Packets[0].House != "dis" || r.Packets[1].Max != 2 {
+		t.Errorf("packets: %+v %+v", r.Packets[0], r.Packets[1])
+	}
+	if _, err := testRules(
+		t,
+		strings.Replace(list, "\t2\n", "\ttwo\n", 1),
+		cards,
+		"card\tsource\n",
+	); err == nil ||
+		!strings.Contains(err.Error(), "max") {
+		t.Errorf("bad max: err = %v", err)
 	}
 }

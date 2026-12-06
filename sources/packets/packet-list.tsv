@@ -1,58 +1,60 @@
-packet	description	pool_min	titular	note
-Antiquities Dealer	Antiquities Dealer has appeared with his strange and unique wares.	1	yes	analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Auto-Frog	Keep the chazzawazzers in check with some handy extermination options.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Blorb Hive	A hive for you and as many Blorbs as you can make.	0		analysis
-Bot Team	Momo and Bookton appear in force!	0		analysis
-Brobnar Weapons	You can never have too many weapons.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Bräkken		3		analysis
-Buggies	Conductor Jãrroyã has arrived and brings all the buggies.	0		analysis
-Capture Chaos	All your opponent's Aember will captured.	0		analysis
-Clocks	Geistoid Clocks and Synchronizer have appeared in this deck.	3		analysis
-Cursed Relic	A relic stops by along with the tools to make it leave.	0		analysis
-Dark Discovery	A classic Unfathomable combo to forge a free key.	0		analysis
-Dark Æmber Vault	The Dark Æmber Vault has opened and mutants have gathered.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Data Forge	Logos capitalizing on drawing by forging a key.	2		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Deusillus	A gigantic Saurian creature!	1	yes	analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Dino Piñata	Pile Æmber onto your creatures and exile them!	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Dis Damage	Maleficorn has stacked the deck with damage enhancements.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Epic Quest	The knights of Sanctum embark of the most Epic Quest.	2		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Exchange Officer	Star Alliance has assigned the Exchange Officer to this deck.	0		analysis
-GenKA	The Iconic Mars combo of Martian Generocity and Key Abduction.	0		analysis
-Gizelhart's Legacy	The entire Gizelhart cadre makes an appearance.	0		analysis
-Hastatus Raptor	Raptors hunt in packs. Eons of evolution haven't changed that.	0		analysis
-Horseman	The Four Horseman will bring doom to your opponents.	3		analysis
-Kaspara		0		analysis
-Kelifi Dragon	Kelifi Dragon hordes it's epic treasure	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Keyraken	The Keyraken emerges to join its power with the Archons.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Leader	A fearless house leader makes an appearance!	1	yes	analysis: the pool is the witches of Witch Queen
-Logos Draw-ma	Logos with a explosive draw power	0		analysis
-Lycanthropy	The curse spreads when the moon is full.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Mars Abduction	Mars takes what it wants and capitalizes on the opportunity.	0		analysis
-Miss Chievous	Miss Chievous is up to no good along with her band of playmates	0		analysis
-Molluscaller	The Strange Shell appears. What do they contain?	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Moor Wolves	The adorable pack animal blinks into existence.	0		analysis
-Nautilixian	The Aeronauts combine their powerful robots into the ultimate weapon!	0		analysis
-Niffle Kong	The colossal Niffle wrecks havoc downtown!	0	yes	analysis
-Norbyn's Cavern	The Rare Star Alliance token turns your team into Aember-like creatures	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Obsidian Forge	A fearsome forge of Dis gets a boost from some additional abilities.	0		analysis
-Omnipus	A powerful and dynamic creature emerges from the sea	0		analysis
-Pennys for Æmber	Aember for sale. All it costs is a Penny.	0		analysis
-Precision Exploiters		1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Revna Starsong	Revna brings her horde of Berserkers to the battlefield	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Rocket Tezzy	Lock your opponent out of the game.	0		analysis
-Sanctum Laws	The laws of Sanctum are numerous and fair.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Saurian Laws	The laws of Saurian have been debated and enforced for ages.	0		analysis
-Saurian Philosophers	Philosophers gather to debate in the Saurian battleline.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Shadows Weapons	Weapons are a fun and effective last resort.	0		analysis
-Shadys	Shadys and Pursaphone interact to bring each other back.	0		analysis
-Star Alliance Laws	The laws of Star Alliance are available to all.	0		analysis
-Super Charged Infurnace	A feared demon gets a boost	0		analysis
-Tangaika	A group of Unfathomable cultists have summoned a creature with immense power.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-The Sins	The mighty team of Sins for house Dis.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Thing from the Deep	A group of Unfathomable zealots have released that which had been locked away.	0		analysis
-Total Exhaustion	Unfathomable will take advantage of an opponent caught sleeping.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Training Costs	Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks
-Treachery	Treat your opponent to a variety of cards featuring Treachery.	0		analysis
-Ultra Gravitron	The gigantic Logos Robot will crush your opponent.	0	yes	analysis
-Varad	The mighty Varad will use Æmber to become stronger.	0		analysis
-Verokter's Theorem	The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams.	0		analysis
+packet	description	pool_min	titular	note	house	max
+Antiquities Dealer	Antiquities Dealer has appeared with his strange and unique wares.	1	yes	analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Auto-Frog	Keep the chazzawazzers in check with some handy extermination options.	1		review 2026-12-05: house untamed, so its Maleficorn and Hystricog do not count for Dis Damage	untamed	
+Blorb Hive	A hive for you and as many Blorbs as you can make.	0		analysis		
+Bot Team	Momo and Bookton appear in force!	0		analysis		
+Brobnar Weapons	You can never have too many weapons.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Bräkken		3		analysis		
+Buggies	Conductor Jãrroyã has arrived and brings all the buggies.	0		analysis		
+Capture Chaos	All your opponent's Aember will captured.	0		analysis		
+Clocks	Geistoid Clocks and Synchronizer have appeared in this deck.	3		analysis		
+Cursed Relic	A relic stops by along with the tools to make it leave.	0		analysis		
+Dark Discovery	A classic Unfathomable combo to forge a free key.	0		analysis		
+Dark Æmber Vault	The Dark Æmber Vault has opened and mutants have gathered.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Data Forge	Logos capitalizing on drawing by forging a key.	2		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Deusillus	A gigantic Saurian creature!	1	yes	analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Dino Piñata	Pile Æmber onto your creatures and exile them!	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Dis Damage	Maleficorn has stacked the deck with damage enhancements.	1		review 2026-12-05: house dis; Auto-Frog brings Maleficorn and Hystricog to Untamed	dis	
+Epic Quest	The knights of Sanctum embark of the most Epic Quest.	2		review 2026-12-05: house sanctum; Siphonapterian and The Terror are knights of other houses that the packet brings to Sanctum	sanctum	
+Exchange Officer	Star Alliance has assigned the Exchange Officer to this deck.	0		analysis		
+GenKA	The Iconic Mars combo of Martian Generocity and Key Abduction.	0		analysis		
+Gizelhart's Legacy	The entire Gizelhart cadre makes an appearance.	3		review 2026-12-05: the packet brings all 4 cards: Fangs of Gizelhart and the 3 others		
+Hastatus Raptor	Raptors hunt in packs. Eons of evolution haven't changed that.	0		analysis		
+Horseman	The Four Horseman will bring doom to your opponents.	3		analysis		
+Kaspara		0		analysis		
+Kelifi Dragon	Kelifi Dragon hordes it's epic treasure	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Keyraken	The Keyraken emerges to join its power with the Archons.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Leader	A fearless house leader makes an appearance!	1	yes	review 2026-12-05: up to 2, one per house; the witches come with Witch Queen and count for nothing		2
+Logos Draw-ma	Logos with a explosive draw power	0		analysis		
+Lycanthropy	The curse spreads when the moon is full.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Mars Abduction	Mars takes what it wants and capitalizes on the opportunity.	0		analysis		
+Miss Chievous	Miss Chievous is up to no good along with her band of playmates	0		analysis		
+Molluscaller	The Strange Shell appears. What do they contain?	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Moor Wolves	The adorable pack animal blinks into existence.	0		analysis		
+Nautilixian	The Aeronauts combine their powerful robots into the ultimate weapon!	0		analysis		
+Niffle Kong	The colossal Niffle wrecks havoc downtown!	0	yes	analysis		
+Norbyn's Cavern	The Rare Star Alliance token turns your team into Aember-like creatures	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Obsidian Forge	A fearsome forge of Dis gets a boost from some additional abilities.	0		analysis		
+Omnipus	A powerful and dynamic creature emerges from the sea	0		review 2026-12-05: not titular; the confirmed decks e9253f93 and 8080327d have the packet with 2 other packets that the rules find		
+Pennys for Æmber	Aember for sale. All it costs is a Penny.	0		analysis		
+Precision Exploiters		1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Revna Starsong	Revna brings her horde of Berserkers to the battlefield	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Rocket Tezzy	Lock your opponent out of the game.	0		analysis		
+Sanctum Laws	The laws of Sanctum are numerous and fair.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Saurian Laws	The laws of Saurian have been debated and enforced for ages.	0		analysis		
+Saurian Philosophers	Philosophers gather to debate in the Saurian battleline.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Shadows Weapons	Weapons are a fun and effective last resort.	0		analysis		
+Shadys	Shadys and Pursaphone interact to bring each other back.	0		analysis		
+Star Alliance Laws	The laws of Star Alliance are available to all.	0		analysis		
+Super Charged Infurnace	A feared demon gets a boost	0		analysis		
+Tangaika	A group of Unfathomable cultists have summoned a creature with immense power.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+The Sins	The mighty team of Sins for house Dis.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Thing from the Deep	A group of Unfathomable zealots have released that which had been locked away.	0		analysis		
+Total Exhaustion	Unfathomable will take advantage of an opponent caught sleeping.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Training Costs	Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Treachery	Treat your opponent to a variety of cards featuring Treachery.	0		analysis		
+Ultra Gravitron	The gigantic Logos Robot will crush your opponent.	0	yes	analysis		
+Varad	The mighty Varad will use Æmber to become stronger.	0		review 2026-12-05: not titular; the confirmed decks e9253f93 and 8080327d have the packet with 2 other packets that the rules find		
+Verokter's Theorem	The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams.	0		analysis		
+Grey Monks		1		temporary name: the reference card is not known yet. Batariel of the Grey brings the Disciple token (deck rule)		
+Shards		0		temporary name: the reference card is not known yet. 50 decks have 2 or 3 different Shard artifacts, among them all 7 decks without another packet		

@@ -15,12 +15,14 @@ Updated 2026-12-05.
   the packets of a deck. The statistics only suggest changes to the rules. See "Rules".
 - **Decks:** 7,364 Menagerie decks in the deck index of 2026-12-05, with 1,096 distinct cards
   (token creatures included).
-- **Packets:** 57 packets in the rules. Capture Chaos has no rule rows yet. The analysis
-  proposes 4 unknown packets (see "Proposed unknown packets").
-- **Test:** the rules find 167 of the 177 confirmed labels (recall 0.944) and give 26 extra
-  labels (precision 0.865). The old statistical models gave 0.921 and 0.832 on the same decks.
-- **Two per deck:** with the rules, 6,767 decks have 2 packets, 218 have 1, 6 have 0, 354 have
-  3 and 19 have 4.
+- **Packets:** 59 packets in the rules, with 2 temporary names (Grey Monks, Shards). Capture
+  Chaos has no rule rows yet. See "Review of the rules (2026-12-05)".
+- **One engine.** The rules become the published rule models (`card.Packet`), and
+  `card.DeckPackets` decides the packets for `kfdata packets` and for the sites alike.
+- **Test:** the rules find 181 of the 195 confirmed labels (recall 0.928) and give 33 extra
+  labels (precision 0.846).
+- **Two per deck:** with the rules, 6,847 decks have 2 packets, 134 have 1, 0 have 0, 363 have
+  3 and 20 have 4.
 
 ## Files
 
@@ -32,13 +34,11 @@ Updated 2026-12-05.
 - `sources/packets/confirmed.tsv`: the packets that a person confirmed, one row per deck and
   packet. The columns are packet, deck ID, description and guesses. The confirmed decks are a
   test set only. The rules do not read them.
-- `overrides/_threads.json`: the deck rules. The analysis adds the "Always" rules of the file to
-  the rules of the dataset, for example Shadys and Purse-a-phone, which every deck of every set
-  has together.
 - `overrides/_packets.json`: the published models of the packets of the rules. `kfdata packets`
   writes it. Do not edit it.
-- `packets`: the rules (`rules.go`), the detector (`detect.go`), the publish step, the test, the
-  suggestions, and the statistical analysis.
+- `packets`: the rules (`rules.go`), the rule models (`publish.go`), the detector
+  (`detect.go`), the test (`evaluate.go`), the review files, and the suggestions
+  (`suggest.go`).
 - `cmd/kfdata/packets.go`: the `kfdata packets` command.
 
 The command writes these files to `tmp/packets/`:
@@ -59,7 +59,7 @@ The command writes these files to `tmp/packets/`:
 - `test.txt`: the test of the rules against `confirmed.tsv`: per packet, the confirmed decks,
   the missed decks and the extra decks, with links.
 - `suggestions.txt`: the suggestions of the statistics. See "Suggestions".
-- `report.txt` and `analysis.json`: the full statistical analysis.
+- `rows.tsv`: the evidence of each rule row. See "Suggestions".
 - `ask.tsv`: the decks of a Decks of KeyForge export to ask about (`-ask`).
 
 Run the command:
@@ -86,6 +86,8 @@ command does not read it. The examples below show the tabs as spaces.
 | description | The text of the reference card, or empty.                                   |
 | pool_min    | The number of pool cards that the packet adds. Empty is 0.                  |
 | titular     | `yes` for a titular packet: a leader, Antiquities Dealer, a gigantic.       |
+| house       | Optional. A card counts only if the deck has a copy in this house.          |
+| max         | Optional. The most times that a deck has the packet, once per house.        |
 | note        | Free text. `analysis` marks a row that the analysis filled.                 |
 
 Example:
@@ -207,8 +209,17 @@ rows are one list feature (`anyOf`, `min`), a trait row is one trait feature, an
 pool card adds a card feature of 0.25. In the Menagerie decks a legacy copy is a copy of a
 card without a Menagerie printing, so the model knows the strong evidence by the card title.
 `card.Packet.Score` and `card.Packet.Has` read the model, and `card.DeckPackets` applies the
-fill-in rule. `kfdata packets` checks that the models give the packets of the rules in every
-deck, and warns if they do not.
+fill-in rule. `kfdata packets` uses the same models, so the sites show the packets of the
+rules.
+
+A model can also have:
+
+- `house`: a card counts only in this house (Auto-Frog: Untamed, Dis Damage: Dis, Epic Quest:
+  Sanctum).
+- `max`: the most times that a deck has the packet, once per house (Leader: 2).
+
+A fill-in packet does not count the cards of the packets that the deck has without a fill-in:
+a deck with all the Gizelhart's Legacy cards needs another leader for Leader.
 
 The model also keeps the naive Bayes fields (`prior`, `in`, `out`), fitted on the decks of the
 rules. A reader with keyforge-data v1.91.0 or older ignores the new fields and reads these
@@ -222,14 +233,26 @@ packets, and `none` without rows.
 
 ## Suggestions
 
+The statistics compare a card in the decks of a packet with the same card in the other decks
+that have the house of the packet. A rate over all decks is not enough: a card of a house is
+in every deck with the house, so each card of the house looks like a packet card. For each
+deck of the packet, the expected count adds the rate of the card in the other decks with the
+house of the packet in that deck. The lift is the count over the expected count. The p-value
+is the Poisson upper tail.
+
 `suggestions.txt` has 3 parts:
 
-1. For each packet: the cards that its decks (the decks of the rules and the confirmed decks)
-   have far more often than all decks (q ≤ 0.001, lift ≥ 5, rate ≥ 3%), and that its rows do
-   not name.
-2. The legacy cards that no packet of the deck names, with the number of decks, and the decks
-   without a packet.
-3. The candidate packets of the statistical analysis that the rules do not have.
+1. For each packet: the cards in its house that its decks (the decks of the rules and the
+   confirmed decks) have far more often than expected (in 5 or more decks, lift 2 or more,
+   p below 0.0001), and that its rows do not name.
+2. The cards that the decks with fewer than 2 packets have far more often than the decks with
+   2 packets, in the same house: the cards of a packet that the rules do not know yet.
+3. The legacy cards that no packet of the deck names, and the decks without a packet.
+
+`rows.tsv` has one row per rule row: the lift of its card, and the decks whose packets change
+without the row (`changed`), with the confirmed decks among them. A row with a high lift is a
+real part of the packet. A row that changes no deck adds nothing to the rules. To decide on a
+new pool card: add it, run the command, and read its row.
 
 Add a row to the rules only after you check a suggestion.
 
@@ -241,8 +264,8 @@ The published model has a trait feature: `card.PacketCard.Trait` and `Min`.
 
 ## Statistical analysis
 
-The statistical analysis decided the packets until 2026-12-05. Now it only makes the
-suggestions. The sections below describe it, and the results before the rules.
+The statistical analysis (naive Bayes models) decided the packets until 2026-12-05. The code
+was removed on 2026-12-05. The sections below record its method and its results.
 
 ### Method
 
@@ -727,10 +750,77 @@ Open questions:
    packets shows 1 Leader packet.
 2. Ask the owners of decks with 2 leaders and no other packet to confirm "Leader, Leader".
 
+## Review of the rules (2026-12-05)
+
+The user reviewed each packet of `docs/packets.md`. The checks used the within-house lift
+(see "Suggestions") and the decks that a row changes (`rows.tsv`).
+
+"A card brings another card" means the deck algorithm: a deck rule ("Always with", "Always
+together") adds the linked cards to any deck with the card. A packet adds its cards on top
+of the deck algorithm, and it does not override it.
+
+Changes to the rules:
+
+| Packet | Change | Evidence |
+| --- | --- | --- |
+| Auto-Frog | House Untamed; Maleficorn and Hystricog pool cards | They are in Untamed only in Auto-Frog decks (51 and 31 of 179). They gave 15 false Dis Damage packets |
+| Dis Damage | House Dis | See Auto-Frog |
+| Buggies | The 3 buggies are core cards | Conductor Jărroyă is the anchor and brings them (deck rule) |
+| Clocks | Synchronizer is core; Chronometer and Tick-Tock count through the clock trait | Ancestral Timekeeper is the anchor (deck rule) |
+| Dark Discovery | Drawn Down and Dive Deep are core | The 3 cards always come together (deck rule) |
+| Deusillus | Gladiodontus removed | Gladiodontus is a mutant: all 37 Deusillus decks with it also have Dark Æmber Vault in Saurian |
+| Epic Quest | House Sanctum; Siphonapterian and The Terror pool cards | Knights of other houses that are in Sanctum only in Epic Quest decks (13 and 14) |
+| GenKA | Key Abduction and Martian Generosity are both core | Key Abduction without Martian Generosity is in 9.8% of the Mars decks with 1 other packet and 10.3% with 2: a natural copy, not GenKA |
+| Gizelhart's Legacy | Fangs of Gizelhart is the anchor; the other 3 are pool cards with a minimum of 3 | 171 decks have all 4 cards, and Fangs of Gizelhart is only in them. Before, 238 decks had the packet |
+| Leader | Max 2; the witches count for nothing (ignore) | A deck can have a Leader packet in each of 2 houses. A fill-in Leader does not count Mad Prophet Gizelhart in a Gizelhart's Legacy deck |
+| The Sins | Noname removed | 7 decks, lift 2.6, changes no deck |
+| Grey Monks (new, temporary name) | Batariel of the Grey anchor; 11 pool cards | 9 Sanctum cards are only in Batariel decks (25 to 72 of 155); Battlefield Evangelist and Master of the Grey have lift 26 and 8 |
+| Shards (new, temporary name) | The 7 Menagerie shards are core cards | 50 decks have 2 or 3 different shards, among them all 7 decks that had no packet |
+
+Checks without a change:
+
+- **Antiquities Dealer.** Every deck with the card has 2 to 4 legacy Ekwidon artifacts (149
+  with 2, 164 with 3, 4 with 4). Only 26 of 1,482 other Ekwidon decks have 2 or more. The
+  confirmed deck 42f7a620 (Keyraken and Shadows Weapons) has the card and 2 legacy artifacts.
+  So the artifacts come with the card, and a legacy artifact row does not tell the packet from
+  the card. The rules can not use it.
+- **Auto-Frog, Dino-Beast.** 63 of 179 decks (35%) against 9% of the other Untamed decks
+  (lift 3.8). The other Untamed mutants have a lift of 0.4 to 0.9. Dino-Beast stays.
+- **Bot Team.** Helper Bot (50% against 33%), Doc Bookton (46% against 34%) and
+  Seismo-entangler (18% against 13%) have a lift of only 1.4 to 1.5. Helper Bot as a core card
+  changes 113 decks and loses a confirmed label. Not added.
+- **Brobnar Weapons.** No other Brobnar weapon is enriched: Mighty Javelin has a lift of 1.1,
+  and Seeker Needle is in 1 deck.
+- **Cursed Relic.** Of the Ekwidon cards that discard, Shopping Spree (lift 2.6) and Trade
+  Secrets (2.8) are enriched, and Tutor Bin-Rillo less (1.7). As pool cards they change 8 and
+  9 decks and no confirmed deck, and 14% of the other Ekwidon decks have them. Not added.
+- **Dark Æmber Vault.** It goes to Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance and
+  Untamed: the houses of Mass Mutation. Brobnar, Geistoid, Mars and Unfathomable have a mutant
+  in the Menagerie pool, but no deck has the vault there.
+- **Dis Damage, Snarette.** 52 of 254 decks against 0.3% of the other Dis decks (lift 77). It
+  changes 33 decks. It stays.
+- **Keyraken.** All 717 decks with the Keyraken house have the packet. 37 have 3 packets
+  (5.2%, against 4.8% of the other decks) and 12 have 1 (1.7%, against 3.1%). So Keyraken
+  decks are like the others: Keyraken is one of the 2 packets, and the third packet is a
+  false packet of the rules, as in other decks.
+- **Lycanthropy, Untamed Ambassador.** 7 of 164 decks against 16 of 7,200 (lift 19), always in
+  Sanctum. It changes no deck. It stays.
+- **Obsidian Forge, Dust Imp.** 57% against 36% (lift 1.6). It changes 23 decks. Not added.
+- **Omnipus and Varad.** As titular packets, each loses a confirmed deck (e9253f93, 8080327d):
+  the packet is there with 2 other packets that the rules find. Not titular.
+- **Rocket Tezzy.** All 169 decks with Rocket Boots have Tezmal. Rocket Boots is packet-only,
+  so it is enough alone; Tezmal adds nothing.
+- **Capture Chaos.** The confirmed deck is 5bfa046f. Scrivener Favian ("Enhance capture
+  capture") is in 76 of the 151 decks with fewer than 2 packets (lift 3.6), and in 23% of the
+  other Sanctum decks. Capture Chaos likely adds capture bonus icons. The rules can not read
+  bonus icons yet.
+
 ## Next steps
 
-1. Review the analysis rows of the rules, and the proposed changes of 2026-12-05 (Grey Monks,
-   Shadys, Total Exhaustion).
-2. Get the user's approval of the deck rules above, then add them to `_threads.json`.
-3. Look up the missing descriptions, Capture Chaos decks and the decks to ask about.
+1. Ask the owners of the decks with 4 packets, with Shards and with Grey Monks (the
+   temporary names) for the reference card text.
+2. Add bonus icons to the deck cache and the rule models, then try a Capture Chaos rule:
+   Scrivener Favian and capture icons.
+3. After the sites read the rule models (keyforge-data v1.101 or later), drop the naive Bayes
+   fields from `card.Packet`.
 4. Add the answers to `confirmed.tsv`, and run `kfdata packets` again.
