@@ -100,9 +100,12 @@ func TestGetMapsLimitAndNotFound(t *testing.T) {
 }
 
 func TestPacerCapsPaceAndBackoff(t *testing.T) {
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
 	p := NewPacer()
+	p.now = func() time.Time { return now }
 	for range 60 {
 		p.Throttled()
+		now = now.Add(p.BurstWindow)
 	}
 	if p.Pace != p.MaxPace {
 		t.Errorf("pace = %s, want %s", p.Pace, p.MaxPace)
@@ -255,6 +258,7 @@ func TestPacerLearnsFromRepeatedThrottles(t *testing.T) {
 		t.Fatalf("after a quiet stretch strikes %d, want 2", p.Strikes())
 	}
 	for range 20 {
+		now = now.Add(p.BurstWindow)
 		p.Throttled()
 	}
 	if p.Floor() > p.MaxPace+p.MaxMargin {
@@ -270,6 +274,7 @@ func TestPacerRestore(t *testing.T) {
 	p.now = func() time.Time { return now }
 	p.Pace = 14 * time.Second
 	p.Throttled()
+	now = now.Add(p.BurstWindow)
 	p.Throttled()
 	saved := p.State()
 
@@ -326,5 +331,28 @@ func TestClientReportsLearned(t *testing.T) {
 	}
 	if len(got) != 1 || got[0].Strikes != 1 {
 		t.Errorf("learned = %+v, want one state with 1 strike", got)
+	}
+}
+
+// TestPacerCountsABurstOnce checks that the throttles of one block slow the
+// pace and add a strike one time, and that a throttle after BurstWindow
+// counts again. On 2026-12-04, 5 throttles in 3 minutes took the pace from
+// 15 to 45 seconds.
+func TestPacerCountsABurstOnce(t *testing.T) {
+	now := time.Date(2026, 12, 4, 8, 8, 0, 0, time.UTC)
+	p := NewPacer()
+	p.now = func() time.Time { return now }
+	p.Pace = 15 * time.Second
+	for range 5 {
+		p.Throttled()
+		now = now.Add(40 * time.Second)
+	}
+	if p.Pace != 18750*time.Millisecond || p.Strikes() != 1 {
+		t.Fatalf("after a burst pace %s strikes %d, want 18.75s and 1", p.Pace, p.Strikes())
+	}
+	now = now.Add(p.BurstWindow)
+	p.Throttled()
+	if p.Strikes() != 2 || p.Pace <= 18750*time.Millisecond {
+		t.Fatalf("after the window pace %s strikes %d, want slower and 2", p.Pace, p.Strikes())
 	}
 }

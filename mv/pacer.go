@@ -14,7 +14,12 @@ import "time"
 // The pacer learns. A throttle soon after the last one is a strike: each
 // strike doubles the hold (up to MaxHold) and the margin above the throttled
 // pace (up to MaxMargin), so a pace that keeps getting throttled gets harder
-// to reach again. A quiet stretch of 2 holds takes one strike away. Master
+// to reach again. A quiet stretch of 2 holds takes one strike away.
+//
+// The throttles of one block count one time: a throttle within BurstWindow
+// of the last counted one waits, but does not slow the pace or add a
+// strike. On 2026-12-04, before this rule, 5 throttles in 3 minutes took
+// the pace from 15 to 45 seconds and held it there for a week. Master
 // Vault limits the rate, not a count of pages, so a faster pace finishes the
 // crawl sooner.
 type Pacer struct {
@@ -41,6 +46,9 @@ type Pacer struct {
 	FirstBackoff time.Duration
 	// MaxBackoff caps one backoff wait.
 	MaxBackoff time.Duration
+	// BurstWindow is the time after a counted throttle in which a throttle
+	// is part of the same block. Zero counts every throttle.
+	BurstWindow time.Duration
 	// Longest is the longest backoff wait of the run, for the logs.
 	Longest time.Duration
 
@@ -68,6 +76,7 @@ func NewPacer() *Pacer {
 		MaxMargin:    4 * time.Second,
 		FirstBackoff: 10 * time.Second,
 		MaxBackoff:   time.Hour,
+		BurstWindow:  10 * time.Minute,
 	}
 }
 
@@ -102,11 +111,16 @@ func (p *Pacer) Succeeded() bool {
 	return true
 }
 
-// Throttled slows the pace by a quarter, at least 2 seconds, up to MaxPace.
+// Throttled slows the pace by a quarter, at least 2 seconds, up to MaxPace,
+// unless the throttle is in the BurstWindow of the last counted one.
 // The pace that got the throttle, plus a margin, is a floor for the hold.
 // The margin and the hold double with each strike.
 func (p *Pacer) Throttled() {
 	now := p.clock()
+	if p.BurstWindow > 0 && !p.last.IsZero() && now.Sub(p.last) < p.BurstWindow {
+		p.streak = 0
+		return
+	}
 	if !p.last.IsZero() && p.Hold > 0 {
 		p.strikes = max(0, p.strikes-int(now.Sub(p.last)/(2*p.Hold)))
 	}
