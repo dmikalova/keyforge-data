@@ -51,11 +51,16 @@ func (Dataset) Distill() error {
 	)
 }
 
-// Publish distills the dataset, fills missing card images from Master
-// Vault, uploads it to the public bucket if its
-// version changed, and posts changed problems to the maintenance Discord channel.
+// Publish pulls the card objects of every language, distills the dataset,
+// fills missing card images from Master Vault, uploads it to the public
+// bucket if its version changed, and posts changed problems to the
+// maintenance Discord channel.
 func (Dataset) Publish() error {
-	mg.Deps(Dataset.Distill)
+	// Pull the card objects of every language from the bucket first, so
+	// the dataset and the language files use what the den crawler fetched.
+	// An old local copy published a list without the newest languages
+	// (publish-locales also keeps the published ones).
+	mg.SerialDeps(Raw.PullLocales, Dataset.Distill)
 	if err := kfdata("overrides", "lint", "-dataset", datasetFile); err != nil {
 		return err
 	}

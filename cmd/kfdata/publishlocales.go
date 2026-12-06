@@ -143,7 +143,14 @@ func (p localePublisher) once(ctx context.Context) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", loc, err)
 		}
-		list[loc] = localeEntry(l)
+		e := localeEntry(l)
+		if pub, ok := published[loc]; ok && behind(e, pub) {
+			p.log.Warn("kept the published language: the raw store has fewer translated cards",
+				"locale", loc, "translated", e.Translated, "published", pub.Translated)
+			list[loc] = pub
+			continue
+		}
+		list[loc] = e
 		if l.Version == published[loc].Version {
 			continue
 		}
@@ -164,6 +171,9 @@ func (p localePublisher) once(ctx context.Context) error {
 		}
 		p.log.Info("language published", "locale", loc, "version", l.Version,
 			"translated", l.Translated, "cards", l.Cards)
+	}
+	for _, loc := range carryPublished(published, list) {
+		p.log.Warn("kept a published language that the raw store does not have", "locale", loc)
 	}
 	if !localesChanged(published, list) {
 		p.log.Info("languages unchanged", "locales", len(list),
@@ -335,6 +345,28 @@ func localeEntry(l card.Localized) card.LocaleEntry {
 		Version: l.Version, URL: publicBase + card.LocalizedPath(l.Locale, l.Version),
 		Generated: l.Generated, Cards: l.Cards, Translated: l.Translated,
 	}
+}
+
+// behind reports whether a language file of the raw store has fewer
+// translated cards than the published one. A host with an old copy of the
+// raw store must not publish over a newer file: on 2026-12-06 a publish from
+// a laptop took Spanish off the sites and put back an old French file.
+func behind(local, published card.LocaleEntry) bool {
+	return local.Translated < published.Translated
+}
+
+// carryPublished adds to list each published language that list does not
+// have, and returns those languages.
+func carryPublished(published, list map[string]card.LocaleEntry) []string {
+	var kept []string
+	for loc, pub := range published {
+		if _, ok := list[loc]; !ok {
+			list[loc] = pub
+			kept = append(kept, loc)
+		}
+	}
+	slices.Sort(kept)
+	return kept
 }
 
 // localesChanged reports whether the list of the languages has a new

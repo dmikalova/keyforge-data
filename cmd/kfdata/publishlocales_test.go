@@ -182,3 +182,29 @@ func TestStoreLocales(t *testing.T) {
 		t.Errorf("got %v %v", got, err)
 	}
 }
+
+// TestKeepPublishedLanguages checks that a raw store without a language, or
+// with fewer translated cards than the published file, does not take the
+// published file off the list. On 2026-12-06 a publish from a laptop took
+// Spanish off the sites.
+func TestKeepPublishedLanguages(t *testing.T) {
+	pub := map[string]card.LocaleEntry{
+		"de": {Version: "a", Translated: 2439},
+		"es": {Version: "b", Translated: 1882},
+		"fr": {Version: "c", Translated: 2604},
+	}
+	if !behind(card.LocaleEntry{Translated: 1903}, pub["fr"]) {
+		t.Error("an old French file is not behind")
+	}
+	if behind(card.LocaleEntry{Translated: 2439}, pub["de"]) {
+		t.Error("the same German file is behind")
+	}
+	list := map[string]card.LocaleEntry{"de": {Version: "a"}, "fr": {Version: "c"}}
+	kept := carryPublished(pub, list)
+	if !slices.Equal(kept, []string{"es"}) || list["es"].Version != "b" {
+		t.Errorf("kept %v, list %v, want es kept", kept, list)
+	}
+	if localesChanged(pub, list) {
+		t.Error("the list changed after the carry")
+	}
+}
