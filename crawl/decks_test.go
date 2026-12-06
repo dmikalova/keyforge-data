@@ -20,7 +20,9 @@ import (
 // fakeFeed serves a deck feed with the expansion, houses, and ordering
 // filters, and a page limit.
 type fakeFeed struct {
-	decks    []fakeDeck // oldest first
+	decks []fakeDeck // oldest first
+	// names are the deck names by ID, for the search filter.
+	names    map[string]string
 	maxPages int
 	requests int
 }
@@ -53,6 +55,10 @@ func (f *fakeFeed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if houses != nil && !slices.Equal(d.houses, houses) {
 			continue
 		}
+		s := strings.ToLower(q.Get("search"))
+		if s != "" && !strings.Contains(strings.ToLower(f.names[d.id]), s) {
+			continue
+		}
 		match = append(match, d)
 	}
 	if q.Get("ordering") == "-date" {
@@ -66,8 +72,8 @@ func (f *fakeFeed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var data []string
 	for _, d := range match[start:min(start+mv.PageSize, len(match))] {
 		data = append(data, fmt.Sprintf(
-			`{"id":%q,"expansion":%d,"_links":{"cards":[],"houses":[%q,%q,%q]}}`,
-			d.id, d.expansion, d.houses[0], d.houses[1], d.houses[2],
+			`{"id":%q,"name":%q,"expansion":%d,"_links":{"cards":[],"houses":[%q,%q,%q]}}`,
+			d.id, f.names[d.id], d.expansion, d.houses[0], d.houses[1], d.houses[2],
 		))
 	}
 	_, _ = fmt.Fprintf(w, `{"count":%d,"data":[%s],"_linked":{}}`,

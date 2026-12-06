@@ -42,6 +42,9 @@ type DecksConfig struct {
 	// queue in it, so a deck that a person asks for goes before the crawl
 	// (ADR 0009). Nil does nothing.
 	Between func(ctx context.Context) error
+	// Write stores a feed page. Nil stores every deck of the page (store).
+	// The order slices store only the decks that the crawls do not have.
+	Write func(c *raw.Crawl, q mv.FeedQuery, p *mv.Page) error
 }
 
 // DecksState is the resume state of a Decks crawl.
@@ -63,6 +66,8 @@ type DecksState struct {
 type SliceState struct {
 	Expansion int      `json:"expansion"`
 	Houses    []string `json:"houses,omitempty"`
+	// Search is the name filter of an order slice (OrderSlices).
+	Search string `json:"search,omitempty"`
 	// Count is the feed's deck count for the slice at the last page read.
 	Count int `json:"count"`
 	// Asc is the last page read oldest first.
@@ -262,6 +267,7 @@ func readPage(
 	q := mv.FeedQuery{
 		Expansion: sl.Expansion,
 		Houses:    sl.Houses,
+		Search:    sl.Search,
 		Page:      sl.Asc + 1,
 		Ordering:  "date",
 	}
@@ -280,7 +286,7 @@ func readPage(
 	if err != nil {
 		return err
 	}
-	if err := store(c, q, p); err != nil {
+	if err := cfg.write(c, q, p); err != nil {
 		return err
 	}
 	sl.Count = p.Count
@@ -354,8 +360,8 @@ func store(c *raw.Crawl, q mv.FeedQuery, p *mv.Page) error {
 // feedPos returns the place of a feed page in raw form.
 func feedPos(q mv.FeedQuery, p *mv.Page) raw.FeedPos {
 	return raw.FeedPos{
-		Expansion: q.Expansion, Houses: q.Houses, Ordering: q.Ordering,
-		Page: q.Page, Count: p.Count,
+		Expansion: q.Expansion, Houses: q.Houses, Search: q.Search,
+		Ordering: q.Ordering, Page: q.Page, Count: p.Count,
 	}
 }
 
@@ -460,6 +466,13 @@ func tailPages(
 		}
 	}
 	return added, from + maxPages, nil
+}
+
+func (cfg DecksConfig) write(c *raw.Crawl, q mv.FeedQuery, p *mv.Page) error {
+	if cfg.Write == nil {
+		return store(c, q, p)
+	}
+	return cfg.Write(c, q, p)
 }
 
 func (cfg DecksConfig) between(ctx context.Context) error {

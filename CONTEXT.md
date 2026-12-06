@@ -157,6 +157,17 @@ zstd JSONL shards. Card objects are stored one time each, by ID, locale, and
 content hash.
 _Avoid_: cache.
 
+**Feed place**:
+The place of a deck in one feed query in date order: the query, the page,
+the index in the page, and the deck count (`raw.FeedPos`). The deck object
+has no date, so the feed place is the only record of when a deck was added.
+
+**Order slice**:
+A feed query of one set with a name filter (`search`) that matches at most
+20,000 decks, so both orders read all of it. The order crawl reads order
+slices to give a feed place to the decks that the backfill could not reach
+(ADR 0003).
+
 **Cover decks**:
 The smallest list of decks that together contain every card object of a set.
 The list is committed. A refresh fetches only the cover decks.

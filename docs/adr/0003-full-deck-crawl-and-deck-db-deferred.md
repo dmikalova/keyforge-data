@@ -57,3 +57,60 @@ gives it a second IP address.
 - The deck query engine compiles the query AST to SQL. The card search
   evaluates the same AST in memory (see ADR 0004).
 - The Supabase plan must grow to hold about 4M decks.
+
+## Amendment (2026-12-06): order slices
+
+### Context of the amendment
+
+- A Call of the Archons house slice has about 37,000 decks. The two orders
+  of a query read 20,000. Thus the middle of each large house slice has no
+  feed place, and the decks that only the dump has have none.
+- The deck registration date estimate needs the rank of each deck in its
+  set (the "Deck registration dates" proposal in Notion, Projects /
+  KeyForge). The registration counts in `sources/registrations/` give the
+  curve of each set.
+- The Master Vault feed takes a `search` filter. It matches the text
+  anywhere in the deck name.
+- Deck names are random in a set. Thus the decks of a name filter are a
+  random sample of the set over time. The place of a deck in a slice that
+  the crawl read in full gives its rank in the set: about
+  place / slice count × set count.
+
+### Decision of the amendment
+
+- After the `Decks` backfill, the crawler runs the order crawl
+  (`crawl.OrderSlices`, crawl ID `order`, `crawl-decks -order`). It uses the
+  same paced client. The refresh queue, the tail, and the language backfill
+  still go first.
+- The plan (`kfdata plan-order` prints it) reads every stored deck, the dump
+  crawls included, and finds the decks that have no feed place: no
+  `raw.Record.Feed`, no row in `feed-order.jsonl`, and no order row. For
+  each set, it picks name fragments of 3 to 5 letters with a greedy cover.
+  Each fragment matches at most 20,000 decks of the set by the local names.
+  Each step takes the fragment with the most decks without a place for each
+  page.
+- The plan does Call of the Archons and Age of Ascension first, then the
+  other sets in the order of `sets.All`.
+- The crawl reads each slice oldest first, then newest first, as for a
+  house slice. `raw.FeedPos.Search` keeps the filter.
+- A deck that the crawls do not have gets a feed record in the `order`
+  crawl. A deck that the crawls have gets an order row
+  (`crawl.FeedOrder`) in `order/<YYYY-MM-DD>.jsonl` in the crawl directory.
+  Thus the store does not keep a second copy of a deck.
+- After each round, the crawl makes a new plan from the places in the
+  store. It stops when a plan has no slices, or when a round gives no new
+  place. The decks that no fragment matches go to `left.txt` in the crawl
+  directory.
+- The order slices replace the planned single-deck lookups of the decks
+  that the feed did not reach. A single lookup gives the deck, but no feed
+  place.
+
+### Consequences of the amendment
+
+- One cover of Call of the Archons and Age of Ascension (about 2M decks) is
+  about 200,000 pages: about 35 days at 15 seconds for each page.
+- The `search` filter is not checked against Master Vault yet. The slice
+  state keeps the Master Vault count of each slice. A slice with more than
+  20,000 decks is short, and the crawl logs it. The next plan covers its
+  middle decks again.
+- The decks in `left.txt` need a single lookup, or no place.

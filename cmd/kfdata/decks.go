@@ -20,7 +20,8 @@ import (
 // crawlDecks is the long-running command of the deck crawl service on den.
 // One client serves the jobs in the order of crawl.Scheduler: the refresh
 // queue, the new decks every -tail interval, the cover decks in each
-// language (-locales), and then the full feed backfill (crawl.Decks).
+// language (-locales), the full feed backfill (crawl.Decks), and then the
+// order slices (crawl.OrderSlices, -order).
 func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []string) error {
 	fs := flag.NewFlagSet("crawl-decks", flag.ContinueOnError)
 	id := fs.String("crawl", "decks", "crawl ID")
@@ -44,6 +45,11 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"queue",
 		true,
 		"serve the refresh queue; false when data.keyforge.cards serves it",
+	)
+	order := fs.String(
+		"order",
+		"order",
+		"crawl ID of the order slices after the feed backfill; empty turns them off",
 	)
 	langs := fs.String(
 		"locales",
@@ -96,6 +102,9 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	log.Info("tail", "known", len(known), "every", *tail)
 	cfg := crawl.DecksConfig{Houses: houses, Seed: seeds, Between: sched.Between}
 	err = crawl.Decks(ctx, log, client, c, cfg)
+	if err == nil && *order != "" {
+		err = runOrder(ctx, log, store, client, *order, known, sched.Between)
+	}
 	if err == nil {
 		err = sched.Run(ctx)
 	}

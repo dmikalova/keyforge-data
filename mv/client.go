@@ -103,6 +103,9 @@ type FeedQuery struct {
 	Houses []string
 	// Locale is a key of Locales. Empty means English.
 	Locale string
+	// Search filters by a part of the deck name, if not empty. Master Vault
+	// matches the text anywhere in the name.
+	Search string
 }
 
 // Feed reads one page of the deck feed with the linked cards.
@@ -121,6 +124,9 @@ func (c *Client) Feed(ctx context.Context, q FeedQuery) (*Page, error) {
 	v.Set("ordering", ordering)
 	if len(q.Houses) > 0 {
 		v.Set("houses", strings.Join(q.Houses, ","))
+	}
+	if q.Search != "" {
+		v.Set("search", q.Search)
 	}
 	body, err := c.get(ctx, c.BaseURL+"?"+v.Encode(), q.Locale)
 	if err != nil {

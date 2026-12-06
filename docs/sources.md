@@ -157,9 +157,9 @@ The conversion changed only the format:
   totals), the `Total` and `GG Tot` columns of the weekly sheet, and the
   `TOTAL` and `Margin` columns of the daily sheet. A sum of the rows gives the
   totals again.
-- Four rows of the daily sheet had a wrong year. The conversion moved
-  `29-12-2025` and `30-12-2025` to 2024, and `28-12-2026` and `29-12-2026` to
-  2025. Each was a year after the row below it.
+- Four rows of the daily sheet had a wrong year. Each was a year after the
+  row below it. The conversion moved `29-12-2025` and `30-12-2025` to the
+  year 2024, and `28-12-2026` and `29-12-2026` to the year 2025.
 
 Known differences in the data. The conversion did not change them:
 

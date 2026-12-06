@@ -71,6 +71,7 @@ commands:
                                         fetch the cover decks in each language
   status [-crawl id]                    print the state of the crawls
   feed-order [-crawl id] [-log file]    recover the feed places of old records
+  plan-order [-crawl id]                print the next order plan of each set
   report [-out file] [crawl...]         write the raw data report
   gigantic -out file <base URL> <art URL>
                                         write a gigantic composite image
@@ -229,6 +230,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return overridesCmd(rest, stdout)
 	case "feed":
 		return feedCmd(rest, stdout)
+	case "plan-order":
+		return planOrder(store, rest, stdout)
 	case "feed-order":
 		return feedOrder(log, store, rest)
 	case "localize":

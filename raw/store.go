@@ -60,10 +60,12 @@ type Record struct {
 type FeedPos struct {
 	Expansion int      `json:"expansion,omitempty"`
 	Houses    []string `json:"houses,omitempty"`
-	Ordering  string   `json:"ordering"`
-	Page      int      `json:"page"`
-	Index     int      `json:"index"`
-	Count     int      `json:"count"`
+	// Search is the name filter of the query (mv.FeedQuery.Search).
+	Search   string `json:"search,omitempty"`
+	Ordering string `json:"ordering"`
+	Page     int    `json:"page"`
+	Index    int    `json:"index"`
+	Count    int    `json:"count"`
 }
 
 // SourceDump is the source of a record that the import made from a deck
