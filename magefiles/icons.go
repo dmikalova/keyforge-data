@@ -33,6 +33,7 @@ func (Icons) Publish() error {
 		"mark",
 		"rarity",
 		"set",
+		"site",
 		"stat",
 		"token",
 		"type",

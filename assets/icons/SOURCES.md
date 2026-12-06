@@ -316,3 +316,10 @@ Use the SVG files. The PNG files stay for the sites that draw raster icons, for 
 | `_refs/archonarcana/*.png` | <https://mywikis-wiki-media.s3.us-central-1.wasabisys.com/archonarcana/><file name> |
 | `_refs/rulebook/aember-mrb-p07.png` | KeyForge Master Rulebook v18.4, page 7. We got the image with `pdfcpu extract -m image`. |
 | `_refs/decklist/1.png`, `_refs/decklist/2.png` | Photos of KeyForge deck list cards from the user. |
+
+## Sites
+
+| File | Source | Method | Notes |
+| --- | --- | --- | --- |
+| `site/decksofkeyforge.png` | The user gave the file on 2026-12-06. | Copied | The Decks of KeyForge app icon: a blue key on yellow. 256 x 256 px. The deck page links to the deck on Decks of KeyForge with it. |
+| `site/mastervault.png` | The user gave the file on 2026-12-06. | Copied | The KeyForge "KF" app icon on red. 512 x 512 px. The deck page links to the deck on Master Vault with it. |
