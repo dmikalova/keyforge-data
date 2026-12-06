@@ -24,6 +24,8 @@ Updated 2026-12-05.
 
 ## Files
 
+- `docs/packets.md`: the rules as a page to read: each packet with its description and its
+  cards by role. `kfdata packets` and `kfdata packets-doc` write it. Do not edit it.
 - `sources/packets/packet-list.tsv`: the rules, one row per packet. See "Rules".
 - `sources/packets/packet-cards.tsv`: the rules, one row per packet and card.
 - `sources/packets/card-sources.tsv`: one row per card: does the card come only from a packet?
@@ -691,6 +693,39 @@ A legacy card usually comes from a packet, but not always:
   2 confirmed decks have it without a packet that names it.
 
 `card-sources.tsv` has an empty source for both.
+
+## Double packets and packets per house (2026-12-05)
+
+The check used the deck cache of 2026-12-04 (7,364 decks) and the anchor cards of the rules.
+
+- **Leader can come twice.** 163 decks have 2 leader cards and 9 have 3. Of the decks with 2
+  leaders, 31 have no other packet, 117 have 1 and 15 have 2. If a deck draws its 2 packets
+  with replacement, about 38 decks get Leader twice. The confirmed deck 90acaf96 (Kronware,
+  Spawn of Plasmapanda) has "Leader, Leader". A leader card also comes without the packet, so
+  some decks with 2 leaders have only 1 Leader packet.
+- **Other packets do not come twice.** No packet other than Leader has its anchor in 2 houses
+  of one deck, except Exchange Officer (4 decks), Clocks (3), Omnipus (2) and 3 packets with 1
+  deck. Dark Æmber Vault goes to 4 houses (Shadows 308 decks, Star Alliance 211, Untamed 195,
+  Saurian 168), but never twice in one deck. Draws with replacement give about 37 decks with 2
+  Dark Æmber Vault packets and 17 with 2 Keyraken packets. The data has 0.
+- **No rule of one packet per house.** In 5,442 decks with 2 packets and 1 house for each
+  anchor, 365 (6.7%) have both anchors in the same house. That is near the rate of random
+  pairs. Examples: Bot Team and Verokter's Theorem (14 decks), Data Forge and Precision
+  Exploiters (11), Brobnar Weapons and Bräkken (42).
+- **Keyraken house means the Keyraken packet.** 717 decks have the Keyraken house, and the
+  rules give all 717 the Keyraken packet. 666 of them have 2 packets in all, so Keyraken uses
+  one of the 2 packets. 2 decks have no Legendary Keyraken: another packet took its place in
+  the Keyraken house.
+  - 962ad48f: 5 Moor Wolf cards in the Keyraken house. The rules give Buggies and Keyraken,
+    and Moor Wolves (0.75) as a third packet.
+  - df8b79e3: the Star Alliance Laws cards (General Order 24, Peace Accord, Ceaseforge) in
+    the Keyraken house.
+
+Open questions:
+
+1. The packet models (`card.DeckPackets`) give a packet name once. A deck with 2 Leader
+   packets shows 1 Leader packet.
+2. Ask the owners of decks with 2 leaders and no other packet to confirm "Leader, Leader".
 
 ## Next steps
 
