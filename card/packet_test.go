@@ -7,11 +7,12 @@ import (
 	"testing"
 )
 
-// TestPacketTrait checks a trait feature and the signature rule.
+// TestPacketTrait checks a trait feature: it needs Min titles with the
+// trait.
 func TestPacketTrait(t *testing.T) {
-	p := Packet{Prior: -3, Cards: []PacketCard{
-		{Trait: "bräkken", Min: 3, Signature: true, In: 0.95, Out: 0.001},
-		{Title: "Hallafest", In: 0.95, Out: 0.001},
+	p := Packet{MinScore: 1, Cards: []PacketCard{
+		{Trait: "bräkken", Min: 3, Weight: 0.5},
+		{Title: "Hallafest", Weight: 0.5},
 	}}
 	var d PacketDeck
 	d.Add("Vulka", []string{"giant", "bräkken"})
@@ -25,48 +26,13 @@ func TestPacketTrait(t *testing.T) {
 	if !p.Has(d) {
 		t.Error("3 Bräkken titles and Hallafest: want the packet")
 	}
-	only := PacketDeck{Cards: map[string]bool{"Hallafest": true}}
-	if _, ok := p.LogOdds(only); ok {
-		t.Error("no signature feature: want not ok")
-	}
 }
 
-// TestPacketLikely checks the rule for a model that is not sure.
-func TestPacketLikely(t *testing.T) {
-	one := Packet{Confidence: "high", Cards: []PacketCard{
-		{Title: "Niffle Kong", Signature: true, In: 1},
-		{Title: "Niffle Ape", In: 0.4},
-	}}
-	trait := Packet{Confidence: "high", Cards: []PacketCard{
-		{Trait: "niffle", Min: 3, Signature: true, In: 1},
-	}}
-	token := Packet{Confidence: "high", Cards: []PacketCard{
-		{Title: "Grumpus", Token: true, Signature: true, In: 1},
-	}}
-	pulled := Packet{Confidence: "high", Cards: []PacketCard{
-		{Title: "Niffle Kong", Signature: true, In: 1},
-		{Title: "Niffle Queen", In: 0.6},
-	}}
-	two := Packet{Confidence: "high", Cards: []PacketCard{
-		{Title: "Clock", Signature: true, In: 0.6},
-		{Title: "Chronometer", Signature: true, In: 0.6},
-	}}
-	low := Packet{Confidence: PacketLow, Cards: pulled.Cards}
-	for name, c := range map[string]struct {
-		p    Packet
-		want bool
-	}{
-		"one card":       {one, true},
-		"low confidence": {low, true},
-		"a trait":        {trait, false},
-		"a token":        {token, false},
-		"a common card":  {pulled, false},
-		"two signatures": {two, false},
-		"no features":    {Packet{Confidence: "high"}, false},
-	} {
-		if got := c.p.Likely(); got != c.want {
-			t.Errorf("%s: Likely = %v, want %v", name, got, c.want)
-		}
+// TestPacketNoModel checks that a packet without MinScore matches no deck.
+func TestPacketNoModel(t *testing.T) {
+	p := Packet{Cards: []PacketCard{{Title: "Hallafest", Weight: 1}}}
+	if p.Has(PacketDeck{Cards: map[string]bool{"Hallafest": true}}) {
+		t.Error("no MinScore: want no packet")
 	}
 }
 
@@ -87,9 +53,9 @@ func TestPacketAnyOf(t *testing.T) {
 	if (PacketDeck{Cards: map[string]bool{"Exile": true}}).Has(one) {
 		t.Error("no list card: want not Has(1+)")
 	}
-	p := Packet{Prior: -4, Cards: []PacketCard{
-		{Title: "Exile", In: 0.99, Out: 0.04},
-		{AnyOf: list, Min: 1, Signature: true, In: 0.9, Out: 0.001},
+	p := Packet{MinScore: 1, Cards: []PacketCard{
+		{Title: "Exile", Weight: 0.5},
+		{AnyOf: list, Min: 1, Weight: 0.5},
 	}}
 	if !p.Has(d) {
 		t.Error("Exile and the list: want the packet")
@@ -112,7 +78,7 @@ func TestPacketJSON(t *testing.T) {
 		t.Errorf("old model: %+v", c)
 	}
 	p := Packet{Name: "Dino Piñata", Cards: []PacketCard{
-		{AnyOf: []string{"City Gates", "Epic Poem"}, Min: 2, In: 0.4, Out: 0.0001},
+		{AnyOf: []string{"City Gates", "Epic Poem"}, Min: 2, Weight: 0.5},
 	}}
 	b, err := json.Marshal(p)
 	if err != nil {
@@ -131,8 +97,8 @@ func TestPacketJSON(t *testing.T) {
 // does not get a titular packet, and that a deck with 1 such packet does.
 func TestDeckPackets(t *testing.T) {
 	model := func(name, title string, titular bool) Packet {
-		return Packet{Name: name, Confidence: "high", Titular: titular, Prior: 0,
-			Cards: []PacketCard{{Title: title, Signature: true, In: 0.99, Out: 0.001}}}
+		return Packet{Name: name, Confidence: "high", Titular: titular, MinScore: 1,
+			Cards: []PacketCard{{Title: title, Weight: 1}}}
 	}
 	ps := []Packet{
 		model("Keyraken", "Keyraken", false),

@@ -13,11 +13,11 @@ func TestPackets(t *testing.T) {
 	r := &run{in: Input{Overrides: map[string]Override{
 		overlay.PacketsFile: {Packets: []card.Packet{
 			{Name: "Zed", Confidence: "none"},
-			{Name: "Kaspara", Confidence: "high", Cards: []card.PacketCard{
-				{Title: "Kaspara", Signature: true, In: 0.99, Out: 0.001},
-				{Title: "Nobody", In: 0.5, Out: 0.01},
-				{Trait: "bräkken", Min: 3, In: 0.9, Out: 0.01},
-				{AnyOf: []string{"Kaspara", "Ghost"}, Min: 1, In: 0.8, Out: 0.001},
+			{Name: "Kaspara", Confidence: "high", MinScore: 1, Cards: []card.PacketCard{
+				{Title: "Kaspara", Weight: 1},
+				{Title: "Nobody", Weight: 0.5},
+				{Trait: "bräkken", Min: 3, Weight: 0.5},
+				{AnyOf: []string{"Kaspara", "Ghost"}, Min: 1, Weight: 0.5},
 			}},
 		}},
 	}}}

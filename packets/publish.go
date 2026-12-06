@@ -1,9 +1,7 @@
 package packets
 
 import (
-	"math"
 	"slices"
-	"strconv"
 
 	"github.com/dmikalova/keyforge-data/card"
 )
@@ -36,12 +34,15 @@ func (x *Detection) model(p *RulePacket) card.Packet {
 		if row.Legacy == LegacyOnly && !x.legacy[row.Card] {
 			continue
 		}
-		strong := x.legacy[row.Card] && x.Rules.strong(row)
 		only := x.Rules.Sources[row.Card].Source == SourcePacket
+		// Each copy of a card that only a packet brings is strong evidence,
+		// also a copy of a Menagerie printing (Hallafest). Another card is
+		// strong evidence only as a legacy copy.
+		strong := only && row.Legacy != LegacyNo || x.legacy[row.Card] && x.Rules.strong(row)
 		switch row.Role {
 		case RoleAnchor, RoleCore:
 			f := card.PacketCard{
-				Title: row.Card, Token: x.token[row.Card], Signature: true,
+				Title: row.Card, Token: x.token[row.Card],
 				Weight: roleWeight[row.Role], PacketOnly: only,
 			}
 			if strong {
@@ -83,8 +84,7 @@ func (x *Detection) model(p *RulePacket) card.Packet {
 // confidence returns the confidence of the published packet:
 //   - "none": no row counts as evidence.
 //   - "high": an anchor row.
-//   - "low": no anchor row, and titular (for example the leaders). The
-//     sites show such a packet as "likely".
+//   - "low": no anchor row, and titular (for example the leaders).
 //   - "medium": no anchor row.
 func confidence(p *RulePacket) string {
 	has := func(r Role) bool {
@@ -104,62 +104,13 @@ func confidence(p *RulePacket) string {
 // Published returns the models of the packets for the dataset
 // (overrides/_packets.json), in the order of their names: the order that
 // breaks a tie of 2 fill-in packets (card.DeckPackets). Decks counts the
-// decks of each packet. Each model also has the naive Bayes fields (Prior,
-// In, Out), fitted on the decks of the rules, for the sites that still read
-// them (keyforge-data v1.91.0 and older).
+// decks of each packet.
 func (x *Detection) Published() []card.Packet {
 	out := make([]card.Packet, 0, len(x.Models))
 	for i, m := range x.Models {
 		m.Cards = slices.Clone(m.Cards)
 		m.Decks = x.Count(i)
-		if m.Confidence != "none" {
-			x.fit(&m, x.DecksOf(i))
-		}
 		out = append(out, m)
 	}
 	return out
-}
-
-// fit sets the naive Bayes fields of a model: the prior and the share of
-// the packet decks (In) and of the other decks (Out) with each feature,
-// with Laplace smoothing.
-func (x *Detection) fit(cp *card.Packet, set []int) {
-	in := map[int]bool{}
-	for _, d := range set {
-		in[d] = true
-	}
-	n, rest := len(set), len(x.Decks)-len(set)
-	k := make([]int, len(cp.Cards))
-	o := make([]int, len(cp.Cards))
-	for d, dk := range x.Decks {
-		pd := dk.PacketDeck()
-		for j, c := range cp.Cards {
-			if !pd.Has(c) {
-				continue
-			}
-			if in[d] {
-				k[j]++
-			} else {
-				o[j]++
-			}
-		}
-	}
-	for j := range cp.Cards {
-		cp.Cards[j].In = digits((float64(k[j]) + 0.5) / (float64(n) + 1))
-		cp.Cards[j].Out = digits((float64(o[j]) + 0.5) / (float64(rest) + 1))
-	}
-	cp.Prior = digits(math.Log((float64(n) + 0.5) / (float64(rest) + 0.5)))
-}
-
-// digits rounds a value to 6 significant digits, so that the file stays
-// short and the model keeps its small rates.
-func digits(v float64) float64 {
-	if v == 0 || math.IsInf(v, 0) || math.IsNaN(v) {
-		return v
-	}
-	f, err := strconv.ParseFloat(strconv.FormatFloat(v, 'g', 6, 64), 64)
-	if err != nil {
-		return v
-	}
-	return f
 }

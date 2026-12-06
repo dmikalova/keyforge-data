@@ -15,7 +15,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | An anchor card                                             |  0.75 |
 | A core card                                                |  0.50 |
 | The pool minimum or more pool cards (at least 1), once     |  0.50 |
-| Strong evidence: a legacy copy of a packet-only card       | +0.25 |
+| Strong evidence: a packet-only card, or a legacy copy      | +0.25 |
 
 - A deck has a packet if its score is 1.00 or more.
 - A titular packet (a leader, Antiquities Dealer, a gigantic creature) only fills a deck with
@@ -35,7 +35,8 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
   another card of the packet is enough. The published model lists it, so the sites show it in
   the packet. An ignore card comes with the packet, but it is not in
   the packet.
-- Packet only: no Menagerie printing, so only a packet brings the card.
+- Packet only: only a packet brings the card. Most such cards have no Menagerie printing.
+  Hallafest has one, but every deck with it has Bräkken.
 - Legacy: "yes" makes a legacy copy strong evidence. "only" counts only a legacy copy. "no"
   never makes the card strong evidence.
 - Decks: the number of Menagerie decks with the packet, from `overrides/_packets.json`.
@@ -205,11 +206,11 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
-| Hallafest | anchor | no | | analysis |
-| bräkken | trait | | | analysis: 3 or more card titles with the trait |
+| Hallafest | anchor | yes | | analysis |
 | Harmal Atoon | member | no | | deck rule: Hallafest brings it, so it counts once with it |
 | Vulka | member | no | | deck rule: Hallafest brings it, so it counts once with it |
 | Ged Hammer | member | no | | deck rule: Hallafest brings it, so it counts once with it |
+| Brikk Nastee | member | | | deck rule: Hallafest brings it, so it counts once with it |
 
 ## Buggies
 

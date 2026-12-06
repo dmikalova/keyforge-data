@@ -151,7 +151,7 @@ The analysis filled the file on 2026-12-05 for each card of the rules and each l
 |          | and the suggestions leave it out.                                               |
 
 Use card lists, not card text. Use a trait row only for a packet that picks its cards by
-trait (Bräkken). A packet cannot have a trait row and pool rows.
+trait. No packet has one now. A packet cannot have a trait row and pool rows.
 
 To add a role, add it in `packets/rules.go` (`Role`, `roleWeight`) and in `Rules.Score`, then
 document it here.
@@ -260,8 +260,10 @@ Add a row to the rules only after you check a suggestion.
 
 ## Trait features
 
-A packet can pick its cards by trait, so that no single card is in all of its decks. Bräkken is
-an example: Hallafest and 3 or 4 of the Bräkken giants. In the rules, a trait row does this.
+A packet can pick its cards by trait, so that no single card is in all of its decks. In the
+rules, a trait row does this. Bräkken had one until 2026-12-06: Hallafest brings all 4 Bräkken
+titles (a deck rule), so the trait row counted the cards of Hallafest again. Now Hallafest is a
+packet-only card and the 4 titles are member rows. No deck changed packets.
 The published model has a trait feature: `card.PacketCard.Trait` and `Min`.
 
 ## Statistical analysis

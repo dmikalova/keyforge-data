@@ -273,7 +273,7 @@ func TestMemberRow(t *testing.T) {
 	// The model lists the member card, so the sites show it in the packet,
 	// but with no weight.
 	if m := x.Models[0].Cards; len(m) != 2 || m[0].Title != "Rocket Boots" ||
-		m[1].Title != "Tezmal" || m[1].Weight != 0 || m[1].Signature {
+		m[1].Title != "Tezmal" || m[1].Weight != 0 {
 		t.Errorf("model: %+v", x.Models[0].Cards)
 	}
 	if got := x.Names(0); len(got) != 0 {
