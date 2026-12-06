@@ -371,29 +371,38 @@ func liveHeapMiB() uint64 {
 
 // maxRepair is the most decks of one build that queueMissing puts in the
 // refresh queue.
-const maxRepair = 50
+const maxRepair = 100
 
-// queueMissing puts the decks with a card object without data in the
-// refresh queue (deckindex.OddMissingData). The crawl did not store the
-// linked card, and data.keyforge.cards gets it with a fetch of the deck. A
-// deck that it fetched in the last day stays out (deckdb.ErrTooSoon). An
-// error only goes to the log: the index is published already.
+// queueMissing puts the decks that a fetch can complete in the refresh
+// queue, up to maxRepair:
+//   - the decks with a card object without data (deckindex.OddMissingData):
+//     the crawl did not store the linked card.
+//   - the decks with an accolade without a name: a feed page with more than
+//     one deck with accolades does not tell which accolade is whose.
+//
+// data.keyforge.cards fetches the deck alone and gets both. A deck that it
+// fetched in the last day stays out (deckdb.ErrTooSoon). An error only goes
+// to the log: the index is published already.
 func queueMissing(ctx context.Context, log *slog.Logger, db *deckdb.DB, x *deckindex.Index) {
-	ids := x.MissingDataDecks(maxRepair)
+	missing := x.MissingDataDecks(maxRepair)
+	accolades := x.UnknownAccoladeDecks(maxRepair - len(missing))
 	queued := 0
-	for _, id := range ids {
+	defer func() {
+		log.Info("decks to complete", "without card data", len(missing),
+			"with an unknown accolade", len(accolades), "queued", queued)
+	}()
+	for _, id := range append(missing, accolades...) {
 		_, err := db.Enqueue(ctx, id, deckdb.PriorityRefresh)
 		switch {
 		case err == nil:
 			queued++
 		case errors.Is(err, deckdb.ErrTooSoon):
 		case errors.Is(err, deckdb.ErrQueueFull):
-			log.Warn("queue the decks without card data", "err", err, "queued", queued)
+			log.Warn("queue the decks to complete", "err", err)
 			return
 		default:
-			log.Error("queue the decks without card data", "deck", id, "err", err)
+			log.Error("queue the decks to complete", "deck", id, "err", err)
 			return
 		}
 	}
-	log.Info("decks without card data", "decks", len(ids), "queued", queued)
 }

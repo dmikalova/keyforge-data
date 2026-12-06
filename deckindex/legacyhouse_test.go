@@ -171,3 +171,23 @@ func TestMissingDataDecks(t *testing.T) {
 		t.Errorf("limit 0: %v", got)
 	}
 }
+
+// TestUnknownAccoladeDecks checks the decks with an accolade that the index
+// has no name for.
+func TestUnknownAccoladeDecks(t *testing.T) {
+	acc := map[string]Accolade{"known": {ID: "known", Name: "Vault Tour Winner"}}
+	b := NewBuilder(fixtureDataset(), fixtureMVCards(), acc)
+	houses := []string{"Brobnar", "Dis", "Logos"}
+	b.Add(Deck{ID: deckA, Name: "A", Expansion: 435, Houses: houses, Accolades: []string{"other"}})
+	b.Add(Deck{ID: deckB, Name: "B", Expansion: 435, Houses: houses, Accolades: []string{"known"}})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := x.UnknownAccoladeDecks(10); !slices.Equal(got, []string{deckA}) {
+		t.Errorf("got %v, want [%s]", got, deckA)
+	}
+	if got := x.UnknownAccoladeDecks(0); len(got) != 0 {
+		t.Errorf("limit 0: %v", got)
+	}
+}

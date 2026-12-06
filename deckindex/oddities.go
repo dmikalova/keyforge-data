@@ -298,3 +298,24 @@ func (x *Index) MissingDataDecks(limit int) []string {
 	_, out := x.decksOf(x.missingSlots(), limit)
 	return out
 }
+
+// UnknownAccoladeDecks returns up to limit IDs of the decks with an accolade
+// without a name (UnknownAccolade). A deck links its accolades by IDs that
+// are not the IDs of the accolade objects. A fetch of the deck alone gives
+// the names, so the index build puts these decks in the refresh queue.
+func (x *Index) UnknownAccoladeDecks(limit int) []string {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	decks := roaring.New()
+	for i, a := range x.s.Accolades {
+		if a.Name == UnknownAccolade {
+			decks.Or(x.s.AccoladeDecks[i])
+		}
+	}
+	var ids []string
+	it := decks.Iterator()
+	for it.HasNext() && len(ids) < limit {
+		ids = append(ids, FormatID(x.s.DeckIDs[it.Next()]))
+	}
+	return ids
+}
