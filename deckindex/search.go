@@ -308,6 +308,7 @@ func (x *Index) Deck(id string) (*View, bool) {
 			v.Accolades = append(v.Accolades, x.s.Accolades[i])
 		}
 	}
+	fixLegacyHouses(v.Houses, v.Cards)
 	return v, true
 }
 

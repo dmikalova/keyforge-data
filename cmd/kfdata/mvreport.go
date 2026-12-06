@@ -175,7 +175,20 @@ var reportKinds = []struct{ kind, about string }{
 		deckindex.OddOutsideHouses,
 		"A copy in a house that the deck does not have. Most are legacy cards of Tokens of " +
 			"Change decks: the printed deck has them in Redemption, and Master Vault keeps " +
-			"them in their old house.",
+			"them in their old house. The deck pages move the known cards to the house " +
+			"with 11 cards.",
+	},
+	{
+		deckindex.OddWrongHouse,
+		"A legacy copy in a house of the deck with 13 cards, while another house has 11. " +
+			"Master Vault keeps the copy in the house of its old printing, and that house is " +
+			"one of the deck's houses. The deck pages move the known cards to the house with " +
+			"11 cards.",
+	},
+	{
+		deckindex.OddMissingData,
+		"A card object that the deck lists, but that Master Vault sends without a title " +
+			"or a house. The deck shows an unknown card, and its house has 11 cards.",
 	},
 	{
 		deckindex.OddHouselessMaverick,

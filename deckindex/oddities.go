@@ -3,6 +3,7 @@ package deckindex
 import (
 	"cmp"
 	"slices"
+	"strings"
 
 	"github.com/RoaringBitmap/roaring/v2"
 
@@ -21,6 +22,13 @@ const (
 	// example a legacy card of a Tokens of Change deck that Master Vault
 	// keeps in its old house, where the printed deck has it in Redemption.
 	OddOutsideHouses = "copy outside the deck's houses"
+	// OddWrongHouse is a legacy copy in a house of the deck with more than 12
+	// cards, while another house has fewer: Master Vault keeps the copy in
+	// the house of its old printing (legacyOldHouse).
+	OddWrongHouse = "legacy copy in the wrong house of the deck"
+	// OddMissingData is a card object that a deck lists, but that Master
+	// Vault sends without a title or a house.
+	OddMissingData = "card object without data"
 )
 
 // Oddity is one Master Vault data error of one card object.
@@ -55,7 +63,16 @@ func (x *Index) Oddities(sample int) []Oddity {
 			out = append(out, o)
 		}
 	}
-	out = append(out, x.outsideHouses(sample)...)
+	out = append(out, x.slotOddities(OddOutsideHouses, x.outsideSlots(), sample)...)
+	out = append(out, x.slotOddities(OddWrongHouse, x.wrongHouseSlots(), sample)...)
+	for i, p := range x.s.Prints {
+		if c := &x.s.Cards[p.Card]; c.Title == unknownTitle &&
+			strings.HasPrefix(c.ID, synthPrefix) {
+			o := x.oddity(OddMissingData, p)
+			o.Decks, o.Sample = x.decksOf(x.s.PrintSlots[i], sample)
+			out = append(out, o)
+		}
+	}
 	slices.SortFunc(out, func(a, b Oddity) int {
 		return cmp.Or(cmp.Compare(a.Kind, b.Kind), cmp.Compare(b.Decks, a.Decks),
 			cmp.Compare(a.Title, b.Title), cmp.Compare(a.MVID, b.MVID))
@@ -84,11 +101,11 @@ func (x *Index) printOddity(i, sample int) (Oddity, bool) {
 	return o, o.Decks > 0
 }
 
-// outsideHouses finds the copies in a house that their deck does not have.
-// It groups them by card object.
-func (x *Index) outsideHouses(sample int) []Oddity {
+// slotOddities groups the copies of slots with an error of a kind by card
+// object.
+func (x *Index) slotOddities(kind string, slots *roaring.Bitmap, sample int) []Oddity {
 	byPrint := map[uint16]*roaring.Bitmap{}
-	it := x.outsideSlots().Iterator()
+	it := slots.Iterator()
 	for it.HasNext() {
 		slot := it.Next()
 		pi := x.s.SlotPrint[slot] - 1
@@ -99,7 +116,7 @@ func (x *Index) outsideHouses(sample int) []Oddity {
 	}
 	out := make([]Oddity, 0, len(byPrint))
 	for pi, slots := range byPrint {
-		o := x.oddity(OddOutsideHouses, x.s.Prints[pi])
+		o := x.oddity(kind, x.s.Prints[pi])
 		o.Decks, o.Sample = x.decksOf(slots, sample)
 		if x.s.Legacy.Intersects(slots) {
 			o.Detail = "legacy copy"
@@ -187,11 +204,75 @@ func (x *Index) outsideSlots() *roaring.Bitmap {
 // mvErrorSlots returns the slots of the copies with a Master Vault data
 // error: cardquery.MVError, or a copy outside the deck's houses.
 func (x *Index) mvErrorSlots() *roaring.Bitmap {
-	bms := []*roaring.Bitmap{x.outsideSlots()}
+	bms := []*roaring.Bitmap{x.outsideSlots(), x.wrongHouseSlots()}
 	for i, it := range x.items {
 		if cardquery.MVError(it) {
 			bms = append(bms, x.printBM(i))
 		}
 	}
 	return roaring.FastOr(bms...)
+}
+
+// wrongHouseSlots returns the slots of the legacy copies in a house of their
+// deck with more than 12 cards, in a deck with a house of fewer than 12
+// cards (OddWrongHouse). If the house has a known card (legacyOldHouse),
+// only its copies count. The result is in the query cache, which a delta
+// apply clears.
+func (x *Index) wrongHouseSlots() *roaring.Bitmap {
+	const key = "wrong-house-slots"
+	if v, ok := x.cache.get(key); ok {
+		return v.(*roaring.Bitmap)
+	}
+	out := roaring.New()
+	for d := range x.s.DeckIDs {
+		count := map[string]int{}
+		for i := range Stride {
+			if p, ok := x.deckPrint(uint32(d*Stride + i)); ok {
+				count[p.DeckHouse]++
+			}
+		}
+		short := false
+		for _, h := range x.s.DeckHouses[d*3 : d*3+3] {
+			if n := count[x.s.Houses[h]]; n > 0 && n < deckCards {
+				short = true
+			}
+		}
+		if !short {
+			continue
+		}
+		var all, known []uint32
+		for i := range Stride {
+			slot := uint32(d*Stride + i)
+			if p, ok := x.deckPrint(slot); ok && count[p.DeckHouse] > deckCards &&
+				x.s.Legacy.Contains(slot) {
+				all = append(all, slot)
+				if legacyOldHouse[x.s.Cards[p.Card].Title] {
+					known = append(known, slot)
+				}
+			}
+		}
+		// A known card (legacyOldHouse) is the wrong copy. Without one, any
+		// legacy copy of the house can be.
+		if len(known) > 0 {
+			all = known
+		}
+		out.AddMany(all)
+	}
+	x.cache.put(key, out)
+	return out
+}
+
+// deckPrint returns the card object of a slot if the copy is one of the 36
+// cards of the deck: not the token creature and not a reference card.
+func (x *Index) deckPrint(slot uint32) (Print, bool) {
+	pi := x.s.SlotPrint[slot]
+	if pi == 0 {
+		return Print{}, false
+	}
+	p := x.s.Prints[pi-1]
+	c := &x.s.Cards[p.Card]
+	if p.NonDeck || c.HasFlag(cardquery.FlagReference) || c.HasFlag(cardquery.FlagTokenCreature) {
+		return Print{}, false
+	}
+	return p, true
 }

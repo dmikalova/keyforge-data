@@ -454,15 +454,22 @@ func (pb *printBuilder) addCard(c *card.Card) int32 {
 	return i
 }
 
+// synthPrefix starts the ID of a card that synthCard makes.
+const synthPrefix = "mv-"
+
+// unknownTitle is the title of a card object that Master Vault sends without
+// data (OddMissingData).
+const unknownTitle = "Unknown card"
+
 // synthCard makes a card for a Master Vault card object that the dataset
 // does not have yet, for example a card of a new set.
 func synthCard(mvid string, mv MVCard) *card.Card {
 	title := mv.Title
 	if title == "" {
-		title = "Unknown card"
+		title = unknownTitle
 	}
 	c := &card.Card{
-		ID:        "mv-" + mvid,
+		ID:        synthPrefix + mvid,
 		Title:     title,
 		Folded:    strings.ToLower(title),
 		House:     houseSlug(mv.House),
