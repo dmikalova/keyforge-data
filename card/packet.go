@@ -292,9 +292,13 @@ func (p Packet) strength(d PacketDeck) float64 {
 }
 
 // claimed returns the card titles of the features of a packet that a deck
-// has: the cards that the packet brings.
+// has: the cards that the packet brings. A feature without weight (a
+// member card) claims nothing: it is not evidence of the packet.
 func (p Packet) claimed(d PacketDeck, out map[string]bool) {
 	for _, c := range p.Cards {
+		if c.Weight == 0 {
+			continue
+		}
 		for _, t := range append([]string{c.Title}, c.AnyOf...) {
 			if t != "" && !c.Token && d.in(t, p.House) {
 				out[t] = true

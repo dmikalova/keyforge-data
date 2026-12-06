@@ -48,7 +48,8 @@ const (
 	RoleTrait Role = "trait"
 	// RoleMember is a card of the packet that the rules do not count: other
 	// decks have it often too, or another card of the packet is enough. It
-	// records the packet pool, and it counts for nothing.
+	// records the packet pool, and it counts for nothing. The published model
+	// lists it with no weight, so the sites show it in the packet.
 	RoleMember Role = "member"
 	// RoleIgnore is a card that is not in the packet, but that comes with
 	// it. It counts for nothing, and the suggestions leave it out.

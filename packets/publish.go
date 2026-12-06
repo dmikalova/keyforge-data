@@ -48,6 +48,12 @@ func (x *Detection) model(p *RulePacket) card.Packet {
 				f.Weight += strongWeight
 			}
 			m.Cards = append(m.Cards, f)
+		case RoleMember:
+			// The sites show the card in the packet. It adds nothing to the
+			// score.
+			m.Cards = append(m.Cards, card.PacketCard{
+				Title: row.Card, Token: x.token[row.Card], PacketOnly: only,
+			})
 		case RolePool:
 			pool = append(pool, row.Card)
 			if strong {

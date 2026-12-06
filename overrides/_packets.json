@@ -359,6 +359,21 @@
           "weight": 0.75
         },
         {
+          "title": "Harmal Atoon",
+          "in": 0.998016,
+          "out": 0.00442789
+        },
+        {
+          "title": "Vulka",
+          "in": 0.998016,
+          "out": 0.0307141
+        },
+        {
+          "title": "Ged Hammer",
+          "in": 0.998016,
+          "out": 0.0333849
+        },
+        {
           "trait": "bräkken",
           "min": 3,
           "in": 0.998016,
@@ -475,6 +490,16 @@
           "out": 0.0000709119,
           "weight": 0.75,
           "packetOnly": true
+        },
+        {
+          "title": "Shopping Spree",
+          "in": 0.385714,
+          "out": 0.0299957
+        },
+        {
+          "title": "Trade Secrets",
+          "in": 0.404762,
+          "out": 0.0297121
         }
       ],
       "prior": -3.10987,
@@ -2124,6 +2149,26 @@
       "confidence": "high",
       "cards": [
         {
+          "title": "Red Aeronaut",
+          "in": 0.997664,
+          "out": 0.0161493
+        },
+        {
+          "title": "White Aeronaut",
+          "in": 0.997664,
+          "out": 0.0161493
+        },
+        {
+          "title": "Purple Aeronaut",
+          "in": 0.997664,
+          "out": 0.0161493
+        },
+        {
+          "title": "Green Aeronaut",
+          "in": 0.997664,
+          "out": 0.0161493
+        },
+        {
           "title": "Nautilixian",
           "signature": true,
           "in": 0.997664,
@@ -2557,6 +2602,11 @@
           "out": 0.000069483,
           "weight": 1,
           "packetOnly": true
+        },
+        {
+          "title": "Tezmal",
+          "in": 0.997059,
+          "out": 0.0791412
         }
       ],
       "prior": -3.74836,
@@ -2751,6 +2801,11 @@
       "description": "Shadys and Pursaphone interact to bring each other back.",
       "confidence": "high",
       "cards": [
+        {
+          "title": "Purse-a-phone",
+          "in": 0.996094,
+          "out": 0.014714
+        },
         {
           "title": "Shadys",
           "signature": true,
@@ -3046,6 +3101,11 @@
       "description": "A group of Unfathomable zealots have released that which had been locked away.",
       "confidence": "high",
       "cards": [
+        {
+          "title": "Open the Seal",
+          "in": 0.996815,
+          "out": 0.0146345
+        },
         {
           "title": "Thing from the Deep",
           "signature": true,
@@ -3343,6 +3403,21 @@
           "in": 0.993151,
           "out": 0.014603,
           "weight": 0.75
+        },
+        {
+          "title": "Rooftop Laboratory",
+          "in": 0.993151,
+          "out": 0.014603
+        },
+        {
+          "title": "Reckless Experimentation",
+          "in": 0.993151,
+          "out": 0.014603
+        },
+        {
+          "title": "Groundbreaking Discovery",
+          "in": 0.993151,
+          "out": 0.014603
         }
       ],
       "prior": -4.61102,

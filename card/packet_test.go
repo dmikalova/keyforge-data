@@ -264,3 +264,22 @@ func TestDeckPacketsHouses(t *testing.T) {
 		}
 	}
 }
+
+// TestDeckPacketsMemberNotClaimed checks that a feature without weight (a
+// member card) of a packet does not take its card from a fill-in packet.
+func TestDeckPacketsMemberNotClaimed(t *testing.T) {
+	ps := []Packet{
+		{Name: "Cursed Relic", Confidence: "high", MinScore: 1, Fill: 0.75, Cards: []PacketCard{
+			{Title: "Cursed Relic", Weight: 1}, {Title: "Shopping Spree"},
+		}},
+		{Name: "Spree", Confidence: "high", MinScore: 1, Fill: 0.75, Cards: []PacketCard{
+			{Title: "Shopping Spree", Weight: 0.75},
+		}},
+	}
+	var d PacketDeck
+	d.Add("Cursed Relic", nil)
+	d.Add("Shopping Spree", nil)
+	if got := DeckPackets(ps, d); !slices.Equal(got, []int{0, 1}) {
+		t.Errorf("got %v, want [0 1]", got)
+	}
+}

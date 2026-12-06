@@ -46,7 +46,8 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
   Nautilixian, Verokter's Theorem, Bräkken). If only the packet brings them, each card counts
   (Buggies).
 - A member card is in the packet, but it counts for nothing: other decks have it often too, or
-  another card of the packet is enough. An ignore card comes with the packet, but it is not in
+  another card of the packet is enough. The published model lists it, so the sites show it in
+  the packet. An ignore card comes with the packet, but it is not in
   the packet.
 - Packet only: no Menagerie printing, so only a packet brings the card.
 - Legacy: "yes" makes a legacy copy strong evidence. "only" counts only a legacy copy. "no"
