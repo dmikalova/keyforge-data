@@ -9,7 +9,6 @@
 //	kfdata [-root dir] publish-locales [-dataset url] [-every 1h]
 //	kfdata diff-index a.kfdi.zst b.kfdi.zst
 //	kfdata [-root dir] cover -crawl id <set...|all>
-//	kfdata [-root dir] refresh [-crawl id] [-locales en,de,...] <set...|all>
 //	kfdata [-root dir] status [-crawl id]
 //	kfdata [-root dir] report [-out file] [crawl...]
 //	kfdata [-root dir] import-dump -db file -crawl id [-ids file]
@@ -17,8 +16,9 @@
 //
 // crawl-sets scans the deck feed of each set and keeps the decks that add a
 // card. cover writes sources/mv/cover/<set>.json from a crawl-sets crawl.
-// refresh fetches the cover decks of each set in each language. A stopped
-// crawl continues when you run the same command with the same crawl ID.
+// crawl-decks fetches the cover decks in each language (crawl.Locales). A
+// stopped crawl continues when you run the same command with the same crawl
+// ID.
 package main
 
 import (
@@ -36,7 +36,6 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"strings"
 	"syscall"
 	"time"
 
@@ -47,7 +46,6 @@ import (
 	"github.com/dmikalova/keyforge-data/distill"
 	"github.com/dmikalova/keyforge-data/images"
 	"github.com/dmikalova/keyforge-data/inspect"
-	"github.com/dmikalova/keyforge-data/mv"
 	"github.com/dmikalova/keyforge-data/overlay"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/sets"
@@ -67,10 +65,7 @@ commands:
   import-dump -db file -crawl id [-ids file]
                                         write the decks of a deck dump as records
   cover -crawl id <set...|all>          write the cover decks of each set
-  refresh [-crawl id] [-locales l,...] <set...|all>
-                                        fetch the cover decks in each language
   status [-crawl id]                    print the state of the crawls
-  feed-order [-crawl id] [-log file]    recover the feed places of old records
   plan-order [-crawl id]                print the next order plan of each set
   report [-out file] [crawl...]         write the raw data report
   gigantic -out file <base URL> <art URL>
@@ -202,8 +197,6 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return diffIndex(rest)
 	case "cover":
 		return cover(log, store, rest)
-	case "refresh":
-		return refresh(ctx, log, store, rest)
 	case "status":
 		return status(store, rest, stdout)
 	case "report":
@@ -232,8 +225,6 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return feedCmd(rest, stdout)
 	case "plan-order":
 		return planOrder(store, rest, stdout)
-	case "feed-order":
-		return feedOrder(log, store, rest)
 	case "localize":
 		return localizeCmd(ctx, store, rest, stdout)
 	case "locales":
@@ -324,44 +315,6 @@ func cover(log *slog.Logger, store *raw.Store, args []string) error {
 		log.Info("cover", "set", s.Slug, "cards", cv.Cards, "decks", len(cv.Decks), "file", path)
 	}
 	return nil
-}
-
-func refresh(ctx context.Context, log *slog.Logger, store *raw.Store, args []string) error {
-	fs := flag.NewFlagSet("refresh", flag.ContinueOnError)
-	id := fs.String("crawl", "refresh-"+time.Now().UTC().Format("20060102"), "crawl ID")
-	locales := fs.String("locales", strings.Join(mv.LocaleOrder, ","), "languages")
-	if err := fs.Parse(args); err != nil {
-		return err
-	}
-	targets, err := sets.Select(fs.Args())
-	if err != nil {
-		return err
-	}
-	var deckIDs []string
-	for _, s := range targets {
-		b, err := os.ReadFile(filepath.Join(coverDir, s.Slug+".json"))
-		if err != nil {
-			return fmt.Errorf("read the cover of %s (run cover first): %w", s.Slug, err)
-		}
-		var cv crawl.Cover
-		if err := json.Unmarshal(b, &cv); err != nil {
-			return err
-		}
-		deckIDs = append(deckIDs, cv.Decks...)
-	}
-	c, err := store.OpenCrawl(*id, crawl.ModeRefresh)
-	if err != nil {
-		return err
-	}
-	log.Info("refresh", "id", *id, "decks", len(deckIDs), "locales", *locales)
-	return crawl.Refresh(
-		ctx,
-		log,
-		pacedClient(log, store.Root),
-		c,
-		deckIDs,
-		strings.Split(*locales, ","),
-	)
 }
 
 func status(store *raw.Store, args []string, stdout io.Writer) error {

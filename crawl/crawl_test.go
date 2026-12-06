@@ -118,16 +118,35 @@ func TestKeepNewSkipsMavericksSeenCardsAndCopies(t *testing.T) {
 
 // fakeMV serves a feed of decks for one expansion and single decks by ID.
 type fakeMV struct {
-	mu       sync.Mutex
+	mu sync.Mutex
+	// english are the Accept-Language values that get the English objects.
+	english  map[string]bool
 	decks    [][]string // card IDs of each deck, oldest first
 	requests []string
 }
 
-func card(id string, n int) string {
+// card returns a card object with its image in a language: "de" for de-de,
+// "zh-hans" for zh-hans.
+func card(id string, n int, lang string) string {
 	return fmt.Sprintf(
-		`{"id":%q,"card_title":"Card %s","expansion":341,"card_number":"%03d","is_maverick":false}`,
-		id, id, n,
+		`{"id":%q,"card_title":"Card %s","expansion":341,"card_number":"%03d","is_maverick":false,`+
+			`"front_image":"https://img.test/card_front/%s/341_%03d_%s_%s.png"}`,
+		id, id, n, lang, n, id, lang,
 	)
+}
+
+// imgLang returns the image language of an Accept-Language value.
+func (f *fakeMV) imgLang(accept string) string {
+	if f.english[accept] {
+		return "en"
+	}
+	if strings.HasPrefix(accept, "zh") {
+		return accept
+	}
+	if l, _, ok := strings.Cut(accept, "-"); ok {
+		return l
+	}
+	return "en"
 }
 
 func deckJSON(i int, cards []string) string {
@@ -141,11 +160,11 @@ func deckJSON(i int, cards []string) string {
 	)
 }
 
-func linkedJSON(cards []string) string {
+func linkedJSON(cards []string, lang string) string {
 	var objs []string
 	for _, c := range cards {
 		n, _ := strconv.Atoi(strings.TrimPrefix(c, "c"))
-		objs = append(objs, card(c, n))
+		objs = append(objs, card(c, n, lang))
 	}
 	return `{"cards":[` + strings.Join(objs, ",") + `]}`
 }
@@ -160,7 +179,7 @@ func (f *fakeMV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w,
 			`{"data":%s,"_linked":%s}`,
 			deckJSON(i, f.decks[i]),
-			linkedJSON(f.decks[i]),
+			linkedJSON(f.decks[i], f.imgLang(r.Header.Get("Accept-Language"))),
 		)
 		return
 	}
@@ -181,8 +200,15 @@ func (f *fakeMV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	_, _ = fmt.Fprintf(w, `{"count":%d,"data":[%s],"_linked":%s}`,
-		len(f.decks), strings.Join(data, ","), linkedJSON(cards))
+	_, _ = fmt.Fprintf(
+		w,
+		`{"count":%d,"data":[%s],"_linked":%s}`,
+		len(
+			f.decks,
+		),
+		strings.Join(data, ","),
+		linkedJSON(cards, f.imgLang(r.Header.Get("Accept-Language"))),
+	)
 }
 
 func testClient(url string) *mv.Client {
@@ -192,7 +218,7 @@ func testClient(url string) *mv.Client {
 	return c
 }
 
-func TestFeedSetsCoverAndRefresh(t *testing.T) {
+func TestFeedSetsCover(t *testing.T) {
 	f := &fakeMV{}
 	// Deck 0 has c1-c3; deck 5 adds c4; deck 12 adds c5. The others repeat.
 	for i := range 25 {
@@ -237,47 +263,6 @@ func TestFeedSetsCoverAndRefresh(t *testing.T) {
 	}
 	if want := []string{"deck-0", "deck-5", "deck-12"}; !slices.Equal(cv.Decks, want) {
 		t.Errorf("cover decks = %v, want %v", cv.Decks, want)
-	}
-
-	r, err := store.OpenCrawl("r1", ModeRefresh)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := Refresh(
-		ctx,
-		log,
-		testClient(srv.URL),
-		r,
-		cv.Decks,
-		[]string{"en", "de"},
-	); err != nil {
-		t.Fatal(err)
-	}
-	n := 0
-	for rec, err := range store.Records("r1") {
-		if err != nil {
-			t.Fatal(err)
-		}
-		n++
-		if rec.Source != "deck" {
-			t.Errorf("source = %q, want deck", rec.Source)
-		}
-	}
-	if n != 6 {
-		t.Errorf("refresh records = %d, want 6", n)
-	}
-	de, err := store.Linked("cards", "de")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(de) != 5 {
-		t.Errorf("de cards = %d, want 5", len(de))
-	}
-	if !slices.ContainsFunc(
-		f.requests,
-		func(s string) bool { return strings.HasSuffix(s, " de-de") },
-	) {
-		t.Error("no request sent Accept-Language de-de")
 	}
 }
 

@@ -131,9 +131,20 @@ type LinkedVersion struct {
 // Linked returns every stored version of every object of a kind in a
 // language, by object ID.
 func (s *Store) Linked(kind, locale string) (map[string][]LinkedVersion, error) {
-	dir := filepath.Join(s.Root, "linked", kind, locale)
 	out := map[string][]LinkedVersion{}
-	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+	err := s.EachLinked(kind, locale, func(v LinkedVersion) error {
+		out[v.ID] = append(out[v.ID], v)
+		return nil
+	})
+	return out, err
+}
+
+// EachLinked calls fn with every stored version of every object of a kind
+// in a language. It keeps no version, so it reads a large kind with little
+// memory.
+func (s *Store) EachLinked(kind, locale string, fn func(LinkedVersion) error) error {
+	dir := filepath.Join(s.Root, "linked", kind, locale)
+	return filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			if errors.Is(err, fs.ErrNotExist) {
 				return fs.SkipAll
@@ -151,16 +162,13 @@ func (s *Store) Linked(kind, locale string) (map[string][]LinkedVersion, error) 
 		if err != nil {
 			return err
 		}
-		id := filepath.Base(filepath.Dir(path))
-		out[id] = append(out[id], LinkedVersion{
-			ID:      id,
+		return fn(LinkedVersion{
+			ID:      filepath.Base(filepath.Dir(path)),
 			Hash:    trimExt(filepath.Base(path)),
 			ModTime: info.ModTime(),
 			Raw:     b,
 		})
-		return nil
 	})
-	return out, err
 }
 
 // CrawlMode returns the mode of a stored crawl, from its manifest. It

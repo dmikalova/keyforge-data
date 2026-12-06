@@ -6,10 +6,13 @@ import (
 	"log/slog"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/dmikalova/keyforge-data/mv"
 	"github.com/dmikalova/keyforge-data/raw"
 )
 
@@ -44,16 +47,18 @@ func TestSchedulerOrder(t *testing.T) {
 		TailEvery: 10 * time.Minute,
 		Queue:     func(context.Context) error { queued++; return nil },
 		Locales: &Locales{
-			Crawl: locs,
-			Covers: []SetDecks{
-				{Set: "a", Decks: []string{"deck-0"}},
-				{Set: "b", Decks: []string{"deck-2"}},
-			},
-			Langs: []string{"de", "fr"},
+			Crawl: locs, Store: store, Langs: []string{"de", "fr"},
+			Decks:  map[string][]string{"deck-0": {"c1", "c2"}, "deck-2": {"c1", "c4"}},
+			Exists: func(context.Context, string) (bool, error) { return true, nil },
+			Now:    func() time.Time { return now },
 		},
 		Now: func() time.Time { return now },
 	}
 	ctx := context.Background()
+	putCards(t, store, "en", "en", "c1", "c2", "c4")
+	if err := s.Locales.Plan(ctx, s.Log); err != nil {
+		t.Fatal(err)
+	}
 
 	if err := s.Between(ctx); err != nil {
 		t.Fatal(err)
@@ -123,14 +128,26 @@ func TestTailStopsAtTheCap(t *testing.T) {
 	}
 }
 
-// TestLocalesResumes checks that a new Locales continues from the saved
-// count of each language and set, and that a new set or a longer cover
-// gets its decks.
-func TestLocalesResumes(t *testing.T) {
-	f := &fakeMV{decks: [][]string{{"c1"}, {"c2"}, {"c3"}, {"c4"}}}
+// putCards stores card objects of a language with their image in imgLang.
+func putCards(t *testing.T, store *raw.Store, lang, imgLang string, ids ...string) {
+	t.Helper()
+	var objs []mv.Object
+	for _, id := range ids {
+		n, _ := strconv.Atoi(strings.TrimPrefix(id, "c"))
+		objs = append(objs, mv.Object{ID: id, Raw: []byte(card(id, n, imgLang))})
+	}
+	if _, err := store.PutLinked(lang, map[string][]mv.Object{"cards": objs}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestLocalesPlan checks the plan: a card with a translated image that the
+// store does not have translated is planned, and the fewest cover decks
+// that have the planned cards are fetched.
+func TestLocalesPlan(t *testing.T) {
+	f := &fakeMV{decks: [][]string{{"c1", "c2"}, {"c3"}, {"c1", "c4"}}}
 	srv := httptest.NewServer(f)
 	defer srv.Close()
-
 	store, err := raw.Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -139,53 +156,127 @@ func TestLocalesResumes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// German has all of set a. French has one deck of it.
-	if err := c.Checkpoint(LocalesState{"de": {"a": 2}, "fr": {"a": 1}}); err != nil {
-		t.Fatal(err)
+	putCards(t, store, "en", "en", "c1", "c2", "c3", "c4")
+	// German has c1 translated, and c2 only as the English object.
+	putCards(t, store, "de", "de", "c1")
+	putCards(t, store, "de", "en", "c2")
+	var probed []string
+	var mu sync.Mutex
+	l := &Locales{
+		Crawl: c, Store: store, Langs: []string{"de"},
+		Decks: map[string][]string{
+			"deck-0": {"c1", "c2"}, "deck-1": {"c3"}, "deck-2": {"c1", "c4"},
+		},
+		// c3 has no German image.
+		Exists: func(_ context.Context, u string) (bool, error) {
+			mu.Lock()
+			probed = append(probed, u)
+			mu.Unlock()
+			return !strings.Contains(u, "_c3_"), nil
+		},
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	ctx := context.Background()
+	if err := l.Plan(ctx, log); err != nil {
+		t.Fatal(err)
+	}
+	slices.Sort(probed)
+	want := []string{
+		"https://img.test/card_front/de/341_002_c2_de.png",
+		"https://img.test/card_front/de/341_003_c3_de.png",
+		"https://img.test/card_front/de/341_004_c4_de.png",
+	}
+	if !slices.Equal(probed, want) {
+		t.Errorf("probed = %q, want %q", probed, want)
+	}
 	client := testClient(srv.URL)
-	run := func(l *Locales) {
-		for {
-			more, err := l.Step(context.Background(), log, client)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if !more {
-				return
-			}
+	for {
+		more, err := l.Step(ctx, log, client)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !more {
+			break
 		}
 	}
+	if want := []string{
+		"/api/decks/deck-0/?links=cards de-de",
+		"/api/decks/deck-2/?links=cards de-de",
+	}; !slices.Equal(f.requests, want) {
+		t.Errorf("requests = %q, want %q", f.requests, want)
+	}
+	have, err := translated(store, "de", "de")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(have) != 3 || !have["c2"] || !have["c4"] {
+		t.Errorf("translated = %v, want c1, c2 and c4", have)
+	}
+}
 
-	run(&Locales{
-		Crawl: c,
-		Covers: []SetDecks{
-			{Set: "a", Decks: []string{"deck-0", "deck-1"}},
-			{Set: "new", Decks: []string{"deck-3"}},
-		},
-		Langs: []string{"de", "fr"},
-	})
+// TestLocalesNotServed checks that a language stops when Master Vault sends
+// no planned card in it.
+func TestLocalesNotServed(t *testing.T) {
+	f := &fakeMV{
+		decks:   [][]string{{"c1"}, {"c2"}},
+		english: map[string]bool{"ko-ko": true},
+	}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	store, err := raw.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.OpenCrawl("locales", ModeLocales)
+	if err != nil {
+		t.Fatal(err)
+	}
+	putCards(t, store, "en", "en", "c1", "c2")
+	l := &Locales{
+		Crawl: c, Store: store, Langs: []string{"ko", "de"},
+		Decks:  map[string][]string{"deck-0": {"c1"}, "deck-1": {"c2"}},
+		Exists: func(context.Context, string) (bool, error) { return true, nil },
+	}
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	ctx := context.Background()
+	if err := l.Plan(ctx, log); err != nil {
+		t.Fatal(err)
+	}
+	client := testClient(srv.URL)
+	for {
+		more, err := l.Step(ctx, log, client)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !more {
+			break
+		}
+	}
 	want := []string{
-		"/api/decks/deck-3/?links=cards de-de",
-		"/api/decks/deck-1/?links=cards fr-fr",
-		"/api/decks/deck-3/?links=cards fr-fr",
+		"/api/decks/deck-0/?links=cards ko-ko",
+		"/api/decks/deck-0/?links=cards de-de",
+		"/api/decks/deck-1/?links=cards de-de",
 	}
 	if !slices.Equal(f.requests, want) {
 		t.Errorf("requests = %q, want %q", f.requests, want)
 	}
+}
 
-	// A later run with a longer cover of set a fetches only the new deck.
-	f.requests = nil
-	run(&Locales{
-		Crawl: c,
-		Covers: []SetDecks{
-			{Set: "a", Decks: []string{"deck-0", "deck-1", "deck-2"}},
-			{Set: "new", Decks: []string{"deck-3"}},
-		},
-		Langs: []string{"de"},
-	})
-	if want := []string{"/api/decks/deck-2/?links=cards de-de"}; !slices.Equal(f.requests, want) {
-		t.Errorf("requests = %q, want %q", f.requests, want)
+// TestTranslateImage checks the image URL of a card in another language.
+func TestTranslateImage(t *testing.T) {
+	en := "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/en/341_001_7C854VPW72RH_en.png"
+	got, ok := translateImage(en, "zh-hans")
+	want := "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/zh-hans/341_001_7C854VPW72RH_zh-hans.png"
+	if !ok || got != want {
+		t.Errorf("got %q %v, want %q", got, ok, want)
+	}
+	if _, ok := translateImage("https://x.test/card.png", "de"); ok {
+		t.Error("an image without a language: want not ok")
+	}
+	for code, want := range map[string]string{"de": "de", "zhhans": "zh-hans", "ko": "ko"} {
+		if got, ok := imageLang(code); !ok || got != want {
+			t.Errorf("imageLang(%q) = %q %v, want %q", code, got, ok, want)
+		}
 	}
 }
 

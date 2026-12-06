@@ -16,11 +16,11 @@ import (
 //go:embed mv/cover/*.json
 var covers embed.FS
 
-// Covers returns the cover decks of each set, in the order of sets.All. The
-// cover decks of a set have every printing of the set that is not a
+// Covers returns the cover deck IDs of all sets, in the order of sets.All.
+// The cover decks of a set have every printing of the set that is not a
 // maverick (kfdata cover). A set without a cover file is left out.
-func Covers() ([]crawl.SetDecks, error) {
-	var out []crawl.SetDecks
+func Covers() ([]string, error) {
+	var out []string
 	for _, s := range sets.All {
 		b, err := covers.ReadFile("mv/cover/" + s.Slug + ".json")
 		if errors.Is(err, fs.ErrNotExist) {
@@ -33,7 +33,7 @@ func Covers() ([]crawl.SetDecks, error) {
 		if err := json.Unmarshal(b, &c); err != nil {
 			return nil, err
 		}
-		out = append(out, crawl.SetDecks{Set: s.Slug, Decks: c.Decks})
+		out = append(out, c.Decks...)
 	}
 	return out, nil
 }

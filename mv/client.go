@@ -40,6 +40,7 @@ var Locales = map[string]string{
 	"es":     "es-es",
 	"fr":     "fr-fr",
 	"it":     "it-it",
+	"ko":     "ko-ko",
 	"pl":     "pl-pl",
 	"pt":     "pt-pt",
 	"ru":     "ru-ru",
@@ -51,7 +52,7 @@ var Locales = map[string]string{
 
 // LocaleOrder lists the languages with English first.
 var LocaleOrder = []string{
-	"en", "de", "es", "fr", "it", "pl", "pt", "ru", "th", "vi", "zhhans", "zhhant",
+	"en", "de", "es", "fr", "it", "ko", "pl", "pt", "ru", "th", "vi", "zhhans", "zhhant",
 }
 
 // Client reads Master Vault. One client paces every request, so use one

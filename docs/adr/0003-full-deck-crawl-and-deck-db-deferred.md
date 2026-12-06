@@ -42,7 +42,8 @@ gives it a second IP address.
   `kfdata feed-order` wrote the places that it could recover to the file
   `feed-order.jsonl` in each crawl directory: all of the `decks` crawl
   (from the crawl log), and the sets of the feed-sets crawls whose page
-  count is exact.
+  count is exact. The command ran on den for all 3 crawls, and was removed
+  on 2026-12-06.
 - After the full crawl, read the newest decks every 10 minutes.
 - When a user asks to import a deck, put the request in a priority queue on the
   same paced client. Send the result to the user when the fetch is complete.

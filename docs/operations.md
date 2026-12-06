@@ -6,15 +6,45 @@ The recurring tasks of keyforge-data. The vocabulary is in
 
 ## Card languages
 
-Master Vault has 12 languages. A language that Master Vault does not have
+Master Vault has 13 languages: English and de, fr, es, it, pl, zhhans,
+zhhant, ru, pt, th, vi and ko. A language that Master Vault does not have
 cannot come from the crawl.
 
 ### The crawl
 
-`crawl-decks` fetches the cover decks in the 11 other languages into the
-crawl `locales` (`crawl.Scheduler`). It does one language at a time, before
-the feed backfill. The order is de, fr, es, it, pl, zhhans, zhhant, ru, pt,
-th, vi.
+`crawl-decks` fetches the translated cards into the crawl `locales`
+(`crawl.Locales`). The Master Vault image URL of a card has its language:
+`card_front/de/..._de.png`. The image of a language exists exactly when
+Master Vault has the card in that language.
+
+1. **Plan.** For each language, the crawler checks the translated image of
+   each English card object of a cover deck that the store does not have
+   translated yet. It sends a HEAD request to S3 for each image. The check
+   does not use the Master Vault client, and it runs in the background.
+2. **Fetch.** The crawler fetches the cover deck with the most planned cards
+   of the language, until no cover deck has a planned card. It does one
+   language at a time, in the order above, before the feed backfill.
+3. **Stop a language.** If Master Vault sends no planned card in the
+   language, the crawler stops that language until the next plan.
+
+The store is the state, so a restart plans again and continues. A new plan
+runs 7 days after the last one (`crawl.LocalesEvery`), for the cards of a
+new release.
+
+On 2026-12-06 the translated images show which sets each language has:
+
+| Language | Sets |
+| --- | --- |
+| es, it, pl | CotA, AoA, WC, MM, DT, WoE; es also PV |
+| pt | CotA, AoA, WC, MM, DT, WoE, GR, PV, Discovery |
+| th | AoA, WC, MM |
+| zhhans, zhhant | CotA, AoA, WC, MM, DT, WoE, GR, AS, PV, CC, DM |
+| vi | WoE, GR, AS, MoMu, PV, Discovery, DM |
+| ru | MM, DT |
+| ko | MM, DT, WoE |
+
+No language other than German and French has Vault Masters, Unchained,
+Martian Civil War, Menagerie or Tokens of Change.
 
 ### The translation rule
 

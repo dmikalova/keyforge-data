@@ -6,12 +6,12 @@ import (
 	"errors"
 	"flag"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/dmikalova/keyforge-data/crawl"
-	"github.com/dmikalova/keyforge-data/mv"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/rawpush"
 	"github.com/dmikalova/keyforge-data/sources"
@@ -67,11 +67,15 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		stop := pushLoop(ctx, log, p, *pushEvery)
 		defer stop()
 	}
-	houses, err := deckHouses(store)
+	seeds, err := seedSlices(store, *seed)
 	if err != nil {
 		return err
 	}
-	seeds, err := seedSlices(store, *seed)
+	covers, err := sources.Covers()
+	if err != nil {
+		return err
+	}
+	scan, err := scanStore(store, covers)
 	if err != nil {
 		return err
 	}
@@ -80,17 +84,14 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		return err
 	}
 	log.Info("crawl", "id", *id, "dir", c.Dir(), "decks", c.Manifest.Decks)
-	known, err := knownDecks(store)
-	if err != nil {
-		return errors.Join(err, c.Close(nil, false))
-	}
-	locales, err := openLocales(log, store, *langs)
+	locales, err := openLocales(log, store, *langs, scan.cards)
 	if err != nil {
 		return errors.Join(err, c.Close(nil, false))
 	}
 	client := pacedClient(log, store.Root)
 	sched := &crawl.Scheduler{
-		Log: log, Client: client, Crawl: c, Known: known, TailEvery: *tail, Locales: locales,
+		Log: log, Client: client, Crawl: c, Known: scan.known, TailEvery: *tail,
+		Locales: locales,
 	}
 	if feed := openDeckFeed(ctx, log, store, client, c); feed != nil {
 		defer feed.db.Close()
@@ -99,11 +100,11 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 			sched.Queue = feed.serve
 		}
 	}
-	log.Info("tail", "known", len(known), "every", *tail)
-	cfg := crawl.DecksConfig{Houses: houses, Seed: seeds, Between: sched.Between}
+	log.Info("tail", "known", len(scan.known), "every", *tail)
+	cfg := crawl.DecksConfig{Houses: scan.houses, Seed: seeds, Between: sched.Between}
 	err = crawl.Decks(ctx, log, client, c, cfg)
 	if err == nil && *order != "" {
-		err = runOrder(ctx, log, store, client, *order, known, sched.Between)
+		err = runOrder(ctx, log, store, client, *order, scan.known, sched.Between)
 	}
 	if err == nil {
 		err = sched.Run(ctx)
@@ -112,8 +113,14 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 }
 
 // openLocales opens the language backfill (crawl.Locales) in the crawl
-// "locales". It returns nil when langs is empty.
-func openLocales(log *slog.Logger, store *raw.Store, langs string) (*crawl.Locales, error) {
+// "locales", with the cards of the cover decks. It returns nil when langs
+// is empty.
+func openLocales(
+	log *slog.Logger,
+	store *raw.Store,
+	langs string,
+	decks map[string][]string,
+) (*crawl.Locales, error) {
 	if langs == "" {
 		return nil, nil
 	}
@@ -121,12 +128,10 @@ func openLocales(log *slog.Logger, store *raw.Store, langs string) (*crawl.Local
 	if err != nil {
 		return nil, err
 	}
-	covers, err := sources.Covers()
-	if err != nil {
-		return nil, errors.Join(err, lc.Close(nil, false))
-	}
-	log.Info("locales", "langs", langs, "sets", len(covers))
-	return &crawl.Locales{Crawl: lc, Covers: covers, Langs: strings.Split(langs, ",")}, nil
+	log.Info("locales", "langs", langs, "cover decks", len(decks))
+	return &crawl.Locales{
+		Crawl: lc, Store: store, Decks: decks, Langs: strings.Split(langs, ","),
+	}, nil
 }
 
 // closeLocales closes the language backfill crawl if it is open.
@@ -137,51 +142,60 @@ func closeLocales(l *crawl.Locales) error {
 	return l.Crawl.Close(nil, false)
 }
 
-// deckHouses returns the houses of the stored decks of each expansion. The
-// stored decks have every house of a set: the set crawl read thousands of
-// decks of each set.
-func deckHouses(store *raw.Store) (map[int][]string, error) {
+// storeScan is what the deck crawler reads from the stored decks at start,
+// in one pass (scanStore).
+type storeScan struct {
+	// known are the IDs of the stored decks.
+	known map[string]bool
+	// houses are the houses of the stored decks of each expansion. The
+	// stored decks have every house of a set: the set crawl read thousands
+	// of decks of each set.
+	houses map[int][]string
+	// cards are the card object IDs of each wanted deck, each ID once.
+	cards map[string][]string
+}
+
+// scanStore reads the stored decks of the crawls, without the dumps
+// (eachDeck), and the cards of the wanted decks.
+func scanStore(store *raw.Store, wanted []string) (storeScan, error) {
+	s := storeScan{
+		known:  map[string]bool{},
+		houses: map[int][]string{},
+		cards:  map[string][]string{},
+	}
+	want := map[string]bool{}
+	for _, id := range wanted {
+		want[id] = true
+	}
 	seen := map[int]map[string]bool{}
 	err := eachDeck(store, false, func(rec raw.Record) error {
 		var d struct {
-			Expansion int `json:"expansion"`
+			ID        string `json:"id"`
+			Expansion int    `json:"expansion"`
 			Links     struct {
 				Houses []string `json:"houses"`
+				Cards  []string `json:"cards"`
 			} `json:"_links"`
 		}
 		if err := json.Unmarshal(rec.Deck, &d); err != nil {
 			return err
 		}
+		s.known[d.ID] = true
 		if seen[d.Expansion] == nil {
 			seen[d.Expansion] = map[string]bool{}
 		}
 		for _, h := range d.Links.Houses {
 			seen[d.Expansion][h] = true
 		}
+		if want[d.ID] && s.cards[d.ID] == nil {
+			s.cards[d.ID] = slices.Compact(slices.Sorted(slices.Values(d.Links.Cards)))
+		}
 		return nil
 	})
-	out := map[int][]string{}
 	for exp, hs := range seen {
-		for h := range hs {
-			out[exp] = append(out[exp], h)
-		}
-		slices.Sort(out[exp])
+		s.houses[exp] = slices.Sorted(maps.Keys(hs))
 	}
-	return out, err
-}
-
-// knownDecks returns the IDs of every stored deck.
-func knownDecks(store *raw.Store) (map[string]bool, error) {
-	out := map[string]bool{}
-	err := eachDeck(store, false, func(rec raw.Record) error {
-		d, err := mv.ParseDeckObject(rec.Deck)
-		if err != nil {
-			return err
-		}
-		out[d.ID] = true
-		return nil
-	})
-	return out, err
+	return s, err
 }
 
 // eachDeck calls fn with every deck record of the stored crawls. With dumps

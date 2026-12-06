@@ -33,13 +33,6 @@ func (Raw) Cover(crawl, slugs string) error {
 	return kfdata(append([]string{"cover", "-crawl", crawl}, split(slugs)...)...)
 }
 
-// Refresh fetches the cover decks of each set in all languages into ./raw.
-//
-// Pass set slugs separated by commas, or "all".
-func (Raw) Refresh(slugs string) error {
-	return kfdata(append([]string{"refresh"}, split(slugs)...)...)
-}
-
 // Status prints the state of each crawl in ./raw.
 func (Raw) Status() error {
 	return kfdata("status")
