@@ -833,3 +833,32 @@ func TestCardNames(t *testing.T) {
 		t.Errorf("CardNames = %q, want %q", got, want)
 	}
 }
+
+// TestInferLegacyUnknownSet checks a rebuilt deck of a set that the dataset
+// has no printing of, such as Unchained 2022: its decks reuse the card
+// objects of other sets, so no copy is legacy.
+func TestInferLegacyUnknownSet(t *testing.T) {
+	cards := fixtureMVCards()
+	for id, exp := range map[string]int{mvPit: 435, mvTroll: 341, mvAccess: 435} {
+		c := cards[id]
+		c.Expansion = exp
+		cards[id] = c
+	}
+	b := NewBuilder(fixtureDataset(), cards, nil)
+	b.Add(Deck{
+		ID: deckA, Name: "Unchained", Expansion: 601, Rebuilt: true,
+		Houses:  []string{"Brobnar", "Dis", "Logos"},
+		Cards:   []string{mvPit, mvTroll, mvAccess},
+		Fetched: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC),
+	})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, _ := x.Deck(deckA)
+	for _, c := range v.Cards {
+		if c.Legacy {
+			t.Errorf("%s is legacy", c.Card.Title)
+		}
+	}
+}

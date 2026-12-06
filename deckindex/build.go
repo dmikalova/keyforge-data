@@ -342,6 +342,8 @@ type printBuilder struct {
 	cards       []card.Card
 	prints      []Print
 	printIdx    map[string]uint16
+	// sets are the set slugs with a printing in the dataset.
+	sets map[string]bool
 }
 
 type printRef struct {
@@ -365,11 +367,13 @@ func newPrintBuilder(ds *card.Dataset, mvCards map[string]MVCard) *printBuilder 
 func (pb *printBuilder) indexCards() {
 	pb.bySetNumber = map[string][]printRef{}
 	pb.byTitle = map[string][]printRef{}
+	pb.sets = map[string]bool{}
 	for ci := range pb.dsCards {
 		c := &pb.dsCards[ci]
 		t := query.Fold(c.Title)
 		pb.byTitle[t] = append(pb.byTitle[t], printRef{card: ci, printing: -1})
 		for pi, p := range c.Printings {
+			pb.sets[p.Set] = true
 			for _, id := range p.MVIDs {
 				pb.byMVID[id] = printRef{card: ci, printing: pi}
 			}
@@ -549,9 +553,13 @@ func (x *Index) appendDeck(
 // card has no printing in the deck's set: a reprint in the deck's set is
 // not legacy. The token creature, the reference cards, and the anomalies
 // are not legacy.
+//
+// A set without a printing in the dataset, such as Unchained 2022, has no
+// legacy copies: its decks reuse the card objects of other sets, and
+// without its printings a reprint and a legacy copy look the same.
 func inferLegacy(d Deck, pb *printBuilder) map[string]int {
 	set, ok := sets.ByExpansion(d.Expansion)
-	if !ok {
+	if !ok || !pb.sets[set.Slug] {
 		return nil
 	}
 	out := map[string]int{}
