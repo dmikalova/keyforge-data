@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/dmikalova/keyforge-data/deckdb"
+	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/mv"
 )
 
@@ -40,5 +41,22 @@ func TestFetchMarksABadDeckIDMissing(t *testing.T) {
 	}
 	if n := calls.Load(); n != 1 {
 		t.Errorf("Master Vault requests = %d, want 1: a missing deck is not retried", n)
+	}
+}
+
+// TestLearnAccolades checks that the accolade objects of a fetch give a
+// name to an accolade ID that the feed did not know before.
+func TestLearnAccolades(t *testing.T) {
+	f := &deckFeed{log: slog.New(slog.DiscardHandler), unknown: map[string]bool{"a1": true}}
+	if got := f.accoladesOf([]string{"a1"}); got[0].Name != deckindex.UnknownAccolade {
+		t.Fatalf("before: %q, want unknown", got[0].Name)
+	}
+	f.learn(
+		[]mv.Object{
+			{ID: "o1", Raw: []byte(`{"id":"a1","name":"Vault Tour 2026","image":"x.png"}`)},
+		},
+	)
+	if got := f.accoladesOf([]string{"a1"}); got[0].Name != "Vault Tour 2026" {
+		t.Errorf("after: %q, want the fetched name", got[0].Name)
 	}
 }

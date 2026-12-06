@@ -740,9 +740,14 @@ func (x *Index) house(slug string) uint8 {
 	return i
 }
 
-// accolade returns the index of an accolade, and adds it when it is new.
+// accolade returns the index of an accolade, and adds it when it is new. An
+// accolade without a name gets its name when acc has it: an older snapshot
+// or an earlier deck can add the ID before a fetch brings the name.
 func (x *Index) accolade(id string, acc map[string]Accolade) int {
 	if i, ok := x.accIdx[id]; ok {
+		if a, known := acc[id]; known && x.s.Accolades[i].Name == UnknownAccolade {
+			x.s.Accolades[i] = a
+		}
 		return i
 	}
 	a, ok := acc[id]

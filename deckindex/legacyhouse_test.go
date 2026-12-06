@@ -191,3 +191,22 @@ func TestUnknownAccoladeDecks(t *testing.T) {
 		t.Errorf("limit 0: %v", got)
 	}
 }
+
+// TestAccoladeGetsItsName checks that an accolade that the index has
+// without a name gets the name when a later build knows it.
+func TestAccoladeGetsItsName(t *testing.T) {
+	x := &Index{accIdx: map[string]int{}}
+	i := x.accolade("a1", nil)
+	if x.s.Accolades[i].Name != UnknownAccolade {
+		t.Fatalf("name = %q, want unknown", x.s.Accolades[i].Name)
+	}
+	known := map[string]Accolade{"a1": {ID: "a1", Name: "Vault Tour 2026", Image: "x.png"}}
+	if j := x.accolade("a1", known); j != i || x.s.Accolades[i].Name != "Vault Tour 2026" {
+		t.Errorf("index %d name %q, want %d and the known name", j, x.s.Accolades[i].Name, i)
+	}
+	// A known name stays.
+	x.accolade("a1", map[string]Accolade{"a1": {ID: "a1", Name: "Other"}})
+	if x.s.Accolades[i].Name != "Vault Tour 2026" {
+		t.Errorf("name = %q, want it kept", x.s.Accolades[i].Name)
+	}
+}

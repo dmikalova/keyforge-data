@@ -158,10 +158,32 @@ func (f *deckFeed) fetch(ctx context.Context, id string) (string, error) {
 	if _, err := f.crawl.PutLinked("en", p.Linked); err != nil {
 		return "", err
 	}
+	f.learn(p.Linked["accolades"])
 	if err := f.crawl.Checkpoint(nil); err != nil {
 		return "", err
 	}
 	return deckdb.StatusDone, nil
+}
+
+// learn adds the accolade objects of a fetch to the known accolades, so the
+// deck of the fetch gets their names. An ID that was not known before can
+// be known now.
+func (f *deckFeed) learn(objs []mv.Object) {
+	for _, o := range objs {
+		a, err := deckindex.ParseAccolade(o.Raw)
+		if err != nil {
+			f.log.Warn("queue: accolade", "id", o.ID, "err", err)
+			continue
+		}
+		if a.ID == "" {
+			a.ID = o.ID
+		}
+		if f.accolades == nil {
+			f.accolades = map[string]deckindex.Accolade{}
+		}
+		f.accolades[a.ID] = a
+		delete(f.unknown, a.ID)
+	}
 }
 
 // openDeckFeed connects to the database of KFDATA_DATABASE_URL. Without
