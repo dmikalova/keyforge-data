@@ -58,7 +58,8 @@ type localeSink interface {
 // file of each language that the raw store has, fills the card images of
 // each language, and publishes the list of the languages. It uses the
 // published English dataset, so the card IDs match the dataset of the
-// sites. It publishes only the files that changed. With -every it runs
+// sites. It publishes only the files that changed. With -fill-images=false
+// it does not fill images: den fills them every hour. With -every it runs
 // again after that time, until the process stops.
 func publishLocales(ctx context.Context, log *slog.Logger, store *raw.Store, args []string) error {
 	fs := flag.NewFlagSet("publish-locales", flag.ContinueOnError)
@@ -70,6 +71,11 @@ func publishLocales(ctx context.Context, log *slog.Logger, store *raw.Store, arg
 	bucket := fs.String("bucket", distill.PublicBucket, "the public bucket")
 	workers := fs.Int("workers", 8, "the images to download and encode at one time")
 	every := fs.Duration("every", 0, "publish again after this time, until the process stops")
+	fillImages := fs.Bool(
+		"fill-images",
+		true,
+		"fill the card images of each language from Master Vault (den does it every hour)",
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -79,6 +85,7 @@ func publishLocales(ctx context.Context, log *slog.Logger, store *raw.Store, arg
 	}
 	p := localePublisher{
 		log: log, store: store, sink: sink, dataset: *dataset, workers: max(1, *workers),
+		noFill: !*fillImages,
 		client: &http.Client{Timeout: time.Minute},
 	}
 	if *every <= 0 {
@@ -108,6 +115,9 @@ type localePublisher struct {
 	client  *http.Client
 	dataset string
 	workers int
+	// noFill skips the image fills: the file of a language keeps the
+	// images that the bucket has.
+	noFill bool
 }
 
 // once publishes the languages one time.
@@ -234,7 +244,7 @@ func (p localePublisher) localize(
 		Now: time.Now(),
 	}
 	l, fills := distill.Localize(in)
-	if len(fills) == 0 {
+	if len(fills) == 0 || p.noFill {
 		return l, nil
 	}
 	added := p.fill(ctx, loc, fills)

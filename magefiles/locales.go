@@ -28,7 +28,9 @@ func (Raw) PullLocales() error {
 // English dataset, so the card IDs match the dataset of the sites. It
 // publishes only the files that changed.
 func (Dataset) Localize() error {
-	return kfdata("-root", rawRoot(), "publish-locales")
+	// Den fills the images of each language every hour, so this run does
+	// not get images from Master Vault.
+	return kfdata("-root", rawRoot(), "publish-locales", "-fill-images=false")
 }
 
 // publishedLocales returns the published list of the languages, or an empty
