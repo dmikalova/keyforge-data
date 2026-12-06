@@ -56,38 +56,38 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Clocks](#clocks) | 238 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
 | [Cursed Relic](#cursed-relic) | 314 | | | | 0 | A relic stops by along with the tools to make it leave. |
 | [Dark Discovery](#dark-discovery) | 259 | | | | 0 | A classic Unfathomable combo to forge a free key. |
-| [Dark Æmber Vault](#dark-æmber-vault) | 1086 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
+| [Dark Æmber Vault](#dark-æmber-vault) | 1088 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
 | [Data Forge](#data-forge) | 170 | | | | 2 | Logos capitalizing on drawing by forging a key. |
 | [Deusillus](#deusillus) | 199 | yes | | | 1 | A gigantic Saurian creature! |
 | [Dino Piñata](#dino-piñata) | 239 | | | | 1 | Pile Æmber onto your creatures and exile them! |
 | [Dis Damage](#dis-damage) | 250 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
-| [Epic Quest](#epic-quest) | 156 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
+| [Epic Quest](#epic-quest) | 157 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
 | [Exchange Officer](#exchange-officer) | 216 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
 | [GenKA](#genka) | 360 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
 | [Gizelhart's Legacy](#gizelharts-legacy) | 171 | | | | 3 | The entire Gizelhart cadre makes an appearance. |
-| [Grey Monks](#grey-monks) | 153 | | | | 1 | |
+| [Grey Monks](#grey-monks) | 154 | | | | 1 | |
 | [Hastatus Raptor](#hastatus-raptor) | 165 | | | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
 | [Horseman](#horseman) | 166 | | | | 3 | The Four Horseman will bring doom to your opponents. |
 | [Kaspara](#kaspara) | 236 | | | | 0 | |
 | [Kelifi Dragon](#kelifi-dragon) | 230 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
-| [Keyraken](#keyraken) | 717 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
-| [Leader](#leader) | 1236 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
+| [Keyraken](#keyraken) | 719 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
+| [Leader](#leader) | 1240 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
 | [Logos Draw-ma](#logos-draw-ma) | 78 | | | | 0 | Logos with a explosive draw power |
 | [Lycanthropy](#lycanthropy) | 164 | | | | 1 | The curse spreads when the moon is full. |
-| [Mars Abduction](#mars-abduction) | 352 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
+| [Mars Abduction](#mars-abduction) | 354 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
 | [Miss Chievous](#miss-chievous) | 202 | | | | 0 | Miss Chievous is up to no good along with her band of playmates |
 | [Molluscaller](#molluscaller) | 326 | | | | 1 | The Strange Shell appears. What do they contain? |
 | [Moor Wolves](#moor-wolves) | 133 | | | | 0 | The adorable pack animal blinks into existence. |
-| [Nautilixian](#nautilixian) | 213 | | | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
+| [Nautilixian](#nautilixian) | 214 | | | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
 | [Niffle Kong](#niffle-kong) | 172 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
-| [Norbyn's Cavern](#norbyns-cavern) | 212 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
+| [Norbyn's Cavern](#norbyns-cavern) | 213 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
 | [Obsidian Forge](#obsidian-forge) | 188 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
-| [Omnipus](#omnipus) | 226 | yes | | | 0 | A powerful and dynamic creature emerges from the sea |
+| [Omnipus](#omnipus) | 227 | yes | | | 0 | A powerful and dynamic creature emerges from the sea |
 | [Pennys for Æmber](#pennys-for-æmber) | 286 | | | | 0 | Aember for sale. All it costs is a Penny. |
 | [Precision Exploiters](#precision-exploiters) | 180 | | | | 1 | |
 | [Revna Starsong](#revna-starsong) | 236 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
 | [Rocket Tezzy](#rocket-tezzy) | 169 | | | | 0 | Lock your opponent out of the game. |
-| [Sanctum Laws](#sanctum-laws) | 133 | | | | 1 | The laws of Sanctum are numerous and fair. |
+| [Sanctum Laws](#sanctum-laws) | 134 | | | | 1 | The laws of Sanctum are numerous and fair. |
 | [Saurian Laws](#saurian-laws) | 136 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
 | [Saurian Philosophers](#saurian-philosophers) | 153 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
 | [Shadows Weapons](#shadows-weapons) | 223 | | | | 0 | Weapons are a fun and effective last resort. |
@@ -98,11 +98,11 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Tangaika](#tangaika) | 283 | | | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
 | [The Sins](#the-sins) | 157 | | | | 1 | The mighty team of Sins for house Dis. |
 | [Thing from the Deep](#thing-from-the-deep) | 156 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
-| [Total Exhaustion](#total-exhaustion) | 276 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
+| [Total Exhaustion](#total-exhaustion) | 277 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
 | [Training Costs](#training-costs) | 161 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
 | [Treachery](#treachery) | 222 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
 | [Ultra Gravitron](#ultra-gravitron) | 141 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
-| [Varad](#varad) | 237 | | | | 0 | The mighty Varad will use Æmber to become stronger. |
+| [Varad](#varad) | 238 | | | | 0 | The mighty Varad will use Æmber to become stronger. |
 | [Verokter's Theorem](#verokters-theorem) | 72 | | | | 0 | The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams. |
 
 ## Antiquities Dealer
@@ -287,7 +287,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Dark Æmber Vault has opened and mutants have gathered.
 
-- **Decks:** 1086
+- **Decks:** 1088
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-05: the vault is only in the 7 houses of Mass Mutation (Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance, Untamed)
 
@@ -404,7 +404,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The knights of Sanctum embark of the most Epic Quest.
 
-- **Decks:** 156
+- **Decks:** 157
 - **House:** sanctum
 - **Pool minimum:** 2
 - **Note:** review 2026-12-05: house sanctum; Siphonapterian and The Terror are knights of other houses that the packet brings to Sanctum
@@ -493,7 +493,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 ## Grey Monks
 
-- **Decks:** 153
+- **Decks:** 154
 - **Pool minimum:** 1
 - **Note:** temporary name: the reference card is not known yet. Batariel of the Grey brings the Disciple token (deck rule)
 
@@ -574,7 +574,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Keyraken emerges to join its power with the Archons.
 
-- **Decks:** 717
+- **Decks:** 719
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -612,7 +612,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 1236
+- **Decks:** 1240
 - **Titular:** yes
 - **Max per deck:** 2
 - **Pool minimum:** 1
@@ -677,7 +677,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Mars takes what it wants and capitalizes on the opportunity.
 
-- **Decks:** 352
+- **Decks:** 354
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -740,7 +740,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Aeronauts combine their powerful robots into the ultimate weapon!
 
-- **Decks:** 213
+- **Decks:** 214
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -770,7 +770,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Rare Star Alliance token turns your team into Aember-like creatures
 
-- **Decks:** 212
+- **Decks:** 213
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -804,7 +804,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A powerful and dynamic creature emerges from the sea
 
-- **Decks:** 226
+- **Decks:** 227
 - **Titular:** yes
 - **Pool minimum:** 0
 - **Note:** review 2026-12-06: titular; Omnipus brings Tentaclid cards without the packet (user). The confirmed deck e9253f93 loses the packet: the rules find Molluscaller and Sanctum Laws there
@@ -886,7 +886,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The laws of Sanctum are numerous and fair.
 
-- **Decks:** 133
+- **Decks:** 134
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -1057,7 +1057,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Unfathomable will take advantage of an opponent caught sleeping.
 
-- **Decks:** 276
+- **Decks:** 277
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -1131,7 +1131,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The mighty Varad will use Æmber to become stronger.
 
-- **Decks:** 237
+- **Decks:** 238
 - **Pool minimum:** 0
 - **Note:** review 2026-12-05: not titular; the confirmed decks e9253f93 and 8080327d have the packet with 2 other packets that the rules find
 

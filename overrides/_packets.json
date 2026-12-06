@@ -470,7 +470,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1086,
+      "decks": 1088,
       "minScore": 1,
       "fill": 0.75
     },
@@ -977,7 +977,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 156,
+      "decks": 157,
       "minScore": 1,
       "fill": 0.75,
       "house": "sanctum"
@@ -1109,7 +1109,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 153,
+      "decks": 154,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1314,7 +1314,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 717,
+      "decks": 719,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1361,7 +1361,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1236,
+      "decks": 1240,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1453,7 +1453,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 352,
+      "decks": 354,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1585,7 +1585,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 213,
+      "decks": 214,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1664,7 +1664,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 212,
+      "decks": 213,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1710,7 +1710,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 226,
+      "decks": 227,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1928,7 +1928,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 133,
+      "decks": 134,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2299,7 +2299,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 276,
+      "decks": 277,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2438,7 +2438,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 237,
+      "decks": 238,
       "minScore": 1,
       "fill": 0.75
     },
