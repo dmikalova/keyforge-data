@@ -19,6 +19,7 @@ import (
 	"github.com/dmikalova/keyforge-data/deckdb"
 	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/deckstore"
+	"github.com/dmikalova/keyforge-data/distill"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/rawpush"
 )
@@ -48,6 +49,11 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"bucket prefix of the records of data.keyforge.cards, to pull and read",
 	)
 	liveDir := fs.String("live-dir", "/data/live", "local copy of -live")
+	public := fs.String(
+		"public",
+		"",
+		"public bucket to copy the accolade images to, such as "+distill.PublicBucket,
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -55,6 +61,13 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		return errors.New("build-index needs -out")
 	}
 	src := buildSource{store: store}
+	if *public != "" {
+		sink, err := openGCSSink(ctx, *public)
+		if err != nil {
+			return err
+		}
+		src.images = sink
+	}
 	if *live != "" {
 		ls, err := raw.Open(*liveDir)
 		if err != nil {
@@ -92,6 +105,8 @@ type buildSource struct {
 	store *raw.Store
 	live  *raw.Store
 	pull  *rawpush.Pusher
+	// images is the public bucket of the accolade image copies, or nil.
+	images accoladeSink
 }
 
 // stores returns the stores to read.
@@ -190,6 +205,16 @@ func buildOnce(
 		"took",
 		time.Since(start).Round(time.Millisecond),
 	)
+	// Copy the accolade images before the publish, so each accolade of a
+	// published index has its image in the public bucket.
+	if src.images != nil {
+		n, err := mirrorAccolades(ctx, log, src.images,
+			&http.Client{Timeout: time.Minute}, x.Accolades())
+		if err != nil {
+			log.Error("accolade images", "err", err)
+		}
+		log.Info("accolade images copied", "images", n)
+	}
 	if err := publish(ctx, log, x, out); err != nil {
 		return err
 	}
