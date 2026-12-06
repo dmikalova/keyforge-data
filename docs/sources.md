@@ -127,3 +127,49 @@ the edit.
 | `skyjedi/<expansion>.json` | Master Vault card objects for 17 expansions (341 to 907) | A list of the sets that our crawl does not have yet |
 | `data/reprint_update.csv`, `data/changed_cards_*.json` | The text changes between the printings of a card | The text of each printing |
 | `data/VM2024 Cards - List.csv`, `data/list_cards_928.csv`, `data/list_cards_964.csv`, `data/manual_cards_964.json` | The card lists of later sets | A check of the set coverage after a crawl |
+
+## Deck registration counts
+
+Two sheets that a friend kept by hand. Each row is the deck count of each set
+on the Master Vault page at one time. The registration date estimate of each
+deck uses them as the curve of each set (the "deck registration dates"
+proposal in Notion, Projects / KeyForge). Remove these files when the crawl
+has its own counts for the full history.
+
+| File | Content |
+| --- | --- |
+| `sources/registrations/counts.csv` | `observed_at` (UTC), `set` (slug of `sets.All`, or `other`), `total` (the deck count of the set), `source` |
+| `sources/registrations/notes.csv` | The event notes of the weekly sheet, by week (Sunday) |
+
+The two sources:
+
+| `source` | Period | Time of a row |
+| --- | --- | --- |
+| `weekly-sheet` | 2018-11-18 to 2025-04-20, each Sunday | 10:00 CET |
+| `daily-sheet` | 2024-04-29 to 2026-12-01, about each day | The time in the sheet, read as CET |
+
+The conversion changed only the format:
+
+- One row for each time and set, not one column for each set.
+- The weekly sheet has no year. The first row is 2018-11-18, and each row is 7
+  days after the row before it.
+- The conversion dropped the weekly count of each week (the difference of two
+  totals), the `Total` and `GG Tot` columns of the weekly sheet, and the
+  `TOTAL` and `Margin` columns of the daily sheet. A sum of the rows gives the
+  totals again.
+- Four rows of the daily sheet had a wrong year. The conversion moved
+  `29-12-2025` and `30-12-2025` to 2024, and `28-12-2026` and `29-12-2026` to
+  2025. Each was a year after the row below it.
+
+Known differences in the data. The conversion did not change them:
+
+- The two sheets agree on every set at each time in the period that they
+  share (2024-04-29 to 2025-04-20).
+- `other` is the weekly `Other Tot` column. It is not known which sets it
+  counts. The weekly `Total` does not include it.
+- In four rows of the daily sheet, `TOTAL` is 1 to 28 less than the sum of
+  the sets (2024-05-18, 2024-06-02, 2024-08-18, 2024-08-19).
+- The meaning of `Margin` is not known. It is 0 in most rows, and it is not
+  `TOTAL` minus the sum of the sets.
+- Compare the curves with the Decks of KeyForge `dateAdded` of each deck
+  before you use them.
