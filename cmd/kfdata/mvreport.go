@@ -248,11 +248,13 @@ func writeMVReport(w io.Writer, h deckindex.Header, odd []deckindex.Oddity) {
 			slices.Clone(odd),
 			func(o deckindex.Oddity) bool { return o.Kind != k.kind },
 		)
-		p("\n## %s (%d)\n\n%s\n\n", k.kind, len(rows), k.about)
+		p("\n## %s (%d)\n\n%s\n", k.kind, len(rows), k.about)
 		if len(rows) == 0 {
 			continue
 		}
-		p("| Card | Set | # | House in Master Vault | Card object | Detail | Decks | Examples |\n")
+		p(
+			"\n| Card | Set | # | House in Master Vault | Card object | Detail | Decks | Examples |\n",
+		)
 		p("| --- | --- | --- | --- | --- | --- | --- | --- |\n")
 		for _, o := range rows {
 			p(
