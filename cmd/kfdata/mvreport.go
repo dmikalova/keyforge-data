@@ -189,7 +189,8 @@ var reportKinds = []struct{ kind, about string }{
 		deckindex.OddMissingData,
 		"A card object that the deck lists, but that the crawl has no data for: no title " +
 			"and no house. This is a gap in the crawl, not in Master Vault: a fetch of the deck " +
-			"again can get the card. The deck pages show an unknown card in the house with 11 " +
+			"again can get the card, so each index build puts the deck in the refresh queue. " +
+			"The deck pages show an unknown card in the house with 11 " +
 			"cards.",
 	},
 	{

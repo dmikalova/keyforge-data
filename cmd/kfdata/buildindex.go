@@ -194,6 +194,7 @@ func buildOnce(
 		return err
 	}
 	if db != nil {
+		queueMissing(ctx, log, db, x)
 		n, err := db.PruneDelta(ctx, seq, deltaKeep)
 		if err != nil {
 			return err
@@ -366,4 +367,33 @@ func liveHeapMiB() uint64 {
 	var ms runtime.MemStats
 	runtime.ReadMemStats(&ms)
 	return ms.HeapAlloc >> 20
+}
+
+// maxRepair is the most decks of one build that queueMissing puts in the
+// refresh queue.
+const maxRepair = 50
+
+// queueMissing puts the decks with a card object without data in the
+// refresh queue (deckindex.OddMissingData). The crawl did not store the
+// linked card, and data.keyforge.cards gets it with a fetch of the deck. A
+// deck that it fetched in the last day stays out (deckdb.ErrTooSoon). An
+// error only goes to the log: the index is published already.
+func queueMissing(ctx context.Context, log *slog.Logger, db *deckdb.DB, x *deckindex.Index) {
+	ids := x.MissingDataDecks(maxRepair)
+	queued := 0
+	for _, id := range ids {
+		_, err := db.Enqueue(ctx, id, deckdb.PriorityRefresh)
+		switch {
+		case err == nil:
+			queued++
+		case errors.Is(err, deckdb.ErrTooSoon):
+		case errors.Is(err, deckdb.ErrQueueFull):
+			log.Warn("queue the decks without card data", "err", err, "queued", queued)
+			return
+		default:
+			log.Error("queue the decks without card data", "deck", id, "err", err)
+			return
+		}
+	}
+	log.Info("decks without card data", "decks", len(ids), "queued", queued)
 }

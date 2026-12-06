@@ -66,14 +66,7 @@ func (x *Index) Oddities(sample int) []Oddity {
 	}
 	out = append(out, x.slotOddities(OddOutsideHouses, x.outsideSlots(), sample)...)
 	out = append(out, x.slotOddities(OddWrongHouse, x.wrongHouseSlots(), sample)...)
-	missing := roaring.New()
-	for i, p := range x.s.Prints {
-		if c := &x.s.Cards[p.Card]; c.Title == unknownTitle &&
-			strings.HasPrefix(c.ID, synthPrefix) {
-			missing.Or(x.s.PrintSlots[i])
-		}
-	}
-	out = append(out, x.slotOddities(OddMissingData, missing, sample)...)
+	out = append(out, x.slotOddities(OddMissingData, x.missingSlots(), sample)...)
 	slices.SortFunc(out, func(a, b Oddity) int {
 		return cmp.Or(cmp.Compare(a.Kind, b.Kind), cmp.Compare(b.Decks, a.Decks),
 			cmp.Compare(a.Title, b.Title), cmp.Compare(a.MVID, b.MVID))
@@ -280,4 +273,28 @@ func (x *Index) deckPrint(slot uint32) (Print, bool) {
 		return Print{}, false
 	}
 	return p, true
+}
+
+// missingSlots returns the slots of the card objects without data
+// (OddMissingData).
+func (x *Index) missingSlots() *roaring.Bitmap {
+	out := roaring.New()
+	for i, p := range x.s.Prints {
+		if c := &x.s.Cards[p.Card]; c.Title == unknownTitle &&
+			strings.HasPrefix(c.ID, synthPrefix) {
+			out.Or(x.s.PrintSlots[i])
+		}
+	}
+	return out
+}
+
+// MissingDataDecks returns up to limit IDs of the decks with a card object
+// without data (OddMissingData). The crawl did not store the linked card,
+// and a fetch of the deck again can get it: the index build puts these
+// decks in the refresh queue.
+func (x *Index) MissingDataDecks(limit int) []string {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	_, out := x.decksOf(x.missingSlots(), limit)
+	return out
 }

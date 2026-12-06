@@ -141,3 +141,33 @@ func TestBuildCorrectHouses(t *testing.T) {
 		t.Errorf("oddities: %+v", x.Oddities(3))
 	}
 }
+
+// TestMissingDataDecks checks the decks with a card object that the raw
+// store has no data for (OddMissingData).
+func TestMissingDataDecks(t *testing.T) {
+	const mvGone = "99999999-0000-0000-0000-000000000099"
+	var mvids []string
+	for range 12 {
+		mvids = append(mvids, mvTroll, mvPit)
+	}
+	for range 11 {
+		mvids = append(mvids, mvAccess)
+	}
+	b := NewBuilder(fixtureDataset(), fixtureMVCards(), nil)
+	fetched := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	houses := []string{"Brobnar", "Dis", "Logos"}
+	b.Add(Deck{ID: deckA, Name: "A", Expansion: 435, Fetched: fetched, Houses: houses,
+		Cards: append(slices.Clone(mvids), mvGone)})
+	b.Add(Deck{ID: deckB, Name: "B", Expansion: 435, Fetched: fetched, Houses: houses,
+		Cards: append(slices.Clone(mvids), mvAccess)})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := x.MissingDataDecks(10); !slices.Equal(got, []string{deckA}) {
+		t.Errorf("got %v, want [%s]", got, deckA)
+	}
+	if got := x.MissingDataDecks(0); len(got) != 0 {
+		t.Errorf("limit 0: %v", got)
+	}
+}
