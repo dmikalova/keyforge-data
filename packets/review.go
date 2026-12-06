@@ -156,7 +156,7 @@ func sheetText(s string) string {
 //   - Decks: the decks with the packet.
 //   - Confirmed: the confirmed decks of the packet that the data has, and
 //     Missed and Extra: the result of the test (Evaluate).
-//   - Anchors, Core, Pool, Ignore: the cards of each role, each with the
+//   - Anchors, Core, Pool, Member, Ignore: the cards of each role, each with the
 //     number of packet decks that have it and its source: "packet" for a
 //     card that only a packet brings, "pool" for a card that also comes
 //     from the normal deck generation. A trait row is "trait:<trait>".
@@ -164,7 +164,7 @@ func sheetText(s string) string {
 // The rows are in the order of the packet names.
 func (x *Detection) WritePacketsTSV(w io.Writer, e Eval) error {
 	if _, err := fmt.Fprintln(w, "Notes\tPacket\tDescription\tConfidence\tTitular\tPool min\t"+
-		"Decks\tConfirmed\tMissed\tExtra\tAnchors\tCore\tPool\tIgnore"); err != nil {
+		"Decks\tConfirmed\tMissed\tExtra\tAnchors\tCore\tPool\tMember\tIgnore"); err != nil {
 		return err
 	}
 	idx := make([]int, len(x.Rules.Packets))
@@ -190,7 +190,7 @@ func (x *Detection) WritePacketsTSV(w io.Writer, e Eval) error {
 			strconv.Itoa(p.PoolMin), strconv.Itoa(len(decks)), strconv.Itoa(pe.Confirmed),
 			strconv.Itoa(len(pe.Missed)), strconv.Itoa(len(pe.Extra)),
 		}
-		for _, role := range []Role{RoleAnchor, RoleCore, RolePool, RoleIgnore} {
+		for _, role := range []Role{RoleAnchor, RoleCore, RolePool, RoleMember, RoleIgnore} {
 			cols = append(cols, x.cardList(p, role, decks))
 		}
 		if _, err := fmt.Fprintln(w, strings.Join(cols, "\t")); err != nil {

@@ -83,9 +83,9 @@ func TestWritePacketsTSV(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "Notes\tPacket\tDescription\tConfidence\tTitular\tPool min\tDecks\tConfirmed\tMissed\t" +
-		"Extra\tAnchors\tCore\tPool\tIgnore\n" +
-		"\tA\tText.\thigh\t\t1\t2\t2\t1\t0\tKeyfrog (2, packet)\t\tX (1, pool)\tMiasma (0)\n" +
-		"\tZ\t\tlow\tyes\t0\t1\t0\t0\t0\t\tY (1)\t\t\n"
+		"Extra\tAnchors\tCore\tPool\tMember\tIgnore\n" +
+		"\tA\tText.\thigh\t\t1\t2\t2\t1\t0\tKeyfrog (2, packet)\t\tX (1, pool)\t\tMiasma (0)\n" +
+		"\tZ\t\tlow\tyes\t0\t1\t0\t0\t0\t\tY (1)\t\t\t\n"
 	if b.String() != want {
 		t.Errorf("got\n%s\nwant\n%s", b.String(), want)
 	}

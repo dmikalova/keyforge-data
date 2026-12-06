@@ -29,6 +29,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.
   A packet card that a deck rule brings with another card counts as one more card of the
   packet, but the rules do not need it.
+- A member card is in the packet, but it counts for nothing: other decks have it often too, or
+  another card of the packet is enough. An ignore card comes with the packet, but it is not in
+  the packet.
 - Packet only: no Menagerie printing, so only a packet brings the card.
 - Legacy: "yes" makes a legacy copy strong evidence. "only" counts only a legacy copy. "no"
   never makes the card strong evidence.
@@ -228,7 +231,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - **Pool minimum:** 0
 - **Note:** analysis
 
-No card rows yet.
+| Card | Role | Packet only | Legacy | Note |
+| ---- | ---- | ----------- | ------ | ---- |
+| Scrivener Favian | member | | | review 2026-12-05: in 75 of the 133 decks with fewer than 2 packets, and in 5% of the 2-packet decks (lift 3.7 in Sanctum). Its "Enhance capture capture" explains the extra capture icons of these decks. As an anchor it takes the second slot from Leader fill-ins and loses a confirmed Leader |
 
 ## Clocks
 
@@ -257,6 +262,8 @@ No card rows yet.
 | Cursed Relic | anchor | no | | analysis |
 | Market Fluctuation | core | yes | | analysis |
 | Ravening Morphazoid | core | yes | | analysis |
+| Shopping Spree | member | | | review 2026-12-05: lift 2.6 in Ekwidon, but 14% of the other Ekwidon decks have it; as a pool card it changes 8 decks and no confirmed deck |
+| Trade Secrets | member | | | review 2026-12-05: lift 2.8 in Ekwidon, but 14% of the other Ekwidon decks have it; as a pool card it changes 9 decks and no confirmed deck |
 
 ## Dark Discovery
 
@@ -278,7 +285,7 @@ No card rows yet.
 
 - **Decks:** 1027
 - **Pool minimum:** 1
-- **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
+- **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-05: the vault is only in the 7 houses of Mass Mutation (Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance, Untamed)
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
@@ -604,7 +611,7 @@ No card rows yet.
 - **Titular:** yes
 - **Max per deck:** 2
 - **Pool minimum:** 1
-- **Note:** review 2026-12-05: up to 2, one per house; the witches come with Witch Queen and count for nothing
+- **Note:** review 2026-12-05: up to 2, one per house, always 2 different leaders (89 decks, none with one leader twice); the witches come with Witch Queen and count for nothing
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
@@ -867,6 +874,7 @@ No card rows yet.
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
 | Rocket Boots | anchor | yes | | analysis |
+| Tezmal | member | | | review 2026-12-05: all 169 decks with Rocket Boots have Tezmal; Rocket Boots is enough alone |
 
 ## Sanctum Laws
 

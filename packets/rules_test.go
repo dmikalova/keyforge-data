@@ -253,3 +253,27 @@ func TestReadRulesHouseMax(t *testing.T) {
 		t.Errorf("bad max: err = %v", err)
 	}
 }
+
+// TestMemberRow checks that a member row records a card of the packet, but
+// adds nothing to the rule model.
+func TestMemberRow(t *testing.T) {
+	list := "packet\tdescription\tpool_min\ttitular\n" +
+		"Rocket Tezzy\t\t\t\n"
+	cards := "packet\tcard\trole\tlegacy\n" +
+		"Rocket Tezzy\tRocket Boots\tanchor\t\n" +
+		"Rocket Tezzy\tTezmal\tmember\t\n"
+	r, err := testRules(t, list, cards, "card\tsource\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.Packets[0].Has("Tezmal") {
+		t.Errorf("rows: %+v", r.Packets[0].Rows)
+	}
+	x := Detect([]Deck{{ID: "a", Cards: []Copy{{Title: "Tezmal"}}}}, r)
+	if len(x.Models[0].Cards) != 1 || x.Models[0].Cards[0].Title != "Rocket Boots" {
+		t.Errorf("model: %+v", x.Models[0].Cards)
+	}
+	if got := x.Names(0); len(got) != 0 {
+		t.Errorf("a deck with only Tezmal: %v", got)
+	}
+}

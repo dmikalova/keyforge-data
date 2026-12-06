@@ -103,7 +103,7 @@ Antiquities Dealer    Antiquities Dealer has appeared with his strange and uniqu
 | ------ | ------------------------------------------------------------------------ |
 | packet | The packet name of the packet list.                                      |
 | card   | The card title, exactly as on the card. For a trait row, the trait.      |
-| role   | `anchor`, `core`, `pool`, `trait` or `ignore`. See "Roles".              |
+| role   | `anchor`, `core`, `pool`, `trait`, `member` or `ignore`. See "Roles".    |
 | legacy | Empty, `yes`, `only` or `no`. See "Legacy column".                       |
 | note   | Free text. `analysis` marks a row that the analysis filled.              |
 
@@ -145,6 +145,8 @@ The analysis filled the file on 2026-12-05 for each card of the rules and each l
 | `core`   | A card that the packet usually has. One core card is not enough alone.          |
 | `pool`   | A card of the list that the packet picks pool_min or more cards from.           |
 | `trait`  | The card column is a trait. Each card with the trait is a pool card.            |
+| `member` | A card of the packet that counts for nothing: other decks have it often too,    |
+|          | or another card is enough. It records the packet pool.                          |
 | `ignore` | A card that comes with the packet but is not part of it. It counts for nothing, |
 |          | and the suggestions leave it out.                                               |
 
@@ -793,34 +795,52 @@ Checks without a change:
   and Seeker Needle is in 1 deck.
 - **Cursed Relic.** Of the Ekwidon cards that discard, Shopping Spree (lift 2.6) and Trade
   Secrets (2.8) are enriched, and Tutor Bin-Rillo less (1.7). As pool cards they change 8 and
-  9 decks and no confirmed deck, and 14% of the other Ekwidon decks have them. Not added.
+  9 decks and no confirmed deck, and 14% of the other Ekwidon decks have them. They are member
+  rows: in the packet pool, but they count for nothing.
 - **Dark Æmber Vault.** It goes to Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance and
   Untamed: the houses of Mass Mutation. Brobnar, Geistoid, Mars and Unfathomable have a mutant
-  in the Menagerie pool, but no deck has the vault there.
+  in the Menagerie pool, but no deck has the vault there. The packet note records this.
 - **Dis Damage, Snarette.** 52 of 254 decks against 0.3% of the other Dis decks (lift 77). It
   changes 33 decks. It stays.
 - **Keyraken.** All 717 decks with the Keyraken house have the packet. 37 have 3 packets
   (5.2%, against 4.8% of the other decks) and 12 have 1 (1.7%, against 3.1%). So Keyraken
   decks are like the others: Keyraken is one of the 2 packets, and the third packet is a
   false packet of the rules, as in other decks.
+- **Leader twice.** 89 decks have 2 Leader packets. Each has 2 different leaders; no deck has
+  the same leader as both packets. 38 decks have 2 copies of one leader, always in the same
+  house: 2 have 2 Leader packets (from 2 other leaders), 23 have 1 Leader packet and 13 have
+  none. A leader has 2 copies in 1.2% to 2.3% of its decks; the other cards in 150 to 400 decks
+  have 2 copies in 10.1% (all rarities). So the packet likely does not give a leader that the
+  deck already has. The 23 decks with 2 copies and 1 Leader packet are the decks to ask about.
 - **Lycanthropy, Untamed Ambassador.** 7 of 164 decks against 16 of 7,200 (lift 19), always in
   Sanctum. It changes no deck. It stays.
 - **Obsidian Forge, Dust Imp.** 57% against 36% (lift 1.6). It changes 23 decks. Not added.
 - **Omnipus and Varad.** As titular packets, each loses a confirmed deck (e9253f93, 8080327d):
   the packet is there with 2 other packets that the rules find. Not titular.
 - **Rocket Tezzy.** All 169 decks with Rocket Boots have Tezmal. Rocket Boots is packet-only,
-  so it is enough alone; Tezmal adds nothing.
-- **Capture Chaos.** The confirmed deck is 5bfa046f. Scrivener Favian ("Enhance capture
-  capture") is in 76 of the 151 decks with fewer than 2 packets (lift 3.6), and in 23% of the
-  other Sanctum decks. Capture Chaos likely adds capture bonus icons. The rules can not read
-  bonus icons yet.
+  so it is enough alone. Tezmal is a member row: in the packet, but it counts for nothing.
+- **Capture Chaos.** The confirmed deck is 5bfa046f. Its 4 bonus icons are all capture
+  icons, on Blood Money, Request Donations, Floomf and Growth Surge. It has 6 Sanctum cards
+  with capture in the text: Absolve, General Xalvador, Lightbringer Outpost, Request
+  Donations, Scrivener Favian and Sequis.
+  - Bonus icons: the decks with fewer than 2 packets have 3.0 capture icons a deck, against
+    1.4 in the 2-packet decks. Scrivener Favian ("Enhance capture capture") explains the
+    difference: with Favian, the 2 groups have 4.0 and 3.9; without Favian, 1.6 and 1.2.
+  - Scrivener Favian is in 75 of the 133 decks with fewer than 2 packets, and in 358 of the
+    6,847 2-packet decks (lift 3.7 over the Sanctum decks).
+  - The other cards with capture in the text have a lift of 1.2 or less over the Sanctum
+    decks. The capture cards of the confirmed deck are normal Sanctum cards.
+  - As an anchor (0.75), Favian fills 76 decks, but it also takes the second slot from Leader
+    and Dark Æmber Vault fill-ins (a tie, and Capture Chaos is first by name). It loses the
+    confirmed Leader of d4272bee. So Favian is a member row, and the rules do not find
+    Capture Chaos yet. Ask the owners of decks with Favian and fewer than 2 packets.
 
 ## Next steps
 
 1. Ask the owners of the decks with 4 packets, with Shards and with Grey Monks (the
    temporary names) for the reference card text.
-2. Add bonus icons to the deck cache and the rule models, then try a Capture Chaos rule:
-   Scrivener Favian and capture icons.
+2. Ask the owners of decks with Scrivener Favian and fewer than 2 packets for Capture Chaos.
+   Bonus icons add nothing over Favian.
 3. After the sites read the rule models (keyforge-data v1.101 or later), drop the naive Bayes
    fields from `card.Packet`.
 4. Add the answers to `confirmed.tsv`, and run `kfdata packets` again.

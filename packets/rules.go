@@ -46,6 +46,10 @@ const (
 	// RoleTrait names a trait in the card column. Each card title of the
 	// deck with the trait counts as a pool card.
 	RoleTrait Role = "trait"
+	// RoleMember is a card of the packet that the rules do not count: other
+	// decks have it often too, or another card of the packet is enough. It
+	// records the packet pool, and it counts for nothing.
+	RoleMember Role = "member"
 	// RoleIgnore is a card that is not in the packet, but that comes with
 	// it. It counts for nothing, and the suggestions leave it out.
 	RoleIgnore Role = "ignore"
@@ -348,7 +352,7 @@ func (r *Rules) parseCards(cards *table) error {
 		if _, ok := roleWeight[row.Role]; !ok {
 			return cards.errf(
 				i,
-				"role %q is not one of anchor, core, pool, trait, ignore",
+				"role %q is not one of anchor, core, pool, trait, member, ignore",
 				row.Role,
 			)
 		}
@@ -413,6 +417,7 @@ var roleWeight = map[Role]float64{
 	RoleCore:   coreWeight,
 	RolePool:   0,
 	RoleTrait:  0,
+	RoleMember: 0,
 	RoleIgnore: 0,
 }
 

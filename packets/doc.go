@@ -43,6 +43,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.
   A packet card that a deck rule brings with another card counts as one more card of the
   packet, but the rules do not need it.
+- A member card is in the packet, but it counts for nothing: other decks have it often too, or
+  another card of the packet is enough. An ignore card comes with the packet, but it is not in
+  the packet.
 - Packet only: no Menagerie printing, so only a packet brings the card.
 - Legacy: "yes" makes a legacy copy strong evidence. "only" counts only a legacy copy. "no"
   never makes the card strong evidence.
@@ -73,7 +76,7 @@ func (r *Rules) WriteDoc(w io.Writer, decks map[string]int) error {
 }
 
 // docRoles are the roles in the order of the page.
-var docRoles = []Role{RoleAnchor, RoleCore, RolePool, RoleTrait, RoleIgnore}
+var docRoles = []Role{RoleAnchor, RoleCore, RolePool, RoleTrait, RoleMember, RoleIgnore}
 
 // writePacketDoc writes the section of one packet.
 func (r *Rules) writePacketDoc(b *strings.Builder, p *RulePacket, decks map[string]int) {

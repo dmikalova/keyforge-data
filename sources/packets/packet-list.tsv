@@ -10,7 +10,7 @@ Capture Chaos	All your opponent's Aember will captured.	0		analysis
 Clocks	Geistoid Clocks and Synchronizer have appeared in this deck.	3		analysis		
 Cursed Relic	A relic stops by along with the tools to make it leave.	0		analysis		
 Dark Discovery	A classic Unfathomable combo to forge a free key.	0		analysis		
-Dark Æmber Vault	The Dark Æmber Vault has opened and mutants have gathered.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
+Dark Æmber Vault	The Dark Æmber Vault has opened and mutants have gathered.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-05: the vault is only in the 7 houses of Mass Mutation (Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance, Untamed)		
 Data Forge	Logos capitalizing on drawing by forging a key.	2		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
 Deusillus	A gigantic Saurian creature!	1	yes	analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
 Dino Piñata	Pile Æmber onto your creatures and exile them!	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
@@ -24,7 +24,7 @@ Horseman	The Four Horseman will bring doom to your opponents.	3		analysis
 Kaspara		0		analysis		
 Kelifi Dragon	Kelifi Dragon hordes it's epic treasure	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
 Keyraken	The Keyraken emerges to join its power with the Archons.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
-Leader	A fearless house leader makes an appearance!	1	yes	review 2026-12-05: up to 2, one per house; the witches come with Witch Queen and count for nothing		2
+Leader	A fearless house leader makes an appearance!	1	yes	review 2026-12-05: up to 2, one per house, always 2 different leaders (89 decks, none with one leader twice); the witches come with Witch Queen and count for nothing		2
 Logos Draw-ma	Logos with a explosive draw power	0		analysis		
 Lycanthropy	The curse spreads when the moon is full.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
 Mars Abduction	Mars takes what it wants and capitalizes on the opportunity.	0		analysis		
