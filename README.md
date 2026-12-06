@@ -17,7 +17,8 @@ This module holds:
   bucket (ADR 0011).
 
 Read [CONTEXT.md](CONTEXT.md) for the vocabulary. Read [docs/adr](docs/adr) for
-the design decisions. Read [docs/todo.md](docs/todo.md) for the work plan.
+the design decisions. Read [docs/operations.md](docs/operations.md) for the
+recurring tasks. The open work is in Notion, on the "Projects / KeyForge" page.
 
 The card text, images, and icons are the property of Ghost Galaxy. This project
 is a fan project and is not affiliated with Ghost Galaxy.

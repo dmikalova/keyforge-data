@@ -23,6 +23,6 @@ Do not read keyteki or Decks of KeyForge data.
 
 - There is one source and no license question for the data.
 - The artist field stays empty until an OCR pass reads the artist from the
-  card images (see the todo).
+  card images (`mage artists:scan`, docs/sources.md).
 - A card that no crawled deck contains is not in the dataset. The anomaly
   report and the overrides cover this.

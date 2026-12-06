@@ -1,6 +1,6 @@
 // Package inspect reports what Master Vault sends for each set, before any
-// distillation rule exists. The report is the input for writing the rules
-// (docs/todo.md, phase 4): it shows how each set encodes gigantic halves,
+// distillation rule exists. The report is the input for writing the rules:
+// it shows how each set encodes gigantic halves,
 // houseless creatures, evil twins, token creatures, reference cards, and X
 // power.
 package inspect

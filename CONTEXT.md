@@ -192,4 +192,4 @@ names the card fields that an override set.
 
 **Anomaly report**:
 The list of cards that the distillation rules do not recognize. Distillation
-writes it to `docs/todo.md` and does not fail.
+writes it to `docs/dataset-problems.md` and does not fail.

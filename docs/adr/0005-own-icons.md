@@ -31,5 +31,5 @@ bingo-generator copies of them. The keyteki house icons are official art.
 
 ## Consequences
 
-- If a set has no usable reference, the todo records it, and the user gets
-  the reference.
+- If a set has no usable reference, the open work in Notion ("Projects /
+  KeyForge") records it, and the user gets the reference.

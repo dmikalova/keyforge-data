@@ -2,8 +2,8 @@
 // Printing has Localizations. The vocabulary is in CONTEXT.md.
 //
 // Distillation makes these values from the raw store. The rules that decide
-// gigantic halves, houseless kinds, evil twins, and token creatures are not
-// written yet: they come from the data report (docs/todo.md, phase 4).
+// gigantic halves, houseless kinds, evil twins, and token creatures come from
+// the data report of package inspect.
 package card
 
 import (

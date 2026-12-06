@@ -1,0 +1,96 @@
+# Operations
+
+The recurring tasks of keyforge-data. The vocabulary is in
+[../CONTEXT.md](../CONTEXT.md). The open work is in Notion, on the
+"Projects / KeyForge" page.
+
+## Card languages
+
+Master Vault has 12 languages. A language that Master Vault does not have
+cannot come from the crawl.
+
+### The crawl
+
+`crawl-decks` fetches the cover decks in the 11 other languages into the
+crawl `locales` (`crawl.Scheduler`). It does one language at a time, before
+the feed backfill. The order is de, fr, es, it, pl, zhhans, zhhant, ru, pt,
+th, vi.
+
+### The translation rule
+
+`distill.Localize` applies the rule to each card object:
+
+- An object is a translation if its `front_image` is in the folder of the
+  language (`card_front/de/..._de.png`).
+- A fallback object has the English image (`card_front/en/...`).
+- Each field (title, traits, text, flavor) counts only if it differs from
+  the English object. For example, Master Vault has the German titles and
+  images of Dark Tidings, but the English text.
+
+`kfdata localize` prints the counts of each run (`distill.CheckRule`). The
+German data of 2026-12-04 has no exception: 15,317 objects and 8,524
+translations. No fallback has a title or a text that differs from English.
+
+### The files
+
+- Each language has its own file, `data/cards/<version>.<locale>.json`
+  (`card.Localized`). The key is the card ID and the printing key. The
+  English dataset keeps its size.
+- `data/locales.json` lists the current file of each language, with the
+  share of cards that have a translation.
+- The images of each language are at
+  `images/cards/<locale>/<set>/<number>.webp`, from `front_image`. The fill
+  downloads from the image host, not the API, so it does not use the pacer.
+
+### The schedule
+
+Den runs `kfdata publish-locales -every 1h` in the `keyforge-data-locales`
+quadlet. It reads the raw store of the crawler, so a new language is public
+within an hour of its crawl. It publishes only the files that changed. It
+encodes the images in Go (`gen2brain/webp`, quality 80), because the den
+image has no `cwebp`. The `keyforge-data-den` service account writes to the
+public bucket for it.
+
+To publish by hand:
+
+1. Run `mage raw:pullLocales`.
+2. Run `mage dataset:localize`. It runs `kfdata publish-locales` one time.
+
+`mage dataset:publish` also runs it.
+
+### The sites
+
+The sites read the language files. `card.Localized` has `Title` and
+`Printing`, with the English value for each field that has no translation.
+`card.LocaleTag` gives the BCP 47 tag ("zhhans" is "zh-Hans").
+
+## When the crawl adds a set
+
+1. Run `mage artists:scan`. Then review the artists with the user
+   (`mage artists:review`).
+2. Run `mage threads:rules` again. It imports the rules that link cards and
+   the notes about one card (docs/sources.md).
+3. Run `kfdata check-art` after the image fill.
+4. Fix a blank art box with `kfdata fix-art` and the art of another
+   printing.
+5. Add the collector number to `blankArt` in the set file, so
+   `kfdata mv-report` keeps the error.
+
+## Local groups
+
+learn.keyforge.cards/local reads the curated file
+`sources/groups/groups.json`. It has the 133 groups of the Archon Arcana page
+that the user saved on 2026-12-04, and the local groups and stores of the
+Community card QR codes (`sources/groups/community-cards.json`).
+
+1. Run `kfdata groups import -in <saved page>` or `kfdata groups merge`.
+2. Check the diff.
+3. Run `mage groups:publish`.
+
+Add the reviewed group submissions from the Discord feedback channel with
+`kfdata groups merge`.
+
+The research on the sources is in
+[research/community-and-local-groups.md](research/community-and-local-groups.md).
+No source allows a script now. Do not build a fetcher before a source owner
+says yes.
