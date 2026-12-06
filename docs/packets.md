@@ -45,7 +45,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 | Packet | Decks | Titular | House | Max | Pool minimum | Description |
 | ------ | ----: | ------- | ----- | --: | -----------: | ----------- |
-| [Antiquities Dealer](#antiquities-dealer) | 264 | yes | | | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
+| [Antiquities Dealer](#antiquities-dealer) | 265 | yes | | | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
 | [Auto-Frog](#auto-frog) | 179 | | untamed | | 1 | Keep the chazzawazzers in check with some handy extermination options. |
 | [Blorb Hive](#blorb-hive) | 306 | | | | 0 | A hive for you and as many Blorbs as you can make. |
 | [Bot Team](#bot-team) | 375 | | | | 0 | Momo and Bookton appear in force! |
@@ -82,7 +82,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Niffle Kong](#niffle-kong) | 172 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
 | [Norbyn's Cavern](#norbyns-cavern) | 212 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
 | [Obsidian Forge](#obsidian-forge) | 188 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
-| [Omnipus](#omnipus) | 247 | | | | 0 | A powerful and dynamic creature emerges from the sea |
+| [Omnipus](#omnipus) | 226 | yes | | | 0 | A powerful and dynamic creature emerges from the sea |
 | [Pennys for Æmber](#pennys-for-æmber) | 286 | | | | 0 | Aember for sale. All it costs is a Penny. |
 | [Precision Exploiters](#precision-exploiters) | 180 | | | | 1 | |
 | [Revna Starsong](#revna-starsong) | 236 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
@@ -109,7 +109,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Antiquities Dealer has appeared with his strange and unique wares.
 
-- **Decks:** 264
+- **Decks:** 265
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
@@ -804,9 +804,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A powerful and dynamic creature emerges from the sea
 
-- **Decks:** 247
+- **Decks:** 226
+- **Titular:** yes
 - **Pool minimum:** 0
-- **Note:** review 2026-12-05: not titular; the confirmed decks e9253f93 and 8080327d have the packet with 2 other packets that the rules find
+- **Note:** review 2026-12-06: titular; Omnipus brings Tentaclid cards without the packet (user). The confirmed deck e9253f93 loses the packet: the rules find Molluscaller and Sanctum Laws there
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |

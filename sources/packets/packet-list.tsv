@@ -35,7 +35,7 @@ Nautilixian	The Aeronauts combine their powerful robots into the ultimate weapon
 Niffle Kong	The colossal Niffle wrecks havoc downtown!	0	yes	analysis		
 Norbyn's Cavern	The Rare Star Alliance token turns your team into Aember-like creatures	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
 Obsidian Forge	A fearsome forge of Dis gets a boost from some additional abilities.	0		analysis		
-Omnipus	A powerful and dynamic creature emerges from the sea	0		review 2026-12-05: not titular; the confirmed decks e9253f93 and 8080327d have the packet with 2 other packets that the rules find		
+Omnipus	A powerful and dynamic creature emerges from the sea	0	yes	review 2026-12-06: titular; Omnipus brings Tentaclid cards without the packet (user). The confirmed deck e9253f93 loses the packet: the rules find Molluscaller and Sanctum Laws there		
 Pennys for Æmber	Aember for sale. All it costs is a Penny.	0		analysis		
 Precision Exploiters		1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		
 Revna Starsong	Revna brings her horde of Berserkers to the battlefield	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks		

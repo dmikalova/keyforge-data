@@ -64,7 +64,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 264,
+      "decks": 265,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1710,7 +1710,8 @@
           "weight": 0.75
         }
       ],
-      "decks": 247,
+      "decks": 226,
+      "titular": true,
       "minScore": 1,
       "fill": 0.75
     },
