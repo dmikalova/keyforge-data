@@ -74,6 +74,11 @@ type File struct {
 	// from the art of the card's other printings: wrong art, a new crop, or a
 	// lighter render. A set file.
 	ArtDiffers map[string]string `json:"artDiffers,omitempty"`
+	// BrokenImage maps a language and a collector number to the Master Vault
+	// image URL of the printing that does not answer (403 or 404): Master
+	// Vault lists the image, but does not host it. The Master Vault report
+	// lists them. A set file.
+	BrokenImage map[string]map[string]string `json:"brokenImage,omitempty"`
 	// Unused maps a collector number that has no card to the reason, for
 	// example a number that no deck has. The crawl does not wait for these
 	// numbers (crawl.StopRule). A set file.

@@ -429,5 +429,19 @@
     "426": "Vladimir Zyrianov",
     "427": "David Nash",
     "428": "Natalie Russo"
+  },
+  "brokenImage": {
+    "pl": {
+      "285": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_285_3MPXW4G7WG54_pl.png",
+      "286": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_286_J553R7V9R7QR_pl.png",
+      "287": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_287_59PR5PCQFVVH_pl.png",
+      "288": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_288_73GMCQ3XHVG8_pl.png",
+      "289": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_289_3R4JMH52544P_pl.png",
+      "290": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_290_8G5MP5XP7F4H_pl.png",
+      "291": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_291_6634PH343R5Q_pl.png",
+      "292": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_292_JM3V26CF782F_pl.png",
+      "293": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_293_3XFGMJCJCXP8_pl.png",
+      "294": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_294_69CW329HPWF8_pl.png"
+    }
   }
 }

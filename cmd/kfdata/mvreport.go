@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -25,9 +26,10 @@ import (
 
 // The image errors that only the override files keep.
 const (
-	oddBlankArt   = "blank art box"
-	oddGreyFrame  = "grey maverick frame"
-	oddArtDiffers = "art differs"
+	oddBlankArt    = "blank art box"
+	oddGreyFrame   = "grey maverick frame"
+	oddArtDiffers  = "art differs"
+	oddBrokenImage = "image link does not work"
 )
 
 const deckURL = "https://www.keyforgegame.com/deck-details/"
@@ -105,7 +107,7 @@ func openIndex(ctx context.Context, src string) (*deckindex.Index, error) {
 }
 
 // imageOddities returns the image errors of the override files (blankArt,
-// greyFrame) with the decks of their card objects.
+// greyFrame, artDiffers, brokenImage) with the decks of their card objects.
 func imageOddities(
 	x *deckindex.Index,
 	ds *card.Dataset,
@@ -130,7 +132,30 @@ func imageOddities(
 			o.Detail = note
 			out = append(out, o)
 		}
+		for loc, urls := range f.BrokenImage {
+			for n, u := range urls {
+				o := printingOddity(x, ds, oddBrokenImage, set, n, sample)
+				o.Detail = loc + ": [image](" + u + ")"
+				// The error is in the image of one language, not in the decks:
+				// the deck count of the printing would mislead.
+				o.Decks, o.Sample = 0, nil
+				out = append(out, o)
+			}
+		}
 	}
+	// The files are a map: sort the rows, so a report run again is the same.
+	slices.SortFunc(out, func(a, b deckindex.Oddity) int {
+		return cmp.Or(
+			cmp.Compare(a.Kind, b.Kind),
+			cmp.Compare(b.Decks, a.Decks),
+			cmp.Compare(
+				a.Set,
+				b.Set,
+			),
+			cmp.Compare(a.Number, b.Number),
+			cmp.Compare(a.Detail, b.Detail),
+		)
+	})
 	return out
 }
 
@@ -221,6 +246,12 @@ var reportKinds = []struct{ kind, about string }{
 		oddGreyFrame,
 		"The Master Vault image has the grey frame of a maverick render, although the card " +
 			"has a house.",
+	},
+	{
+		oddBrokenImage,
+		"Master Vault lists an image of the card in a language, but the link does not " +
+			"answer (403). The card gallery shows the English image in that language. The " +
+			"error is in the image, not in the decks, so the report does not count decks.",
 	},
 }
 
