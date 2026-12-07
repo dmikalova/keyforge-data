@@ -322,3 +322,25 @@ func (x *Index) Has(id string) bool {
 	_, ok = x.byID.find(x.s.DeckIDs, key)
 	return ok
 }
+
+// Distribution returns the number of decks with each count of cards with a
+// keyword (field "keyword:<keyword>") or a trait (field "trait:<trait>"):
+// out[n] is the number of decks with n such cards. The sum is the number
+// of decks. One call reads the cards once, as one search of the field
+// does, so a caller can get each share of the field from one call. ok is
+// false for another field.
+func (x *Index) Distribution(field string) (out []int, ok bool) {
+	name, key, found := strings.Cut(field, ":")
+	if !found || key == "" || (name != FieldKeyword && name != FieldTrait) {
+		return nil, false
+	}
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	for _, n := range x.cardCounts(&query.Term{Field: name, Key: key}) {
+		for int(n) >= len(out) {
+			out = append(out, 0)
+		}
+		out[n]++
+	}
+	return out, true
+}

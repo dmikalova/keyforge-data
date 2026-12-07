@@ -6,6 +6,7 @@ import (
 	"encoding/gob"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -860,5 +861,36 @@ func TestInferLegacyUnknownSet(t *testing.T) {
 		if c.Legacy {
 			t.Errorf("%s is legacy", c.Card.Title)
 		}
+	}
+}
+
+// TestDistribution checks the decks of each count of a keyword against the
+// search of the same count.
+func TestDistribution(t *testing.T) {
+	x := fixture(t)
+	all, err := x.Search(t.Context(), "", 0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, ok := x.Distribution("keyword:assault")
+	if !ok {
+		t.Fatal("no distribution of keyword:assault")
+	}
+	sum := 0
+	for n, decks := range d {
+		sum += decks
+		r, err := x.Search(t.Context(), "keyword:assault="+strconv.Itoa(n), 0, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.Total != decks {
+			t.Errorf("count %d: %d decks, search has %d", n, decks, r.Total)
+		}
+	}
+	if sum != all.Total {
+		t.Errorf("the distribution has %d decks, the index %d", sum, all.Total)
+	}
+	if _, ok := x.Distribution("aember"); ok {
+		t.Error("a distribution of aember")
 	}
 }
