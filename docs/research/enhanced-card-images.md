@@ -17,7 +17,11 @@ enhanced card, with perfect crops.
   identified all cards that Master Vault has. See [Scan list](#scan-list) and
   [Results of beds 1 to 14](#results-of-beds-1-to-14).
 - **Composer v1:** a lab page draws enhanced cards in the browser from
-  generated parts. See [Composer v1](#composer-v1).
+  generated parts. See [Composer v1](#composer-v1). Superseded.
+- **Composer v3 (current plan, 2026-12-07):** a layer composer. Each place
+  is a cell with its own fill, bevel and icon. The parts come from the
+  Mass Mutation print-and-play decks, with cleaned scans for the parts that
+  the print-and-play decks do not have. See [Composer v3](#composer-v3).
 - **Crops:** the card cut is not exact. Crop relative to the printed frame,
   not the card edge. See [Crop normalization](#crop-normalization-required).
 - **KeyForge Adventures:** the print-and-play PDFs give us most of Rise of
@@ -797,21 +801,51 @@ manifest.
 
 ### Scans to do next
 
-These scans fill the gaps that the 14 beds leave. Scan them with a check
-card in slot 1.
+Planned on 2026-12-07 for [Composer v3](#composer-v3). These 2 beds replace
+the earlier list of 4 cards. Put Virtuous Works in slot 1 of each bed. The
+"Note" column is the box code in the Decks of KeyForge deck notes. The
+picks prefer sorted decks. An unsorted deck is in the list only if no
+sorted deck has the variation.
 
-| Card | Deck | Gives |
-| --- | --- | --- |
-| Grammy Taps or Pincher Malloy | [Telemyth, the Jarl of The Void](https://decksofkeyforge.com/decks/d6036413-77a5-4c55-8b9d-6ab2718eff05) | The Ouboros house bonus icon and its plate. Only Telemyth and The Judge have it. |
-| Bux Bastian | [Dozhunt of the Birdkeeper's Dwelling](https://decksofkeyforge.com/decks/62ed8e63-1f05-4a13-a444-3dc29197d37d) | A Dis house icon over 1 printed Æmber on a Skyborn creature: a second check of the Sandwyrm exception. |
-| Watney's Calculation | [Hermundr "Mlle. Paramour" Theroulde](https://decksofkeyforge.com/decks/e6a3f1f3-deb2-40e2-95c8-f7137a324aae) | A Dis house icon and an Æmber bonus over 1 printed Æmber on a Mars action. |
-| Any card back | [Steward Yuuma Lavawash's Evil Twin](https://decksofkeyforge.com/decks/607aee2c-83d9-4205-a1aa-c53498557fdf) | A second Evil Twin back. |
+Bed 15 (`enhanced-bed-15.png`):
+
+| Slot | Deck | Note | Card | Gives |
+| --- | --- | --- | --- | --- |
+| 1 | [Damlip, Spawn of Hurvhowh](https://decksofkeyforge.com/decks/a2adaedc-e645-4b5b-a652-34a2275d5412) | E536 | Virtuous Works | Check card |
+| 2 | [The Anguished Lieutenant](https://decksofkeyforge.com/decks/11dbbd77-a5c4-4ab3-b4ef-e7cffa97c321) | B489 | Fertility Chant | The Æmber gem and the plate at place 5 |
+| 3 | [The Excellent Pickpocket of Hopingfleur](https://decksofkeyforge.com/decks/30dd6e3c-3c47-4c62-ae4e-103bfe61f154) | A127 | Fertility Chant | Damage at place 5 |
+| 4 | [Overlord C. Gingerkiss](https://decksofkeyforge.com/decks/a3be70e7-6309-4ab4-8894-52ce48c6312d) | E243 | Regrowth | Places 2 to 5: 2 Æmber and 2 damage |
+| 5 | [Boneth the Beastlike Vault Master](https://decksofkeyforge.com/decks/82bf5431-1115-480d-b762-9d092aa7915c) | C132 | Yxlyx Stimrager | Places 1 to 4 without printed Æmber |
+| 6 | [Logically Electric Anton](https://decksofkeyforge.com/decks/851c9fe2-569a-4f00-a605-f9acadffb12f) | E577 | Eye of Judgment | A Redemption ribbon, then 2 Æmber |
+| 7 | [The Selfishly Inventive Thane of Accwalk](https://decksofkeyforge.com/decks/be4b89b3-670a-4274-8817-8cc18ce5fb6e) | B338 | Security Detail | A Dis house bonus over an Ekwidon ribbon, then Æmber and damage |
+| 8 | [Wilder, the Elder of Sauridet](https://decksofkeyforge.com/decks/3b269a63-74f3-473e-90e0-e115b7e262b3) | E418 | Junk Restoration | Discard at places 3 and 4 |
+| 9 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | unsorted | Monster Zero, half 1 of 2 | The only gigantic copy with 2 icons |
+| 10 | [Telemyth, the Jarl of The Void](https://decksofkeyforge.com/decks/d6036413-77a5-4c55-8b9d-6ab2718eff05) | unsorted | Grammy Taps | The Ouboros house circle. Only Telemyth and The Judge have it. |
+
+Bed 16 (`enhanced-bed-16.png`):
+
+| Slot | Deck | Note | Card | Gives |
+| --- | --- | --- | --- | --- |
+| 1 | [Damlip, Spawn of Hurvhowh](https://decksofkeyforge.com/decks/a2adaedc-e645-4b5b-a652-34a2275d5412) | E536 | Virtuous Works | Check card |
+| 2 | [The Father of Bastionply](https://decksofkeyforge.com/decks/d39d8fe8-cbe0-4292-bfac-55bbaceb716c) | C320 | Deusillus, half 1 of 2 | A gigantic card with the Mass Mutation frame |
+| 3 | [Warlady Rattleley, the Grateful Padwar](https://decksofkeyforge.com/decks/9a964184-766d-47e2-8aa8-34c7cdc32a27) | E499 | Sleep with the Fishes | An Unfathomable ribbon, then Æmber, capture and discard |
+| 4 | [Hermundr "Mlle. Paramour" Theroulde](https://decksofkeyforge.com/decks/e6a3f1f3-deb2-40e2-95c8-f7137a324aae) | C519 | Watney's Calculation | A Dis house bonus over a Mars ribbon, then Æmber |
+| 5 | [The Voidlord of Duffnook](https://decksofkeyforge.com/decks/f95216d5-424e-41f5-99f3-639a208d90d4) | B499 | The Grim Reaper | An anomaly and maverick card with damage |
+| 6 | [Agent "Harlequin" Gates](https://decksofkeyforge.com/decks/3b59aaa6-c424-422c-8877-2a670ac1ce2d) | E417 | Braindart | A maverick ribbon, then 2 discard |
+| 7 | [Sheppard the Inconspicuous](https://decksofkeyforge.com/decks/122ba638-c51a-4544-a4cb-21f74b581a36) | B186 | Future Booster | A legacy card with a ribbon, then capture |
+| 8 | [Uvstomper, Master of the Slum](https://decksofkeyforge.com/decks/c8aa2c7a-bbf3-4db2-a73a-d4a0f541b922) | E102 | Pax Sauriana | The Vault Masters 2025 frame, a ribbon of 2, then capture and discard |
+| 9 | [Selanlar who Speaks of Vaults](https://decksofkeyforge.com/decks/3b052422-c4ec-4865-b7a5-075bdc82c9f9) | E156 | Recklessness | The Vault Masters 2024 frame, then Æmber and damage |
+| 10 | [Evil Twin of Creeptoro Cyricallus, Rhetor](https://decksofkeyforge.com/decks/169f7bbb-3ce3-4311-a695-de9c6bcdedd2) | C335 | Loot or Pillage | An Evil Twin action |
 
 - No deck of yours has an Elders, Keyraken or Ironyx Rebels house bonus
-  icon. The page uses the plate of the other houses for them.
-- Rescans: none. See [Scan quality](#scan-quality).
+  icon. The composer uses the house circles of the card backs for them.
+- The card list came from the Decks of KeyForge owner filter (1687 decks,
+  7166 enhanced copies) and the deck notes. 5 copies have 5 icons in their
+  column, and 30 copies have 4.
 
 ### Composer v1
+
+Superseded by [Composer v3](#composer-v3).
 
 The lab page `https://decks.keyforge.cards/lab/enhance` draws enhanced
 cards in the browser. It has a noindex, and robots.txt disallows `/lab/`.
@@ -848,6 +882,9 @@ cards in the browser. It has a noindex, and robots.txt disallows `/lab/`.
     draws an approximate shape.
 
 ## Raster parts
+
+Superseded by [Composer v3](#composer-v3). The proofs of this section did not
+look like the print. The causes are in [Why the proofs failed](#why-the-proofs-failed).
 
 The drawn plate of Composer v1 looks dull. The next composer uses raster parts. A raster part is
 a PNG master at 4 x the card size (1200 x 1680). The first proof has 2 parts: the plate of 3
@@ -907,6 +944,154 @@ writes comparison sheets next to the scans. It is a proof, not the composer.
 - Proof B draws only the visible part of the plate and keeps the ribbon and the pip of the
   Master Vault image.
 
+## Composer v3
+
+Plan of 2026-12-07. It replaces Composer v1 and the raster parts.
+
+### Why the proofs failed
+
+We compared the proofs with the scans and with the Mass Mutation
+print-and-play decks.
+
+1. **Plate shape.** The proofs draw a straight bar with a dark disc behind
+   each icon. The print has no bar and no disc. It is a stack of cells.
+2. **Lightning.** The Gemini paint is royal blue with thick bolts. The print
+   is near-black navy with a few thin bolts.
+3. **Icons.** The proofs use our inline SVG icons: flat fills with a thick
+   black stroke. The print icons have shading and a thin outline.
+4. **Color.** The scans have print colors and a halftone. The Master Vault
+   images are digital, as the print-and-play decks are.
+
+### Print anatomy
+
+The units are pixels of a 300 x 420 card image.
+
+#### Column
+
+1. The column has 1 to 5 places. Place 1 is at x 39, y 81.5. The step is
+   31.2.
+2. The order is: the house bonus icon (place 1), then the printed Æmber,
+   then the other bonus icons in the Master Vault order.
+
+#### Cells
+
+1. Each place is a cell. All cells have the same outline: a flat left
+   edge, cut corners at the top left and the bottom left, and a dark
+   outline.
+2. There are 2 kinds of cell fill:
+   - The ribbon: the house color. It holds the printed Æmber.
+   - The plate: near-black navy with white-blue lightning. It holds the
+     bonus icons and the house bonus icon.
+3. Each cell is on top of the cell below it. The overlap makes the notches
+   in the left edge. Draw the cells from the bottom up, so that place 1 is
+   on top.
+4. The house badge is on top of the cell at place 1.
+5. The last cell ends with its own bottom point. The card frame continues
+   below it.
+6. Each cell has an inner bevel in the shape of its icon. The "chevron" in
+   a ribbon is the bevel of the Æmber gem.
+7. The cells have a bevel and emboss highlight, as in Photoshop.
+8. The lightning of a plate cell is one fixed image for each place. It is
+    the same on all cards and for all icons. At place 2 it is the same for
+    the first and the second plate cell.
+9. The ribbon color follows the house, not the card type.
+10. A house bonus is a plate cell at place 1 with a house circle. The
+    circle has a dark outline and a color for each house.
+11. With a house bonus, the printed Æmber ribbon moves down 1 place and
+    keeps the house color. Sandwyrm shows its printed Æmber on a plain dark
+    plate. This is a print error. The composer uses the ribbon.
+12. The first plate cell under a ribbon starts under the point of the last
+    ribbon cell.
+
+#### Icons
+
+1. The Æmber gem has a fixed art for each place, 1 to 5. A printed gem
+    and a bonus gem at the same place have the same art. A gem that moves
+    down takes the art of its new place. We checked places 1 and 2 on the
+    print-and-play decks and places 2 to 4 on Ritual of Tognath.
+2. The draw icon is the same at places 1 to 3. Check capture and damage
+    when we build them.
+3. The icons:
+    - Capture: a gem with a diagonal gray metal bar.
+    - Damage: a red burst with shading.
+    - Draw: a cyan card with a "+" and a darker edge.
+    - Discard: the draw card in purple with a "−".
+    - Power: a red badge with a white rim and a white "+1".
+4. All icons except power have a thin dark outline. Power has a white rim.
+5. The icons go past the right edge of the cell, over the art.
+
+#### Variants
+
+1. Gigantic: the icons are on half 1 of 2. The plate turns 90 degrees and
+    runs along the top edge from the house badge. Scans: Bawretchadontius
+    (draw) and Zomok (Geistoid).
+2. Maverick, anomaly, legacy and Evil Twin cards: the scans of beds 15 and
+    16 show them.
+
+### Sources
+
+| Source | Resolution | Gives |
+| --- | --- | --- |
+| Mass Mutation print-and-play decks (`~/Downloads/KeyForge PnP/deck1` to `deck4`) | About 2.46 x, digital colors | Places 1 to 3; the Æmber, capture, damage and draw icons; 7 houses |
+| Scans, beds 1 to 16 | 600 dpi, print colors, halftone | Places 4 and 5, discard, power, the house circles, the variants |
+| Master Vault and gallery images | 1 x, digital colors | The base card, the ribbon color, the badge, the palette |
+
+- Render the print-and-play PDFs with `mutool draw -r 300`. The pages stay
+  private.
+- Do not use the scan colors for the parts. Fit the scan parts to the
+  print-and-play colors.
+
+### Layer model
+
+- A sprite is one flat image for each place and kind: the cell outline,
+  the fill, the bevel of the icon, and the icon.
+- The composer builds each sprite from layers:
+  1. The cell outline (one vector shape for all cells).
+  2. The fill: the ribbon of the house, or the lightning of the place.
+  3. The inner bevel in the shape of the icon.
+  4. The bevel and emboss of the cell.
+  5. The icon. The Æmber gem has 5 arts, one for each place.
+- The ribbon of each house comes from the Master Vault images.
+- The composer draws the cells from the last place to place 1. Then it
+  draws the house badge again from the base image with a mask for each
+  house.
+- The masters have the print-and-play size (about 2.5 x). `enhance.js`
+  composes at 2 x, so no part needs an upscale.
+
+### Pipeline
+
+- **Go layer composer** in keyforge-data. Anti-aliased vector outlines
+  and bevel shapes, traced at 4 x. A coded bevel and emboss, tuned to the
+  print-and-play cells. Fills and icons cut from the print-and-play pages.
+- **Cleanup on den** for the parts that only the scans give: places 4 and
+  5, power, discard and the house circles. ComfyUI runs as a GPU quadlet
+  in the den repo, as ollama does. The Mac calls its API.
+  - Real-ESRGAN removes the halftone.
+  - SDXL with ControlNet Tile, FLUX.1 schnell and FLUX.1 dev make a light
+    repaint with a mask and a fixed seed. Compare the 3 results. The
+    products are not commercial, so the FLUX.1 dev license is acceptable.
+- Use Gemini or Antigravity only as a fallback for a part that den cannot
+  match.
+
+### Review
+
+- A static HTML page in `tmp/raster/review/`. Open it with `open`. The page
+  shows each sprite at 1 x, 2 x and 4 x, and each composed card next to its
+  scan and its print-and-play crop.
+- The page shows private pixels, so it stays local. Publish only the final
+  sprites to `images/enhance/v3`.
+
+### Milestones
+
+1. The layer composer and the print-and-play layers for places 1 to 3.
+   Review.
+2. The den cleanup for places 4 and 5, power, discard and the house
+   circles, from the scans of beds 1 to 16. Review.
+3. The gigantic, maverick, anomaly, legacy and Evil Twin variants. Review.
+4. Publish `images/enhance/v3`. Switch `enhance.js` to it. Show enhanced
+   images in the deck card view. Add the service worker route for
+   `/enhanced/...`. Do this step only after the user approves the reviews.
+
 ## Decisions
 
 Decided on 2026-12-04.
@@ -956,6 +1141,22 @@ Decided on 2026-12-04.
    printed frame and house icon, not the card edge. Find the offset with
    template matching, store it in the manifest, and check the crops in an
    overlay. See [Crop normalization](#crop-normalization-required).
+
+Decided on 2026-12-07:
+
+1. **Parts source:** the print-and-play decks are the baseline. Use the
+   scans only for the parts that the print-and-play decks do not have, and
+   clean them to the print-and-play look. Drop Gemini as the main source.
+2. **Layer composer:** one generic composer for each layer. It makes one
+    flat sprite for each place and kind. See [Layer model](#layer-model).
+3. **Cleanup:** the Go composer and the den GPU, both. Compare SDXL,
+    FLUX.1 schnell and FLUX.1 dev on den.
+4. **Discard:** make it from the print-and-play draw icon, with our SVG as
+    a reference. **Power:** clean it from the scans. It has a white rim.
+5. **Sandwyrm:** a print error. Use the standard ribbon.
+6. **Scope:** all variants, including gigantic and Evil Twin cards.
+7. **Review:** a local static page, opened in the browser.
+8. **Scans:** beds 15 and 16. See [Scans to do next](#scans-to-do-next).
 
 ## Second pass: card fonts and new card text
 
