@@ -400,6 +400,24 @@ order of the beds and the slots.
 | 122 | 14/4 | [Warlord "Elevator" de Braose](https://decksofkeyforge.com/decks/a1f502e3-59f5-435a-8faf-0ae92f9b79f5) | Pip the Pilferer | DM | 0 | damage, power | Ouboros, icons |
 | 123 | 14/5 | [Intelos, Spawn of Devaname](https://decksofkeyforge.com/decks/d9f72efe-b5fe-425f-a6e9-f1196a68c278) | Daring Delt | DM | 0 | discard, power | Ouboros, icons |
 | 124 | 14/6 | [Warlord "Elevator" de Braose](https://decksofkeyforge.com/decks/a1f502e3-59f5-435a-8faf-0ae92f9b79f5) | Clawcloak Swipe | DM | 1 | none | Ouboros, clean ribbon |
+| 125 | 15/2 | [Agent “Harlequin” Gates](https://decksofkeyforge.com/decks/3b59aaa6-c424-422c-8877-2a670ac1ce2d) | Braindart | AS | 1 | discard, discard | Mars, maverick, icons |
+| 126 | 15/3 | [The Father of Bastionply](https://decksofkeyforge.com/decks/d39d8fe8-cbe0-4292-bfac-55bbaceb716c) | Deusillus (top half) | MM | 0 | damage | Saurian, gigantic, icons |
+| 127 | 15/4 | [Sheppard the Inconspicuous](https://decksofkeyforge.com/decks/122ba638-c51a-4544-a4cb-21f74b581a36) | Future Booster | UC22 | 1 | capture | Star Alliance, legacy, icons |
+| 128 | 15/5 | [Warlady Rattleley, the Grateful Padwar](https://decksofkeyforge.com/decks/9a964184-766d-47e2-8aa8-34c7cdc32a27) | Sleep with the Fishes | Men | 1 | amber, capture, discard | Unfathomable, icons |
+| 129 | 15/6 | [Uvstomper, Master of the Slum](https://decksofkeyforge.com/decks/c8aa2c7a-bbf3-4db2-a73a-d4a0f541b922) | Pax Sauriana | VM25 | 2 | capture, discard | Saurian, icons |
+| 130 | 15/7 | [Hermundr “Mlle. Paramour” Theroulde](https://decksofkeyforge.com/decks/e6a3f1f3-deb2-40e2-95c8-f7137a324aae) | Watney’s Calculation | AS | 1 | dis, amber | Mars, push-down, icons |
+| 131 | 15/8 | [Selanlar who Speaks of Vaults](https://decksofkeyforge.com/decks/3b052422-c4ec-4865-b7a5-075bdc82c9f9) | Recklessness | VM24 | 1 | amber, damage | Brobnar, icons |
+| 132 | 15/9 | [The Voidlord of Duffnook](https://decksofkeyforge.com/decks/f95216d5-424e-41f5-99f3-639a208d90d4) | The Grim Reaper | UC22 | 0 | damage | Geistoid, anomaly, maverick, icons |
+| 133 | 15/10 | [Evil Twin of Creeptoro Cyricallus, Rhetor](https://decksofkeyforge.com/decks/169f7bbb-3ce3-4311-a695-de9c6bcdedd2) | Loot or Pillage | DT | 0 | capture | Shadows, Evil Twin, icons |
+| 134 | 16/2 | [Logically Electric Anton](https://decksofkeyforge.com/decks/851c9fe2-569a-4f00-a605-f9acadffb12f) | Eye of Judgment | ToC | 1 | amber, amber, damage | Redemption, icons |
+| 135 | 16/3 | [The Anguished Lieutenant](https://decksofkeyforge.com/decks/11dbbd77-a5c4-4ab3-b4ef-e7cffa97c321) | Fertility Chant | Men | 4 | amber | Untamed, place 5, icons |
+| 136 | 16/4 | [The Selfishly Inventive Thane of Accwalk](https://decksofkeyforge.com/decks/be4b89b3-670a-4274-8817-8cc18ce5fb6e) | Security Detail | AS | 1 | dis, amber, damage | Ekwidon, push-down, icons |
+| 137 | 16/5 | [The Excellent Pickpocket of Hopingfleur](https://decksofkeyforge.com/decks/30dd6e3c-3c47-4c62-ae4e-103bfe61f154) | Fertility Chant | MM | 4 | damage | Untamed, place 5, icons |
+| 138 | 16/6 | [Wilder, the Elder of Sauridet](https://decksofkeyforge.com/decks/3b269a63-74f3-473e-90e0-e115b7e262b3) | Junk Restoration | AS | 1 | capture, discard, discard | Geistoid, icons |
+| 139 | 16/7 | [Overlord C. Gingerkiss](https://decksofkeyforge.com/decks/a3be70e7-6309-4ab4-8894-52ce48c6312d) | Regrowth | GR | 1 | amber, amber, damage, damage | Untamed, place 5, icons |
+| 140 | 16/8 | [Crius, Realm Royal Advisor](https://decksofkeyforge.com/decks/520885a2-a5da-4dd0-bfef-fff65aa4054a) | Monster Zero (top half) | DM | 0 | damage, draw | Mars, gigantic, icons |
+| 141 | 16/9 | [Boneth the Beastlike Vault Master](https://decksofkeyforge.com/decks/82bf5431-1115-480d-b762-9d092aa7915c) | Yxlyx Stimrager | VM25 | 0 | amber, amber, capture, discard | Mars, icons |
+| 142 | 16/10 | [Sheppard the Inconspicuous](https://decksofkeyforge.com/decks/122ba638-c51a-4544-a4cb-21f74b581a36) | Æmber Imp | UC22 | 0 | damage | Sanctum, maverick, icons |
 
 Total: 124 rows on 14 beds.
 
@@ -799,7 +817,27 @@ manifest.
     capture.
 - Rescans: none.
 
-### Scans to do next
+### Beds 15 and 16
+
+Scanned on 2026-12-07 as `Scan 14.png` (bed 15) and `Scan 15.png` (bed 16).
+The [Scan list](#scan-list) rows 125 to 142 give the bed and the slot of
+each card. The scans differ from the plan below:
+
+- The beds are swapped: `Scan 14.png` holds the cards of the planned bed
+  16, and `Scan 15.png` holds the cards of the planned bed 15. The slot
+  order also differs.
+- Æmber Imp of Sheppard the Inconspicuous (a maverick with damage) replaces
+  Grammy Taps of Telemyth, because Telemyth is lost. No scan has an Ouboros
+  house bonus icon. The composer makes all house bonus circles from the
+  Master Vault house badges in `assets/icons/house-circle/`, so it does not
+  need one.
+- Without rows in the scan list, `kfdata scan-cards` gave 7 cards the wrong
+  deck. It takes the first deck that has the card. With the rows, the bonus
+  icons that the column check reads match the deck on all 18 cards.
+- All fit scores are 0.87 or more. The anomaly frame of The Grim Reaper
+  gives the lowest score (0.877).
+
+The plan was:
 
 Planned on 2026-12-07 for [Composer v3](#composer-v3). These 2 beds replace
 the earlier list of 4 cards. Put Virtuous Works in slot 1 of each bed. The
@@ -1073,6 +1111,38 @@ The units are pixels of a 300 x 420 card image.
 - Use Gemini or Antigravity only as a fallback for a part that den cannot
   match.
 
+#### Cutting the print-and-play sprites
+
+Found on 2026-12-07. The prototype tools are in `tmp/raster/_proto/`.
+
+- **Alignment:** a print-and-play page pixel (x, y) is the Master Vault
+  pixel (u, v) at x = 2.505u − 6 and y = 2.5v.
+- **Color:** the Master Vault images are flatter than the print-and-play
+  pages. The tone map is v' = 16 + 0.857v for each channel. The user chose
+  this Master Vault tone for the composed cards.
+- **The cells are opaque.** Triangulation matting with the twin pages (the
+  same card without the cell) gives alpha 1 inside the gem. A low alpha
+  inside a cell is noise between samples, not translucency.
+- **Box:** x 4 to 64 ref, y from the place center −30 to +34 ref. Cell 1
+  has a top point and a bottom point that a smaller box cuts off.
+- **Steps for each (place, kind):**
+  1. Take the per-pixel median of 3 or more samples with different art.
+  2. Keep the pixels where the samples agree. With 3 or more samples, one
+     odd sample does not count.
+  3. Remove the plain card frame. Remove the content of the cell above:
+     any layer of place k − 1 covers it.
+  4. Close the mask, keep the largest part and fill its holes.
+  5. Get the alpha of the outline band by matting. The foreground is the
+     nearest inner pixel. The background is the plain frame where the frame
+     pages agree, else the nearest outside pixel of each sample.
+- **Ribbons:** cut one ribbon for each house from the printed Æmber cells,
+  and clip it to the plate cells of the same place. This removes the house
+  badge and the frame bar. The print-and-play pages give place 1 only, for
+  the 7 Mass Mutation houses.
+- **Draw order:** the bonus cells from the last place up, then the printed
+  Æmber ribbons from the last printed place up to place 1. Each upper cell
+  covers the one below.
+
 ### Review
 
 - A static HTML page in `tmp/raster/review/`. Open it with `open`. The page
@@ -1156,7 +1226,7 @@ Decided on 2026-12-07:
 5. **Sandwyrm:** a print error. Use the standard ribbon.
 6. **Scope:** all variants, including gigantic and Evil Twin cards.
 7. **Review:** a local static page, opened in the browser.
-8. **Scans:** beds 15 and 16. See [Scans to do next](#scans-to-do-next).
+8. **Scans:** beds 15 and 16. See [Beds 15 and 16](#beds-15-and-16).
 
 ## Second pass: card fonts and new card text
 

@@ -5,7 +5,7 @@ The manifest is `sources/scans/manifest.json`.
 
 ## Summary
 
-- Beds: 14. Cards found: 136. Cards identified and aligned: 126.
+- Beds: 16. Cards found: 156. Cards identified and aligned: 146.
 - Cards with a special border (fit score below 0.85): 0.
 - A card with a special border is usable for the icon sprites if its column check passes. We expect
   the same pips and plates. No card with a special border is scanned yet.
@@ -21,11 +21,11 @@ score. "Offset" is the offset of the print from the cut of the card, in pixels a
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Scan.png | 1 | – | Virtuous Works | Damlip, Spawn of Hurvhowh | 90 | 0.960 | 0.788 | 0.975 | 3, 9 | pass |
 | Scan.png | 2 | 1 | Fortune Reverser | Extavour, the Borrower of Earthkenny | 90 | 0.974 | 0.697 | 0.957 | 5, 3 | pass |
-| Scan.png | 3 | 2 | Sandwyrm | Extavour, the Borrower of Earthkenny | 90 | 0.976 | 0.799 | 0.969 | 5, 3 | pass |
+| Scan.png | 3 | 2 | Sandwyrm | Extavour, the Borrower of Earthkenny | 90 | 0.976 | 0.801 | 0.969 | 5, 3 | pass |
 | Scan.png | 4 | 3 | Sabotage Mission | Lifesculptor David Mikalova | 90 | 0.963 | 0.826 | 0.976 | 5, 7 | pass |
 | Scan.png | 5 | 4 | Wind Shield | Extavour, the Borrower of Earthkenny | 90 | 0.972 | 0.750 | 0.963 | -2, 7 | pass |
-| Scan.png | 6 | 5 | Mating Season | Lifesculptor David Mikalova | 90 | 0.980 | 0.864 | 0.970 | 1, -5 | pass |
-| Scan.png | 7 | 6 | Dreadstarr the Lone | Extavour, the Borrower of Earthkenny | 90 | 0.925 | 0.705 | 0.973 | 12, -12 | pass |
+| Scan.png | 6 | 5 | Mating Season | Lifesculptor David Mikalova | 90 | 0.980 | 0.865 | 0.970 | 1, -5 | pass |
+| Scan.png | 7 | 6 | Dreadstarr the Lone | Extavour, the Borrower of Earthkenny | 90 | 0.925 | 0.747 | 0.973 | 12, -12 | pass |
 | Scan.png | 8 | 7 | Survey | Lifesculptor David Mikalova | 90 | 0.977 | 0.848 | 0.975 | 2, -7 | pass |
 | Scan.png | 9 | 8 | Cacophonous Riot | Extavour, the Borrower of Earthkenny | 90 | 0.987 | 0.844 | 0.977 | 2, -2 | pass |
 | Scan.png | 10 | 9 | Lieutenant Halasta | Lifesculptor David Mikalova | 90 | 0.948 | 0.767 | 0.972 | 12, -3 | pass |
@@ -33,17 +33,17 @@ score. "Offset" is the offset of the print from the cut of the card, in pixels a
 | Scan 1.png | 2 | 10 | Seeker Missiles | Björk of Noctistore Aqueduct | 90 | 0.962 | 0.873 | 0.975 | -8, 17 | pass |
 | Scan 1.png | 3 | 11 | Weigh the Anchor | Björk of Noctistore Aqueduct | 90 | 0.952 | 0.882 | 0.973 | -7, 12 | pass |
 | Scan 1.png | 4 | 12 | Placeholder | Björk of Noctistore Aqueduct | 90 | 0.973 | 0.821 | 0.971 | -4, 20 | pass |
-| Scan 1.png | 5 | 13 | A Gift of Æmber | Björk of Noctistore Aqueduct | 90 | 0.956 | 0.890 | 0.974 | -1, 11 | pass |
+| Scan 1.png | 5 | 13 | A Gift of Æmber | Björk of Noctistore Aqueduct | 90 | 0.956 | 0.905 | 0.974 | -1, 11 | pass |
 | Scan 1.png | 6 | 14 | Library of the Damned | Björk of Noctistore Aqueduct | 90 | 0.952 | 0.889 | 0.967 | -0, 12 | pass |
-| Scan 1.png | 7 | 15 | Clipped Wings | Björk of Noctistore Aqueduct | 90 | 0.941 | 0.793 | 0.969 | -6, 13 | pass |
+| Scan 1.png | 7 | 15 | Clipped Wings | Björk of Noctistore Aqueduct | 90 | 0.941 | 0.794 | 0.969 | -6, 13 | pass |
 | Scan 1.png | 8 | 16 | Quantum Fingertrap | Björk of Noctistore Aqueduct | 90 | 0.959 | 0.877 | 0.976 | 4, 14 | pass |
-| Scan 1.png | 9 | 17 | Connectome Transfer | Björk of Noctistore Aqueduct | 90 | 0.972 | 0.872 | 0.973 | 1, 16 | pass |
+| Scan 1.png | 9 | 17 | Connectome Transfer | Björk of Noctistore Aqueduct | 90 | 0.972 | 0.875 | 0.973 | 1, 16 | pass |
 | Scan 1.png | 10 | 18 | Quantum Compass | Björk of Noctistore Aqueduct | 90 | 0.949 | 0.800 | 0.976 | 4, 11 | pass |
 | Scan 2.png | 1 | – | Virtuous Works | Damlip, Spawn of Hurvhowh | 90 | 0.960 | 0.788 | 0.974 | 4, 9 | pass |
 | Scan 2.png | 2 | 19 | Absolve | Papon of Wickermoor Steeple | 90 | 0.956 | 0.800 | 0.968 | 2, 9 | pass |
 | Scan 2.png | 3 | 20 | Efficient Æmber Burner | Björk of Noctistore Aqueduct | 90 | 0.960 | 0.857 | 0.972 | -10, 19 | pass |
 | Scan 2.png | 4 | 21 | CPO Zytar | Papon of Wickermoor Steeple | 90 | 0.922 | 0.757 | 0.940 | -2, 13 | pass |
-| Scan 2.png | 5 | 22 | Ornate Talking Tray | Papon of Wickermoor Steeple | 90 | 0.927 | 0.847 | 0.919 | 12, 13 | pass |
+| Scan 2.png | 5 | 22 | Ornate Talking Tray | Papon of Wickermoor Steeple | 90 | 0.927 | 0.852 | 0.919 | 12, 13 | pass |
 | Scan 2.png | 6 | 23 | Photon Blast | Papon of Wickermoor Steeple | 90 | 0.959 | 0.822 | 0.949 | -0, 7 | pass |
 | Scan 2.png | 7 | 24 | Stronger Together | Papon of Wickermoor Steeple | 90 | 0.964 | 0.878 | 0.958 | 16, -1 | pass |
 | Scan 2.png | 8 | 25 | Timequake | Papon of Wickermoor Steeple | 90 | 0.919 | 0.750 | 0.947 | 14, 6 | pass |
@@ -56,7 +56,7 @@ score. "Offset" is the offset of the print from the cut of the card, in pixels a
 | Scan 3.png | 5 | 31 | Deepwater Gruen | Lilod, the Only Accountant | 90 | 0.951 | 0.805 | 0.969 | 8, 6 | pass |
 | Scan 3.png | 6 | 32 | Bawretchadontius | The Spirit who Angrily Fumes at Freedom | 90 | 0.963 | 0.577 | 0.972 | 0, 10 | pass |
 | Scan 3.png | 7 | 33 | Strange Ordination | Lilod, the Only Accountant | 90 | 0.965 | 0.865 | 0.974 | 8, 4 | pass |
-| Scan 3.png | 8 | 34 | Bawretchadontius | The Spirit who Angrily Fumes at Freedom | 90 | 0.976 | 0.812 | 0.975 | 1, 8 | pass |
+| Scan 3.png | 8 | 34 | Bawretchadontius | The Spirit who Angrily Fumes at Freedom | 90 | 0.976 | 0.890 | 0.975 | 1, 8 | pass |
 | Scan 3.png | 9 | 35 | Fertility Chant | Lilod, the Only Accountant | 90 | 0.952 | 0.816 | 0.975 | 8, 5 | pass |
 | Scan 3.png | 10 | 36 | Pax Sauriana | Arturo the Microscopic | 90 | 0.943 | 0.844 | 0.934 | 7, 4 | pass |
 | Scan 4.png | 1 | – | Virtuous Works | Damlip, Spawn of Hurvhowh | 90 | 0.959 | 0.787 | 0.976 | 5, 9 | pass |
@@ -67,7 +67,7 @@ score. "Offset" is the offset of the print from the cut of the card, in pixels a
 | Scan 4.png | 6 | 41 | Subtle Chain | Wintery Bell of the River | 90 | 0.973 | 0.877 | 0.971 | 9, -2 | pass |
 | Scan 4.png | 7 | 42 | Flash Freeze | Crius, Realm Royal Advisor | 90 | 0.934 | 0.820 | 0.959 | 6, 10 | pass |
 | Scan 4.png | 8 | 43 | Memette | Gordon, the Mercenary of Unusual | 90 | 0.924 | 0.818 | 0.918 | 4, 17 | pass |
-| Scan 4.png | 9 | 44 | Ecto-Charge | Crius, Realm Royal Advisor | 90 | 0.931 | 0.819 | 0.965 | 13, 10 | pass |
+| Scan 4.png | 9 | 44 | Ecto-Charge | Crius, Realm Royal Advisor | 90 | 0.931 | 0.821 | 0.965 | 13, 10 | pass |
 | Scan 4.png | 10 | 45 | Ritual of Tognath | Bookworm Xo Jeckeax | 90 | 0.973 | 0.906 | 0.967 | 4, 17 | pass |
 | Scan 5.png | 1 | – | Virtuous Works | Damlip, Spawn of Hurvhowh | 90 | 0.960 | 0.790 | 0.977 | 4, 9 | pass |
 | Scan 5.png | 2 | 46 | Hamstrung | Shyxh “Bully” Gutveakh | 90 | 0.961 | 0.915 | 0.979 | 13, 7 | pass |
@@ -84,7 +84,7 @@ score. "Offset" is the offset of the print from the cut of the card, in pixels a
 | Scan 6.png | 3 | 56 | Vĕsted Harŏld | Stroehmbum, Laboratory Guardian | 90 | 0.945 | 0.822 | 0.967 | 2, 13 | pass |
 | Scan 6.png | 4 | 57 | Defend the Keyraken! | Marino R. Hammerglare, Junior | 90 | 0.959 | 0.806 | 0.973 | 2, 9 | pass |
 | Scan 6.png | 5 | 58 | The Grim Reaper | The Bandit that Interests Commitment | 90 | 0.919 | 0.782 | 0.964 | -20, -12 | pass |
-| Scan 6.png | 6 | 59 | Hock | Hagfhy Mora-Garcia, Harrier | 90 | 0.903 | 0.777 | 0.925 | 8, 8 | pass |
+| Scan 6.png | 6 | 59 | Hock | Hagfhy Mora-Garcia, Harrier | 90 | 0.903 | 0.785 | 0.925 | 8, 8 | pass |
 | Scan 6.png | 7 | 60 | Sacro-Alien | Kiki, Firefighter of the Evolved Domicile | 90 | 0.957 | 0.892 | 0.975 | 3, -7 | check |
 | Scan 6.png | 8 | 61 | Life for a Life | V. Mowbray, the Deep Mutant | 90 | 0.922 | 0.767 | 0.918 | 4, -6 | pass |
 | Scan 6.png | 9 | 62 | Deep Probe | Greasy Elder Logician | 90 | 0.968 | 0.860 | 0.979 | 12, -3 | pass |
@@ -147,14 +147,34 @@ score. "Offset" is the offset of the print from the cut of the card, in pixels a
 | Scan 12.png | 6 | – | not identified: no Master Vault image matches | – | 90 | 0.407 | 0.405 | 0.000 | 0, 0 | – |
 | Scan 12.png | 7 | – | not identified: no Master Vault image matches | – | 270 | 0.881 | 0.868 | 0.000 | 0, 0 | – |
 | Scan 12.png | 8 | – | not identified: no Master Vault image matches | – | 90 | 0.454 | 0.452 | 0.000 | 0, 0 | – |
-| Scan 12.png | 9 | – | not identified: no Master Vault image matches | – | 90 | 0.903 | 0.885 | 0.000 | 0, 0 | – |
+| Scan 12.png | 9 | – | not identified: no Master Vault image matches | – | 90 | 0.903 | 0.899 | 0.000 | 0, 0 | – |
 | Scan 12.png | 10 | – | not identified: no Master Vault image matches | – | 270 | 0.445 | 0.440 | 0.000 | 0, 0 | – |
 | Scan 13.png | 1 | 119 | Ignitus | Intelos, Spawn of Devaname | 90 | 0.960 | 0.792 | 0.961 | 5, 18 | pass |
 | Scan 13.png | 2 | 120 | Hoarding the Goods | Warlord “Elevator” de Braose | 90 | 0.970 | 0.883 | 0.970 | 8, 17 | pass |
-| Scan 13.png | 3 | 121 | Cosmicrux | Intelos, Spawn of Devaname | 90 | 0.960 | 0.895 | 0.967 | -0, 13 | pass |
+| Scan 13.png | 3 | 121 | Cosmicrux | Intelos, Spawn of Devaname | 90 | 0.960 | 0.897 | 0.967 | -0, 13 | pass |
 | Scan 13.png | 4 | 122 | Pip the Pilferer | Warlord “Elevator” de Braose | 90 | 0.954 | 0.796 | 0.971 | 8, 17 | check |
 | Scan 13.png | 5 | 123 | Daring Delt | Intelos, Spawn of Devaname | 90 | 0.960 | 0.788 | 0.966 | 2, 15 | pass |
 | Scan 13.png | 6 | 124 | Clawcloak Swipe | Warlord “Elevator” de Braose | 90 | 0.957 | 0.871 | 0.964 | 10, 20 | pass |
+| Scan 14.png | 1 | – | Virtuous Works | Damlip, Spawn of Hurvhowh | 90 | 0.960 | 0.788 | 0.976 | 4, 9 | pass |
+| Scan 14.png | 2 | 125 | Braindart | Agent “Harlequin” Gates | 90 | 0.946 | 0.865 | 0.935 | -1, 0 | pass |
+| Scan 14.png | 3 | 126 | Deusillus | The Father of Bastionply | 90 | 0.923 | 0.235 | 0.946 | -2, 1 | pass |
+| Scan 14.png | 4 | 127 | Future Booster | Sheppard the Inconspicuous | 90 | 0.954 | 0.891 | 0.976 | 16, -12 | pass |
+| Scan 14.png | 5 | 128 | Sleep with the Fishes | Warlady Rattleley, the Grateful Padwar | 90 | 0.957 | 0.887 | 0.975 | 4, 10 | pass |
+| Scan 14.png | 6 | 129 | Pax Sauriana | Uvstomper, Master of the Slum | 90 | 0.952 | 0.841 | 0.969 | 9, 16 | pass |
+| Scan 14.png | 7 | 130 | Watney’s Calculation | Hermundr “Mlle. Paramour” Theroulde | 90 | 0.925 | 0.767 | 0.965 | -10, 15 | pass |
+| Scan 14.png | 8 | 131 | Recklessness | Selanlar who Speaks of Vaults | 90 | 0.970 | 0.823 | 0.975 | 2, 7 | pass |
+| Scan 14.png | 9 | 132 | The Grim Reaper | The Voidlord of Duffnook | 90 | 0.906 | 0.753 | 0.877 | 14, -7 | pass |
+| Scan 14.png | 10 | 133 | Loot or Pillage | Evil Twin of Creeptoro Cyricallus, Rhetor | 90 | 0.957 | 0.758 | 0.965 | 24, 2 | pass |
+| Scan 15.png | 1 | – | Virtuous Works | Damlip, Spawn of Hurvhowh | 90 | 0.959 | 0.789 | 0.976 | 4, 9 | pass |
+| Scan 15.png | 2 | 134 | Eye of Judgment | Logically Electric Anton | 90 | 0.944 | 0.852 | 0.975 | 14, 14 | pass |
+| Scan 15.png | 3 | 135 | Fertility Chant | The Anguished Lieutenant | 90 | 0.947 | 0.814 | 0.976 | 11, 8 | pass |
+| Scan 15.png | 4 | 136 | Security Detail | The Selfishly Inventive Thane of Accwalk | 90 | 0.973 | 0.835 | 0.972 | 8, -4 | pass |
+| Scan 15.png | 5 | 137 | Fertility Chant | The Excellent Pickpocket of Hopingfleur | 90 | 0.954 | 0.820 | 0.974 | -4, -6 | pass |
+| Scan 15.png | 6 | 138 | Junk Restoration | Wilder, the Elder of Sauridet | 90 | 0.940 | 0.770 | 0.957 | 4, 7 | pass |
+| Scan 15.png | 7 | 139 | Regrowth | Overlord C. Gingerkiss | 90 | 0.978 | 0.867 | 0.976 | 4, 4 | pass |
+| Scan 15.png | 8 | 140 | Monster Zero | Crius, Realm Royal Advisor | 90 | 0.923 | 0.251 | 0.914 | -1, 8 | pass |
+| Scan 15.png | 9 | 141 | Yxlyx Stimrager | Boneth the Beastlike Vault Master | 90 | 0.970 | 0.747 | 0.960 | 3, 20 | pass |
+| Scan 15.png | 10 | 142 | Æmber Imp | Sheppard the Inconspicuous | 90 | 0.930 | 0.811 | 0.913 | 18, 2 | pass |
 
 ## Bonus icon column
 
@@ -256,15 +276,35 @@ pip. "other" is a changed place without a known color.
 | Pip the Pilferer | damage, power | damage, power | **other**, **capture** | same |
 | Daring Delt | discard, power | discard, power | discard, power | same |
 | Clawcloak Swipe | none | printed | none | same |
+| Virtuous Works | none | printed, printed, printed | none, none, none | same |
+| Braindart | discard, discard | printed, discard, discard | amber, discard, discard | same |
+| Deusillus | none | – | – | same |
+| Future Booster | capture | printed, capture | none, capture | same |
+| Sleep with the Fishes | amber, capture, discard | printed, amber, capture, discard | none, amber, capture, discard | same |
+| Pax Sauriana | capture, discard | printed, printed, capture, discard | none, none, capture, discard | same |
+| Watney’s Calculation | dis, amber | house:dis, printed, amber | other, amber, amber | same |
+| Recklessness | amber, damage | printed, amber, damage | none, amber, damage | same |
+| The Grim Reaper | damage | damage | damage | same |
+| Loot or Pillage | capture | capture | capture | same |
+| Virtuous Works | none | printed, printed, printed | none, none, none | same |
+| Eye of Judgment | amber, amber, damage | printed, amber, amber, damage | none, amber, amber, damage | same |
+| Fertility Chant | amber | printed, printed, printed, printed, amber | none, none, none, none, amber | same |
+| Security Detail | dis, amber, damage | house:dis, printed, amber, damage | other, amber, amber, damage | same |
+| Fertility Chant | damage | printed, printed, printed, printed, damage | none, none, none, none, damage | same |
+| Junk Restoration | capture, discard, discard | printed, capture, discard, discard | none, capture, discard, discard | same |
+| Regrowth | amber, amber, damage, damage | printed, amber, amber, damage, damage | none, amber, amber, damage, damage | same |
+| Monster Zero | none | – | – | same |
+| Yxlyx Stimrager | amber, amber, capture, discard | amber, amber, capture, discard | amber, amber, capture, discard | same |
+| Æmber Imp | damage | damage | damage | same |
 
 The plate lightning is the share of pale blue streak pixels at the left of each icon.
 
 | Place | Count | Lightning min | Lightning max |
 | --- | --- | --- | --- |
-| house bonus icon | 21 | 0.011 | 0.055 |
-| other bonus icon | 69 | 0.000 | 0.073 |
-| printed Æmber, not pushed down | 85 | 0.000 | 0.138 |
-| printed Æmber, pushed down by a house icon | 16 | 0.000 | 0.178 |
+| house bonus icon | 23 | 0.011 | 0.055 |
+| other bonus icon | 101 | 0.000 | 0.098 |
+| printed Æmber, not pushed down | 108 | 0.000 | 0.138 |
+| printed Æmber, pushed down by a house icon | 18 | 0.000 | 0.178 |
 
 ## Printed Æmber plate color
 
@@ -337,58 +377,77 @@ match.
 | Virtuous Works | Sanctum | Action | #403e50 |
 | Hoarding the Goods | Ouboros | Action | #563f3b |
 | Clawcloak Swipe | Ouboros | Action | #5f453c |
+| Virtuous Works | Sanctum | Action | #413f52 |
+| Braindart | Dis | Action | #82424c |
+| Future Booster | Star Alliance | Artifact | #705633 |
+| Sleep with the Fishes | Unfathomable | Action | #413843 |
+| Pax Sauriana | Saurian | Action | #4b5d4e |
+| Watney’s Calculation | Mars | Action | #505b47 |
+| Recklessness | Brobnar | Action | #794139 |
+| Virtuous Works | Sanctum | Action | #403f51 |
+| Eye of Judgment | Redemption | Artifact | #867e69 |
+| Fertility Chant | Untamed | Action | #754730 |
+| Security Detail | Ekwidon | Action | #5c4838 |
+| Fertility Chant | Untamed | Action | #7f4f34 |
+| Junk Restoration | Geistoid | Action | #50414d |
+| Regrowth | Untamed | Action | #7b4135 |
 
 The same strip on the Master Vault images of the cards of the scan decks, without mavericks and
 anomalies:
 
 | House | Type | Cards | Plate colors (up to 6) |
 | --- | --- | --- | --- |
-| Brobnar | Action | 10 | #784339 #784339 #784339 #784339 #784339 #784339 |
-| Dis | Action | 22 | #73494c #73494c #73494c #73494c #73494c #73494c |
+| Brobnar | Action | 20 | #784339 #784339 #784339 #784339 #784339 #784339 |
+| Brobnar | Artifact | 1 | #784339 |
+| Brobnar | Upgrade | 1 | #784339 |
+| Dis | Action | 29 | #73494c #73494c #73494c #73494c #73494c #73494c |
 | Dis | Artifact | 4 | #73494c #73494c #73494c #73494c |
 | Dis | Creature | 1 | #73494c |
 | Dis | Upgrade | 2 | #73494c #754f50 |
-| Ekwidon | Action | 7 | #695236 #695236 #695236 #695236 #695236 #695236 |
-| Ekwidon | Artifact | 1 | #695236 |
-| Ekwidon | Creature | 2 | #695236 #695236 |
+| Ekwidon | Action | 20 | #695236 #695236 #695236 #695236 #695236 #695236 |
+| Ekwidon | Artifact | 3 | #695236 #695236 #695236 |
+| Ekwidon | Creature | 5 | #695236 #695236 #695236 #695236 #695236 |
 | Ekwidon | Upgrade | 1 | #695236 |
 | Elders | Action | 2 | #566445 #566445 |
-| Geistoid | Action | 15 | #5a475a #5a475a #5a475a #5a475a #5a475a #5a475a |
+| Geistoid | Action | 22 | #5a475a #5a475a #5a475a #5a475a #5a475a #5a475a |
+| Geistoid | Artifact | 1 | #5b485b |
 | Geistoid | Upgrade | 2 | #5a475a #5b485b |
 | Ironyx Rebels | Action | 2 | #566445 #566445 |
 | Ironyx Rebels | Upgrade | 1 | #566445 |
 | Keyraken | Action | 1 | #69392f |
 | Keyraken | Artifact | 2 | #69392f #69392f |
-| Logos | Action | 19 | #4d676a #4d676a #4d676a #4d676a #4d676a #4d676a |
-| Logos | Artifact | 7 | #4d676a #4d676a #4d676a #4d676a #4d676a #4d676a |
+| Logos | Action | 21 | #4d676a #4d676a #4d676a #4d676a #4d676a #4d676a |
+| Logos | Artifact | 10 | #4d676a #4d676a #4d676a #4d676a #4d676a #4d676a |
 | Logos | Upgrade | 2 | #4d676a #4e676a |
-| Mars | Action | 24 | #566445 #566445 #566445 #566445 #566445 #566445 |
+| Mars | Action | 26 | #566445 #566445 #566445 #566445 #566445 #566445 |
 | Mars | Artifact | 1 | #5c684b |
 | Mars | Upgrade | 2 | #566445 #566445 |
 | Ouboros | Action | 10 | #603f36 #603f36 #603f36 #603f36 #603f36 #603f36 |
 | Ouboros | Upgrade | 1 | #603f36 |
-| Redemption | Action | 4 | #868069 #868069 #868069 #868069 |
+| Redemption | Action | 7 | #868069 #868069 #868069 #868069 #868069 #868069 |
+| Redemption | Artifact | 1 | #868069 |
 | Sanctum | Action | 21 | #434b5a #434b5a #434b5a #434b5a #434b5a #434b5a |
 | Sanctum | Artifact | 4 | #434b5a #434b5a #434c5b #434c5b |
-| Sanctum | Upgrade | 3 | #434c5b #484f5d #484f5d |
-| Saurian | Action | 22 | #41665b #41665b #41665b #41665b #41665b #41665b |
-| Saurian | Artifact | 1 | #41665b |
+| Sanctum | Upgrade | 4 | #434b5a #434c5b #484f5d #484f5d |
+| Saurian | Action | 27 | #41665b #41665b #41665b #41665b #41665b #41665b |
+| Saurian | Artifact | 2 | #41665b #41665b |
 | Saurian | Upgrade | 1 | #42665b |
-| Shadows | Action | 23 | #48464c #48464c #48464c #48464c #48464c #48464c |
+| Shadows | Action | 24 | #48464c #48464c #48464c #48464c #48464c #48464c |
 | Shadows | Artifact | 8 | #48464c #48464c #48464c #49464c #49464c #49464c |
-| Shadows | Upgrade | 4 | #48464c #48464c #49464c #49464c |
-| Skyborn | Action | 12 | #3a4c54 #3a4c54 #3a4c54 #3a4c54 #3a4c54 #3a4c54 |
+| Shadows | Upgrade | 6 | #48464c #48464c #49464c #49464c #49464c #49464c |
+| Skyborn | Action | 11 | #3a4c54 #3a4c54 #3a4c54 #3a4c54 #3a4c54 #3a4c54 |
 | Skyborn | Creature | 2 | #3a4c54 #3a4c54 |
-| Skyborn | Upgrade | 7 | #3a4c54 #3a4c54 #3a4c54 #3a4c54 #3a4c54 #3a4c54 |
-| Star Alliance | Action | 18 | #79603b #79603b #79603b #79603b #79603b #79603b |
-| Star Alliance | Artifact | 3 | #79603b #79603b #7a603c |
-| Star Alliance | Upgrade | 7 | #79603b #79603b #79603b #79603b #79603b #7a603c |
-| Unfathomable | Action | 13 | #45464f #45464f #45464f #45464f #45464f #45464f |
-| Unfathomable | Artifact | 7 | #45464f #45464f #45464f #45464f #45464f #45464f |
+| Skyborn | Upgrade | 6 | #3a4c54 #3a4c54 #3a4c54 #3a4c54 #3a4c54 #3a4c54 |
+| Star Alliance | Action | 24 | #79603b #79603b #79603b #79603b #79603b #79603b |
+| Star Alliance | Artifact | 4 | #79603b #79603b #79603b #7a603c |
+| Star Alliance | Upgrade | 11 | #79603b #79603b #79603b #79603b #79603b #79603b |
+| Unfathomable | Action | 25 | #45464f #45464f #45464f #45464f #45464f #45464f |
+| Unfathomable | Artifact | 6 | #45464f #45464f #45464f #45464f #45464f #45464f |
 | Unfathomable | Upgrade | 1 | #45464f |
-| Untamed | Action | 26 | #784c3a #784c3a #784c3a #784c3a #784c3a #784c3a |
+| Untamed | Action | 41 | #784c3a #784c3a #784c3a #784c3a #784c3a #784c3a |
 | Untamed | Artifact | 1 | #794d3b |
 | Untamed | Creature | 1 | #794d3b |
+| Untamed | Upgrade | 2 | #784c3a #784c3a |
 
 ## House badge
 
@@ -403,7 +462,7 @@ the best badge of all reference cards.
 | Sabotage Mission | Star Alliance | 0.960 | Star Alliance | 0.960 |
 | Wind Shield | Mars | 0.960 | Mars | 0.960 |
 | Mating Season | Mars | 0.959 | Mars | 0.959 |
-| Dreadstarr the Lone | Brobnar | 0.966 | Brobnar | 0.966 |
+| Dreadstarr the Lone | Brobnar | 0.966 | Brobnar | 0.967 |
 | Survey | Star Alliance | 0.957 | Star Alliance | 0.957 |
 | Cacophonous Riot | Brobnar | 0.958 | Brobnar | 0.958 |
 | Lieutenant Halasta | Star Alliance | 0.966 | Star Alliance | 0.966 |
@@ -421,7 +480,7 @@ the best badge of all reference cards.
 | Absolve | Sanctum | 0.889 | Sanctum | 0.889 |
 | Efficient Æmber Burner | Skyborn | 0.960 | Skyborn | 0.960 |
 | CPO Zytar | Star Alliance | 0.950 | Star Alliance | 0.950 |
-| Ornate Talking Tray | Ekwidon | 0.937 | Ekwidon | 0.937 |
+| Ornate Talking Tray | Ekwidon | 0.937 | Ekwidon | 0.938 |
 | Photon Blast | Star Alliance | 0.949 | Star Alliance | 0.949 |
 | Stronger Together | Star Alliance | 0.956 | Star Alliance | 0.956 |
 | Timequake | Ekwidon | 0.396 | Ekwidon | 0.824 |
@@ -462,7 +521,7 @@ the best badge of all reference cards.
 | Vĕsted Harŏld | Ekwidon | 0.948 | Ekwidon | 0.948 |
 | Defend the Keyraken! | Keyraken | 0.924 | Keyraken | 0.924 |
 | The Grim Reaper | Geistoid | 0.921 | Geistoid | 0.921 |
-| Hock | Untamed | 0.120 | Untamed | 0.944 |
+| Hock | Untamed | 0.120 | Untamed | 0.945 |
 | Sacro-Alien | Star Alliance | 0.931 | Star Alliance | 0.931 |
 | Life for a Life | Skyborn | 0.207 | Skyborn | 0.873 |
 | Deep Probe | Elders | 0.956 | Elders | 0.956 |
@@ -489,6 +548,26 @@ the best badge of all reference cards.
 | Pip the Pilferer | Ouboros | 0.929 | Ouboros | 0.929 |
 | Daring Delt | Ouboros | 0.887 | Ouboros | 0.887 |
 | Clawcloak Swipe | Ouboros | 0.954 | Ouboros | 0.954 |
+| Virtuous Works | Sanctum | 0.936 | Sanctum | 0.936 |
+| Braindart | Dis | 0.091 | Dis | 0.936 |
+| Deusillus | Saurian | 0.954 | Saurian | 0.954 |
+| Future Booster | Star Alliance | 0.966 | Star Alliance | 0.966 |
+| Sleep with the Fishes | Unfathomable | 0.936 | Unfathomable | 0.936 |
+| Pax Sauriana | Saurian | 0.952 | Saurian | 0.952 |
+| Watney’s Calculation | Mars | 0.950 | Mars | 0.950 |
+| Recklessness | Brobnar | 0.971 | Brobnar | 0.971 |
+| The Grim Reaper | Sanctum | 0.246 | Sanctum | 0.827 |
+| Loot or Pillage | Shadows | 0.964 | Shadows | 0.964 |
+| Virtuous Works | Sanctum | 0.939 | Sanctum | 0.939 |
+| Eye of Judgment | Redemption | 0.956 | Redemption | 0.956 |
+| Fertility Chant | Untamed | 0.957 | Untamed | 0.957 |
+| Security Detail | Ekwidon | 0.911 | Ekwidon | 0.911 |
+| Fertility Chant | Untamed | 0.941 | Untamed | 0.941 |
+| Junk Restoration | Geistoid | 0.940 | Geistoid | 0.940 |
+| Regrowth | Untamed | 0.951 | Untamed | 0.951 |
+| Monster Zero | Mars | 0.928 | Mars | 0.928 |
+| Yxlyx Stimrager | Mars | 0.941 | Mars | 0.942 |
+| Æmber Imp | Sanctum | 0.120 | Sanctum | 0.948 |
 
 ## Files
 
@@ -508,5 +587,7 @@ the best badge of all reference cards.
 | Scan 11.png | 98.4 MB | 78.2 MB | `gs://mklv-keyforge-cards/scans/raw/scan-11.webp` |
 | Scan 12.png | 99.0 MB | 76.3 MB | `gs://mklv-keyforge-cards/scans/raw/scan-12.webp` |
 | Scan 13.png | 60.9 MB | 48.2 MB | `gs://mklv-keyforge-cards/scans/raw/scan-13.webp` |
+| Scan 14.png | 102.7 MB | 82.0 MB | `gs://mklv-keyforge-cards/scans/raw/scan-14.webp` |
+| Scan 15.png | 102.7 MB | 83.1 MB | `gs://mklv-keyforge-cards/scans/raw/scan-15.webp` |
 
 Card crops (1500 x 2100): 7.7 MB raw and 7.2 MB clean for each card on average.
