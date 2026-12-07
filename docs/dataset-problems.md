@@ -1,6 +1,6 @@
 # Dataset problems
 
-Dataset version 9b8ddf43976a. Problems: 4.
+Dataset version 6c2d6249ffcf. Problems: 4.
 
 Distillation does not recognize these cards, or data is missing. Fix a problem with an override in `overrides/<set>.json` or with new data.
 
