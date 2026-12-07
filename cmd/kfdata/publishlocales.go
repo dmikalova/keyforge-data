@@ -30,6 +30,7 @@ import (
 	"github.com/dmikalova/keyforge-data/deckstore"
 	"github.com/dmikalova/keyforge-data/distill"
 	"github.com/dmikalova/keyforge-data/images"
+	"github.com/dmikalova/keyforge-data/overrides"
 	"github.com/dmikalova/keyforge-data/raw"
 )
 
@@ -83,9 +84,13 @@ func publishLocales(ctx context.Context, log *slog.Logger, store *raw.Store, arg
 	if err != nil {
 		return err
 	}
+	broken, err := overrides.BrokenImageURLs()
+	if err != nil {
+		return err
+	}
 	p := localePublisher{
 		log: log, store: store, sink: sink, dataset: *dataset, workers: max(1, *workers),
-		noFill: !*fillImages,
+		noFill: !*fillImages, broken: broken,
 		client: &http.Client{Timeout: time.Minute},
 	}
 	if *every <= 0 {
@@ -118,6 +123,9 @@ type localePublisher struct {
 	// noFill skips the image fills: the file of a language keeps the
 	// images that the bucket has.
 	noFill bool
+	// broken is the image URLs that do not work (overrides.BrokenImageURLs).
+	// The fill skips them.
+	broken map[string]bool
 }
 
 // once publishes the languages one time.
@@ -247,8 +255,10 @@ func (p localePublisher) localize(
 	if len(fills) == 0 || p.noFill {
 		return l, nil
 	}
+	fills, skipped := skipBroken(fills, p.broken)
 	added := p.fill(ctx, loc, fills)
-	p.log.Info("images filled", "locale", loc, "filled", len(added), "missing", len(fills))
+	p.log.Info("images filled", "locale", loc, "filled", len(added), "missing", len(fills),
+		"broken", skipped)
 	if len(added) == 0 {
 		return l, nil
 	}
@@ -478,4 +488,16 @@ func (s *gcsSink) put(
 		return 0, err
 	}
 	return w.Attrs().Generation, nil
+}
+
+// skipBroken leaves out the fills with an image URL that does not work. It
+// returns the other fills and the number that it left out.
+func skipBroken(fills []distill.ImageFill, broken map[string]bool) ([]distill.ImageFill, int) {
+	out := fills[:0:0]
+	for _, f := range fills {
+		if !slices.ContainsFunc(f.URLs, func(u string) bool { return broken[u] }) {
+			out = append(out, f)
+		}
+	}
+	return out, len(fills) - len(out)
 }

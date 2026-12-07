@@ -208,3 +208,15 @@ func TestKeepPublishedLanguages(t *testing.T) {
 		t.Error("the list changed after the carry")
 	}
 }
+
+func TestSkipBroken(t *testing.T) {
+	fills := []distill.ImageFill{
+		{Path: "a.webp", URLs: []string{"https://x/a.png"}},
+		{Path: "b.webp", URLs: []string{"https://x/b1.png", "https://x/b2.png"}},
+		{Path: "c.webp", URLs: []string{"https://x/c.png"}},
+	}
+	got, skipped := skipBroken(fills, map[string]bool{"https://x/b2.png": true})
+	if skipped != 1 || len(got) != 2 || got[0].Path != "a.webp" || got[1].Path != "c.webp" {
+		t.Fatalf("skipBroken = %v, %d; want a and c, 1", got, skipped)
+	}
+}
