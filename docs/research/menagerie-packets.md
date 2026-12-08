@@ -15,7 +15,7 @@ Updated 2026-12-06.
   the packets of a deck. The statistics only suggest changes to the rules. See "Rules".
 - **Decks:** 7,364 Menagerie decks in the deck index of 2026-12-05, with 1,096 distinct cards
   (token creatures included).
-- **Packets:** 59 packets in the rules, with 2 temporary names (Grey Monks, Shards). Capture
+- **Packets:** 59 packets in the rules, with 1 temporary name (Shards). Capture
   Chaos has no rule rows yet. See "Review of the rules (2026-12-05)".
 - **One engine.** The rules become the published rule models (`card.Packet`), and
   `card.DeckPackets` decides the packets for `kfdata packets` and for the sites alike.

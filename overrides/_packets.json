@@ -147,6 +147,82 @@
       "house": "untamed"
     },
     {
+      "name": "Batariel the Grey",
+      "description": "Monks as far as the eye can see.",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Batariel of the Grey",
+          "weight": 0.75
+        },
+        {
+          "anyOf": [
+            "Grey Abbess",
+            "Revered Monk",
+            "Grey Augur",
+            "Aja the Inconspicuous",
+            "Renewed Life",
+            "Zephon the Opulent",
+            "Squire Recruitment",
+            "Mother Northelle",
+            "Halo of Enlightenment",
+            "Battlefield Evangelist",
+            "Master of the Grey"
+          ],
+          "min": 1,
+          "weight": 0.5
+        },
+        {
+          "title": "Grey Abbess",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Revered Monk",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Grey Augur",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Aja the Inconspicuous",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Renewed Life",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Zephon the Opulent",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Squire Recruitment",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Mother Northelle",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Halo of Enlightenment",
+          "weight": 0.25,
+          "packetOnly": true
+        }
+      ],
+      "decks": 155,
+      "minScore": 1,
+      "fill": 0.75
+    },
+    {
       "name": "Blorb Hive",
       "description": "A hive for you and as many Blorbs as you can make.",
       "confidence": "high",
@@ -992,7 +1068,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 216,
+      "decks": 215,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1035,81 +1111,6 @@
         }
       ],
       "decks": 171,
-      "minScore": 1,
-      "fill": 0.75
-    },
-    {
-      "name": "Grey Monks",
-      "confidence": "high",
-      "cards": [
-        {
-          "title": "Batariel of the Grey",
-          "weight": 0.75
-        },
-        {
-          "anyOf": [
-            "Grey Abbess",
-            "Revered Monk",
-            "Grey Augur",
-            "Aja the Inconspicuous",
-            "Renewed Life",
-            "Zephon the Opulent",
-            "Squire Recruitment",
-            "Mother Northelle",
-            "Halo of Enlightenment",
-            "Battlefield Evangelist",
-            "Master of the Grey"
-          ],
-          "min": 1,
-          "weight": 0.5
-        },
-        {
-          "title": "Grey Abbess",
-          "weight": 0.25,
-          "packetOnly": true
-        },
-        {
-          "title": "Revered Monk",
-          "weight": 0.25,
-          "packetOnly": true
-        },
-        {
-          "title": "Grey Augur",
-          "weight": 0.25,
-          "packetOnly": true
-        },
-        {
-          "title": "Aja the Inconspicuous",
-          "weight": 0.25,
-          "packetOnly": true
-        },
-        {
-          "title": "Renewed Life",
-          "weight": 0.25,
-          "packetOnly": true
-        },
-        {
-          "title": "Zephon the Opulent",
-          "weight": 0.25,
-          "packetOnly": true
-        },
-        {
-          "title": "Squire Recruitment",
-          "weight": 0.25,
-          "packetOnly": true
-        },
-        {
-          "title": "Mother Northelle",
-          "weight": 0.25,
-          "packetOnly": true
-        },
-        {
-          "title": "Halo of Enlightenment",
-          "weight": 0.25,
-          "packetOnly": true
-        }
-      ],
-      "decks": 154,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2835,6 +2836,10 @@
     "cbcdf0c4-4183-4723-b4a4-0dbcf3808558": [
       "Auto-Frog",
       "Buggies"
+    ],
+    "cbd4db0e-260f-4558-bdb9-fab808d93126": [
+      "Batariel the Grey",
+      "Bot Team"
     ],
     "cd49b774-32ff-48d6-b922-1d1ef6fa6741": [
       "Dark Æmber Vault",

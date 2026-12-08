@@ -47,6 +47,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | ------ | ----: | ------- | ----- | --: | -----------: | ----------- |
 | [Antiquities Dealer](#antiquities-dealer) | 265 | yes | | | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
 | [Auto-Frog](#auto-frog) | 179 | | untamed | | 1 | Keep the chazzawazzers in check with some handy extermination options. |
+| [Batariel the Grey](#batariel-the-grey) | 155 | | | | 1 | Monks as far as the eye can see. |
 | [Blorb Hive](#blorb-hive) | 306 | | | | 0 | A hive for you and as many Blorbs as you can make. |
 | [Bot Team](#bot-team) | 375 | | | | 0 | Momo and Bookton appear in force! |
 | [Brobnar Weapons](#brobnar-weapons) | 435 | | | | 1 | You can never have too many weapons. |
@@ -62,10 +63,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Dino Piñata](#dino-piñata) | 239 | | | | 1 | Pile Æmber onto your creatures and exile them! |
 | [Dis Damage](#dis-damage) | 250 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
 | [Epic Quest](#epic-quest) | 157 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
-| [Exchange Officer](#exchange-officer) | 216 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
+| [Exchange Officer](#exchange-officer) | 215 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
 | [GenKA](#genka) | 360 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
 | [Gizelhart's Legacy](#gizelharts-legacy) | 171 | | | | 3 | The entire Gizelhart cadre makes an appearance. |
-| [Grey Monks](#grey-monks) | 154 | | | | 1 | |
 | [Hastatus Raptor](#hastatus-raptor) | 165 | | | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
 | [Horseman](#horseman) | 166 | | | | 3 | The Four Horseman will bring doom to your opponents. |
 | [Kaspara](#kaspara) | 236 | | | | 0 | |
@@ -148,6 +148,29 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Cooperative Hunting | pool | yes | | analysis |
 | Maleficorn | pool | yes | | review 2026-12-05: in Untamed only in Auto-Frog decks (51 of 179) |
 | Hystricog | pool | yes | | review 2026-12-05: in Untamed only in Auto-Frog decks (31 of 179) |
+
+## Batariel the Grey
+
+> Monks as far as the eye can see.
+
+- **Decks:** 155
+- **Pool minimum:** 1
+- **Note:** name from a deck owner 2026-12-07. Batariel of the Grey brings the Disciple token (deck rule)
+
+| Card | Role | Packet only | Legacy | Note |
+| ---- | ---- | ----------- | ------ | ---- |
+| Batariel of the Grey | anchor | no | | review 2026-12-05: in 155 decks, always with the Disciple token |
+| Grey Abbess | pool | yes | | review 2026-12-05: in 72 of 155 Batariel decks and no other Sanctum deck |
+| Revered Monk | pool | yes | | review 2026-12-05: in 60 of 155 Batariel decks and no other Sanctum deck |
+| Grey Augur | pool | yes | | review 2026-12-05: in 51 of 155 Batariel decks and no other Sanctum deck |
+| Aja the Inconspicuous | pool | yes | | review 2026-12-05: in 37 of 155 Batariel decks and no other Sanctum deck |
+| Renewed Life | pool | yes | | review 2026-12-05: in 34 of 155 Batariel decks and no other Sanctum deck |
+| Zephon the Opulent | pool | yes | | review 2026-12-05: in 29 of 155 Batariel decks and no other Sanctum deck |
+| Squire Recruitment | pool | yes | | review 2026-12-05: in 28 of 155 Batariel decks and no other Sanctum deck |
+| Mother Northelle | pool | yes | | review 2026-12-05: in 27 of 155 Batariel decks and no other Sanctum deck |
+| Halo of Enlightenment | pool | yes | | review 2026-12-05: in 25 of 155 Batariel decks and no other Sanctum deck |
+| Battlefield Evangelist | pool | yes | no | review 2026-12-05: in 30 of 155 Batariel decks, 0.8% of other Sanctum decks; also in Epic Quest |
+| Master of the Grey | pool | no | no | review 2026-12-05: in 27 of 155 Batariel decks, 2.3% of other Sanctum decks |
 
 ## Blorb Hive
 
@@ -455,7 +478,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Star Alliance has assigned the Exchange Officer to this deck.
 
-- **Decks:** 216
+- **Decks:** 215
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -490,27 +513,6 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Gizelhart’s Wrath | pool | no | | review 2026-12-05: the packet brings all 4 cards; 171 decks have all 4, and Fangs of Gizelhart is only in them |
 | Mad Prophet Gizelhart | pool | no | | review 2026-12-05: the packet brings all 4 cards; a fill-in Leader does not count it in a deck with this packet |
 | Gizelhart’s Standard | pool | no | | review 2026-12-05: the packet brings all 4 cards |
-
-## Grey Monks
-
-- **Decks:** 154
-- **Pool minimum:** 1
-- **Note:** temporary name: the reference card is not known yet. Batariel of the Grey brings the Disciple token (deck rule)
-
-| Card | Role | Packet only | Legacy | Note |
-| ---- | ---- | ----------- | ------ | ---- |
-| Batariel of the Grey | anchor | no | | review 2026-12-05: in 155 decks, always with the Disciple token |
-| Grey Abbess | pool | yes | | review 2026-12-05: in 72 of 155 Batariel decks and no other Sanctum deck |
-| Revered Monk | pool | yes | | review 2026-12-05: in 60 of 155 Batariel decks and no other Sanctum deck |
-| Grey Augur | pool | yes | | review 2026-12-05: in 51 of 155 Batariel decks and no other Sanctum deck |
-| Aja the Inconspicuous | pool | yes | | review 2026-12-05: in 37 of 155 Batariel decks and no other Sanctum deck |
-| Renewed Life | pool | yes | | review 2026-12-05: in 34 of 155 Batariel decks and no other Sanctum deck |
-| Zephon the Opulent | pool | yes | | review 2026-12-05: in 29 of 155 Batariel decks and no other Sanctum deck |
-| Squire Recruitment | pool | yes | | review 2026-12-05: in 28 of 155 Batariel decks and no other Sanctum deck |
-| Mother Northelle | pool | yes | | review 2026-12-05: in 27 of 155 Batariel decks and no other Sanctum deck |
-| Halo of Enlightenment | pool | yes | | review 2026-12-05: in 25 of 155 Batariel decks and no other Sanctum deck |
-| Battlefield Evangelist | pool | yes | no | review 2026-12-05: in 30 of 155 Batariel decks, 0.8% of other Sanctum decks; also in Epic Quest |
-| Master of the Grey | pool | no | no | review 2026-12-05: in 27 of 155 Batariel decks, 2.3% of other Sanctum decks |
 
 ## Hastatus Raptor
 
