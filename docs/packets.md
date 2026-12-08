@@ -68,7 +68,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Gizelhart's Legacy](#gizelharts-legacy) | 171 | | | | 3 | The entire Gizelhart cadre makes an appearance. |
 | [Hastatus Raptor](#hastatus-raptor) | 165 | | | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
 | [Horseman](#horseman) | 166 | | | | 3 | The Four Horseman will bring doom to your opponents. |
-| [Kaspara](#kaspara) | 236 | | | | 0 | |
+| [Kaspara](#kaspara) | 236 | | | | 0 | Precocious Fragments try to buff Kaspara higher and higher! |
 | [Kelifi Dragon](#kelifi-dragon) | 230 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
 | [Keyraken](#keyraken) | 719 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
 | [Leader](#leader) | 1240 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
@@ -544,9 +544,11 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 ## Kaspara
 
+> Precocious Fragments try to buff Kaspara higher and higher!
+
 - **Decks:** 236
 - **Pool minimum:** 0
-- **Note:** analysis
+- **Note:** analysis; description from a deck owner 2026-12-07
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |

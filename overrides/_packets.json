@@ -1162,6 +1162,7 @@
     },
     {
       "name": "Kaspara",
+      "description": "Precocious Fragments try to buff Kaspara higher and higher!",
       "confidence": "high",
       "cards": [
         {
@@ -2530,6 +2531,10 @@
     "3900c1cc-7baa-4019-ac69-659b71441916": [
       "Bot Team",
       "Shadows Weapons"
+    ],
+    "3e63a568-6fd0-4a0b-9598-079261d88fcd": [
+      "Kaspara",
+      "Pennys for Æmber"
     ],
     "3f238ca9-b4c8-4240-8e4f-0b8f895c6414": [
       "Kelifi Dragon",
