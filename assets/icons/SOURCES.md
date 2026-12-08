@@ -132,6 +132,8 @@ A group transform stays as it is.
 | `rarity/special.svg` | `card_rarity/special.svg` | Copied, made single-color | Four-point star with a ring in the center. |
 | `rarity/anomaly.svg` | `card_rarity/anomaly.svg` | Copied, made single-color | Lightning bolt. |
 | `rarity/eviltwin.svg` | `card_rarity/evil-twin.svg` | Copied, made single-color | Horned mask. New. |
+| `rarity/skybeast.svg` | `card_rarity/skybeast.svg` | Copied, made single-color | The rarity of a skybeast card. It is the same file as `mark/skybeast.svg`. |
+| `rarity/revenant.svg` | `card_rarity/revenant.svg` | Copied, made single-color | The rarity of a revenant card. It is the same file as `mark/revenant.svg`. |
 
 ### Marks
 
