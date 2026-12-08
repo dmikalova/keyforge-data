@@ -42,6 +42,11 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		"directory with the rule files and confirmed.tsv",
 	)
 	out := fs.String("out", "tmp/packets", "output directory")
+	review := fs.String(
+		"review",
+		"docs/packets-review",
+		"directory for the review pages of the decks with other than 2 packets",
+	)
 	overrides := fs.String("overrides", "overrides", "override directory for _packets.json")
 	ask := fs.String(
 		"ask",
@@ -70,7 +75,7 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	if err := os.MkdirAll(*out, 0o750); err != nil {
 		return err
 	}
-	if err := writeReview(*out, det); err != nil {
+	if err := writeReview(*out, *review, det); err != nil {
 		return err
 	}
 	files := map[string]func(io.Writer) error{
@@ -277,15 +282,25 @@ func readCSV(file string) ([][]string, error) {
 	return rows, nil
 }
 
-// writeReview writes review-<n>-packets.tsv and review-<n>-packets.md for
-// each number n of packets other than 2 (packets.Detection.WriteReviewTSV
-// and WriteReviewMarkdown). It removes the review files of an earlier run
-// first, so that no old file stays.
-func writeReview(dir string, det *packets.Detection) error {
+// writeReview writes review-<n>-packets.tsv to dir and review-<n>-packets.md
+// to mdDir, for each number n of packets other than 2
+// (packets.Detection.WriteReviewTSV and WriteReviewMarkdown). The Markdown
+// pages are in the repository, so that a reviewer can read them on GitHub.
+// It removes the review files of an earlier run first, so that no old file
+// stays.
+func writeReview(dir, mdDir string, det *packets.Detection) error {
+	if err := os.MkdirAll(mdDir, 0o750); err != nil {
+		return err
+	}
 	old, err := filepath.Glob(filepath.Join(dir, "review-*-packets.*"))
 	if err != nil {
 		return err
 	}
+	oldMD, err := filepath.Glob(filepath.Join(mdDir, "review-*-packets.md"))
+	if err != nil {
+		return err
+	}
+	old = append(old, oldMD...)
 	for _, f := range old {
 		if err := os.Remove(f); err != nil {
 			return err
@@ -295,7 +310,11 @@ func writeReview(dir string, det *packets.Detection) error {
 		for ext, fn := range map[string]func(io.Writer, int) error{
 			"tsv": det.WriteReviewTSV, "md": det.WriteReviewMarkdown,
 		} {
-			p := filepath.Join(dir, fmt.Sprintf("review-%d-packets.%s", n, ext))
+			d := dir
+			if ext == "md" {
+				d = mdDir
+			}
+			p := filepath.Join(d, fmt.Sprintf("review-%d-packets.%s", n, ext))
 			if err := writeWith(p, func(w io.Writer) error { return fn(w, n) }); err != nil {
 				return err
 			}
