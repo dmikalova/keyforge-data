@@ -600,9 +600,7 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 		legacy = inferLegacy(d, pb)
 	}
 	copies := pb.deckCopies(d, legacy)
-	slices.SortStableFunc(copies, func(a, b deckCopy) int {
-		return cmp.Or(cmp.Compare(a.house, b.house), cmp.Compare(a.title, b.title))
-	})
+	slices.SortStableFunc(copies, compareCopies)
 	if len(copies) > Stride {
 		copies = copies[:Stride]
 	}
@@ -783,6 +781,21 @@ type deckCopy struct {
 	print uint16
 	house int
 	title string
+	// prophecy is the place of a prophecy in the Master Vault list, from 1,
+	// or 0 for another card.
+	prophecy int
+}
+
+// compareCopies orders the copies of a deck: by house, then by title. The
+// prophecies come after the other cards of their house, in the Master Vault
+// order. That order pairs them: the first two prophecies are the two sides
+// of one card, and the next two are the two sides of the other card.
+func compareCopies(a, b deckCopy) int {
+	return cmp.Or(
+		cmp.Compare(a.house, b.house),
+		cmp.Compare(a.prophecy, b.prophecy),
+		cmp.Compare(a.title, b.title),
+	)
 }
 
 // deckCopies returns the copies of deck d. It moves the copies that Master
@@ -802,16 +815,20 @@ func (pb *printBuilder) deckCopies(d Deck, legacy map[string]int) []deckCopy {
 	copies := make([]deckCopy, 0, len(d.Cards))
 	hc := make([]houseCopy, 0, len(d.Cards))
 	left := maps.Clone(legacy)
+	prophecies := 0
 	for _, mvid := range d.Cards {
 		pi, ok := pb.print(mvid)
 		if !ok {
 			continue
 		}
 		p := pb.prints[pi]
-		copies = append(
-			copies,
-			deckCopy{print: pi, house: houseIndex(p.DeckHouse), title: pb.cards[p.Card].Title},
-		)
+		card := &pb.cards[p.Card]
+		dc := deckCopy{print: pi, house: houseIndex(p.DeckHouse), title: card.Title}
+		if strings.EqualFold(card.Type, "prophecy") {
+			prophecies++
+			dc.prophecy = prophecies
+		}
+		copies = append(copies, dc)
 		c := houseCopy{card: &pb.cards[p.Card], house: p.DeckHouse, nonDeck: p.NonDeck}
 		if left[mvid] > 0 {
 			left[mvid]--
