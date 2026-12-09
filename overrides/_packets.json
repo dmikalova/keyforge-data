@@ -385,8 +385,17 @@
     {
       "name": "Capture Chaos",
       "description": "All your opponent's Aember will captured.",
-      "confidence": "none",
-      "decks": 0
+      "confidence": "low",
+      "cards": [
+        {
+          "title": "Scrivener Favian",
+          "weight": 0.75
+        }
+      ],
+      "decks": 69,
+      "minScore": 1,
+      "fill": 0.75,
+      "last": true
     },
     {
       "name": "Clocks",

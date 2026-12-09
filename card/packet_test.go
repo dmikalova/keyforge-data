@@ -304,3 +304,40 @@ func TestDeckPacketsCopies(t *testing.T) {
 		t.Errorf("score: got %v, want 0.5", s)
 	}
 }
+
+// TestDeckPacketsLast checks step 4 of DeckPackets: a last-resort packet
+// fills only a deck that the other steps leave with 1 packet, and it never
+// takes the slot of another fill-in packet.
+func TestDeckPacketsLast(t *testing.T) {
+	rule := func(name string, last bool, title string, w float64) Packet {
+		return Packet{
+			Name: name, Confidence: "high", MinScore: 1, Fill: 0.75, Last: last,
+			Cards: []PacketCard{{Title: title, Weight: w}},
+		}
+	}
+	ps := []Packet{
+		rule("Capture Chaos", true, "Scrivener Favian", 0.75),
+		rule("Dark Æmber Vault", false, "Dark Æmber Vault", 0.75),
+		rule("Keyraken", false, "Legendary Keyraken", 1),
+	}
+	deck := func(titles ...string) PacketDeck {
+		var d PacketDeck
+		for _, c := range titles {
+			d.Add(c, nil)
+		}
+		return d
+	}
+	for _, tc := range []struct {
+		name string
+		deck PacketDeck
+		want []int
+	}{
+		{"last resort", deck("Legendary Keyraken", "Scrivener Favian"), []int{0, 2}},
+		{"another fill-in first", deck("Legendary Keyraken", "Scrivener Favian", "Dark Æmber Vault"), []int{1, 2}},
+		{"no packet", deck("Scrivener Favian"), nil},
+	} {
+		if got := DeckPackets(ps, tc.deck); !slices.Equal(got, tc.want) {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}

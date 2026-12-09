@@ -44,6 +44,11 @@ type Packet struct {
 	// Max is the most times that a deck has the packet, once per house: 2
 	// for Leader, with a leader in each of 2 houses. 0 is 1.
 	Max int `json:"max,omitzero"`
+	// Last is true for a last-resort packet: it fills a deck only if the
+	// other steps of DeckPackets leave the deck with 1 packet. Capture Chaos
+	// has only Scrivener Favian as evidence, so it must not take the slot
+	// of a packet with better evidence.
+	Last bool `json:"last,omitzero"`
 }
 
 // PacketCard is one feature of a packet model: a card, the token creature,
@@ -276,6 +281,9 @@ func (p Packet) claimed(d PacketDeck, out map[string]bool) {
 //     copies count as 2 cards of a list. The deck gets the result only if
 //     it has 2 packets. A packet often brings a second copy of its cards,
 //     such as a second Ceaseforge for Star Alliance Laws.
+//  4. If it still has 1 packet, a last-resort packet (Last) with a Score
+//     of Fill or more fills it. It does not count the cards of the packet
+//     of the deck.
 func DeckPackets(ps []Packet, d PacketDeck) []int {
 	d.dup = false
 	out := deckPackets(ps, d)
@@ -284,7 +292,36 @@ func DeckPackets(ps []Packet, d PacketDeck) []int {
 		if o := deckPackets(ps, d); len(o) == 2 {
 			return o
 		}
+		d.dup = false
 	}
+	if len(out) == 1 {
+		out = lastResort(ps, d, out)
+	}
+	return out
+}
+
+// lastResort is step 4 of DeckPackets: it adds the strongest last-resort
+// packet that fills a deck with 1 packet.
+func lastResort(ps []Packet, d PacketDeck, out []int) []int {
+	claimed := map[string]bool{}
+	for _, i := range out {
+		ps[i].claimed(d, claimed)
+	}
+	rest := d.without(claimed)
+	best := -1
+	for i, p := range ps {
+		if !p.Last || p.Confidence == "none" || len(p.Cards) == 0 || !p.fills(rest) {
+			continue
+		}
+		if best < 0 || p.strength(rest) > ps[best].strength(rest) {
+			best = i
+		}
+	}
+	if best < 0 {
+		return out
+	}
+	out = append(out, best)
+	slices.Sort(out)
 	return out
 }
 
@@ -293,7 +330,7 @@ func deckPackets(ps []Packet, d PacketDeck) []int {
 	var out []int
 	claimed := map[string]bool{}
 	for i, p := range ps {
-		if p.Confidence == "none" || len(p.Cards) == 0 || p.Titular || !p.Has(d) {
+		if p.Confidence == "none" || len(p.Cards) == 0 || p.Last || p.Titular || !p.Has(d) {
 			continue
 		}
 		for range p.copies(d, p.MinScore) {
@@ -307,7 +344,7 @@ func deckPackets(ps []Packet, d PacketDeck) []int {
 	rest := d.without(claimed)
 	var fill []int
 	for i, p := range ps {
-		if p.Confidence == "none" || len(p.Cards) == 0 || slices.Contains(out, i) {
+		if p.Confidence == "none" || len(p.Cards) == 0 || p.Last || slices.Contains(out, i) {
 			continue
 		}
 		if p.Titular && p.Has(rest) || p.fills(rest) {

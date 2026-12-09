@@ -28,6 +28,8 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
   its evidence again, and 2 copies count as 2 pool cards. The deck gets the result only if it
   has 2 packets. A packet often brings a second copy, such as a second Ceaseforge for Star
   Alliance Laws.
+- Last: a last-resort packet fills a deck only if all the other rules leave it with 1 packet.
+  Capture Chaos is last: its only evidence is Scrivener Favian.
 - House: a card counts only if the deck has a copy in this house.
 - Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
   have a leader packet in each of 2 houses.
@@ -58,7 +60,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Brobnar Weapons](#brobnar-weapons) | 435 | | | | 1 | You can never have too many weapons. |
 | [Bräkken](#bräkken) | 251 | | | | 3 | |
 | [Buggies](#buggies) | 323 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
-| [Capture Chaos](#capture-chaos) | 0 | | | | 0 | All your opponent's Aember will captured. |
+| [Capture Chaos](#capture-chaos) | 69 | | | | 0 | All your opponent's Aember will captured. |
 | [Clocks](#clocks) | 238 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
 | [Cursed Relic](#cursed-relic) | 314 | | | | 0 | A relic stops by along with the tools to make it leave. |
 | [Dark Discovery](#dark-discovery) | 259 | | | | 0 | A classic Unfathomable combo to forge a free key. |
@@ -259,13 +261,13 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > All your opponent's Aember will captured.
 
-- **Decks:** 0
+- **Decks:** 69
 - **Pool minimum:** 0
 - **Note:** analysis
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
-| Scrivener Favian | member | | | review 2026-12-05: in 75 of the 133 decks with fewer than 2 packets, and in 5% of the 2-packet decks (lift 3.7 in Sanctum). Its "Enhance capture capture" explains the extra capture icons of these decks. As an anchor it takes the second slot from Leader fill-ins and loses a confirmed Leader |
+| Scrivener Favian | anchor | | | review 2026-12-08: the anchor of a last-resort packet. Favian is in 75 of the 100 decks with 1 packet. No other Sanctum card, capture card or capture count separates these decks from the 2-packet Favian decks (lift 1.7 or less) |
 
 ## Clocks
 

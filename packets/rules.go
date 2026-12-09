@@ -140,6 +140,9 @@ type RulePacket struct {
 	House string
 	// Max is the most times that a deck has the packet, once per house (0
 	// is 1): 2 for Leader.
+	// Last marks a last-resort packet (card.Packet.Last): it fills a deck only
+	// if the other rules leave the deck with 1 packet.
+	Last bool
 	Max  int
 	Note string
 	Rows []RuleRow
@@ -317,6 +320,7 @@ func (r *Rules) parseList(list *table) error {
 			Name:        Canonical(list.get(i, "packet")),
 			Description: list.get(i, "description"),
 			Titular:     flag(list.get(i, "titular")),
+			Last:        flag(list.get(i, "last")),
 			House:       strings.ToLower(list.get(i, "house")),
 			Note:        list.get(i, "note"),
 		}

@@ -42,6 +42,8 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
   its evidence again, and 2 copies count as 2 pool cards. The deck gets the result only if it
   has 2 packets. A packet often brings a second copy, such as a second Ceaseforge for Star
   Alliance Laws.
+- Last: a last-resort packet fills a deck only if all the other rules leave it with 1 packet.
+  Capture Chaos is last: its only evidence is Scrivener Favian.
 - House: a card counts only if the deck has a copy in this house.
 - Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
   have a leader packet in each of 2 houses.

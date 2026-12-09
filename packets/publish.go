@@ -22,7 +22,7 @@ import (
 func (x *Detection) model(p *RulePacket) card.Packet {
 	m := card.Packet{
 		Name: p.Name, Description: p.Description, Titular: p.Titular,
-		Confidence: confidence(p), House: p.House, Max: p.Max,
+		Confidence: confidence(p), House: p.House, Max: p.Max, Last: p.Last,
 	}
 	if m.Confidence == "none" {
 		return m
@@ -99,6 +99,8 @@ func confidence(p *RulePacket) string {
 	switch {
 	case !has(RoleAnchor) && !has(RoleCore) && !has(RolePool) && !has(RoleTrait) && !has(RoleWeak):
 		return "none"
+	case p.Last:
+		return card.PacketLow
 	case has(RoleAnchor):
 		return "high"
 	case p.Titular:
