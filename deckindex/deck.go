@@ -23,8 +23,13 @@ type Deck struct {
 	Accolades []string `json:"accolades,omitempty"`
 	// AccoladeNames are the IDs of the accolade objects of the deck, which
 	// are their names, when the fetch showed them (raw.Record.Accolades).
-	AccoladeNames []string  `json:"accolade_names,omitempty"`
-	Fetched       time.Time `json:"fetched"`
+	AccoladeNames []string `json:"accolade_names,omitempty"`
+	// Prophecies are the IDs of the prophecy card objects in the Master
+	// Vault order, when the fetch showed it (raw.Record.Prophecies). The
+	// first two are the sides of one prophecy card, and the last two the
+	// sides of the other.
+	Prophecies []string  `json:"prophecies,omitempty"`
+	Fetched    time.Time `json:"fetched"`
 	// Rebuilt is true for a deck from a dump record (raw.SourceDump). The
 	// dump did not keep the legacy cards or the accolades: the build
 	// infers the legacy cards, and a Master Vault fetch of the deck replaces

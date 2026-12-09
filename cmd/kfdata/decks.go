@@ -19,7 +19,8 @@ import (
 
 // crawlDecks is the long-running command of the deck crawl service on den.
 // One client serves the jobs in the order of crawl.Scheduler: the refresh
-// queue, the new decks every -tail interval, the cover decks in each
+// queue, the new decks every -tail interval, the Prophetic Visions decks
+// without the prophecy order (-prophecies), the cover decks in each
 // language (-locales), the full feed backfill (crawl.Decks), and then the
 // order slices (crawl.OrderSlices, -order).
 func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []string) error {
@@ -55,6 +56,16 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"locales",
 		strings.Join(crawl.BackfillLangs, ","),
 		"languages of the cover decks to fetch before the feed backfill; empty turns it off",
+	)
+	prophecies := fs.Bool(
+		"prophecies",
+		true,
+		"fetch each Prophetic Visions deck without the order of its prophecies before the backfills",
+	)
+	liveDir := fs.String(
+		"live-dir",
+		"",
+		"a copy of the records of data.keyforge.cards, for the prophecy plan; the crawl does not write it",
 	)
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -92,6 +103,13 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	sched := &crawl.Scheduler{
 		Log: log, Client: client, Crawl: c, Known: scan.known, TailEvery: *tail,
 		Locales: locales,
+	}
+	if *prophecies {
+		stores, err := planStores(store, *liveDir)
+		if err != nil {
+			return errors.Join(err, c.Close(nil, false), closeLocales(locales))
+		}
+		sched.Prophecies = &crawl.Prophecies{Crawl: c, Plan: prophecyPlan(stores)}
 	}
 	if feed := openDeckFeed(ctx, log, store, client, c); feed != nil {
 		defer feed.db.Close()

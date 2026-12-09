@@ -25,7 +25,9 @@ The crawl writes the raw store in the private bucket
 - Decks: `raw/mv/decks/<crawl-id>/<seq>.jsonl.zst`. Each line is one deck
   response without `_linked`. A shard holds about 10,000 decks.
 - Card objects: stored one time each, keyed by ID, locale, and content hash. A
-  changed card object gets a new hash, so the history stays.
+  changed card object gets a new hash, so the history stays. The hash does
+  not count the `sort_override` of a prophecy, which is different in each
+  deck (amendment of 2026-12-10 in ADR 0009).
 - Each crawl has a `manifest.json` with its shards, counts, time range, and the
   last page. A stopped crawl continues from the manifest.
 

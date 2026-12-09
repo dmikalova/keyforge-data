@@ -15,8 +15,10 @@ import (
 //
 //  1. The refresh queue: the decks that people ask for on the site.
 //  2. The tail: the new decks of the feed, every TailEvery.
-//  3. The language backfill: the cover decks in each language.
-//  4. The full feed backfill (Decks), which calls Between before each page.
+//  3. The prophecy backfill: the Prophetic Visions decks without the order
+//     of their prophecies.
+//  4. The language backfill: the cover decks in each language.
+//  5. The full feed backfill (Decks), which calls Between before each page.
 //
 // A job runs only when the jobs before it have no work. Between returns
 // when only the backfill is left. After the backfill, Run calls Between in
@@ -32,6 +34,8 @@ type Scheduler struct {
 	TailEvery time.Duration
 	// Queue serves the refresh queue. Nil does nothing.
 	Queue func(ctx context.Context) error
+	// Prophecies is the prophecy backfill. Nil turns it off.
+	Prophecies *Prophecies
 	// Locales is the language backfill. Nil turns it off.
 	Locales *Locales
 	// Now returns the time. Nil uses time.Now. The tests set it.
@@ -61,6 +65,15 @@ func (s *Scheduler) Between(ctx context.Context) error {
 			s.lastTail = s.now()
 			s.Log.Info("tail", "new", added, "decks", s.Crawl.Manifest.Decks)
 			continue
+		}
+		if s.Prophecies != nil {
+			more, err := s.Prophecies.Step(ctx, s.Log, s.Client)
+			if err != nil {
+				return fmt.Errorf("prophecies: %w", err)
+			}
+			if more {
+				continue
+			}
 		}
 		if s.Locales != nil {
 			more, err := s.Locales.Step(ctx, s.Log, s.Client)

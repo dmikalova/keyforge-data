@@ -1,9 +1,11 @@
 package mv
 
 import (
+	"cmp"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
+	"slices"
 )
 
 // Page is one Master Vault response, split into its decks and its linked
@@ -31,6 +33,11 @@ type Deck struct {
 	// page with one deck that has accolades. The deck links its accolades by
 	// other IDs, so the linked objects are the only names.
 	Accolades []string
+	// Prophecies are the IDs of the prophecy card objects of the deck in the
+	// Master Vault order (ProphecyOrder), for a single-deck response. A feed
+	// page shares its card objects between its decks, so it cannot show the
+	// order of one deck.
+	Prophecies []string
 	// Raw is the deck object as received.
 	Raw jsontext.Value
 }
@@ -119,6 +126,9 @@ func ParseDeck(body []byte) (*Page, error) {
 	if _, ok := onlyAccoladed([]jsontext.Value{rd.Data}); ok {
 		deck.Accolades = objectIDs(linked["accolades"])
 	}
+	if deck.Prophecies, err = ProphecyOrder(deck.CardIDs, linked["cards"]); err != nil {
+		return nil, err
+	}
 	return &Page{Decks: []Deck{deck}, Linked: linked}, nil
 }
 
@@ -188,4 +198,47 @@ func objectIDs(objs []Object) []string {
 		out = append(out, o.ID)
 	}
 	return out
+}
+
+// ProphecyOrder returns the IDs of the deck's card objects that have a
+// sort_override, from the lowest value to the highest. Only the prophecies
+// have one. The first two prophecies are the two sides of one prophecy
+// card, and the last two the sides of the other (keyteki DeckService). It
+// returns nil when no card object has a sort_override.
+func ProphecyOrder(cardIDs []string, cards []Object) ([]string, error) {
+	type sorted struct {
+		id  string
+		key int
+	}
+	inDeck := map[string]bool{}
+	for _, id := range cardIDs {
+		inDeck[id] = true
+	}
+	var out []sorted
+	for _, o := range cards {
+		var c struct {
+			ID   string `json:"id"`
+			Sort *int   `json:"sort_override"`
+		}
+		if err := json.Unmarshal(o.Raw, &c); err != nil {
+			return nil, fmt.Errorf("mv: decode card sort: %w", err)
+		}
+		if c.Sort == nil || !inDeck[c.ID] || slices.ContainsFunc(out, func(s sorted) bool {
+			return s.id == c.ID
+		}) {
+			continue
+		}
+		out = append(out, sorted{id: c.ID, key: *c.Sort})
+	}
+	slices.SortFunc(out, func(a, b sorted) int {
+		return cmp.Or(cmp.Compare(a.key, b.key), cmp.Compare(a.id, b.id))
+	})
+	ids := make([]string, 0, len(out))
+	for _, s := range out {
+		ids = append(ids, s.id)
+	}
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	return ids, nil
 }

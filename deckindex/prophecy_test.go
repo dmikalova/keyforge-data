@@ -1,12 +1,14 @@
 package deckindex
 
 import (
+	"encoding/json/jsontext"
 	"fmt"
 	"slices"
 	"testing"
 	"time"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/mv"
 )
 
 // TestProphecyOrder checks that the prophecies keep the Master Vault order
@@ -40,53 +42,154 @@ func TestProphecyOrder(t *testing.T) {
 	}
 }
 
-// TestProphecyOrderInDeck checks that a built deck lists its prophecies in
-// the order of the Master Vault card list, not in title order.
-func TestProphecyOrderInDeck(t *testing.T) {
-	t.Parallel()
+// The prophecies of the example deck "Abra el Hermoso del Volcán"
+// (ea5f6d82-6f47-4a83-9f2a-d12640c52ad8). Master Vault shows them as two
+// pairs: It Only Gets Worse and Stars Aligned, then Trust Your Feelings and
+// Heads, I Win.
+var exampleProphecies = []struct {
+	number, title string
+	sort          int
+}{
+	{"P07", "Heads, I Win", 912345},
+	{"P08", "It Only Gets Worse", 103344},
+	{"P13", "Stars Aligned", 288210},
+	{"P20", "Trust Your Feelings", 650001},
+}
 
+// exampleTitles are the titles of exampleProphecies in the Master Vault
+// order.
+var exampleTitles = []string{
+	"It Only Gets Worse", "Stars Aligned", "Trust Your Feelings", "Heads, I Win",
+}
+
+// prophecyFixture adds the example prophecies to the fixture dataset. It
+// returns the builder inputs, the card object IDs in number order (the
+// order of the Master Vault card list), and the linked card objects of a
+// single-deck response.
+func prophecyFixture() (*card.Dataset, map[string]MVCard, []string, []mv.Object) {
 	ds := fixtureDataset()
 	cards := fixtureMVCards()
-	titles := []string{"Trust Your Feelings", "Heads, I Win", "Stars Aligned", "It Only Gets Worse"}
-
 	var ids []string
-
-	for i, title := range titles {
+	var linked []mv.Object
+	for i, p := range exampleProphecies {
 		id := fmt.Sprintf("22222222-0000-0000-0000-00000000000%d", i)
 		ds.Cards = append(ds.Cards, card.Card{
-			ID: fmt.Sprintf("prophecy-%d", i), Title: title, Type: "reference",
+			ID: fmt.Sprintf("prophecy-%d", i), Title: p.title, Type: "reference",
 			Flags: []string{"reference"}, Group: "prophecy",
 			Printings: []card.Printing{{
-				Set: "ageofascension", Number: fmt.Sprintf("P%02d", 20-i), Rarity: "Special",
+				Set: "ageofascension", Number: p.number, Rarity: "Special",
 				MVIDs: []string{id},
 			}},
 		})
 		cards[id] = MVCard{ID: id, House: "Prophecy", IsNonDeck: true}
 		ids = append(ids, id)
+		linked = append(linked, mv.Object{ID: id, Raw: jsontext.Value(fmt.Sprintf(
+			`{"id":%q,"card_number":%q,"card_type":"Prophecy","sort_override":%d}`,
+			id, p.number, p.sort,
+		))})
 	}
+	return ds, cards, ids, linked
+}
 
-	b := NewBuilder(ds, cards, nil)
-	b.Add(Deck{
-		ID: deckA, Name: "A", Expansion: 341, Houses: []string{"Brobnar"},
-		Cards: append([]string{mvTroll}, ids...), Fetched: time.Unix(100, 0),
-	})
-
-	x, err := b.Build(0)
-	if err != nil {
-		t.Fatal(err)
+// prophecyTitles returns the prophecy titles of a deck of the index, in the
+// order of its slots.
+func prophecyTitles(t *testing.T, x *Index, id string) []string {
+	t.Helper()
+	v, ok := x.Deck(id)
+	if !ok {
+		t.Fatalf("no deck %s", id)
 	}
-
-	v, _ := x.Deck(deckA)
-
 	var got []string
-
 	for _, c := range v.Cards {
 		if c.Card.Group == "prophecy" {
 			got = append(got, c.Card.Title)
 		}
 	}
+	return got
+}
 
-	if !slices.Equal(got, titles) {
-		t.Errorf("prophecies = %q, want %q", got, titles)
+// TestProphecyOrderInDeck checks that a built deck lists its prophecies in
+// the Master Vault order: the sort_override order of the card objects of a
+// single-deck response (mv.ProphecyOrder), not the order of the card list.
+func TestProphecyOrderInDeck(t *testing.T) {
+	t.Parallel()
+
+	ds, cards, ids, linked := prophecyFixture()
+	order, err := mv.ProphecyOrder(ids, linked)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := NewBuilder(ds, cards, nil)
+	b.Add(Deck{
+		ID: deckA, Name: "A", Expansion: 341, Houses: []string{"Brobnar"},
+		Cards: append([]string{mvTroll}, ids...), Prophecies: order, Fetched: time.Unix(100, 0),
+	})
+	// A later feed page shows the deck without the order.
+	b.Add(Deck{
+		ID: deckA, Name: "A", Expansion: 341, Houses: []string{"Brobnar"},
+		Cards: append([]string{mvTroll}, ids...), Fetched: time.Unix(200, 0),
+	})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := prophecyTitles(t, x, deckA); !slices.Equal(got, exampleTitles) {
+		t.Errorf("prophecies = %q, want %q", got, exampleTitles)
+	}
+	// A feed fetch in deck_delta keeps the order too.
+	x.Apply([]DeltaRow{{Seq: 1, Deck: Deck{
+		ID: deckA, Name: "A", Expansion: 341, Houses: []string{"Brobnar"},
+		Cards: append([]string{mvTroll}, ids...), Fetched: time.Unix(300, 0),
+	}}})
+	if got := prophecyTitles(t, x, deckA); !slices.Equal(got, exampleTitles) {
+		t.Errorf("after a delta row: prophecies = %q, want %q", got, exampleTitles)
+	}
+}
+
+// TestProphecyOrderFromAnOlderFetch checks that an older fetch with the
+// order gives it to a newer feed fetch that the build read first.
+func TestProphecyOrderFromAnOlderFetch(t *testing.T) {
+	t.Parallel()
+
+	ds, cards, ids, linked := prophecyFixture()
+	order, err := mv.ProphecyOrder(ids, linked)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := NewBuilder(ds, cards, nil)
+	deck := Deck{
+		ID: deckA, Name: "A", Expansion: 341, Houses: []string{"Brobnar"},
+		Cards: append([]string{mvTroll}, ids...), Fetched: time.Unix(200, 0),
+	}
+	b.Add(deck)
+	deck.Prophecies, deck.Fetched = order, time.Unix(100, 0)
+	b.Add(deck)
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := prophecyTitles(t, x, deckA); !slices.Equal(got, exampleTitles) {
+		t.Errorf("prophecies = %q, want %q", got, exampleTitles)
+	}
+}
+
+// TestProphecyOrderWithoutOrder checks that a deck without the Master
+// Vault order keeps the order of the card list.
+func TestProphecyOrderWithoutOrder(t *testing.T) {
+	t.Parallel()
+
+	ds, cards, ids, _ := prophecyFixture()
+	b := NewBuilder(ds, cards, nil)
+	b.Add(Deck{
+		ID: deckA, Name: "A", Expansion: 341, Houses: []string{"Brobnar"},
+		Cards: append([]string{mvTroll}, ids...), Fetched: time.Unix(100, 0),
+	})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"Heads, I Win", "It Only Gets Worse", "Stars Aligned", "Trust Your Feelings"}
+	if got := prophecyTitles(t, x, deckA); !slices.Equal(got, want) {
+		t.Errorf("prophecies = %q, want %q", got, want)
 	}
 }

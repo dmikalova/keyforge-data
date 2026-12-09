@@ -449,3 +449,44 @@ other schema.**
 | --------------------------------- | ---------- | --------------------------------------- |
 | Login on Supabase now, move later | $0         | No PITR for the accounts until the move |
 | Cloud SQL first, then login       | $12 to $18 | The login waits for the database move   |
+
+## Amendment (2026-12-10): the prophecy order
+
+The user decided that each Prophetic Visions deck shows its prophecies in
+the Master Vault order, and that den fetches the order of all of them now.
+
+**A single-deck fetch keeps the prophecy order in the record. The index
+lists the prophecies of a deck in that order. A den backfill fetches each
+Prophetic Visions deck without the order, before the other backfills.**
+
+- Master Vault orders the 4 prophecies by the `sort_override` of each
+  prophecy card object in a single-deck response
+  (`/api/decks/v2/<id>/?links=cards`). The first two are the sides of one
+  prophecy card. The last two are the sides of the other card. keyteki
+  uses the same rule (`server/services/DeckService.js`).
+- A feed page has one card object list for its 10 decks, so it cannot show
+  the order of one deck. The dump has one row for each card object, so it
+  cannot show the order either.
+- `mv.ParseDeck` gives the card object IDs in the order
+  (`mv.Deck.Prophecies`). The record keeps them (`raw.Record.Prophecies`),
+  as it keeps the accolade names. `deckindex.Deck.Prophecies` takes them
+  into the build and into the `deck_delta` rows.
+- The build sorts the prophecies of a deck by the order. A deck without an
+  order keeps the order of the card list, which is the number order.
+- A later fetch without the order (a feed page) keeps the order of an
+  earlier fetch with the same prophecies. This is true in the build and
+  when an instance applies a `deck_delta` row.
+- The raw store keeps one version of a prophecy card object for all decks:
+  the content hash does not count the `sort_override`. Without this rule,
+  each fetched deck adds up to 4 card object files, about 190,000 files for
+  all the Prophetic Visions decks.
+- The crawler runs the prophecy backfill (`crawl.Prophecies`) after the
+  refresh queue and the tail, and before the language backfill and the feed
+  backfill. The plan has the Prophetic Visions decks of the raw store, the
+  dumps too, and of the copy of the records of data.keyforge.cards
+  (`-live-dir`), without a record with the order. On 2026-12-09 this is
+  47,108 decks.
+- A plan with no deck left runs again after 24 hours. So a deck that a feed
+  reads later, such as a new deck of the tail of data.keyforge.cards, gets
+  its fetch within about a day. A refresh of the deck on the site also
+  gets the order.

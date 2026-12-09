@@ -56,6 +56,11 @@ A card that is not part of a deck's 36 cards: an archon power, a prophecy, or
 the tide. Master Vault gives these cards a pseudo-house (`archonpower`,
 `prophecy`, `thetide`). The flag is `is:reference`.
 
+**Prophecy order**:
+The Master Vault order of the 4 prophecies of a Prophetic Visions deck. The
+first two are the sides of one prophecy card, and the last two the sides of
+the other. Only a single-deck fetch shows it (`raw.Record.Prophecies`).
+
 **Houseless card**:
 A card that is in a deck but not in one of the deck's three houses. All
 houseless cards have the flag `is:houseless`. There are three groups:

@@ -1,0 +1,270 @@
+{
+  "data": {
+    "name": "Emir O. Felgap",
+    "expansion": 886,
+    "power_level": 0,
+    "chains": 0,
+    "wins": 0,
+    "losses": 0,
+    "id": "03b8e76f-e65d-4a03-97be-4e99034f4c82",
+    "is_deck_owned": false,
+    "casual_wins": 0,
+    "casual_losses": 0,
+    "set_era_cards": {
+      "Legacy": [],
+      "Anomaly": [],
+      "Mixed Set": []
+    },
+    "shards_bonus": null,
+    "bonus_icons": [
+      {
+        "card_id": "bbb5695d-87a4-44be-8622-14bc141ecc19",
+        "bonus_icons": [
+          "saurian"
+        ]
+      },
+      {
+        "card_id": "4609a80a-8b26-400e-a883-8fbd5424b892",
+        "bonus_icons": [
+          "logos"
+        ]
+      },
+      {
+        "card_id": "4eb1c406-7da1-40c7-bfa3-08d7386dcf1d",
+        "bonus_icons": [
+          "dis"
+        ]
+      },
+      {
+        "card_id": "a87f26ff-30ed-4adc-b402-c7749ec67dbd",
+        "bonus_icons": [
+          "logos"
+        ]
+      },
+      {
+        "card_id": "c5288c18-efa0-4d6d-9bbf-f58c40eaa653",
+        "bonus_icons": [
+          "logos"
+        ]
+      }
+    ],
+    "is_pending_transfer": false,
+    "available_print_languages": [
+      "pt-pt",
+      "en-us",
+      "zh-hans",
+      "zh-hant",
+      "de-de",
+      "es-es",
+      "fr-fr",
+      "vi-vi"
+    ],
+    "_links": {
+      "houses": [
+        "Dis",
+        "Logos",
+        "Saurian"
+      ],
+      "accolades": [],
+      "cards": [
+        "069c5e75-6d3d-4d1d-b9aa-60f211138976",
+        "916ffc91-f773-4540-a074-3d158b983793",
+        "5cc7e680-93a9-4aca-8569-fa1eb955b76e",
+        "829b40aa-90a2-424f-afa5-ee0f5f72f367",
+        "e1717303-5550-4493-bab7-e036cb83519b",
+        "03abc6de-9e4c-494a-9d01-8d8ee39b5507",
+        "03abc6de-9e4c-494a-9d01-8d8ee39b5507",
+        "34fecd7b-8d6c-49f0-8179-42583671d9b8",
+        "b779b295-11a1-42a5-8fd9-92badb741e3f",
+        "0c7c06c9-e991-42d2-9266-03dfdd229696",
+        "0c7c06c9-e991-42d2-9266-03dfdd229696",
+        "4c7c5150-d0cd-4c6a-8763-551cd21c9a04",
+        "d0751d2b-66ac-4ccc-b3b8-7e66b85f5d0e",
+        "bbb5695d-87a4-44be-8622-14bc141ecc19",
+        "d132ac18-4dd9-46d8-912c-cd107efcce4f",
+        "694d5d36-db23-4ac9-8424-6290908c3132",
+        "694d5d36-db23-4ac9-8424-6290908c3132",
+        "7077d066-8cc9-4173-b7d9-ddb05289880c",
+        "7077d066-8cc9-4173-b7d9-ddb05289880c",
+        "7077d066-8cc9-4173-b7d9-ddb05289880c",
+        "9d967cdc-feb9-4aca-823f-107fb8fcf84c",
+        "88e1e44b-4d91-47f0-8fc3-340214064639",
+        "88e1e44b-4d91-47f0-8fc3-340214064639",
+        "cf872d63-f899-40c5-bee6-72d32a74d4fc",
+        "f6d52639-4b64-48e6-ae78-7fafb04cfabb",
+        "9e6f70ea-6572-42e6-951d-3913f7ebfadb",
+        "4609a80a-8b26-400e-a883-8fbd5424b892",
+        "4eb1c406-7da1-40c7-bfa3-08d7386dcf1d",
+        "a87f26ff-30ed-4adc-b402-c7749ec67dbd",
+        "9a7e12a7-7ade-4510-8cda-9fb703beb2e8",
+        "b0878b57-c8ad-4aa2-b2b4-14631cb8628f",
+        "5d7328e4-024c-4085-953a-1f70127b96da",
+        "5d7328e4-024c-4085-953a-1f70127b96da",
+        "44dcb5c7-a1fa-4f4f-a4fb-b0b5736efedb",
+        "7ecb97d7-4406-4c94-9283-4b0b1e2ec868",
+        "c5288c18-efa0-4d6d-9bbf-f58c40eaa653",
+        "6f2d8b55-3dbf-43dd-98b6-a8dcd5953030",
+        "833e95d1-91cf-444f-a7c0-71f877c59d5d",
+        "96587ea3-61f2-473c-8358-01ba99e39847",
+        "dde71118-c426-4585-8a3b-019846570ac8"
+      ]
+    }
+  },
+  "_linked": {
+    "houses": [
+      {
+        "id": "Saurian",
+        "name": "Saurian",
+        "image": "https://mastervault-storage-prod.s3.amazonaws.com/media/houses/Saurian.png",
+        "in_filters": true
+      },
+      {
+        "id": "Logos",
+        "name": "Logos",
+        "image": "https://mastervault-storage-prod.s3.amazonaws.com/media/houses/Logos_2mOY1dH.png",
+        "in_filters": true
+      },
+      {
+        "id": "Dis",
+        "name": "Dis",
+        "image": "https://mastervault-storage-prod.s3.amazonaws.com/media/houses/Dis_OooSNPO.png",
+        "in_filters": true
+      }
+    ],
+    "accolades": [],
+    "cards": [
+      {
+        "id": "dde71118-c426-4585-8a3b-019846570ac8",
+        "card_title": "Wasteful Regret",
+        "card_title_en": "Wasteful Regret",
+        "house": "Prophecy",
+        "card_type": "Prophecy",
+        "front_image": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/en/886_P21_b0c5225fdf7c_en.png",
+        "card_text": "During your opponent’s turn, after your opponent discards a cards from their hand, fulfill Wasteful Regret.\n",
+        "traits": null,
+        "amber": 0,
+        "power": null,
+        "armor": null,
+        "rarity": "Special",
+        "house_variant": null,
+        "card_number": "P21",
+        "expansion": 886,
+        "is_maverick": false,
+        "is_anomaly": false,
+        "is_enhanced": false,
+        "is_non_deck": true,
+        "sort_override": 901607
+      },
+      {
+        "id": "6f2d8b55-3dbf-43dd-98b6-a8dcd5953030",
+        "card_title": "Bad Omen",
+        "card_title_en": "Bad Omen",
+        "house": "Prophecy",
+        "card_type": "Prophecy",
+        "front_image": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/en/886_P02_d8703213c4af_en.png",
+        "card_text": "At the end of your opponent’s turn, if they have exactly 6, fulfill Bad Omen.\n",
+        "traits": null,
+        "amber": 0,
+        "power": null,
+        "armor": null,
+        "rarity": "Special",
+        "house_variant": null,
+        "card_number": "P02",
+        "expansion": 886,
+        "is_maverick": false,
+        "is_anomaly": false,
+        "is_enhanced": false,
+        "is_non_deck": true,
+        "sort_override": 252128
+      },
+      {
+        "id": "96587ea3-61f2-473c-8358-01ba99e39847",
+        "card_title": "Fate Laughs at Your Plans",
+        "card_title_en": "Fate Laughs at Your Plans",
+        "house": "Prophecy",
+        "card_type": "Prophecy",
+        "front_image": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/en/886_P04_d6f00c8bac89_en.png",
+        "card_text": "During your opponent’s turn, when your opponent adds their archives to their hand, fulfill Fate Laughs at Your Plans.\n",
+        "traits": null,
+        "amber": 0,
+        "power": null,
+        "armor": null,
+        "rarity": "Special",
+        "house_variant": null,
+        "card_number": "P04",
+        "expansion": 886,
+        "is_maverick": false,
+        "is_anomaly": false,
+        "is_enhanced": false,
+        "is_non_deck": true,
+        "sort_override": 131162
+      },
+      {
+        "id": "833e95d1-91cf-444f-a7c0-71f877c59d5d",
+        "card_title": "Expect the Unexpected",
+        "card_title_en": "Expect the Unexpected",
+        "house": "Prophecy",
+        "card_type": "Prophecy",
+        "front_image": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/en/886_P03_e1c43c3b4a6f_en.png",
+        "card_text": "During your opponent’s turn, after your opponent shuffles their deck, fulfill Expect the Unexpected.\n",
+        "traits": null,
+        "amber": 0,
+        "power": null,
+        "armor": null,
+        "rarity": "Special",
+        "house_variant": null,
+        "card_number": "P03",
+        "expansion": 886,
+        "is_maverick": false,
+        "is_anomaly": false,
+        "is_enhanced": false,
+        "is_non_deck": true,
+        "sort_override": 947649
+      },
+      {
+        "id": "829b40aa-90a2-424f-afa5-ee0f5f72f367",
+        "card_title": "Poltergeist",
+        "card_title_en": "Poltergeist",
+        "house": "Dis",
+        "card_type": "Action",
+        "front_image": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/en/886_025_9373b9e6a505_en.png",
+        "card_text": "Play: Use an artifact controlled by any player as if it were yours. Destroy that artifact.",
+        "traits": null,
+        "amber": 1,
+        "power": null,
+        "armor": null,
+        "rarity": "Uncommon",
+        "house_variant": null,
+        "card_number": "025",
+        "expansion": 886,
+        "is_maverick": false,
+        "is_anomaly": false,
+        "is_enhanced": false,
+        "is_non_deck": false,
+        "sort_override": null
+      },
+      {
+        "id": "9a7e12a7-7ade-4510-8cda-9fb703beb2e8",
+        "card_title": "Archlegate Valeria",
+        "card_title_en": "Archlegate Valeria",
+        "house": "Saurian",
+        "card_type": "Creature",
+        "front_image": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/en/886_199_fbc4743d9b9e_en.png",
+        "card_text": "Enhance .\nBefore Fight: Exalt an enemy creature for each of Archlegate Valeria’s Saurian neighbors.\n",
+        "traits": "Dinosaur • Recruiter",
+        "amber": 0,
+        "power": "5",
+        "armor": "1",
+        "rarity": "Common",
+        "house_variant": null,
+        "card_number": "199",
+        "expansion": 886,
+        "is_maverick": false,
+        "is_anomaly": false,
+        "is_enhanced": false,
+        "is_non_deck": false,
+        "sort_override": null
+      }
+    ]
+  }
+}

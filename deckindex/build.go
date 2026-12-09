@@ -102,6 +102,7 @@ const (
 	wordLegacy
 	wordAccolades
 	wordAccoladeNames
+	wordProphecies
 	wordBonus
 	wordLists
 )
@@ -124,7 +125,7 @@ func NewBuilder(
 // pack returns the packed form of a deck. Its first fetch is its fetch.
 func (b *Builder) pack(d Deck) packedDeck {
 	n := wordLists + len(d.Houses) + len(d.Cards) + len(d.Legacy) + len(d.Accolades) +
-		len(d.AccoladeNames)
+		len(d.AccoladeNames) + len(d.Prophecies)
 	for _, bo := range d.Bonus {
 		n += 2 + len(bo.Icons)
 	}
@@ -134,8 +135,10 @@ func (b *Builder) pack(d Deck) packedDeck {
 	w[wordLegacy] = uint32(len(d.Legacy))
 	w[wordAccolades] = uint32(len(d.Accolades))
 	w[wordAccoladeNames] = uint32(len(d.AccoladeNames))
+	w[wordProphecies] = uint32(len(d.Prophecies))
 	w[wordBonus] = uint32(len(d.Bonus))
-	for _, list := range [][]string{d.Houses, d.Cards, d.Legacy, d.Accolades, d.AccoladeNames} {
+	lists := [][]string{d.Houses, d.Cards, d.Legacy, d.Accolades, d.AccoladeNames, d.Prophecies}
+	for _, list := range lists {
 		for _, s := range list {
 			w = append(w, b.strs.id(s))
 		}
@@ -185,6 +188,7 @@ func (b *Builder) unpack(id [16]byte, p packedDeck) Deck {
 	d.Legacy = list(w[wordLegacy])
 	d.Accolades = list(w[wordAccolades])
 	d.AccoladeNames = list(w[wordAccoladeNames])
+	d.Prophecies = list(w[wordProphecies])
 	if n := w[wordBonus]; n > 0 {
 		d.Bonus = make([]Bonus, n)
 		for i := range d.Bonus {
@@ -217,20 +221,56 @@ func (b *Builder) Add(d Deck) {
 	if d.Rebuilt != cur.rebuilt {
 		replace = cur.rebuilt
 	}
-	if replace {
+	if !replace {
+		b.decks[id] = b.orderFrom(id, cur, d)
+		return
+	}
+	if len(d.AccoladeNames) == 0 || len(d.Prophecies) == 0 {
+		old := b.unpack(id, cur)
 		// A fetch that does not show the accolade names keeps the names of
 		// an older fetch with the same accolades.
-		if len(d.AccoladeNames) == 0 {
-			old := b.unpack(id, cur)
-			if slices.Equal(d.Accolades, old.Accolades) {
-				d.AccoladeNames = old.AccoladeNames
-			}
+		if len(d.AccoladeNames) == 0 && slices.Equal(d.Accolades, old.Accolades) {
+			d.AccoladeNames = old.AccoladeNames
 		}
-		p := b.pack(d)
-		p.seen, p.seenNs = cur.seen, cur.seenNs
-		cur = p
+		// A fetch that does not show the prophecy order (a feed page) keeps
+		// the order of an older fetch with the same prophecies.
+		if len(d.Prophecies) == 0 {
+			d.Prophecies = keptProphecies(d, old)
+		}
 	}
-	b.decks[id] = cur
+	p := b.pack(d)
+	p.seen, p.seenNs = cur.seen, cur.seenNs
+	b.decks[id] = p
+}
+
+// orderFrom returns the kept fetch cur with the prophecy order of an older
+// fetch d, when cur has no order (a feed page) and d has the order of the
+// same prophecies.
+func (b *Builder) orderFrom(id [16]byte, cur packedDeck, d Deck) packedDeck {
+	if len(d.Prophecies) == 0 || cur.words[wordProphecies] > 0 {
+		return cur
+	}
+	kept := b.unpack(id, cur)
+	if kept.Prophecies = keptProphecies(kept, d); len(kept.Prophecies) == 0 {
+		return cur
+	}
+	p := b.pack(kept)
+	p.seen, p.seenNs = cur.seen, cur.seenNs
+	return p
+}
+
+// keptProphecies returns the prophecy order of the fetch old for the fetch
+// d, when every prophecy of old is a card of d. It returns nil otherwise.
+func keptProphecies(d, old Deck) []string {
+	if len(old.Prophecies) == 0 {
+		return nil
+	}
+	for _, id := range old.Prophecies {
+		if !slices.Contains(d.Cards, id) {
+			return nil
+		}
+	}
+	return old.Prophecies
 }
 
 // Len returns the number of decks.
@@ -786,8 +826,8 @@ type deckCopy struct {
 	print uint16
 	house int
 	title string
-	// prophecy is the place of a prophecy in the Master Vault list, from 1,
-	// or 0 for another card.
+	// prophecy is the place of a prophecy in the Master Vault order, from 1,
+	// or 0 for another card (prophecyPlace).
 	prophecy int
 }
 
@@ -801,6 +841,17 @@ func compareCopies(a, b deckCopy) int {
 		cmp.Compare(a.prophecy, b.prophecy),
 		cmp.Compare(a.title, b.title),
 	)
+}
+
+// prophecyPlace returns the place of the prophecy mvid, from 1: its place in
+// the Master Vault order of the deck (Deck.Prophecies), or nth, its place in
+// the card list, when the deck has no order. Master Vault sends the card
+// list in number order, which is not the order of the pairs.
+func prophecyPlace(order []string, mvid string, nth int) int {
+	if i := slices.Index(order, mvid); i >= 0 {
+		return i + 1
+	}
+	return nth
 }
 
 // deckCopies returns the copies of deck d. It moves the copies that Master
@@ -831,7 +882,7 @@ func (pb *printBuilder) deckCopies(d Deck, legacy map[string]int) []deckCopy {
 		dc := deckCopy{print: pi, house: houseIndex(p.DeckHouse), title: card.Title}
 		if card.Group == "prophecy" {
 			prophecies++
-			dc.prophecy = prophecies
+			dc.prophecy = prophecyPlace(d.Prophecies, mvid, prophecies)
 		}
 		copies = append(copies, dc)
 		c := houseCopy{card: &pb.cards[p.Card], house: p.DeckHouse, nonDeck: p.NonDeck}

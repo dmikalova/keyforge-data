@@ -74,8 +74,14 @@ func (x *Index) Apply(rows []DeltaRow) int {
 			acc[a.ID] = a
 		}
 		if d, ok := x.byID.find(x.s.DeckIDs, id); ok {
+			deck := r.Deck
+			if len(deck.Prophecies) == 0 {
+				// A fetch without the prophecy order (a feed page) keeps the
+				// order of the deck in the index.
+				deck.Prophecies = keptProphecies(deck, Deck{Prophecies: x.slotProphecies(d, pb)})
+			}
 			x.clearDeck(d)
-			x.fillDeck(d, r.Deck, pb, acc)
+			x.fillDeck(d, deck, pb, acc)
 			x.indexDeckColumns(d)
 		} else {
 			d := uint32(len(x.s.DeckIDs))
@@ -136,4 +142,21 @@ func (x *Index) clearDeck(d uint32) {
 	for _, bm := range x.setBM {
 		bm.Remove(d)
 	}
+}
+
+// slotProphecies returns the card object IDs of the prophecies of deck d,
+// in the order of its slots. pb has the prints of the rows that Apply added.
+func (x *Index) slotProphecies(d uint32, pb *printBuilder) []string {
+	var out []string
+	for i := range uint32(Stride) {
+		p := x.s.SlotPrint[d*Stride+i]
+		if p == 0 {
+			continue
+		}
+		pr := pb.prints[p-1]
+		if pb.cards[pr.Card].Group == "prophecy" {
+			out = append(out, pr.MVID)
+		}
+	}
+	return out
 }

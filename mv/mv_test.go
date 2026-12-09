@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -354,5 +356,61 @@ func TestPacerCountsABurstOnce(t *testing.T) {
 	p.Throttled()
 	if p.Strikes() != 2 || p.Pace <= 18750*time.Millisecond {
 		t.Fatalf("after the window pace %s strikes %d, want slower and 2", p.Pace, p.Strikes())
+	}
+}
+
+// TestProphecyOrder checks the prophecy order of a single-deck response of a
+// Prophetic Visions deck. testdata/deck-pv.json has the shape of a keyteki
+// fixture (test/fixtures/master-vault/decks), with fewer card objects.
+func TestProphecyOrder(t *testing.T) {
+	body, err := os.ReadFile("testdata/deck-pv.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := ParseDeck(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cards, err := p.Cards()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, id := range p.Decks[0].Prophecies {
+		got = append(got, cards[id].CardNumber)
+	}
+	// The sort_override values: P04 131162, P02 252128, P21 901607, P03
+	// 947649.
+	want := []string{"P04", "P02", "P21", "P03"}
+	if !slices.Equal(got, want) {
+		t.Errorf("prophecies %v, want %v", got, want)
+	}
+}
+
+// TestFeedPageHasNoProphecyOrder checks that a feed page gives no deck a
+// prophecy order: its card objects are shared by its decks.
+func TestFeedPageHasNoProphecyOrder(t *testing.T) {
+	page := []byte(`{"count":1,"data":[{"id":"a","_links":{"cards":["p1","p2"]}}],
+		"_linked":{"cards":[{"id":"p1","sort_override":2},{"id":"p2","sort_override":1}]}}`)
+	p, err := ParsePage(page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := p.Decks[0].Prophecies; got != nil {
+		t.Errorf("feed deck prophecies %v", got)
+	}
+}
+
+// TestProphecyOrderNeedsSortOverride checks that a deck without a
+// sort_override on its cards has no prophecy order.
+func TestProphecyOrderNeedsSortOverride(t *testing.T) {
+	one := []byte(`{"data":{"id":"a","_links":{"cards":["c1"]}},
+		"_linked":{"cards":[{"id":"c1","sort_override":null},{"id":"x","sort_override":5}]}}`)
+	p, err := ParseDeck(one)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := p.Decks[0].Prophecies; got != nil {
+		t.Errorf("prophecies %v", got)
 	}
 }

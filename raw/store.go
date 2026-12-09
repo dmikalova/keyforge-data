@@ -9,8 +9,9 @@
 //	linked/<kind>/<locale>/<id>/<hash>.json  linked objects, one file each
 //
 // A deck shard has one Record per line. A linked object is stored one time
-// for each distinct content, so a changed card keeps its history. The root
-// mirrors gs://mklv-keyforge-cards/raw/mv/.
+// for each distinct content, so a changed card keeps its history. The
+// sort_override of a prophecy card object does not count (linkedHash). The
+// root mirrors gs://mklv-keyforge-cards/raw/mv/.
 package raw
 
 import (
@@ -24,6 +25,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"time"
 
 	"github.com/dmikalova/keyforge-data/mv"
@@ -46,6 +48,10 @@ type Record struct {
 	// Accolades are the IDs of the linked accolade objects of the deck, when
 	// the response shows which they are (mv.Deck.Accolades).
 	Accolades []string `json:"accolades,omitempty"`
+	// Prophecies are the IDs of the prophecy card objects of the deck in the
+	// Master Vault order, when the response shows it (mv.Deck.Prophecies):
+	// a single-deck response. Records from before 2026-12-10 have none.
+	Prophecies []string `json:"prophecies,omitempty"`
 	// Feed is the place of the deck in the feed query that returned it, for
 	// a "feed" record. The deck object has no date, so the place in a query
 	// in date order is the only record of the order that decks were added.
@@ -102,9 +108,8 @@ func (s *Store) PutLinked(locale string, linked map[string][]mv.Object) (int, er
 			if o.ID == "" {
 				continue
 			}
-			sum := sha256.Sum256(o.Raw)
 			dir := filepath.Join(s.Root, "linked", kind, locale, o.ID)
-			path := filepath.Join(dir, hex.EncodeToString(sum[:8])+".json")
+			path := filepath.Join(dir, linkedHash(o.Raw)+".json")
 			if _, err := os.Stat(path); err == nil {
 				continue
 			}
@@ -118,6 +123,19 @@ func (s *Store) PutLinked(locale string, linked map[string][]mv.Object) (int, er
 		}
 	}
 	return n, nil
+}
+
+// sortOverride matches the sort_override value of a card object.
+var sortOverride = regexp.MustCompile(`"sort_override"\s*:\s*-?[0-9]+`)
+
+// linkedHash returns the file name of a linked object: the start of the
+// SHA-256 of its bytes. A prophecy card object has a sort_override that is
+// different in each deck. The hash does not count it, so the store keeps one
+// version of the card and not one for each deck. The deck record keeps the
+// order (Record.Prophecies). The stored bytes stay as received.
+func linkedHash(b []byte) string {
+	sum := sha256.Sum256(sortOverride.ReplaceAll(b, []byte(`"sort_override":null`)))
+	return hex.EncodeToString(sum[:8])
 }
 
 // LinkedVersion is one stored version of a linked object.

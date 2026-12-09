@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/mv"
@@ -177,5 +178,69 @@ func TestSinkGetsDecksAfterTheCheckpoint(t *testing.T) {
 	}
 	if err := c.Close(nil, false); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestPutLinkedIgnoresTheSortOverride checks that the store keeps one
+// version of a prophecy card for all decks: only the sort_override is
+// different.
+func TestPutLinkedIgnoresTheSortOverride(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	put := func(raw string) {
+		t.Helper()
+		l := map[string][]mv.Object{"cards": {{ID: "p1", Raw: jsontext.Value(raw)}}}
+		if _, err := s.PutLinked("en", l); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(`{"id":"p1","card_title":"Bad Omen","sort_override":252128}`)
+	put(`{"id":"p1","card_title":"Bad Omen","sort_override":901607}`)
+	put(`{"id":"p1","card_title":"Bad Omen","sort_override": 5}`)
+	got, err := s.Linked("cards", "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got["p1"]) != 1 {
+		t.Fatalf("versions = %d, want 1", len(got["p1"]))
+	}
+	if raw := string(
+		got["p1"][0].Raw,
+	); raw != `{"id":"p1","card_title":"Bad Omen","sort_override":252128}` {
+		t.Errorf("stored %s, want the first object as received", raw)
+	}
+	put(`{"id":"p1","card_title":"Bad Omen!","sort_override":5}`)
+	if got, err = s.Linked("cards", "en"); err != nil || len(got["p1"]) != 2 {
+		t.Errorf("a changed title must add a version: %d %v", len(got["p1"]), err)
+	}
+}
+
+// TestRecordKeepsTheProphecyOrder checks that a deck record keeps the
+// prophecy order of the deck.
+func TestRecordKeepsTheProphecyOrder(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := s.OpenCrawl("x", "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := mv.Deck{ID: "d1", Raw: jsontext.Value(`{"id":"d1"}`), Prophecies: []string{"p2", "p1"}}
+	if err := c.WriteDecks("en", "deck", []mv.Deck{d}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Close(nil, false); err != nil {
+		t.Fatal(err)
+	}
+	for rec, err := range s.Records("x") {
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(rec.Prophecies, d.Prophecies) {
+			t.Errorf("record prophecies %v, want %v", rec.Prophecies, d.Prophecies)
+		}
 	}
 }

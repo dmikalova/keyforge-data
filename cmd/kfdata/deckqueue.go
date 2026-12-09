@@ -45,6 +45,7 @@ func (f *deckFeed) sink(decks []raw.Written) {
 			continue
 		}
 		d.AccoladeNames = w.Deck.Accolades
+		d.Prophecies = w.Deck.Prophecies
 		names := d.AccoladeNames
 		if len(names) == 0 {
 			names = d.Accolades

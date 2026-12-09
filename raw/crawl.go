@@ -183,7 +183,7 @@ func (c *Crawl) WriteFeed(
 func (c *Crawl) write(locale, source string, d mv.Deck, pos *FeedPos, now time.Time) error {
 	err := c.WriteRecord(Record{
 		Fetched: now, Locale: locale, Source: source, Deck: d.Raw, Accolades: d.Accolades,
-		Feed: pos,
+		Prophecies: d.Prophecies, Feed: pos,
 	})
 	if err != nil {
 		return err

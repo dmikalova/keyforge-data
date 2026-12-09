@@ -169,6 +169,7 @@ func buildOnce(
 			return err
 		}
 		d.AccoladeNames = rec.Accolades
+		d.Prophecies = rec.Prophecies
 		d.Rebuilt = rec.Source == raw.SourceDump
 		b.Add(d)
 		records++
