@@ -1,6 +1,6 @@
 # Decks with 3 packets
 
-246 decks.
+250 decks.
 
 ## [A. L. Nikpart of the Devoid Block](https://decks.keyforge.cards/d/2b234449-c03c-405b-9263-59538db5b027)
 
@@ -394,6 +394,14 @@
 
 [![Explorer Akeelah Hugocolese](https://decks.keyforge.cards/d/955dd211-afec-4b43-b5f4-7845b97fc984/decklist.jpg)](https://decks.keyforge.cards/d/955dd211-afec-4b43-b5f4-7845b97fc984)
 
+## [Fairynudge, Spawn of Terbfinder](https://decks.keyforge.cards/d/9dcb4292-4ca7-4265-962e-0f0a49d310ec)
+
+- **Houses:** saurian, shadows, unfathomable
+- **Packets:** Shadows Weapons (1.25); Tangaika (2.25); Total Exhaustion (1.00)
+- **Possible:** none
+
+[![Fairynudge, Spawn of Terbfinder](https://decks.keyforge.cards/d/9dcb4292-4ca7-4265-962e-0f0a49d310ec/decklist.jpg)](https://decks.keyforge.cards/d/9dcb4292-4ca7-4265-962e-0f0a49d310ec)
+
 ## [Fleecerit, the Warboss Progenitor](https://decks.keyforge.cards/d/cfd5348e-b4da-48d8-b313-e7c8426e15d0)
 
 - **Houses:** ekwidon, geistoid, unfathomable
@@ -530,6 +538,14 @@
 
 [![Ivy, Sisterly Hatchery Club](https://decks.keyforge.cards/d/3f7766a7-3e95-4825-98b0-2950b5f58169/decklist.jpg)](https://decks.keyforge.cards/d/3f7766a7-3e95-4825-98b0-2950b5f58169)
 
+## [J. M. Dootstyx of the Oviparous Cabin](https://decks.keyforge.cards/d/46fb17c9-ac93-4bed-b778-f30ee531d887)
+
+- **Houses:** brobnar, shadows, unfathomable
+- **Packets:** Shadows Weapons (1.50); Tangaika (3.00); Total Exhaustion (1.00)
+- **Possible:** none
+
+[![J. M. Dootstyx of the Oviparous Cabin](https://decks.keyforge.cards/d/46fb17c9-ac93-4bed-b778-f30ee531d887/decklist.jpg)](https://decks.keyforge.cards/d/46fb17c9-ac93-4bed-b778-f30ee531d887)
+
 ## [Jadon, Tanner of the Anarchic Outlands](https://decks.keyforge.cards/d/e5758096-75a9-4b3e-aa34-dfc9bed5cd75)
 
 - **Houses:** dis, shadows, unfathomable
@@ -570,6 +586,14 @@
 
 [![Kardonbox, the Minion of The Lucky](https://decks.keyforge.cards/d/931c9f61-043e-4871-8018-864101940f19/decklist.jpg)](https://decks.keyforge.cards/d/931c9f61-043e-4871-8018-864101940f19)
 
+## [Katji, the “Malcontent” of Cards](https://decks.keyforge.cards/d/06449780-dd13-4735-befa-6c4935a5b58d)
+
+- **Houses:** brobnar, saurian, shadows
+- **Packets:** Bräkken (1.00); Revna Starsong (1.50); Shadows Weapons (1.25)
+- **Possible:** none
+
+[![Katji, the “Malcontent” of Cards](https://decks.keyforge.cards/d/06449780-dd13-4735-befa-6c4935a5b58d/decklist.jpg)](https://decks.keyforge.cards/d/06449780-dd13-4735-befa-6c4935a5b58d)
+
 ## [Kroloth K. Crysora, The Eighth](https://decks.keyforge.cards/d/2b8e45a0-4495-4cbd-8fbc-8f57847bbeb9)
 
 - **Houses:** dis, mars, staralliance
@@ -585,6 +609,14 @@
 - **Possible:** none
 
 [![L. Lieren, the Crystal Cave Harbinger](https://decks.keyforge.cards/d/73a11b9c-ecf9-4833-a9f1-bb7f7f62527f/decklist.jpg)](https://decks.keyforge.cards/d/73a11b9c-ecf9-4833-a9f1-bb7f7f62527f)
+
+## [La Berviere the Skillfully Bolstered](https://decks.keyforge.cards/d/9b52a9fd-df8d-4378-8528-db1b352639dd)
+
+- **Houses:** dis, saurian, shadows
+- **Packets:** Saurian Philosophers (1.50); Shadows Weapons (1.25); Super Charged Infurnace (2.25)
+- **Possible:** none
+
+[![La Berviere the Skillfully Bolstered](https://decks.keyforge.cards/d/9b52a9fd-df8d-4378-8528-db1b352639dd/decklist.jpg)](https://decks.keyforge.cards/d/9b52a9fd-df8d-4378-8528-db1b352639dd)
 
 ## [Latiscratch Godsend-Lyttlering, Magician](https://decks.keyforge.cards/d/427cda2a-e397-4979-911e-9c4a1848e711)
 
@@ -613,7 +645,7 @@
 ## [Logan, the Forester of Dewhenius](https://decks.keyforge.cards/d/17adab69-dc0c-4fcb-b893-e696ff0e46b1)
 
 - **Houses:** sanctum, shadows, unfathomable
-- **Packets:** Dark Discovery (1.75); Shadows Weapons (2.25); Total Exhaustion (1.00)
+- **Packets:** Dark Discovery (1.75); Shadows Weapons (2.75); Total Exhaustion (1.00)
 - **Possible:** none
 
 [![Logan, the Forester of Dewhenius](https://decks.keyforge.cards/d/17adab69-dc0c-4fcb-b893-e696ff0e46b1/decklist.jpg)](https://decks.keyforge.cards/d/17adab69-dc0c-4fcb-b893-e696ff0e46b1)
@@ -821,7 +853,7 @@
 ## [Overgrown “Sasha” Falael](https://decks.keyforge.cards/d/179f737f-32a4-4461-88d9-b9d6e1963c4c)
 
 - **Houses:** keyraken, saurian, shadows
-- **Packets:** Keyraken (4.25); Shadows Weapons (2.25); Training Costs (1.50)
+- **Packets:** Keyraken (4.25); Shadows Weapons (2.75); Training Costs (1.50)
 - **Possible:** none
 
 [![Overgrown “Sasha” Falael](https://decks.keyforge.cards/d/179f737f-32a4-4461-88d9-b9d6e1963c4c/decklist.jpg)](https://decks.keyforge.cards/d/179f737f-32a4-4461-88d9-b9d6e1963c4c)

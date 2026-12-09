@@ -268,7 +268,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 375,
+      "decks": 374,
       "minScore": 1,
       "fill": 0.75
     },
@@ -326,7 +326,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 435,
+      "decks": 433,
       "minScore": 1,
       "fill": 0.75
     },
@@ -555,7 +555,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1089,
+      "decks": 1083,
       "minScore": 1,
       "fill": 0.75
     },
@@ -701,7 +701,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 199,
+      "decks": 197,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -803,7 +803,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 239,
+      "decks": 238,
       "minScore": 1,
       "fill": 0.75
     },
@@ -840,7 +840,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 250,
+      "decks": 249,
       "minScore": 1,
       "fill": 0.75,
       "house": "dis"
@@ -1077,7 +1077,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 215,
+      "decks": 214,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1372,7 +1372,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1239,
+      "decks": 1233,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1596,7 +1596,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 214,
+      "decks": 213,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1835,7 +1835,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 180,
+      "decks": 177,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2033,9 +2033,21 @@
           "title": "Spike Trap",
           "weight": 0.75,
           "packetOnly": true
+        },
+        {
+          "title": "Subtle Maul",
+          "weight": 0.5
+        },
+        {
+          "anyOf": [
+            "Seeker Needle",
+            "Life for a Life"
+          ],
+          "min": 2,
+          "weight": 0.25
         }
       ],
-      "decks": 222,
+      "decks": 263,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2052,7 +2064,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 127,
+      "decks": 125,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2113,7 +2125,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 247,
+      "decks": 245,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2439,7 +2451,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 141,
+      "decks": 140,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
