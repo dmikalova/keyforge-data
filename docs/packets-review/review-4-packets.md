@@ -5,7 +5,7 @@
 ## [Avalon G. Wondroguts, the Kind](https://decks.keyforge.cards/d/4ac03454-0b0e-4a08-b19b-ee48fba7a2d6)
 
 - **Houses:** logos, sanctum, unfathomable
-- **Packets:** Dark Discovery (1.75); Logos Draw-ma (2.00); Precision Exploiters (1.25); Total Exhaustion (1.00)
+- **Packets:** Dark Discovery (1.75); Logos Draw-ma (2.00); Precision Exploiters (1.25); Total Exhaustion (1.25)
 - **Possible:** none
 
 [![Avalon G. Wondroguts, the Kind](https://decks.keyforge.cards/d/4ac03454-0b0e-4a08-b19b-ee48fba7a2d6/decklist.jpg)](https://decks.keyforge.cards/d/4ac03454-0b0e-4a08-b19b-ee48fba7a2d6)

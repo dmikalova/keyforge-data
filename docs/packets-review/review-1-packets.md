@@ -1,6 +1,6 @@
 # Decks with 1 packets
 
-112 decks.
+100 decks.
 
 ## [Aardvark of Sugarturn](https://decks.keyforge.cards/d/21380589-1635-47dd-a3d6-6b90a11689b3)
 
@@ -65,14 +65,6 @@
 - **Possible:** none
 
 [![Blackpowder, the Poet of The Empress](https://decks.keyforge.cards/d/d6d68b14-b802-4da1-bcd0-d63de7c3b817/decklist.jpg)](https://decks.keyforge.cards/d/d6d68b14-b802-4da1-bcd0-d63de7c3b817)
-
-## [Bolepodro, the Warlord of the Bunker](https://decks.keyforge.cards/d/52e2c727-083f-48b6-87a3-c3ae309b0c86)
-
-- **Houses:** brobnar, unfathomable, untamed
-- **Packets:** Kelifi Dragon (1.75)
-- **Possible:** none
-
-[![Bolepodro, the Warlord of the Bunker](https://decks.keyforge.cards/d/52e2c727-083f-48b6-87a3-c3ae309b0c86/decklist.jpg)](https://decks.keyforge.cards/d/52e2c727-083f-48b6-87a3-c3ae309b0c86)
 
 ## [Buck the Dogmatically Benign](https://decks.keyforge.cards/d/73843c3f-3b1f-400f-bcce-1e73c6923998)
 
@@ -298,14 +290,6 @@
 
 [![Malairilla, Spawn of Repowhal](https://decks.keyforge.cards/d/8e904ffd-bba6-4825-907e-95ad81b0152a/decklist.jpg)](https://decks.keyforge.cards/d/8e904ffd-bba6-4825-907e-95ad81b0152a)
 
-## [Malin the Infinitesimally Impoverished](https://decks.keyforge.cards/d/b60b5f52-a88d-40cd-832c-12c58a09e3ba)
-
-- **Houses:** dis, saurian, unfathomable
-- **Packets:** Obsidian Forge (2.25)
-- **Possible:** none
-
-[![Malin the Infinitesimally Impoverished](https://decks.keyforge.cards/d/b60b5f52-a88d-40cd-832c-12c58a09e3ba/decklist.jpg)](https://decks.keyforge.cards/d/b60b5f52-a88d-40cd-832c-12c58a09e3ba)
-
 ## [Malthe S. Scarlettean, the Mad](https://decks.keyforge.cards/d/9298544d-7d6e-435a-a33f-c889c46ade9c)
 
 - **Houses:** geistoid, sanctum, staralliance
@@ -313,14 +297,6 @@
 - **Possible:** none
 
 [![Malthe S. Scarlettean, the Mad](https://decks.keyforge.cards/d/9298544d-7d6e-435a-a33f-c889c46ade9c/decklist.jpg)](https://decks.keyforge.cards/d/9298544d-7d6e-435a-a33f-c889c46ade9c)
-
-## [Mg. Xiqkhae Tournai](https://decks.keyforge.cards/d/79987a91-7fe8-4fd0-95ae-0eded02704f8)
-
-- **Houses:** mars, unfathomable, untamed
-- **Packets:** GenKA (1.00)
-- **Possible:** none
-
-[![Mg. Xiqkhae Tournai](https://decks.keyforge.cards/d/79987a91-7fe8-4fd0-95ae-0eded02704f8/decklist.jpg)](https://decks.keyforge.cards/d/79987a91-7fe8-4fd0-95ae-0eded02704f8)
 
 ## [Miss Rantaletter, the Tricky Producer](https://decks.keyforge.cards/d/a673528e-75bf-46e9-8b9e-2bd31d2ce637)
 
@@ -345,14 +321,6 @@
 - **Possible:** none
 
 [![Norberg, the Announcer of Harvasquare](https://decks.keyforge.cards/d/71b831b8-6f6f-4f34-bca3-59d1c64b8043/decklist.jpg)](https://decks.keyforge.cards/d/71b831b8-6f6f-4f34-bca3-59d1c64b8043)
-
-## [Oblithread, the Illustrator of Charisma](https://decks.keyforge.cards/d/efb8daf9-760f-4fe7-9549-02fff2565d44)
-
-- **Houses:** brobnar, sanctum, unfathomable
-- **Packets:** Leader (0.75)
-- **Possible:** none
-
-[![Oblithread, the Illustrator of Charisma](https://decks.keyforge.cards/d/efb8daf9-760f-4fe7-9549-02fff2565d44/decklist.jpg)](https://decks.keyforge.cards/d/efb8daf9-760f-4fe7-9549-02fff2565d44)
 
 ## [Optilit, the Giant of Trees](https://decks.keyforge.cards/d/f50c7518-2ccd-43f5-851c-151a7198474a)
 
@@ -393,14 +361,6 @@
 - **Possible:** Pennys for Æmber (0.75)
 
 [![Prof. N. Piflank](https://decks.keyforge.cards/d/bad572cc-56d0-44be-9b85-53414d4c1657/decklist.jpg)](https://decks.keyforge.cards/d/bad572cc-56d0-44be-9b85-53414d4c1657)
-
-## [Q. Illberd, Student of the Silent River](https://decks.keyforge.cards/d/d2b54521-b925-47a8-a525-307ea7adaa80)
-
-- **Houses:** brobnar, unfathomable, untamed
-- **Packets:** Moor Wolves (0.75)
-- **Possible:** none
-
-[![Q. Illberd, Student of the Silent River](https://decks.keyforge.cards/d/d2b54521-b925-47a8-a525-307ea7adaa80/decklist.jpg)](https://decks.keyforge.cards/d/d2b54521-b925-47a8-a525-307ea7adaa80)
 
 ## [Q. K. Thallai of the Pythonic Borderlands](https://decks.keyforge.cards/d/d6ef65e7-afa1-4b60-95a7-20cb484ac3c8)
 
@@ -602,22 +562,6 @@
 
 [![Thweepframe, the Mapmaker Enemy](https://decks.keyforge.cards/d/04ae09cc-14b5-495e-b2db-4a21a7d1df8e/decklist.jpg)](https://decks.keyforge.cards/d/04ae09cc-14b5-495e-b2db-4a21a7d1df8e)
 
-## [Thyili, Spawn of Bonfitire](https://decks.keyforge.cards/d/27bfff4b-3855-40dc-9e45-7492c3e905b2)
-
-- **Houses:** ekwidon, mars, unfathomable
-- **Packets:** Cursed Relic (0.75)
-- **Possible:** none
-
-[![Thyili, Spawn of Bonfitire](https://decks.keyforge.cards/d/27bfff4b-3855-40dc-9e45-7492c3e905b2/decklist.jpg)](https://decks.keyforge.cards/d/27bfff4b-3855-40dc-9e45-7492c3e905b2)
-
-## [Vibroknife, the Commissioner of the Tomb](https://decks.keyforge.cards/d/f1bcbc1e-3bc1-4a05-8070-cb261c12de8e)
-
-- **Houses:** keyraken, shadows, unfathomable
-- **Packets:** Keyraken (4.75)
-- **Possible:** none
-
-[![Vibroknife, the Commissioner of the Tomb](https://decks.keyforge.cards/d/f1bcbc1e-3bc1-4a05-8070-cb261c12de8e/decklist.jpg)](https://decks.keyforge.cards/d/f1bcbc1e-3bc1-4a05-8070-cb261c12de8e)
-
 ## [Warleader Oleifr Lithmantis](https://decks.keyforge.cards/d/dc68551a-52f0-4144-b3aa-80d4b614b958)
 
 - **Houses:** dis, ekwidon, sanctum
@@ -633,14 +577,6 @@
 - **Possible:** none
 
 [![Winnifred “Alp Locksmith” Gal](https://decks.keyforge.cards/d/9f09f065-8fd0-45ec-aa3f-04ea077563f5/decklist.jpg)](https://decks.keyforge.cards/d/9f09f065-8fd0-45ec-aa3f-04ea077563f5)
-
-## [Wyn G. Sacroana, The Sixteenth](https://decks.keyforge.cards/d/4ecbda29-ebe0-4465-8396-44b3070a61c6)
-
-- **Houses:** sanctum, shadows, unfathomable
-- **Packets:** Leader (0.75)
-- **Possible:** none
-
-[![Wyn G. Sacroana, The Sixteenth](https://decks.keyforge.cards/d/4ecbda29-ebe0-4465-8396-44b3070a61c6/decklist.jpg)](https://decks.keyforge.cards/d/4ecbda29-ebe0-4465-8396-44b3070a61c6)
 
 ## [Yarborough, the Usher of Smuggling](https://decks.keyforge.cards/d/d51d5f01-673e-4293-b059-55e5e25fe267)
 
@@ -665,14 +601,6 @@
 - **Possible:** none
 
 [![“Radar” Hervor, Room Adviser](https://decks.keyforge.cards/d/a9e48170-f04f-4233-8ee5-7e0bec380498/decklist.jpg)](https://decks.keyforge.cards/d/a9e48170-f04f-4233-8ee5-7e0bec380498)
-
-## [“土豪大君”摩根·杰罗](https://decks.keyforge.cards/d/b671f296-746e-4201-89dd-df1cd0d0a3a4)
-
-- **Houses:** logos, staralliance, unfathomable
-- **Packets:** Dark Æmber Vault (1.50)
-- **Possible:** none
-
-[![“土豪大君”摩根·杰罗](https://decks.keyforge.cards/d/b671f296-746e-4201-89dd-df1cd0d0a3a4/decklist.jpg)](https://decks.keyforge.cards/d/b671f296-746e-4201-89dd-df1cd0d0a3a4)
 
 ## [“坏脾气”阿利亚德尼·欧门](https://decks.keyforge.cards/d/b1d409cf-dfb7-43cb-b277-11e08ebb3e1e)
 
@@ -705,14 +633,6 @@
 - **Possible:** none
 
 [![“琥魄”欧图勒女伯爵](https://decks.keyforge.cards/d/4335bcbc-79c3-4a4f-b164-3dfae9e8b006/decklist.jpg)](https://decks.keyforge.cards/d/4335bcbc-79c3-4a4f-b164-3dfae9e8b006)
-
-## [“琥魄”迈拉·潘德拉贡](https://decks.keyforge.cards/d/61e20e89-9d99-46c5-aec6-bdee60a9e41c)
-
-- **Houses:** brobnar, sanctum, unfathomable
-- **Packets:** Tangaika (3.00)
-- **Possible:** none
-
-[![“琥魄”迈拉·潘德拉贡](https://decks.keyforge.cards/d/61e20e89-9d99-46c5-aec6-bdee60a9e41c/decklist.jpg)](https://decks.keyforge.cards/d/61e20e89-9d99-46c5-aec6-bdee60a9e41c)
 
 ## [上尉“異域人”艾莉亞](https://decks.keyforge.cards/d/a2a46159-4d0a-4797-bd2e-57a162149688)
 
@@ -753,14 +673,6 @@
 - **Possible:** Pennys for Æmber (0.75)
 
 [![受傷的墳墓發明家阿斯崔德](https://decks.keyforge.cards/d/fdf8bfc8-f86c-4284-8cb6-105bb082fe84/decklist.jpg)](https://decks.keyforge.cards/d/fdf8bfc8-f86c-4284-8cb6-105bb082fe84)
-
-## [可以接受的灣呼叫者X．霍頓](https://decks.keyforge.cards/d/4a528487-28f7-42b9-88d1-56de02348e1c)
-
-- **Houses:** dis, staralliance, unfathomable
-- **Packets:** Leader (0.75)
-- **Possible:** none
-
-[![可以接受的灣呼叫者X．霍頓](https://decks.keyforge.cards/d/4a528487-28f7-42b9-88d1-56de02348e1c/decklist.jpg)](https://decks.keyforge.cards/d/4a528487-28f7-42b9-88d1-56de02348e1c)
 
 ## [大教堂智者罗斯](https://decks.keyforge.cards/d/30621fd5-4d61-4c4c-bed3-e9983330c703)
 
@@ -873,14 +785,6 @@
 - **Possible:** none
 
 [![闪光宫殿修士X·斯塔夫](https://decks.keyforge.cards/d/0421e364-3af8-4988-9481-eaa0d7ec9a6e/decklist.jpg)](https://decks.keyforge.cards/d/0421e364-3af8-4988-9481-eaa0d7ec9a6e)
-
-## [雪之賊神](https://decks.keyforge.cards/d/ed369b23-40a3-4f35-b2c7-f72d261fb783)
-
-- **Houses:** dis, unfathomable, untamed
-- **Packets:** Dark Æmber Vault (0.75)
-- **Possible:** none
-
-[![雪之賊神](https://decks.keyforge.cards/d/ed369b23-40a3-4f35-b2c7-f72d261fb783/decklist.jpg)](https://decks.keyforge.cards/d/ed369b23-40a3-4f35-b2c7-f72d261fb783)
 
 ## [颛臾国铁面孔目高浩歌](https://decks.keyforge.cards/d/c57a97de-6cc1-4d92-886d-963ad09b592a)
 

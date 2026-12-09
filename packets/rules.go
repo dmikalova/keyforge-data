@@ -43,6 +43,11 @@ const (
 	// RolePool is a card of the list that the packet picks from. The packet
 	// adds pool_min or more of the list.
 	RolePool Role = "pool"
+	// RoleWeak is a card that the packet decks have more often than other
+	// decks, but too often in other decks to be a pool card. 2 or more
+	// weak cards add weakWeight, once. With one core card, this is Fill: it
+	// fills a deck with fewer than 2 packets, but it is not Enough.
+	RoleWeak Role = "weak"
 	// RoleTrait names a trait in the card column. Each card title of the
 	// deck with the trait counts as a pool card.
 	RoleTrait Role = "trait"
@@ -104,6 +109,10 @@ const (
 	coreWeight = 0.5
 	// poolWeight is the evidence of pool_min or more pool cards.
 	poolWeight = 0.5
+	// weakWeight is the evidence of 2 or more weak cards (weakMin).
+	weakWeight = 0.25
+	// weakMin is the least number of weak cards that count.
+	weakMin = 2
 	// strongWeight is the extra evidence of a core or pool card that is
 	// strong evidence (RuleRow.strong).
 	strongWeight = 0.25
@@ -417,6 +426,7 @@ var roleWeight = map[Role]float64{
 	RoleAnchor: anchorWeight,
 	RoleCore:   coreWeight,
 	RolePool:   0,
+	RoleWeak:   0,
 	RoleTrait:  0,
 	RoleMember: 0,
 	RoleIgnore: 0,

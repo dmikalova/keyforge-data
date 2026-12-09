@@ -1,6 +1,6 @@
 # Decks with 3 packets
 
-244 decks.
+246 decks.
 
 ## [A. L. Nikpart of the Devoid Block](https://decks.keyforge.cards/d/2b234449-c03c-405b-9263-59538db5b027)
 
@@ -189,7 +189,7 @@
 ## [Brachiotimber, Spawn of Demondemon](https://decks.keyforge.cards/d/f0001233-126c-441d-8f72-25437e0faec0)
 
 - **Houses:** ekwidon, unfathomable, untamed
-- **Packets:** Dark Æmber Vault (1.50); Tangaika (3.00); Total Exhaustion (1.00)
+- **Packets:** Dark Æmber Vault (1.50); Tangaika (3.00); Total Exhaustion (1.25)
 - **Possible:** none
 
 [![Brachiotimber, Spawn of Demondemon](https://decks.keyforge.cards/d/f0001233-126c-441d-8f72-25437e0faec0/decklist.jpg)](https://decks.keyforge.cards/d/f0001233-126c-441d-8f72-25437e0faec0)
@@ -293,7 +293,7 @@
 ## [Cyph, Stokkonyr’s She-wolf](https://decks.keyforge.cards/d/5fc73691-ee13-40d0-8f3b-18e5af039bd6)
 
 - **Houses:** saurian, shadows, unfathomable
-- **Packets:** Pennys for Æmber (1.75); Saurian Philosophers (1.50); Total Exhaustion (2.00)
+- **Packets:** Pennys for Æmber (1.75); Saurian Philosophers (1.50); Total Exhaustion (2.25)
 - **Possible:** Dark Æmber Vault (0.75)
 
 [![Cyph, Stokkonyr’s She-wolf](https://decks.keyforge.cards/d/5fc73691-ee13-40d0-8f3b-18e5af039bd6/decklist.jpg)](https://decks.keyforge.cards/d/5fc73691-ee13-40d0-8f3b-18e5af039bd6)
@@ -598,7 +598,7 @@
 
 - **Houses:** dis, mars, unfathomable
 - **Packets:** Blorb Hive (2.50); Dark Æmber Vault (1.50); Dis Damage (2.25)
-- **Possible:** none
+- **Possible:** Total Exhaustion (0.75)
 
 [![Laver of Winago](https://decks.keyforge.cards/d/a60f9b4d-2a8f-41f1-8ea3-0533ae1e3744/decklist.jpg)](https://decks.keyforge.cards/d/a60f9b4d-2a8f-41f1-8ea3-0533ae1e3744)
 
@@ -1138,6 +1138,14 @@
 
 [![The Brash Boss](https://decks.keyforge.cards/d/c9313841-1d50-44c3-b5a5-a275b024ef80/decklist.jpg)](https://decks.keyforge.cards/d/c9313841-1d50-44c3-b5a5-a275b024ef80)
 
+## [The Childlike Khan of Craftcrush](https://decks.keyforge.cards/d/c51cac4d-9a79-40ee-a099-66fa69b51ba2)
+
+- **Houses:** geistoid, mars, unfathomable
+- **Packets:** Kaspara (1.50); Tangaika (3.00); Total Exhaustion (1.00)
+- **Possible:** none
+
+[![The Childlike Khan of Craftcrush](https://decks.keyforge.cards/d/c51cac4d-9a79-40ee-a099-66fa69b51ba2/decklist.jpg)](https://decks.keyforge.cards/d/c51cac4d-9a79-40ee-a099-66fa69b51ba2)
+
 ## [The Citizen of Chalvern](https://decks.keyforge.cards/d/7ce4ab6c-b265-419e-b9cc-c2a1e57a455e)
 
 - **Houses:** brobnar, ekwidon, shadows
@@ -1253,7 +1261,7 @@
 ## [The Rev of Ostenjerg](https://decks.keyforge.cards/d/572c30bf-cce4-4ea3-b163-6107150a2acd)
 
 - **Houses:** shadows, unfathomable, untamed
-- **Packets:** Shadows Weapons (1.50); Tangaika (2.25); Total Exhaustion (1.25)
+- **Packets:** Shadows Weapons (1.50); Tangaika (2.25); Total Exhaustion (1.50)
 - **Possible:** none
 
 [![The Rev of Ostenjerg](https://decks.keyforge.cards/d/572c30bf-cce4-4ea3-b163-6107150a2acd/decklist.jpg)](https://decks.keyforge.cards/d/572c30bf-cce4-4ea3-b163-6107150a2acd)
@@ -1481,6 +1489,14 @@
 - **Possible:** none
 
 [![Xhoix of Pasker](https://decks.keyforge.cards/d/c1f9cf2c-6a7d-49e0-8247-b3fbadb06634/decklist.jpg)](https://decks.keyforge.cards/d/c1f9cf2c-6a7d-49e0-8247-b3fbadb06634)
+
+## [Yoren B. Eurywulf, the Kind](https://decks.keyforge.cards/d/64be2e7a-1f3c-4b32-8f4d-6788cca6367d)
+
+- **Houses:** dis, unfathomable, untamed
+- **Packets:** Tangaika (2.25); The Sins (1.50); Total Exhaustion (1.00)
+- **Possible:** none
+
+[![Yoren B. Eurywulf, the Kind](https://decks.keyforge.cards/d/64be2e7a-1f3c-4b32-8f4d-6788cca6367d/decklist.jpg)](https://decks.keyforge.cards/d/64be2e7a-1f3c-4b32-8f4d-6788cca6367d)
 
 ## [Z. Epicatus, the Public House Turncoat](https://decks.keyforge.cards/d/0846a57d-d415-4991-8622-8f6af7166662)
 
@@ -1773,7 +1789,7 @@
 ## [来自洞窟的密涅瓦·格里格罗夫](https://decks.keyforge.cards/d/10a8306e-2ca3-4e83-9192-65240279d4f4)
 
 - **Houses:** keyraken, saurian, unfathomable
-- **Packets:** Keyraken (4.25); Tangaika (3.00); Total Exhaustion (1.25)
+- **Packets:** Keyraken (4.25); Tangaika (3.00); Total Exhaustion (1.50)
 - **Possible:** none
 
 [![来自洞窟的密涅瓦·格里格罗夫](https://decks.keyforge.cards/d/10a8306e-2ca3-4e83-9192-65240279d4f4/decklist.jpg)](https://decks.keyforge.cards/d/10a8306e-2ca3-4e83-9192-65240279d4f4)

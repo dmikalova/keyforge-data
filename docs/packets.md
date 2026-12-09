@@ -15,6 +15,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | An anchor card                                             |  0.75 |
 | A core card                                                |  0.50 |
 | The pool minimum or more pool cards (at least 1), once     |  0.50 |
+| 2 or more weak cards, once                                 |  0.25 |
 | Strong evidence: a packet-only card, or a legacy copy      | +0.25 |
 
 - A deck has a packet if its score is 1.00 or more.
@@ -94,7 +95,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Sanctum Laws](#sanctum-laws) | 134 | | | | 1 | The laws of Sanctum are numerous and fair. |
 | [Saurian Laws](#saurian-laws) | 136 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
 | [Saurian Philosophers](#saurian-philosophers) | 155 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
-| [Shadows Weapons](#shadows-weapons) | 223 | | | | 0 | Weapons are a fun and effective last resort. |
+| [Shadows Weapons](#shadows-weapons) | 222 | | | | 0 | Weapons are a fun and effective last resort. |
 | [Shadys](#shadys) | 127 | | | | 0 | Shadys and Pursaphone interact to bring each other back. |
 | [Shards](#shards) | 50 | | | | 0 | |
 | [Star Alliance Laws](#star-alliance-laws) | 247 | | | | 0 | The laws of Star Alliance are available to all. |
@@ -102,7 +103,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Tangaika](#tangaika) | 283 | | | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
 | [The Sins](#the-sins) | 157 | | | | 1 | The mighty team of Sins for house Dis. |
 | [Thing from the Deep](#thing-from-the-deep) | 156 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
-| [Total Exhaustion](#total-exhaustion) | 279 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
+| [Total Exhaustion](#total-exhaustion) | 294 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
 | [Training Costs](#training-costs) | 161 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
 | [Treachery](#treachery) | 222 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
 | [Ultra Gravitron](#ultra-gravitron) | 141 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
@@ -941,7 +942,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Weapons are a fun and effective last resort.
 
-- **Decks:** 223
+- **Decks:** 222
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -1065,7 +1066,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Unfathomable will take advantage of an opponent caught sleeping.
 
-- **Decks:** 279
+- **Decks:** 294
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -1082,6 +1083,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Sibyl Waimare | pool | no | | analysis |
 | Extrematode Infection | pool | yes | | analysis |
 | The Chosen One | pool | | | review 2026-12-06: in 17% of the Unfathomable decks with the packet, against 4.5% of the other Unfathomable decks; 7 of the 11 Chosen One decks with fewer than 2 packets have 1 other Total Exhaustion card |
+| Dirge of the Deep | weak | | | review 2026-12-08: frequent in the 18 Unfathomable decks with 1 packet and no Scrivener Favian (exhaust-heavy, like the packet decks) |
+| Azure Basin Outpost | weak | | | review 2026-12-08: frequent in the 18 Unfathomable decks with 1 packet and no Scrivener Favian (exhaust-heavy, like the packet decks) |
+| Sleep with the Fishes | weak | | | review 2026-12-08: frequent in the 18 Unfathomable decks with 1 packet and no Scrivener Favian (exhaust-heavy, like the packet decks) |
 
 ## Training Costs
 

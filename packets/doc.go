@@ -29,6 +29,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | An anchor card                                             |  %.2f |
 | A core card                                                |  %.2f |
 | The pool minimum or more pool cards (at least 1), once     |  %.2f |
+| 2 or more weak cards, once                                 |  %.2f |
 | Strong evidence: a packet-only card, or a legacy copy      | +%.2f |
 
 - A deck has a packet if its score is %.2f or more.
@@ -67,7 +68,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 func (r *Rules) WriteDoc(w io.Writer, decks map[string]int) error {
 	var b strings.Builder
 	fmt.Fprintf(&b, docIntro,
-		anchorWeight, coreWeight, poolWeight, strongWeight, Enough, Fill)
+		anchorWeight, coreWeight, poolWeight, weakWeight, strongWeight, Enough, Fill)
 	b.WriteString("\n## Packets\n\n")
 	b.WriteString("| Packet | Decks | Titular | House | Max | Pool minimum | Description |\n")
 	b.WriteString("| ------ | ----: | ------- | ----- | --: | -----------: | ----------- |\n")
@@ -84,7 +85,7 @@ func (r *Rules) WriteDoc(w io.Writer, decks map[string]int) error {
 }
 
 // docRoles are the roles in the order of the page.
-var docRoles = []Role{RoleAnchor, RoleCore, RolePool, RoleTrait, RoleMember, RoleIgnore}
+var docRoles = []Role{RoleAnchor, RoleCore, RolePool, RoleTrait, RoleWeak, RoleMember, RoleIgnore}
 
 // writePacketDoc writes the section of one packet.
 func (r *Rules) writePacketDoc(b *strings.Builder, p *RulePacket, decks map[string]int) {

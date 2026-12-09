@@ -334,3 +334,60 @@ func TestImpliedSeeds(t *testing.T) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
+
+// TestWeakRow checks the weak rows: 2 weak cards and 1 core card fill a
+// deck with fewer than 2 packets, but they are not enough alone.
+func TestWeakRow(t *testing.T) {
+	list := "packet\tdescription\tpool_min\ttitular\n" +
+		"Total Exhaustion\t\t\t\n" +
+		"Keyraken\t\t\t\n" +
+		"Varad\t\t\t\n"
+	cards := "packet\tcard\trole\tlegacy\n" +
+		"Total Exhaustion\tSparkfist\tcore\t\n" +
+		"Total Exhaustion\tDirge of the Deep\tweak\t\n" +
+		"Total Exhaustion\tAzure Basin Outpost\tweak\t\n" +
+		"Keyraken\tLegendary Keyraken\tanchor\t\n" +
+		"Varad\tVarad\tanchor\t\n"
+	r, err := testRules(t, list, cards, "card\tsource\nLegendary Keyraken\tpacket\nVarad\tpacket\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	deck := func(id string, titles ...string) Deck {
+		d := Deck{ID: id}
+		for _, c := range titles {
+			d.Cards = append(d.Cards, Copy{Title: c})
+		}
+		return d
+	}
+	x := Detect([]Deck{
+		deck("fill", "Legendary Keyraken", "Sparkfist", "Dirge of the Deep", "Azure Basin Outpost"),
+		deck("one weak", "Legendary Keyraken", "Sparkfist", "Dirge of the Deep"),
+		deck(
+			"full",
+			"Legendary Keyraken",
+			"Varad",
+			"Sparkfist",
+			"Dirge of the Deep",
+			"Azure Basin Outpost",
+		),
+	}, r)
+	te := slices.IndexFunc(
+		r.Packets,
+		func(p *RulePacket) bool { return p.Name == "Total Exhaustion" },
+	)
+	weak := func(c card.PacketCard) bool {
+		return len(c.AnyOf) == 2 && c.Min == weakMin && math.Abs(c.Weight-weakWeight) < 1e-9
+	}
+	if m := x.Models[te]; !slices.ContainsFunc(m.Cards, weak) {
+		t.Errorf("model: %+v", m.Cards)
+	}
+	for d, want := range [][]string{
+		{"Keyraken", "Total Exhaustion"},
+		{"Keyraken"},
+		{"Keyraken", "Varad"},
+	} {
+		if got := x.Names(d); !slices.Equal(got, want) {
+			t.Errorf("%s: got %v, want %v", x.Decks[d].ID, got, want)
+		}
+	}
+}

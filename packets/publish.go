@@ -29,6 +29,7 @@ func (x *Detection) model(p *RulePacket) card.Packet {
 	}
 	m.MinScore, m.Fill = Enough, Fill
 	var pool []string
+	var weak []string
 	var bonus []card.PacketCard
 	for _, row := range p.Rows {
 		if row.Legacy == LegacyOnly && !x.legacy[row.Card] {
@@ -65,6 +66,8 @@ func (x *Detection) model(p *RulePacket) card.Packet {
 					PacketOnly: only,
 				})
 			}
+		case RoleWeak:
+			weak = append(weak, row.Card)
 		case RoleTrait:
 			m.Cards = append(m.Cards, card.PacketCard{
 				Trait: row.Card, Min: max(1, p.PoolMin), Weight: poolWeight,
@@ -76,6 +79,9 @@ func (x *Detection) model(p *RulePacket) card.Packet {
 			m.Cards,
 			card.PacketCard{AnyOf: pool, Min: max(1, p.PoolMin), Weight: poolWeight},
 		)
+	}
+	if len(weak) > 0 {
+		m.Cards = append(m.Cards, card.PacketCard{AnyOf: weak, Min: weakMin, Weight: weakWeight})
 	}
 	m.Cards = append(m.Cards, bonus...)
 	return m
@@ -91,7 +97,7 @@ func confidence(p *RulePacket) string {
 		return slices.ContainsFunc(p.Rows, func(row RuleRow) bool { return row.Role == r })
 	}
 	switch {
-	case !has(RoleAnchor) && !has(RoleCore) && !has(RolePool) && !has(RoleTrait):
+	case !has(RoleAnchor) && !has(RoleCore) && !has(RolePool) && !has(RoleTrait) && !has(RoleWeak):
 		return "none"
 	case has(RoleAnchor):
 		return "high"

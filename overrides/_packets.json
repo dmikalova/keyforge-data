@@ -2026,7 +2026,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 223,
+      "decks": 222,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2291,6 +2291,15 @@
           "weight": 0.5
         },
         {
+          "anyOf": [
+            "Dirge of the Deep",
+            "Azure Basin Outpost",
+            "Sleep with the Fishes"
+          ],
+          "min": 2,
+          "weight": 0.25
+        },
+        {
           "title": "Frigorific Rod",
           "weight": 0.25,
           "packetOnly": true
@@ -2301,7 +2310,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 279,
+      "decks": 294,
       "minScore": 1,
       "fill": 0.75
     },
