@@ -22,6 +22,9 @@ import (
 	"github.com/dmikalova/keyforge-data/packets"
 )
 
+// spreadFolds is the number of test folds of -spread.
+const spreadFolds = 5
+
 // menagerieQuery is the deck query of the Menagerie decks.
 const menagerieQuery = "set:men"
 
@@ -53,6 +56,28 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		"",
 		"Decks of KeyForge CSV export: list its decks with an unknown packet",
 	)
+	enrich := fs.String(
+		"enrich",
+		"",
+		"print the enrichment table of this packet (packets.Detection.Enrich) and write no files",
+	)
+	enrichHouse := fs.String(
+		"enrich-house",
+		"",
+		"house of the -enrich table: empty for the house of the packet, or \"any\"",
+	)
+	enrichMin := fs.Int("enrich-min", 3, "least count of a card in the -enrich table")
+	enrichCopies := fs.Int(
+		"enrich-copies",
+		1,
+		"least copies of a card in a deck for the -enrich table",
+	)
+	enrichTop := fs.Int("enrich-top", 60, "most rows of the -enrich table (0: all)")
+	spread := fs.Bool(
+		"spread",
+		false,
+		"compare the packets of the rules with the spread from the seeds (packets.Detection.Spread) and write no files",
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -71,6 +96,18 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	}
 	checkTitles(log, decks, pr)
 	det := packets.Detect(decks, pr)
+	if *spread {
+		return det.CompareSpread(seeds, packets.DefaultSpread, spreadFolds).Write(stdout, det)
+	}
+	if *enrich != "" {
+		e, err := det.Enrich(*enrich, seeds, packets.EnrichOptions{
+			House: *enrichHouse, Min: *enrichMin, Copies: *enrichCopies,
+		})
+		if err != nil {
+			return err
+		}
+		return e.Write(stdout, *enrichTop)
+	}
 	eval := det.Evaluate(seeds)
 	if err := os.MkdirAll(*out, 0o750); err != nil {
 		return err
