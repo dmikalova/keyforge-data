@@ -48,19 +48,22 @@ type Result struct {
 
 // Search runs a deck query and returns the page of decks from offset. The
 // default order is the newest deck first.
-func (x *Index) Search(ctx context.Context, src string, offset, limit int) (*Result, error) {
+func (x *Index) Search(ctx context.Context, src string, offset, limit int) (_ *Result, err error) {
 	q, err := x.Parse(src)
 	if err != nil {
 		return nil, err
 	}
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	bm := x.match(q.Root)
+	st := newStop(ctx)
+	defer func() {
+		if e := stopErr(recover()); e != nil {
+			err = e
+		}
+	}()
+	bm := x.match(st, q.Root)
 	r := &Result{Query: q, Total: int(bm.GetCardinality())}
-	for _, d := range x.page(q, bm, offset, limit) {
+	for _, d := range x.page(st, q, bm, offset, limit) {
 		r.Decks = append(r.Decks, x.summary(d))
 	}
 	r.Sets, r.Houses = x.facets(bm)
@@ -68,7 +71,7 @@ func (x *Index) Search(ctx context.Context, src string, offset, limit int) (*Res
 }
 
 // page returns the decks of one page in the query's order.
-func (x *Index) page(q *query.Query, bm *roaring.Bitmap, offset, limit int) []uint32 {
+func (x *Index) page(st *stop, q *query.Query, bm *roaring.Bitmap, offset, limit int) []uint32 {
 	if offset < 0 || limit <= 0 || offset >= int(bm.GetCardinality()) {
 		return nil
 	}
@@ -80,7 +83,7 @@ func (x *Index) page(q *query.Query, bm *roaring.Bitmap, offset, limit int) []ui
 	if key == "" || key == "seen" {
 		return walk(bm, offset, limit, desc)
 	}
-	sorted := x.sorted(q, bm, key, desc)
+	sorted := x.sorted(st, q, bm, key, desc)
 	end := min(offset+limit, len(sorted))
 	return slices.Clone(sorted[offset:end])
 }
@@ -123,22 +126,28 @@ func isStatSort(key string) bool {
 // column, a count by type or rarity, the number of cards with a keyword
 // (keyword:<keyword>), a bonus icon total of the deck (bonus:<icon>), or
 // the bonus icon total of the best pod (podbonus:<icon>).
-func (x *Index) sortColumn(key string) *column {
+func (x *Index) sortColumn(st *stop, key string) *column {
 	if icon, ok := strings.CutPrefix(key, FieldPodBonus+":"); ok {
-		return &column{wide: x.podBonusCounts(icon)}
+		return &column{wide: x.podBonusCounts(st, icon)}
 	}
 	if icon, ok := strings.CutPrefix(key, FieldBonus+":"); ok {
-		return &column{wide: x.bonusCounts(icon)}
+		return &column{wide: x.bonusCounts(st, icon)}
 	}
 	if kw, ok := strings.CutPrefix(key, FieldKeyword+":"); ok {
-		return &column{wide: x.cardCounts(&query.Term{Field: FieldKeyword, Key: kw})}
+		return &column{wide: x.cardCounts(st, &query.Term{Field: FieldKeyword, Key: kw})}
 	}
 	return x.statCol(statKeyOf(key))
 }
 
 // sorted returns every matching deck in the order of a sort key. The cache
 // keeps the order of the last queries.
-func (x *Index) sorted(q *query.Query, bm *roaring.Bitmap, key string, desc bool) []uint32 {
+func (x *Index) sorted(
+	st *stop,
+	q *query.Query,
+	bm *roaring.Bitmap,
+	key string,
+	desc bool,
+) []uint32 {
 	ck := q.String() + "|" + key + "|" + strconv.FormatBool(desc) + "|" +
 		strconv.FormatInt(x.delta, 10)
 	if v, ok := x.sortCache.get(ck); ok {
@@ -157,7 +166,7 @@ func (x *Index) sorted(q *query.Query, bm *roaring.Bitmap, key string, desc bool
 		seed, _ := q.Directive(DirSeed)
 		less = func(a, b uint32) int { return cmp.Compare(mix(a, seed), mix(b, seed)) }
 	default:
-		col := x.sortColumn(key)
+		col := x.sortColumn(st, key)
 		less = func(a, b uint32) int {
 			if col == nil {
 				return 0
@@ -165,7 +174,10 @@ func (x *Index) sorted(q *query.Query, bm *roaring.Bitmap, key string, desc bool
 			return cmp.Compare(col.at(a), col.at(b))
 		}
 	}
-	slices.SortStableFunc(decks, func(a, b uint32) int {
+	// A tie goes to the newer deck, so the order is total and the sort does
+	// not need to be stable.
+	slices.SortFunc(decks, func(a, b uint32) int {
+		st.tick(1)
 		r := less(a, b)
 		if desc {
 			r = -r
@@ -336,7 +348,7 @@ func (x *Index) Distribution(field string) (out []int, ok bool) {
 	}
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	for _, n := range x.cardCounts(&query.Term{Field: name, Key: key}) {
+	for _, n := range x.cardCounts(nil, &query.Term{Field: name, Key: key}) {
 		for int(n) >= len(out) {
 			out = append(out, 0)
 		}

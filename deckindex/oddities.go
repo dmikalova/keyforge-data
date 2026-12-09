@@ -64,8 +64,8 @@ func (x *Index) Oddities(sample int) []Oddity {
 			out = append(out, o)
 		}
 	}
-	out = append(out, x.slotOddities(OddOutsideHouses, x.outsideSlots(), sample)...)
-	out = append(out, x.slotOddities(OddWrongHouse, x.wrongHouseSlots(), sample)...)
+	out = append(out, x.slotOddities(OddOutsideHouses, x.outsideSlots(nil), sample)...)
+	out = append(out, x.slotOddities(OddWrongHouse, x.wrongHouseSlots(nil), sample)...)
 	out = append(out, x.slotOddities(OddMissingData, x.missingSlots(), sample)...)
 	slices.SortFunc(out, func(a, b Oddity) int {
 		return cmp.Or(cmp.Compare(a.Kind, b.Kind), cmp.Compare(b.Decks, a.Decks),
@@ -158,7 +158,7 @@ func (x *Index) printHouse(p Print) string {
 // decksOf returns the number of decks with a slot in slots, and the IDs of
 // the first sample of them.
 func (x *Index) decksOf(slots *roaring.Bitmap, sample int) (int, []string) {
-	decks := x.slotDecks(slots)
+	decks := x.slotDecks(nil, slots)
 	var ids []string
 	it := decks.Iterator()
 	for it.HasNext() && len(ids) < sample {
@@ -170,13 +170,14 @@ func (x *Index) decksOf(slots *roaring.Bitmap, sample int) (int, []string) {
 // outsideSlots returns the slots of the copies in a house that their deck
 // does not have (OddOutsideHouses). The result is in the query cache, which
 // a delta apply clears.
-func (x *Index) outsideSlots() *roaring.Bitmap {
+func (x *Index) outsideSlots(st *stop) *roaring.Bitmap {
 	const key = "outside-slots"
 	if v, ok := x.cache.get(key); ok {
 		return v.(*roaring.Bitmap)
 	}
 	out := roaring.New()
 	for d := range x.s.DeckIDs {
+		st.tick(Stride)
 		houses := x.s.DeckHouses[d*3 : d*3+3]
 		for i := range Stride {
 			slot := uint32(d*Stride + i)
@@ -201,9 +202,10 @@ func (x *Index) outsideSlots() *roaring.Bitmap {
 
 // mvErrorSlots returns the slots of the copies with a Master Vault data
 // error: cardquery.MVError, or a copy outside the deck's houses.
-func (x *Index) mvErrorSlots() *roaring.Bitmap {
-	bms := []*roaring.Bitmap{x.outsideSlots(), x.wrongHouseSlots()}
+func (x *Index) mvErrorSlots(st *stop) *roaring.Bitmap {
+	bms := []*roaring.Bitmap{x.outsideSlots(st), x.wrongHouseSlots(st)}
 	for i, it := range x.items {
+		st.tick(unitsItem)
 		if cardquery.MVError(it) {
 			bms = append(bms, x.printBM(i))
 		}
@@ -216,13 +218,14 @@ func (x *Index) mvErrorSlots() *roaring.Bitmap {
 // cards (OddWrongHouse). If the house has a known card (legacyOldHouse),
 // only its copies count. The result is in the query cache, which a delta
 // apply clears.
-func (x *Index) wrongHouseSlots() *roaring.Bitmap {
+func (x *Index) wrongHouseSlots(st *stop) *roaring.Bitmap {
 	const key = "wrong-house-slots"
 	if v, ok := x.cache.get(key); ok {
 		return v.(*roaring.Bitmap)
 	}
 	out := roaring.New()
 	for d := range x.s.DeckIDs {
+		st.tick(Stride)
 		count := map[string]int{}
 		for i := range Stride {
 			if p, ok := x.deckPrint(uint32(d*Stride + i)); ok {

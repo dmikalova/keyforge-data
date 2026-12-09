@@ -13,7 +13,8 @@ import (
 
 // match returns the deck bitmap of a query node. The caller holds the read
 // lock and must not change the result.
-func (x *Index) match(n query.Node) *roaring.Bitmap {
+func (x *Index) match(st *stop, n query.Node) *roaring.Bitmap {
+	st.check()
 	if n == nil {
 		return x.all
 	}
@@ -21,41 +22,42 @@ func (x *Index) match(n query.Node) *roaring.Bitmap {
 	if v, ok := x.cache.get(key); ok {
 		return v.(*roaring.Bitmap)
 	}
-	bm := x.deckNode(n)
+	bm := x.deckNode(st, n)
 	x.cache.put(key, bm)
 	return bm
 }
 
-func (x *Index) deckNode(n query.Node) *roaring.Bitmap {
+func (x *Index) deckNode(st *stop, n query.Node) *roaring.Bitmap {
 	switch n := n.(type) {
 	case *query.And:
-		return x.and(n.Children, x.all, x.match)
+		return x.and(st, n.Children, x.all, x.match)
 	case *query.Or:
 		out := roaring.New()
 		for _, c := range n.Children {
-			out.Or(x.match(c))
+			out.Or(x.match(st, c))
 		}
 		return out
 	case *query.Not:
-		return roaring.AndNot(x.all, x.match(n.Child))
+		return roaring.AndNot(x.all, x.match(st, n.Child))
 	case *query.Word:
-		return x.names(query.OpHas, n.Text)
+		return x.names(st, query.OpHas, n.Text)
 	case *query.Term:
-		return x.deckTerm(n)
+		return x.deckTerm(st, n)
 	case *query.Sub:
 		if n.Field == FieldPod {
-			return x.counted(x.podMax([]*roaring.Bitmap{x.slots(n.Child)}), n.Matches)
+			return counted(st, x.podMax(st, []*roaring.Bitmap{x.slots(st, n.Child)}), n.Matches)
 		}
-		return x.sub(n)
+		return x.sub(st, n)
 	}
 	return roaring.New()
 }
 
 // and intersects the children. A NOT child removes its child's bitmap.
 func (x *Index) and(
+	st *stop,
 	children []query.Node,
 	all *roaring.Bitmap,
-	eval func(query.Node) *roaring.Bitmap,
+	eval func(*stop, query.Node) *roaring.Bitmap,
 ) *roaring.Bitmap {
 	var out *roaring.Bitmap
 	var nots []query.Node
@@ -65,24 +67,24 @@ func (x *Index) and(
 			continue
 		}
 		if out == nil {
-			out = eval(c).Clone()
+			out = eval(st, c).Clone()
 			continue
 		}
-		out.And(eval(c))
+		out.And(eval(st, c))
 	}
 	if out == nil {
 		out = all.Clone()
 	}
 	for _, c := range nots {
-		out.AndNot(eval(c))
+		out.AndNot(eval(st, c))
 	}
 	return out
 }
 
-func (x *Index) deckTerm(t *query.Term) *roaring.Bitmap {
+func (x *Index) deckTerm(st *stop, t *query.Term) *roaring.Bitmap {
 	switch t.Field {
 	case FieldName:
-		return x.names(t.Op, t.Value.Text)
+		return x.names(st, t.Op, t.Value.Text)
 	case FieldSet:
 		return x.negate(t, x.setDecks(t.Value.Text))
 	case FieldHouse:
@@ -90,24 +92,24 @@ func (x *Index) deckTerm(t *query.Term) *roaring.Bitmap {
 	case FieldAccolade:
 		return x.accoladeDecks(t)
 	case query.FlagField:
-		return x.negate(t, x.flagDecks(query.Normalize(t.Value.Text)))
+		return x.negate(t, x.flagDecks(st, query.Normalize(t.Value.Text)))
 	case FieldType:
-		return x.keyedStat(t, statType)
+		return x.keyedStat(st, t, statType)
 	case FieldRarity:
-		return x.keyedStat(t, statRarity)
+		return x.keyedStat(st, t, statRarity)
 	case FieldBonus:
 		if t.Key == "" {
-			return x.statDecks(statBonus, numberPred(t))
+			return x.statDecks(st, statBonus, numberPred(t))
 		}
-		return x.counted(x.bonusCounts(t.Key), keyedPred(t))
+		return counted(st, x.bonusCounts(st, t.Key), keyedPred(t))
 	case FieldPodBonus:
-		return x.counted(x.podBonusCounts(t.Key), keyedPred(t))
+		return counted(st, x.podBonusCounts(st, t.Key), keyedPred(t))
 	case FieldKeyword, FieldTrait:
-		return x.counted(x.cardCounts(t), keyedPred(t))
+		return counted(st, x.cardCounts(st, t), keyedPred(t))
 	}
 	for _, f := range numberFields {
 		if t.Field == f.name {
-			return x.statDecks(f.stat, numberPred(t))
+			return x.statDecks(st, f.stat, numberPred(t))
 		}
 	}
 	return roaring.New()
@@ -122,12 +124,13 @@ func (x *Index) negate(t *query.Term, bm *roaring.Bitmap) *roaring.Bitmap {
 }
 
 // names matches the deck names.
-func (x *Index) names(op query.Op, text string) *roaring.Bitmap {
+func (x *Index) names(st *stop, op query.Op, text string) *roaring.Bitmap {
 	want := query.Fold(text)
 	w := []byte(want)
 	out := newDense(x.folded.Len())
 	exact := op == query.OpEq
 	for i := range x.folded.Len() {
+		st.tick(1)
 		n := x.folded.Bytes(i)
 		var ok bool
 		if exact {
@@ -178,36 +181,37 @@ func (x *Index) accoladeDecks(t *query.Term) *roaring.Bitmap {
 	return x.negate(t, out)
 }
 
-func (x *Index) flagDecks(flag string) *roaring.Bitmap {
+func (x *Index) flagDecks(st *stop, flag string) *roaring.Bitmap {
 	switch flag {
 	case FlagMaverick:
-		return x.statDecks(statMavericks, func(n int) bool { return n > 0 })
+		return x.statDecks(st, statMavericks, func(n int) bool { return n > 0 })
 	case FlagLegacy:
-		return x.statDecks(statLegacies, func(n int) bool { return n > 0 })
+		return x.statDecks(st, statLegacies, func(n int) bool { return n > 0 })
 	case FlagAnomaly:
-		return x.statDecks(statAnomalies, func(n int) bool { return n > 0 })
+		return x.statDecks(st, statAnomalies, func(n int) bool { return n > 0 })
 	case FlagEnhanced:
-		return x.statDecks(statEnhanced, func(n int) bool { return n > 0 })
+		return x.statDecks(st, statEnhanced, func(n int) bool { return n > 0 })
 	case FlagAccoladed:
-		return x.statDecks(statAccolades, func(n int) bool { return n > 0 })
+		return x.statDecks(st, statAccolades, func(n int) bool { return n > 0 })
 	case FlagMVError:
-		return x.slotDecks(x.mvErrorSlots())
+		return x.slotDecks(st, x.mvErrorSlots(st))
 	case FlagToken:
 		slots := roaring.New()
 		for i, it := range x.items {
+			st.tick(unitsItem)
 			if cardquery.IsToken(it.Card) {
 				slots.Or(x.printBM(i))
 			}
 		}
-		return x.slotDecks(slots)
+		return x.slotDecks(st, slots)
 	}
 	return roaring.New()
 }
 
 // keyedStat matches a keyed term on the stat columns with the prefix.
-func (x *Index) keyedStat(t *query.Term, prefix string) *roaring.Bitmap {
+func (x *Index) keyedStat(st *stop, t *query.Term, prefix string) *roaring.Bitmap {
 	if t.Key != "" {
-		return x.statDecks(prefix+query.Normalize(t.Key), keyedPred(t))
+		return x.statDecks(st, prefix+query.Normalize(t.Key), keyedPred(t))
 	}
 	pred := numberPred(t)
 	var cols []*column
@@ -218,6 +222,7 @@ func (x *Index) keyedStat(t *query.Term, prefix string) *roaring.Bitmap {
 	}
 	out := newDense(len(x.s.DeckIDs))
 	for d := range x.s.DeckIDs {
+		st.tick(1)
 		total := 0
 		for _, col := range cols {
 			total += int(col.at(uint32(d)))
@@ -231,7 +236,7 @@ func (x *Index) keyedStat(t *query.Term, prefix string) *roaring.Bitmap {
 
 // statDecks returns the decks whose stat matches the predicate. A deck
 // without the stat has the value 0.
-func (x *Index) statDecks(key string, pred func(int) bool) *roaring.Bitmap {
+func (x *Index) statDecks(st *stop, key string, pred func(int) bool) *roaring.Bitmap {
 	col := x.statCol(key)
 	if col == nil {
 		if pred(0) {
@@ -240,9 +245,9 @@ func (x *Index) statDecks(key string, pred func(int) bool) *roaring.Bitmap {
 		return roaring.New()
 	}
 	if col.wide != nil {
-		return matching(col.wide, pred)
+		return matching(st, col.wide, pred)
 	}
-	return matching(col.narrow, pred)
+	return matching(st, col.narrow, pred)
 }
 
 func (x *Index) statCol(key string) *column {
@@ -258,13 +263,13 @@ func (x *Index) statCol(key string) *column {
 }
 
 // counted returns the decks whose count matches the predicate.
-func (x *Index) counted(counts []uint16, pred func(int) bool) *roaring.Bitmap {
-	return matching(counts, pred)
+func counted(st *stop, counts []uint16, pred func(int) bool) *roaring.Bitmap {
+	return matching(st, counts, pred)
 }
 
 // matching returns the decks whose value matches the predicate. The test
 // of each value is in a table, so the scan is one lookup per deck.
-func matching[T uint8 | uint16](vals []T, pred func(int) bool) *roaring.Bitmap {
+func matching[T uint8 | uint16](st *stop, vals []T, pred func(int) bool) *roaring.Bitmap {
 	var table [1 << 16]bool
 	hi := T(0)
 	for _, n := range vals {
@@ -275,6 +280,7 @@ func matching[T uint8 | uint16](vals []T, pred func(int) bool) *roaring.Bitmap {
 	}
 	out := newDense(len(vals))
 	for d, n := range vals {
+		st.tick(1)
 		if table[n] {
 			out.set(uint32(d))
 		}
@@ -283,14 +289,14 @@ func matching[T uint8 | uint16](vals []T, pred func(int) bool) *roaring.Bitmap {
 }
 
 // bonusCounts returns the number of bonus icons of a kind in each deck.
-func (x *Index) bonusCounts(icon string) []uint16 {
+func (x *Index) bonusCounts(st *stop, icon string) []uint16 {
 	counts := make([]uint16, len(x.s.DeckIDs))
 	for k, bms := range x.s.Bonus {
 		if !x.iconMatch(k, icon) {
 			continue
 		}
 		for _, bm := range bms {
-			addSlots(counts, bm, 1)
+			addSlots(st, counts, bm, 1)
 		}
 	}
 	return counts
@@ -300,15 +306,16 @@ func (x *Index) bonusCounts(icon string) []uint16 {
 // trait. A card counts once, also with a keyword value ("assault 3") or
 // with more than one matching keyword. Only the 36 cards count: the token
 // creature and the reference cards do not.
-func (x *Index) cardCounts(t *query.Term) []uint16 {
+func (x *Index) cardCounts(st *stop, t *query.Term) []uint16 {
 	counts := make([]uint16, len(x.s.DeckIDs))
 	want := query.Normalize(t.Key)
 	for i, it := range x.items {
+		st.tick(unitsItem)
 		if it.NonDeck || it.Card.HasFlag(cardquery.FlagReference) {
 			continue
 		}
 		if cardHas(it.Card.Keywords, it.Card.Traits, t.Field, want) {
-			addSlots(counts, x.printBM(i), 1)
+			addSlots(st, counts, x.printBM(i), 1)
 		}
 	}
 	return counts
@@ -334,10 +341,11 @@ func cardHas(keywords map[string]int, traits []string, field, want string) bool 
 	return false
 }
 
-func addSlots(counts []uint16, slots *roaring.Bitmap, w int) {
+func addSlots(st *stop, counts []uint16, slots *roaring.Bitmap, w int) {
 	it := slots.ManyIterator()
 	buf := make([]uint32, 4096)
 	for n := it.NextMany(buf); n > 0; n = it.NextMany(buf) {
+		st.tick(n)
 		for _, s := range buf[:n] {
 			d := s / Stride
 			if int(d) < len(counts) {
@@ -348,11 +356,12 @@ func addSlots(counts []uint16, slots *roaring.Bitmap, w int) {
 }
 
 // slotDecks returns the decks of the slots.
-func (x *Index) slotDecks(slots *roaring.Bitmap) *roaring.Bitmap {
+func (x *Index) slotDecks(st *stop, slots *roaring.Bitmap) *roaring.Bitmap {
 	out := newDense(len(x.s.DeckIDs))
 	it := slots.ManyIterator()
 	buf := make([]uint32, 4096)
 	for n := it.NextMany(buf); n > 0; n = it.NextMany(buf) {
+		st.tick(n)
 		for _, s := range buf[:n] {
 			if d := s / Stride; int(d) < len(x.s.DeckIDs) {
 				out.set(d)
@@ -363,51 +372,52 @@ func (x *Index) slotDecks(slots *roaring.Bitmap) *roaring.Bitmap {
 }
 
 // sub matches a card subquery.
-func (x *Index) sub(n *query.Sub) *roaring.Bitmap {
-	slots := x.slots(n.Child)
+func (x *Index) sub(st *stop, n *query.Sub) *roaring.Bitmap {
+	slots := x.slots(st, n.Child)
 	if n.Op == "" {
-		return x.slotDecks(slots)
+		return x.slotDecks(st, slots)
 	}
 	counts := make([]uint16, len(x.s.DeckIDs))
-	addSlots(counts, slots, 1)
-	return x.counted(counts, n.Matches)
+	addSlots(st, counts, slots, 1)
+	return counted(st, counts, n.Matches)
 }
 
 // slots returns the slot bitmap of a card subquery node. The caller must
 // not change the result.
-func (x *Index) slots(n query.Node) *roaring.Bitmap {
+func (x *Index) slots(st *stop, n query.Node) *roaring.Bitmap {
+	st.check()
 	key := "s:" + (&query.Query{Root: n}).String()
 	if v, ok := x.cache.get(key); ok {
 		return v.(*roaring.Bitmap)
 	}
 	var bm *roaring.Bitmap
 	if !hasSlotTerm(n) {
-		bm = x.printMatch(n)
+		bm = x.printMatch(st, n)
 	} else {
-		bm = x.slotNode(n)
+		bm = x.slotNode(st, n)
 	}
 	x.cache.put(key, bm)
 	return bm
 }
 
-func (x *Index) slotNode(n query.Node) *roaring.Bitmap {
+func (x *Index) slotNode(st *stop, n query.Node) *roaring.Bitmap {
 	switch n := n.(type) {
 	case *query.And:
-		return x.and(n.Children, x.allSlots, x.slots)
+		return x.and(st, n.Children, x.allSlots, x.slots)
 	case *query.Or:
 		out := roaring.New()
 		for _, c := range n.Children {
-			out.Or(x.slots(c))
+			out.Or(x.slots(st, c))
 		}
 		return out
 	case *query.Not:
-		return roaring.AndNot(x.allSlots, x.slots(n.Child))
+		return roaring.AndNot(x.allSlots, x.slots(st, n.Child))
 	case *query.Term:
 		if slotTerm(n) {
 			return x.slotTermBM(n)
 		}
 	}
-	return x.printMatch(n)
+	return x.printMatch(st, n)
 }
 
 // slotTermBM matches is:legacy, bonus:, or icons: on one copy.
@@ -426,10 +436,11 @@ func (x *Index) slotTermBM(t *query.Term) *roaring.Bitmap {
 }
 
 // printMatch returns the slots of the prints that match a card query node.
-func (x *Index) printMatch(n query.Node) *roaring.Bitmap {
+func (x *Index) printMatch(st *stop, n query.Node) *roaring.Bitmap {
 	match := x.cards.Match(&query.Query{Root: n})
 	var bms []*roaring.Bitmap
 	for i, it := range x.items {
+		st.tick(unitsItem)
 		if match(it) {
 			bms = append(bms, x.printBM(i))
 		}
@@ -516,14 +527,14 @@ func (x *Index) bonusLevels(icon string) []*roaring.Bitmap {
 // podBonusCounts returns, for each deck, the largest number of bonus icons
 // of a kind in one pod. A card has at most one house icon, so for a house
 // icon it is also the number of copies.
-func (x *Index) podBonusCounts(icon string) []uint16 {
-	return x.podMax(x.bonusLevels(icon))
+func (x *Index) podBonusCounts(st *stop, icon string) []uint16 {
+	return x.podMax(st, x.bonusLevels(icon))
 }
 
 // podMax returns, for each deck, the largest count of one pod: the copies
 // in one of the deck's three houses. Each bitmap adds 1 for each of its
 // slots. A copy outside the three houses, such as a token, is in no pod.
-func (x *Index) podMax(slotSets []*roaring.Bitmap) []uint16 {
+func (x *Index) podMax(st *stop, slotSets []*roaring.Bitmap) []uint16 {
 	n := len(x.s.DeckIDs)
 	pods := make([]uint16, 3*n)
 	printHouse := make([]int16, len(x.s.Prints))
@@ -537,6 +548,7 @@ func (x *Index) podMax(slotSets []*roaring.Bitmap) []uint16 {
 	for _, bm := range slotSets {
 		it := bm.ManyIterator()
 		for k := it.NextMany(buf); k > 0; k = it.NextMany(buf) {
+			st.tick(k)
 			for _, s := range buf[:k] {
 				d := s / Stride
 				p := x.s.SlotPrint[s]
@@ -555,6 +567,7 @@ func (x *Index) podMax(slotSets []*roaring.Bitmap) []uint16 {
 	}
 	out := make([]uint16, n)
 	for d := range out {
+		st.tick(1)
 		out[d] = max(pods[d*3], pods[d*3+1], pods[d*3+2])
 	}
 	return out
