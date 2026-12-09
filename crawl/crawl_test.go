@@ -120,9 +120,12 @@ func TestKeepNewSkipsMavericksSeenCardsAndCopies(t *testing.T) {
 type fakeMV struct {
 	mu sync.Mutex
 	// english are the Accept-Language values that get the English objects.
-	english  map[string]bool
-	decks    [][]string // card IDs of each deck, oldest first
-	requests []string
+	english map[string]bool
+	// englishCards are the card IDs that get the English object in each
+	// language.
+	englishCards map[string]bool
+	decks        [][]string // card IDs of each deck, oldest first
+	requests     []string
 }
 
 // card returns a card object with its image in a language: "de" for de-de,
@@ -160,11 +163,17 @@ func deckJSON(i int, cards []string) string {
 	)
 }
 
-func linkedJSON(cards []string, lang string) string {
+// linkedJSON returns the card objects in a language. A card in english
+// gets the English object.
+func linkedJSON(cards []string, lang string, english map[string]bool) string {
 	var objs []string
 	for _, c := range cards {
 		n, _ := strconv.Atoi(strings.TrimPrefix(c, "c"))
-		objs = append(objs, card(c, n, lang))
+		l := lang
+		if english[c] {
+			l = "en"
+		}
+		objs = append(objs, card(c, n, l))
 	}
 	return `{"cards":[` + strings.Join(objs, ",") + `]}`
 }
@@ -179,7 +188,7 @@ func (f *fakeMV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w,
 			`{"data":%s,"_linked":%s}`,
 			deckJSON(i, f.decks[i]),
-			linkedJSON(f.decks[i], f.imgLang(r.Header.Get("Accept-Language"))),
+			linkedJSON(f.decks[i], f.imgLang(r.Header.Get("Accept-Language")), f.englishCards),
 		)
 		return
 	}
@@ -207,7 +216,7 @@ func (f *fakeMV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			f.decks,
 		),
 		strings.Join(data, ","),
-		linkedJSON(cards, f.imgLang(r.Header.Get("Accept-Language"))),
+		linkedJSON(cards, f.imgLang(r.Header.Get("Accept-Language")), f.englishCards),
 	)
 }
 

@@ -30,9 +30,10 @@ var BackfillLangs = []string{
 // each language.
 const LocalesEvery = 7 * 24 * time.Hour
 
-// notServedAfter is the count of decks in a row without a planned card in
-// the language that stops the language until the next plan.
-const notServedAfter = 3
+// notServedAfter is the count of decks in a row without a translated
+// planned card of a set that stops the set in the language until the next
+// plan. Master Vault translates only some sets in some languages.
+const notServedAfter = 10
 
 // probeWorkers is the number of image checks that run at one time. The
 // images are on S3, not on the Master Vault API, so the pacer does not
@@ -50,7 +51,9 @@ const probeWorkers = 32
 //     use the Master Vault client.
 //  2. Step: fetch the cover deck with the most planned cards in the
 //     language, until no cover deck has a planned card. One language is
-//     complete before the next one starts.
+//     complete before the next one starts. A set stops in a language when
+//     Master Vault sends no translated planned card of the set for
+//     notServedAfter decks in a row. The other sets of the language go on.
 //
 // The store is the state: a restart plans again and continues. A plan runs
 // again LocalesEvery after the last one ends.
@@ -71,9 +74,11 @@ type Locales struct {
 	planning bool
 	planned  time.Time
 	fetched  map[string]int
-	// misses is the count of decks in a row of each language that sent
-	// no planned card in the language.
-	misses map[string]int
+	// sets is the set (expansion) of each English card object, by ID.
+	sets map[string]int
+	// misses is, for each language and set, the count of decks in a row
+	// that sent no translated planned card of the set. A plan clears it.
+	misses map[string]map[int]int
 }
 
 // Plan checks the translated images of each language and keeps the cards
@@ -84,11 +89,15 @@ func (l *Locales) Plan(ctx context.Context, log *slog.Logger) error {
 	if l.plans == nil {
 		l.plans = map[string]map[string]bool{}
 	}
+	l.misses = nil
 	l.mu.Unlock()
-	en, err := cardImages(l.Store, "en")
+	en, sets, err := cardImages(l.Store, "en")
 	if err != nil {
 		return err
 	}
+	l.mu.Lock()
+	l.sets = sets
+	l.mu.Unlock()
 	// Only a card of a cover deck can be fetched.
 	cover := map[string]bool{}
 	for _, cards := range l.Decks {
@@ -191,36 +200,28 @@ func (l *Locales) Step(ctx context.Context, log *slog.Logger, client *mv.Client)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	img, _ := imageLang(lang)
+	// sets holds the set of each planned card of the deck. A set is true
+	// when Master Vault sent a translated planned card of the set.
+	sets := map[int]bool{}
+	for _, id := range l.Decks[deck] {
+		if l.plans[lang][id] {
+			sets[l.sets[id]] = false
+		}
+	}
 	got := 0
 	if p != nil {
 		for _, o := range p.Linked["cards"] {
 			if l.plans[lang][o.ID] && isTranslated(o.Raw, img) {
 				got++
+				sets[l.sets[o.ID]] = true
 			}
 		}
 	}
 	for _, id := range l.Decks[deck] {
 		delete(l.plans[lang], id)
 	}
-	if l.misses == nil {
-		l.misses = map[string]int{}
-	}
-	switch {
-	case p == nil:
-	case got > 0:
-		l.misses[lang] = 0
-	default:
-		// Master Vault sent no planned card in the language. A card can
-		// have a translated image and no translated text, so one deck does
-		// not stop the language. notServedAfter decks in a row tell that
-		// Master Vault does not serve the language: stop it until the next
-		// plan.
-		l.misses[lang]++
-		if l.misses[lang] >= notServedAfter {
-			log.Warn("locale not served", "locale", lang, "deck", deck, "planned", n,
-				"left", len(l.plans[lang]))
-			clear(l.plans[lang])
-		}
+	if p != nil {
+		l.count(log, lang, deck, sets)
 	}
 	if l.fetched == nil {
 		// The count of fetched decks of each language, for the log. An
@@ -235,6 +236,39 @@ func (l *Locales) Step(ctx context.Context, log *slog.Logger, client *mv.Client)
 	log.Info("locale deck", "locale", lang, "deck", deck, "planned", n, "got", got,
 		"left", len(l.plans[lang]))
 	return true, nil
+}
+
+// count adds a miss to each set of the deck that Master Vault sent no
+// translated planned card of. A card can have a translated image and no
+// translated text, so one deck does not stop a set. A set with a
+// translated card starts again at 0. A set with notServedAfter misses in a
+// row stops in the language until the next plan. The other sets go on.
+// The language ends when it has no planned card.
+func (l *Locales) count(log *slog.Logger, lang, deck string, sets map[int]bool) {
+	if l.misses == nil {
+		l.misses = map[string]map[int]int{}
+	}
+	misses := l.misses[lang]
+	if misses == nil {
+		misses = map[int]int{}
+		l.misses[lang] = misses
+	}
+	for set, hit := range sets {
+		if hit {
+			misses[set] = 0
+			continue
+		}
+		misses[set]++
+		if misses[set] < notServedAfter {
+			continue
+		}
+		delete(misses, set)
+		maps.DeleteFunc(l.plans[lang], func(id string, _ bool) bool {
+			return l.sets[id] == set
+		})
+		log.Warn("locale set not served", "locale", lang, "expansion", set, "deck", deck,
+			"left", len(l.plans[lang]))
+	}
 }
 
 // startPlan starts a plan in the background if none ran or the last one is
@@ -317,20 +351,23 @@ func (l *Locales) now() time.Time {
 	return l.Now()
 }
 
-// cardImages returns the image URL of each card object of a language in
-// the store, by object ID.
-func cardImages(store *raw.Store, lang string) (map[string]string, error) {
-	out := map[string]string{}
+// cardImages returns the image URL and the set (expansion) of each card
+// object of a language in the store, by object ID.
+func cardImages(store *raw.Store, lang string) (map[string]string, map[string]int, error) {
+	images := map[string]string{}
+	sets := map[string]int{}
 	err := store.EachLinked("cards", lang, func(v raw.LinkedVersion) error {
 		var c struct {
-			Image string `json:"front_image"`
+			Image     string `json:"front_image"`
+			Expansion int    `json:"expansion"`
 		}
 		if json.Unmarshal(v.Raw, &c) == nil && c.Image != "" {
-			out[v.ID] = c.Image
+			images[v.ID] = c.Image
+			sets[v.ID] = c.Expansion
 		}
 		return nil
 	})
-	return out, err
+	return images, sets, err
 }
 
 // translated returns the IDs of the card objects of a language in the

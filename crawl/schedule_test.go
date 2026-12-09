@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http/httptest"
 	"slices"
 	"strconv"
@@ -214,13 +215,62 @@ func TestLocalesPlan(t *testing.T) {
 	}
 }
 
-// TestLocalesNotServed checks that a language stops when Master Vault sends
-// no planned card in it for notServedAfter decks in a row, and that
-// another language goes on.
-func TestLocalesNotServed(t *testing.T) {
-	f := &fakeMV{
-		decks:   [][]string{{"c1"}, {"c2"}, {"c3"}, {"c4"}, {"c5"}},
-		english: map[string]bool{"ko-ko": true},
+// putSetCards stores English card objects of a set (expansion).
+func putSetCards(t *testing.T, store *raw.Store, set int, ids ...string) {
+	t.Helper()
+	var objs []mv.Object
+	for _, id := range ids {
+		n, _ := strconv.Atoi(strings.TrimPrefix(id, "c"))
+		obj := strings.Replace(card(id, n, "en"), `"expansion":341`,
+			`"expansion":`+strconv.Itoa(set), 1)
+		objs = append(objs, mv.Object{ID: id, Raw: []byte(obj)})
+	}
+	if _, err := store.PutLinked("en", map[string][]mv.Object{"cards": objs}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// stepAll runs Step until it has no deck to fetch.
+func stepAll(t *testing.T, l *Locales, client *mv.Client) {
+	t.Helper()
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	ctx := context.Background()
+	if err := l.Plan(ctx, log); err != nil {
+		t.Fatal(err)
+	}
+	for {
+		more, err := l.Step(ctx, log, client)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !more {
+			return
+		}
+	}
+}
+
+// TestLocalesSetNotServed checks that a set stops in a language when
+// Master Vault sends no translated planned card of the set for
+// notServedAfter decks in a row, and that the other sets of the language
+// go on.
+func TestLocalesSetNotServed(t *testing.T) {
+	// Decks 0 to 11 have a card of set 341 and a card of set 479. Decks 12
+	// to 14 have only a card of set 479. Set 479 has no translation.
+	f := &fakeMV{englishCards: map[string]bool{}}
+	decks := map[string][]string{}
+	var served, notServed []string
+	for i := range 15 {
+		b := "c" + strconv.Itoa(101+i)
+		cards := []string{b}
+		if i < 12 {
+			a := "c" + strconv.Itoa(1+i)
+			cards = []string{a, b}
+			served = append(served, a)
+		}
+		notServed = append(notServed, b)
+		f.englishCards[b] = true
+		f.decks = append(f.decks, cards)
+		decks["deck-"+strconv.Itoa(i)] = cards
 	}
 	srv := httptest.NewServer(f)
 	defer srv.Close()
@@ -232,37 +282,122 @@ func TestLocalesNotServed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	putCards(t, store, "en", "en", "c1", "c2", "c3", "c4", "c5")
-	decks := map[string][]string{}
-	for i := range 5 {
-		decks["deck-"+strconv.Itoa(i)] = []string{"c" + strconv.Itoa(i+1)}
+	putCards(t, store, "en", "en", served...)
+	putSetCards(t, store, 479, notServed...)
+	l := &Locales{
+		Crawl: c, Store: store, Langs: []string{"ko"},
+		Decks:  decks,
+		Exists: func(context.Context, string) (bool, error) { return true, nil },
 	}
+	stepAll(t, l, testClient(srv.URL))
+
+	// Set 479 stops after notServedAfter decks. Set 341 goes on, so each
+	// deck with a card of set 341 is fetched, and no deck with only set 479.
+	var want []string
+	for i := range 12 {
+		want = append(want, "/api/decks/deck-"+strconv.Itoa(i)+"/?links=cards ko-ko")
+	}
+	got := slices.Sorted(slices.Values(f.requests))
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("requests = %q, want %q", got, want)
+	}
+	have, err := translated(store, "ko", "ko")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(have) != len(served) {
+		t.Errorf("translated = %v, want the %d cards of set 341", have, len(served))
+	}
+}
+
+// TestLocalesSetMissReset checks that a translated planned card of a set
+// sets the count of misses of the set to 0.
+func TestLocalesSetMissReset(t *testing.T) {
+	f := &fakeMV{englishCards: map[string]bool{}}
+	decks := map[string][]string{}
+	for i := range 20 {
+		id := "c" + strconv.Itoa(i+1)
+		f.decks = append(f.decks, []string{id})
+		decks["deck-"+strconv.Itoa(i)] = []string{id}
+		f.englishCards[id] = true
+	}
+	// Step fetches the decks in the order of their IDs. The fifth deck has
+	// a translated card, after 4 misses.
+	order := slices.Sorted(maps.Keys(decks))
+	delete(f.englishCards, decks[order[4]][0])
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	store, err := raw.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.OpenCrawl("locales", ModeLocales)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all []string
+	for _, cards := range f.decks {
+		all = append(all, cards...)
+	}
+	putCards(t, store, "en", "en", all...)
+	l := &Locales{
+		Crawl: c, Store: store, Langs: []string{"ko"},
+		Decks:  decks,
+		Exists: func(context.Context, string) (bool, error) { return true, nil },
+	}
+	stepAll(t, l, testClient(srv.URL))
+
+	// 4 misses, 1 hit, then notServedAfter misses stop the set.
+	var want []string
+	for _, id := range order[:5+notServedAfter] {
+		want = append(want, "/api/decks/"+id+"/?links=cards ko-ko")
+	}
+	if !slices.Equal(f.requests, want) {
+		t.Errorf("requests = %q, want %q", f.requests, want)
+	}
+}
+
+// TestLocalesNotServed checks that a language with one set stops when
+// Master Vault sends no planned card in it for notServedAfter decks in a
+// row, and that another language goes on.
+func TestLocalesNotServed(t *testing.T) {
+	const n = notServedAfter + 2
+	f := &fakeMV{english: map[string]bool{"ko-ko": true}}
+	var ids []string
+	decks := map[string][]string{}
+	for i := range n {
+		id := "c" + strconv.Itoa(i+1)
+		ids = append(ids, id)
+		f.decks = append(f.decks, []string{id})
+		decks["deck-"+strconv.Itoa(i)] = []string{id}
+	}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	store, err := raw.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.OpenCrawl("locales", ModeLocales)
+	if err != nil {
+		t.Fatal(err)
+	}
+	putCards(t, store, "en", "en", ids...)
 	l := &Locales{
 		Crawl: c, Store: store, Langs: []string{"ko", "de"},
 		Decks:  decks,
 		Exists: func(context.Context, string) (bool, error) { return true, nil },
 	}
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	ctx := context.Background()
-	if err := l.Plan(ctx, log); err != nil {
-		t.Fatal(err)
-	}
-	client := testClient(srv.URL)
-	for {
-		more, err := l.Step(ctx, log, client)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !more {
-			break
-		}
-	}
+	stepAll(t, l, testClient(srv.URL))
+
+	// Step fetches the decks in the order of their IDs.
+	order := slices.Sorted(maps.Keys(decks))
 	var want []string
-	for i := range notServedAfter {
-		want = append(want, "/api/decks/deck-"+strconv.Itoa(i)+"/?links=cards ko-ko")
+	for _, id := range order[:notServedAfter] {
+		want = append(want, "/api/decks/"+id+"/?links=cards ko-ko")
 	}
-	for i := range 5 {
-		want = append(want, "/api/decks/deck-"+strconv.Itoa(i)+"/?links=cards de-de")
+	for _, id := range order {
+		want = append(want, "/api/decks/"+id+"/?links=cards de-de")
 	}
 	if !slices.Equal(f.requests, want) {
 		t.Errorf("requests = %q, want %q", f.requests, want)
