@@ -454,3 +454,20 @@ func (r *Rules) strong(row RuleRow) bool {
 	}
 	return r.Sources[row.Card].Source == SourcePacket
 }
+
+// sole reports whether p is the only packet with a row for the card that
+// can count in the same house: another packet with the card in another
+// House does not share it.
+func (r *Rules) sole(p *RulePacket, title string) bool {
+	for _, q := range r.Packets {
+		if q == p || q.House != "" && p.House != "" && q.House != p.House {
+			continue
+		}
+		for _, row := range q.Rows {
+			if row.Card == title && row.Role != RoleIgnore {
+				return false
+			}
+		}
+	}
+	return true
+}

@@ -1,6 +1,6 @@
 # Decks with 3 packets
 
-223 decks.
+205 decks.
 
 ## [A. L. Nikpart of the Devoid Block](https://decks.keyforge.cards/d/2b234449-c03c-405b-9263-59538db5b027)
 
@@ -9,14 +9,6 @@
 - **Possible:** none
 
 [![A. L. Nikpart of the Devoid Block](https://decks.keyforge.cards/d/2b234449-c03c-405b-9263-59538db5b027/decklist.jpg)](https://decks.keyforge.cards/d/2b234449-c03c-405b-9263-59538db5b027)
-
-## [Aadya Jagatron from the Miscreant’s Ford](https://decks.keyforge.cards/d/a6b42d99-4994-4c35-ba86-a37a9ad2966c)
-
-- **Houses:** dis, sanctum, shadows
-- **Packets:** Dark Æmber Vault (1.50); Dis Damage (1.50); Gizelhart's Legacy (1.50)
-- **Possible:** none
-
-[![Aadya Jagatron from the Miscreant’s Ford](https://decks.keyforge.cards/d/a6b42d99-4994-4c35-ba86-a37a9ad2966c/decklist.jpg)](https://decks.keyforge.cards/d/a6b42d99-4994-4c35-ba86-a37a9ad2966c)
 
 ## [Afterther Lau-Public, Brewmaster](https://decks.keyforge.cards/d/5522ead2-db63-4012-98d0-f13b0ea52eef)
 
@@ -330,6 +322,14 @@
 
 [![Ein the Eerily Empathic](https://decks.keyforge.cards/d/407e8677-7670-4f51-87d2-b2889cb3c201/decklist.jpg)](https://decks.keyforge.cards/d/407e8677-7670-4f51-87d2-b2889cb3c201)
 
+## [Elder Swinwart la Mare](https://decks.keyforge.cards/d/ef3a12c5-d148-400d-9533-0d07e21f4b17)
+
+- **Houses:** dis, mars, untamed
+- **Packets:** Blorb Hive (2.00); Dark Æmber Vault (1.25); Lycanthropy (2.00)
+- **Possible:** none
+
+[![Elder Swinwart la Mare](https://decks.keyforge.cards/d/ef3a12c5-d148-400d-9533-0d07e21f4b17/decklist.jpg)](https://decks.keyforge.cards/d/ef3a12c5-d148-400d-9533-0d07e21f4b17)
+
 ## [Erazfhy Bernard-Furnival, Villain](https://decks.keyforge.cards/d/9931b08c-eb34-4e69-8a9d-288f6b2c6313)
 
 - **Houses:** geistoid, mars, sanctum
@@ -402,6 +402,14 @@
 
 [![Galilee D. Rawruddy, the Twelfth](https://decks.keyforge.cards/d/634a6080-db35-4b01-887c-fc49cf2821da/decklist.jpg)](https://decks.keyforge.cards/d/634a6080-db35-4b01-887c-fc49cf2821da)
 
+## [Gjaflaug, Toymaker of the Pastoral Limbo](https://decks.keyforge.cards/d/891e6ef0-42b0-42b5-ad5b-70b17df6a92b)
+
+- **Houses:** brobnar, dis, mars
+- **Packets:** Blorb Hive (2.50); Dark Æmber Vault (1.25); Kelifi Dragon (2.25)
+- **Possible:** Dis Damage (0.75)
+
+[![Gjaflaug, Toymaker of the Pastoral Limbo](https://decks.keyforge.cards/d/891e6ef0-42b0-42b5-ad5b-70b17df6a92b/decklist.jpg)](https://decks.keyforge.cards/d/891e6ef0-42b0-42b5-ad5b-70b17df6a92b)
+
 ## [Greatly Adequate Epria](https://decks.keyforge.cards/d/5a592cd3-1f89-46e4-841f-dd9b65833d66)
 
 - **Houses:** ekwidon, logos, saurian
@@ -417,14 +425,6 @@
 - **Possible:** none
 
 [![Gudrid “One Tooth” Vibroharpy](https://decks.keyforge.cards/d/31bbf772-6225-4422-a3d5-0173b848a3d0/decklist.jpg)](https://decks.keyforge.cards/d/31bbf772-6225-4422-a3d5-0173b848a3d0)
-
-## [Gulfile, the Mighty Reach Artisan](https://decks.keyforge.cards/d/55be33df-d0d2-403e-8755-0f8d1996b6dc)
-
-- **Houses:** dis, sanctum, saurian
-- **Packets:** Dark Æmber Vault (1.50); Dis Damage (1.50); Epic Quest (1.50)
-- **Possible:** none
-
-[![Gulfile, the Mighty Reach Artisan](https://decks.keyforge.cards/d/55be33df-d0d2-403e-8755-0f8d1996b6dc/decklist.jpg)](https://decks.keyforge.cards/d/55be33df-d0d2-403e-8755-0f8d1996b6dc)
 
 ## [Gustavsson, Garofactory’s Rhetor](https://decks.keyforge.cards/d/7a632491-f118-48c5-bab2-3480c7be4261)
 
@@ -517,8 +517,8 @@
 ## [Justice, Preeminent Plant Patron](https://decks.keyforge.cards/d/be739078-cdc1-4976-9398-fc6a32c5f6a4)
 
 - **Houses:** dis, logos, saurian
-- **Packets:** Data Forge (1.25); Dino Piñata (1.25); Dis Damage (1.50)
-- **Possible:** Logos Draw-ma (0.75)
+- **Packets:** Dark Æmber Vault (1.25); Data Forge (1.25); Dino Piñata (1.25)
+- **Possible:** Dis Damage (1.50); Logos Draw-ma (0.75)
 
 [![Justice, Preeminent Plant Patron](https://decks.keyforge.cards/d/be739078-cdc1-4976-9398-fc6a32c5f6a4/decklist.jpg)](https://decks.keyforge.cards/d/be739078-cdc1-4976-9398-fc6a32c5f6a4)
 
@@ -561,14 +561,6 @@
 - **Possible:** none
 
 [![Latiscratch Godsend-Lyttlering, Magician](https://decks.keyforge.cards/d/427cda2a-e397-4979-911e-9c4a1848e711/decklist.jpg)](https://decks.keyforge.cards/d/427cda2a-e397-4979-911e-9c4a1848e711)
-
-## [Laver of Winago](https://decks.keyforge.cards/d/a60f9b4d-2a8f-41f1-8ea3-0533ae1e3744)
-
-- **Houses:** dis, mars, unfathomable
-- **Packets:** Blorb Hive (2.50); Dark Æmber Vault (1.50); Dis Damage (1.50)
-- **Possible:** Total Exhaustion (0.75)
-
-[![Laver of Winago](https://decks.keyforge.cards/d/a60f9b4d-2a8f-41f1-8ea3-0533ae1e3744/decklist.jpg)](https://decks.keyforge.cards/d/a60f9b4d-2a8f-41f1-8ea3-0533ae1e3744)
 
 ## [Logan, the Forester of Dewhenius](https://decks.keyforge.cards/d/17adab69-dc0c-4fcb-b893-e696ff0e46b1)
 
@@ -666,14 +658,6 @@
 
 [![Mr. “Whisky” Harred](https://decks.keyforge.cards/d/65f70257-4e43-4fef-a543-7938af1a2e04/decklist.jpg)](https://decks.keyforge.cards/d/65f70257-4e43-4fef-a543-7938af1a2e04)
 
-## [Muller the Blindly Pretend](https://decks.keyforge.cards/d/4f466e01-b741-459d-a953-f98e81492c9b)
-
-- **Houses:** brobnar, dis, saurian
-- **Packets:** Hastatus Raptor (1.00); Obsidian Forge (1.75); Training Costs (1.50)
-- **Possible:** none
-
-[![Muller the Blindly Pretend](https://decks.keyforge.cards/d/4f466e01-b741-459d-a953-f98e81492c9b/decklist.jpg)](https://decks.keyforge.cards/d/4f466e01-b741-459d-a953-f98e81492c9b)
-
 ## [N. Díaz, Kimgrowth’s Still Gatekeeper](https://decks.keyforge.cards/d/70575e42-4c80-480c-9504-a24718c9fa2b)
 
 - **Houses:** logos, saurian, unfathomable
@@ -689,14 +673,6 @@
 - **Possible:** none
 
 [![N. Ptyski, Highgorge’s Morbid Diplomat](https://decks.keyforge.cards/d/d81b7739-917a-4063-9dbe-7327e15575d8/decklist.jpg)](https://decks.keyforge.cards/d/d81b7739-917a-4063-9dbe-7327e15575d8)
-
-## [Nava, Barkeep of the Red Heaven](https://decks.keyforge.cards/d/763f819a-64f7-43d3-87ca-6ff85ba27338)
-
-- **Houses:** dis, shadows, staralliance
-- **Packets:** Dark Æmber Vault (1.50); Dis Damage (1.50); Norbyn's Cavern (2.50)
-- **Possible:** none
-
-[![Nava, Barkeep of the Red Heaven](https://decks.keyforge.cards/d/763f819a-64f7-43d3-87ca-6ff85ba27338/decklist.jpg)](https://decks.keyforge.cards/d/763f819a-64f7-43d3-87ca-6ff85ba27338)
 
 ## [Nawab Cerier Jacobic](https://decks.keyforge.cards/d/d45e9908-49ab-44ba-9224-cc01163e0575)
 
@@ -762,6 +738,14 @@
 
 [![Overgrown “Sasha” Falael](https://decks.keyforge.cards/d/179f737f-32a4-4461-88d9-b9d6e1963c4c/decklist.jpg)](https://decks.keyforge.cards/d/179f737f-32a4-4461-88d9-b9d6e1963c4c)
 
+## [Oviparous “Malthus” Hugo](https://decks.keyforge.cards/d/981738cf-2dd9-463c-a064-50641adf9fa8)
+
+- **Houses:** dis, sanctum, unfathomable
+- **Packets:** Dark Æmber Vault (1.25); Tangaika (2.25); Total Exhaustion (1.00)
+- **Possible:** Dis Damage (0.75)
+
+[![Oviparous “Malthus” Hugo](https://decks.keyforge.cards/d/981738cf-2dd9-463c-a064-50641adf9fa8/decklist.jpg)](https://decks.keyforge.cards/d/981738cf-2dd9-463c-a064-50641adf9fa8)
+
 ## [Peasant Carlsson](https://decks.keyforge.cards/d/5cce921b-a5f8-4003-a850-a48ce6c6b837)
 
 - **Houses:** geistoid, shadows, unfathomable
@@ -785,14 +769,6 @@
 - **Possible:** none
 
 [![Phenowhirl, the “Technarch” of Faith](https://decks.keyforge.cards/d/933f99bb-8a91-4dc0-b614-2b6dc8653827/decklist.jpg)](https://decks.keyforge.cards/d/933f99bb-8a91-4dc0-b614-2b6dc8653827)
-
-## [Pipin of Typhonslaunch Course](https://decks.keyforge.cards/d/98198c86-621b-4c9a-92b1-25e0617cb921)
-
-- **Houses:** dis, saurian, unfathomable
-- **Packets:** Dark Æmber Vault (1.50); Dis Damage (1.50); Saurian Laws (1.50)
-- **Possible:** none
-
-[![Pipin of Typhonslaunch Course](https://decks.keyforge.cards/d/98198c86-621b-4c9a-92b1-25e0617cb921/decklist.jpg)](https://decks.keyforge.cards/d/98198c86-621b-4c9a-92b1-25e0617cb921)
 
 ## [Polystress, the Physician Falconer](https://decks.keyforge.cards/d/b7435d75-893e-49d8-82c3-dcf50225726f)
 
@@ -874,14 +850,6 @@
 
 [![Sahara the Quickly Merciless](https://decks.keyforge.cards/d/854b62c6-ce40-4be1-bf06-c6fc1913a7ac/decklist.jpg)](https://decks.keyforge.cards/d/854b62c6-ce40-4be1-bf06-c6fc1913a7ac)
 
-## [Sai W. Giglof](https://decks.keyforge.cards/d/08b542d2-9bfc-4d61-ad93-8d9677161698)
-
-- **Houses:** dis, keyraken, logos
-- **Packets:** Dark Æmber Vault (1.50); Dis Damage (1.50); Keyraken (4.75)
-- **Possible:** none
-
-[![Sai W. Giglof](https://decks.keyforge.cards/d/08b542d2-9bfc-4d61-ad93-8d9677161698/decklist.jpg)](https://decks.keyforge.cards/d/08b542d2-9bfc-4d61-ad93-8d9677161698)
-
 ## [Sawsus Joyce, the Existential and Notable](https://decks.keyforge.cards/d/9ba90058-6c92-4043-8bbe-497d13459030)
 
 - **Houses:** brobnar, dis, staralliance
@@ -913,14 +881,6 @@
 - **Possible:** none
 
 [![Shamqueen, Lighthouse Deuce](https://decks.keyforge.cards/d/55cc4f4a-23cf-4aff-99d4-3cb0f895d728/decklist.jpg)](https://decks.keyforge.cards/d/55cc4f4a-23cf-4aff-99d4-3cb0f895d728)
-
-## [She who Points Fingers at Telepathy](https://decks.keyforge.cards/d/1028350e-ddf2-4a17-9962-38863924e756)
-
-- **Houses:** dis, saurian, unfathomable
-- **Packets:** Hastatus Raptor (1.00); Rocket Tezzy (1.00); Saurian Philosophers (2.25)
-- **Possible:** none
-
-[![She who Points Fingers at Telepathy](https://decks.keyforge.cards/d/1028350e-ddf2-4a17-9962-38863924e756/decklist.jpg)](https://decks.keyforge.cards/d/1028350e-ddf2-4a17-9962-38863924e756)
 
 ## [Sizzling Butch of the Gully](https://decks.keyforge.cards/d/7b6e3533-1455-4346-ae53-9699bc5686f8)
 
@@ -1234,14 +1194,6 @@
 
 [![Thuria, Lordssite Chieftain](https://decks.keyforge.cards/d/49d6b675-e008-4ebe-bd67-8e28c01c24d9/decklist.jpg)](https://decks.keyforge.cards/d/49d6b675-e008-4ebe-bd67-8e28c01c24d9)
 
-## [Tilly the Fatefully Laboring](https://decks.keyforge.cards/d/69a5ae8e-8071-4aab-bcd1-5b6f2dbf0e91)
-
-- **Houses:** dis, geistoid, logos
-- **Packets:** Data Forge (2.25); Precision Exploiters (1.25); Super Charged Infurnace (1.75)
-- **Possible:** none
-
-[![Tilly the Fatefully Laboring](https://decks.keyforge.cards/d/69a5ae8e-8071-4aab-bcd1-5b6f2dbf0e91/decklist.jpg)](https://decks.keyforge.cards/d/69a5ae8e-8071-4aab-bcd1-5b6f2dbf0e91)
-
 ## [Tsiilmas “Sen. Crystal Ball” Brah](https://decks.keyforge.cards/d/274a16ce-fa20-422a-b6b1-cd7b056dfc2a)
 
 - **Houses:** logos, shadows, unfathomable
@@ -1257,22 +1209,6 @@
 - **Possible:** none
 
 [![Turbulent “Joy” Ogurr](https://decks.keyforge.cards/d/6e4a0b5f-2546-46bf-9a23-9159fc11d6bd/decklist.jpg)](https://decks.keyforge.cards/d/6e4a0b5f-2546-46bf-9a23-9159fc11d6bd)
-
-## [Untamed “Mooshie” Kaede](https://decks.keyforge.cards/d/2543fd9a-9880-4030-8b69-dbba77deae1e)
-
-- **Houses:** brobnar, dis, sanctum
-- **Packets:** Dark Æmber Vault (1.50); Dis Damage (1.50); Epic Quest (2.50)
-- **Possible:** none
-
-[![Untamed “Mooshie” Kaede](https://decks.keyforge.cards/d/2543fd9a-9880-4030-8b69-dbba77deae1e/decklist.jpg)](https://decks.keyforge.cards/d/2543fd9a-9880-4030-8b69-dbba77deae1e)
-
-## [Unwashed “Calico” Lhombaerth](https://decks.keyforge.cards/d/106d7593-1456-4f90-b9ec-4330293142e4)
-
-- **Houses:** brobnar, ekwidon, untamed
-- **Packets:** Bräkken (1.00); Lycanthropy (2.00); Molluscaller (2.25)
-- **Possible:** none
-
-[![Unwashed “Calico” Lhombaerth](https://decks.keyforge.cards/d/106d7593-1456-4f90-b9ec-4330293142e4/decklist.jpg)](https://decks.keyforge.cards/d/106d7593-1456-4f90-b9ec-4330293142e4)
 
 ## [Ursalort, the Shamed Lake Orphan](https://decks.keyforge.cards/d/5f4eeec1-9c57-4625-8407-fa38dd96492d)
 
@@ -1297,14 +1233,6 @@
 - **Possible:** none
 
 [![Vanora “Steel” Azirmaggot](https://decks.keyforge.cards/d/0b204b44-1cdd-47bb-9321-4e5996676211/decklist.jpg)](https://decks.keyforge.cards/d/0b204b44-1cdd-47bb-9321-4e5996676211)
-
-## [Vazhvoi, the Barrister of Valhalla](https://decks.keyforge.cards/d/175177d8-6e7c-426c-8274-3204d0834e91)
-
-- **Houses:** brobnar, dis, saurian
-- **Packets:** Brobnar Weapons (1.25); Hastatus Raptor (1.00); Obsidian Forge (1.75)
-- **Possible:** none
-
-[![Vazhvoi, the Barrister of Valhalla](https://decks.keyforge.cards/d/175177d8-6e7c-426c-8274-3204d0834e91/decklist.jpg)](https://decks.keyforge.cards/d/175177d8-6e7c-426c-8274-3204d0834e91)
 
 ## [Ventipeace Courcon-Ortiz, Plunderer](https://decks.keyforge.cards/d/07473239-65ab-4386-9f40-53b7583a3ecf)
 
@@ -1426,14 +1354,6 @@
 
 [![“戏法可汗”波阿斯·杰罗](https://decks.keyforge.cards/d/48784a67-959f-4d67-a816-ee1c3dfeffde/decklist.jpg)](https://decks.keyforge.cards/d/48784a67-959f-4d67-a816-ee1c3dfeffde)
 
-## [“旅人上将”阿布拉·霍尔特](https://decks.keyforge.cards/d/3be3d2a2-f423-426d-99c6-c59314316b5c)
-
-- **Houses:** brobnar, ekwidon, saurian
-- **Packets:** Bräkken (1.00); Super Charged Infurnace (2.50); Training Costs (2.25)
-- **Possible:** none
-
-[![“旅人上将”阿布拉·霍尔特](https://decks.keyforge.cards/d/3be3d2a2-f423-426d-99c6-c59314316b5c/decklist.jpg)](https://decks.keyforge.cards/d/3be3d2a2-f423-426d-99c6-c59314316b5c)
-
 ## [“毒液小姐”贾白曼](https://decks.keyforge.cards/d/dbc6c2d4-beec-45c5-8b7b-12c15609ed5b)
 
 - **Houses:** sanctum, shadows, unfathomable
@@ -1457,14 +1377,6 @@
 - **Possible:** none
 
 [![“維京人”達格瑪．奧拉夫森](https://decks.keyforge.cards/d/746cfb12-d284-4603-90f2-d2a6023e51b4/decklist.jpg)](https://decks.keyforge.cards/d/746cfb12-d284-4603-90f2-d2a6023e51b4)
-
-## [“触手女士”贾斯提斯·米勒](https://decks.keyforge.cards/d/830593e6-b201-4e05-b804-acfad5b01ee6)
-
-- **Houses:** dis, saurian, staralliance
-- **Packets:** Hastatus Raptor (1.00); Norbyn's Cavern (2.25); Obsidian Forge (2.25)
-- **Possible:** none
-
-[![“触手女士”贾斯提斯·米勒](https://decks.keyforge.cards/d/830593e6-b201-4e05-b804-acfad5b01ee6/decklist.jpg)](https://decks.keyforge.cards/d/830593e6-b201-4e05-b804-acfad5b01ee6)
 
 ## [“铁锤”约翰森侯爵](https://decks.keyforge.cards/d/4d2e7cb7-024e-47c3-9707-a2b9f2656648)
 
@@ -1490,22 +1402,6 @@
 
 [![“飞速”约西亚·罗伯茨](https://decks.keyforge.cards/d/f327c2ab-c0c9-461c-b0ac-5850dc032f8c/decklist.jpg)](https://decks.keyforge.cards/d/f327c2ab-c0c9-461c-b0ac-5850dc032f8c)
 
-## [中心献媚者奥菲利亚](https://decks.keyforge.cards/d/53e252c1-4aa7-4c4d-b281-26488dc51e31)
-
-- **Houses:** dis, mars, unfathomable
-- **Packets:** Dark Æmber Vault (1.50); Dis Damage (1.50); Tangaika (2.25)
-- **Possible:** Total Exhaustion (0.75)
-
-[![中心献媚者奥菲利亚](https://decks.keyforge.cards/d/53e252c1-4aa7-4c4d-b281-26488dc51e31/decklist.jpg)](https://decks.keyforge.cards/d/53e252c1-4aa7-4c4d-b281-26488dc51e31)
-
-## [來自區的法琳．方](https://decks.keyforge.cards/d/b8a3430c-6492-44a8-a936-165da01e24b0)
-
-- **Houses:** dis, keyraken, staralliance
-- **Packets:** Dark Æmber Vault (1.50); Dis Damage (1.50); Keyraken (3.75)
-- **Possible:** none
-
-[![來自區的法琳．方](https://decks.keyforge.cards/d/b8a3430c-6492-44a8-a936-165da01e24b0/decklist.jpg)](https://decks.keyforge.cards/d/b8a3430c-6492-44a8-a936-165da01e24b0)
-
 ## [來自船屋的費莉西蒂．格拉夫斯](https://decks.keyforge.cards/d/f02a9a70-3560-43ab-a1b7-9439015137fa)
 
 - **Houses:** brobnar, geistoid, unfathomable
@@ -1530,14 +1426,6 @@
 
 [![博爱市集拍卖师尤里西斯](https://decks.keyforge.cards/d/4b73cec3-7a78-4d8a-affa-9bdc32cf0e7b/decklist.jpg)](https://decks.keyforge.cards/d/4b73cec3-7a78-4d8a-affa-9bdc32cf0e7b)
 
-## [吴国亲王宋宣朗](https://decks.keyforge.cards/d/b8d32ed0-92c4-4c0f-aa4f-19b7943241d3)
-
-- **Houses:** ekwidon, logos, untamed
-- **Packets:** Buggies (2.25); Data Forge (2.50); Lycanthropy (2.00)
-- **Possible:** Dark Æmber Vault (0.75)
-
-[![吴国亲王宋宣朗](https://decks.keyforge.cards/d/b8d32ed0-92c4-4c0f-aa4f-19b7943241d3/decklist.jpg)](https://decks.keyforge.cards/d/b8d32ed0-92c4-4c0f-aa4f-19b7943241d3)
-
 ## [吴国剑客王澎湃](https://decks.keyforge.cards/d/43301776-45d7-4640-a87d-3bf770d26ea3)
 
 - **Houses:** keyraken, saurian, shadows
@@ -1553,14 +1441,6 @@
 - **Possible:** none
 
 [![吴国逸才龙佳蕊](https://decks.keyforge.cards/d/19acc49a-ccd9-420a-904b-b87382882162/decklist.jpg)](https://decks.keyforge.cards/d/19acc49a-ccd9-420a-904b-b87382882162)
-
-## [大臣杜辰良](https://decks.keyforge.cards/d/24e40a61-ba80-400d-9209-fecf98ea3f4e)
-
-- **Houses:** brobnar, dis, staralliance
-- **Packets:** Bräkken (1.00); Star Alliance Laws (1.25); Super Charged Infurnace (1.50)
-- **Possible:** none
-
-[![大臣杜辰良](https://decks.keyforge.cards/d/24e40a61-ba80-400d-9209-fecf98ea3f4e/decklist.jpg)](https://decks.keyforge.cards/d/24e40a61-ba80-400d-9209-fecf98ea3f4e)
 
 ## [尖塔征服者欧力](https://decks.keyforge.cards/d/e0f54bf2-5398-497a-a4e7-88f9e22714dd)
 
@@ -1602,14 +1482,6 @@
 
 [![方尖塔叛徒S．圓屋](https://decks.keyforge.cards/d/c36d6601-430c-4e1d-82b5-a34c825c1ec8/decklist.jpg)](https://decks.keyforge.cards/d/c36d6601-430c-4e1d-82b5-a34c825c1ec8)
 
-## [来自兵营的凯西皮亚·柯因](https://decks.keyforge.cards/d/c2e1d50f-0ac6-4ab9-9076-f5e09b4d0bad)
-
-- **Houses:** dis, geistoid, mars
-- **Packets:** Blorb Hive (2.75); Dark Æmber Vault (1.50); Dis Damage (1.50)
-- **Possible:** none
-
-[![来自兵营的凯西皮亚·柯因](https://decks.keyforge.cards/d/c2e1d50f-0ac6-4ab9-9076-f5e09b4d0bad/decklist.jpg)](https://decks.keyforge.cards/d/c2e1d50f-0ac6-4ab9-9076-f5e09b4d0bad)
-
 ## [来自洞窟的密涅瓦·格里格罗夫](https://decks.keyforge.cards/d/10a8306e-2ca3-4e83-9192-65240279d4f4)
 
 - **Houses:** keyraken, saurian, unfathomable
@@ -1637,8 +1509,8 @@
 ## [械化者珀厄斯](https://decks.keyforge.cards/d/95e85055-279e-4cd1-b57e-eea8cfef19d9)
 
 - **Houses:** dis, ekwidon, mars
-- **Packets:** Dis Damage (2.25); GenKA (1.00); Obsidian Forge (1.00)
-- **Possible:** none
+- **Packets:** Dark Æmber Vault (1.25); GenKA (1.00); Obsidian Forge (1.00)
+- **Possible:** Dis Damage (2.25)
 
 [![械化者珀厄斯](https://decks.keyforge.cards/d/95e85055-279e-4cd1-b57e-eea8cfef19d9/decklist.jpg)](https://decks.keyforge.cards/d/95e85055-279e-4cd1-b57e-eea8cfef19d9)
 
@@ -1657,14 +1529,6 @@
 - **Possible:** none
 
 [![汝南太尉熊正阳](https://decks.keyforge.cards/d/248ff60c-cdae-49a0-a836-0a5f557459c9/decklist.jpg)](https://decks.keyforge.cards/d/248ff60c-cdae-49a0-a836-0a5f557459c9)
-
-## [泽地精英“魅影”杰东](https://decks.keyforge.cards/d/909d575b-adae-4c59-8f4b-16babf9aff43)
-
-- **Houses:** logos, mars, staralliance
-- **Packets:** Data Forge (2.00); Precision Exploiters (1.25); Star Alliance Laws (1.75)
-- **Possible:** Ultra Gravitron (1.25)
-
-[![泽地精英“魅影”杰东](https://decks.keyforge.cards/d/909d575b-adae-4c59-8f4b-16babf9aff43/decklist.jpg)](https://decks.keyforge.cards/d/909d575b-adae-4c59-8f4b-16babf9aff43)
 
 ## [湧出帝國的蘇菲亞．斯塔夫](https://decks.keyforge.cards/d/5d86714b-1560-42ec-b777-f20f01ad270d)
 
@@ -1729,14 +1593,6 @@
 - **Possible:** none
 
 [![诡秘博物馆协力者Z·瑞德](https://decks.keyforge.cards/d/4461d79f-7304-47a3-bf09-500cfdc497b8/decklist.jpg)](https://decks.keyforge.cards/d/4461d79f-7304-47a3-bf09-500cfdc497b8)
-
-## [谏言者杨初晴](https://decks.keyforge.cards/d/a8f2f3f9-fe76-471b-8d0b-4de7a6084abb)
-
-- **Houses:** dis, logos, unfathomable
-- **Packets:** Data Forge (1.00); Obsidian Forge (1.00); Precision Exploiters (1.25)
-- **Possible:** Logos Draw-ma (0.75)
-
-[![谏言者杨初晴](https://decks.keyforge.cards/d/a8f2f3f9-fe76-471b-8d0b-4de7a6084abb/decklist.jpg)](https://decks.keyforge.cards/d/a8f2f3f9-fe76-471b-8d0b-4de7a6084abb)
 
 ## [起伏的神官](https://decks.keyforge.cards/d/ff6e7def-d577-45d6-89eb-62e185326c0b)
 

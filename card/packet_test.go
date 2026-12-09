@@ -369,3 +369,64 @@ func TestDeckPacketsPod(t *testing.T) {
 		t.Errorf("no pod: got %v, want 1.25", got)
 	}
 }
+
+// TestDeckPacketsSure checks that a deck with 2 sure packets gets only
+// those packets.
+func TestDeckPacketsSure(t *testing.T) {
+	rule := func(name, title string, sure bool) Packet {
+		return Packet{
+			Name: name, Confidence: "high", MinScore: 1, Fill: 0.75,
+			Cards: []PacketCard{{Title: title, Weight: 1, Sure: sure}},
+		}
+	}
+	ps := []Packet{
+		rule("Hastatus Raptor", "Hastatus Raptor", true),
+		rule("Norbyn's Cavern", "Uplink", false),
+		rule("Rocket Tezzy", "Rocket Boots", true),
+	}
+	var d PacketDeck
+	for _, c := range []string{"Hastatus Raptor", "Uplink", "Rocket Boots"} {
+		d.Add(c, nil)
+	}
+	if got := DeckPackets(ps, d); !slices.Equal(got, []int{0, 2}) {
+		t.Errorf("2 sure packets: got %v, want [0 2]", got)
+	}
+	ps[2].Cards[0].Sure = false
+	if got := DeckPackets(ps, d); !slices.Equal(got, []int{0, 1, 2}) {
+		t.Errorf("1 sure packet: got %v, want [0 1 2]", got)
+	}
+}
+
+// TestDeckPacketsYields checks that a packet with a House gives way to a
+// pod packet with its home in that house.
+func TestDeckPacketsYields(t *testing.T) {
+	vault := Packet{
+		Name: "Dark Æmber Vault", Confidence: "high", MinScore: 1, Fill: 0.75, Pod: true,
+		Cards: []PacketCard{
+			{Title: "Dark Æmber Vault", Weight: 0.75},
+			{AnyOf: []string{"Maleficorn"}, Min: 1, Weight: 0.5},
+		},
+	}
+	damage := Packet{
+		Name: "Dis Damage", Confidence: "high", MinScore: 1, Fill: 0.75, House: "dis",
+		Cards: []PacketCard{{Title: "Maleficorn", Weight: 1}},
+	}
+	other := Packet{
+		Name: "Keyraken", Confidence: "high", MinScore: 1, Fill: 0.75,
+		Cards: []PacketCard{{Title: "Legendary Keyraken", Weight: 1}},
+	}
+	ps := []Packet{vault, damage, other}
+	deck := func(house string) PacketDeck {
+		var d PacketDeck
+		d.AddIn("Dark Æmber Vault", house, nil)
+		d.AddIn("Maleficorn", "dis", nil)
+		d.AddIn("Legendary Keyraken", "untamed", nil)
+		return d
+	}
+	if got := DeckPackets(ps, deck("dis")); !slices.Equal(got, []int{0, 2}) {
+		t.Errorf("vault in Dis: got %v, want [0 2]", got)
+	}
+	if got := DeckPackets(ps, deck("logos")); !slices.Equal(got, []int{1, 2}) {
+		t.Errorf("vault in Logos: got %v, want [1 2]", got)
+	}
+}

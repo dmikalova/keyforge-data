@@ -34,6 +34,11 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Pod: the cards count only in one house of the deck: the house where the packet has its best
   score. Dark Æmber Vault is a pod: its mutants are in the house of the vault. A Scrivener
   Favian in another house is evidence for Capture Chaos, not for the vault.
+- Sure: an anchor card that only this packet brings (no Menagerie printing, and no other packet
+  has a row for it) makes the packet sure. A deck has 2 packets, so a deck with 2 sure packets
+  gets only those 2. Hastatus Raptor and Rocket Boots are sure anchors.
+- Two packets do not share a house. A packet with a House gives way to a pod with its home in
+  that house: with the vault in Dis, Maleficorn and Hystricog are vault mutants, not Dis Damage.
 - Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
   have a leader packet in each of 2 houses.
 - The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.
@@ -60,18 +65,18 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Batariel the Grey](#batariel-the-grey) | 155 | | | | 1 | Monks as far as the eye can see. |
 | [Blorb Hive](#blorb-hive) | 306 | | | | 0 | A hive for you and as many Blorbs as you can make. |
 | [Bot Team](#bot-team) | 341 | | | | 0 | Momo and Bookton appear in force! |
-| [Brobnar Weapons](#brobnar-weapons) | 428 | | | | 1 | You can never have too many weapons. |
+| [Brobnar Weapons](#brobnar-weapons) | 425 | | | | 1 | You can never have too many weapons. |
 | [Bräkken](#bräkken) | 251 | | | | 3 | |
-| [Buggies](#buggies) | 323 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
-| [Capture Chaos](#capture-chaos) | 75 | | | | 0 | All your opponent's Aember will captured. |
+| [Buggies](#buggies) | 322 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
+| [Capture Chaos](#capture-chaos) | 76 | | | | 0 | All your opponent's Aember will captured. |
 | [Clocks](#clocks) | 238 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
-| [Cursed Relic](#cursed-relic) | 315 | | | | 0 | A relic stops by along with the tools to make it leave. |
+| [Cursed Relic](#cursed-relic) | 316 | | | | 0 | A relic stops by along with the tools to make it leave. |
 | [Dark Discovery](#dark-discovery) | 259 | | | | 0 | A classic Unfathomable combo to forge a free key. |
-| [Dark Æmber Vault](#dark-æmber-vault) | 1137 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
+| [Dark Æmber Vault](#dark-æmber-vault) | 1174 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
 | [Data Forge](#data-forge) | 170 | | | | 2 | Logos capitalizing on drawing by forging a key. |
-| [Deusillus](#deusillus) | 197 | yes | | | 1 | A gigantic Saurian creature! |
+| [Deusillus](#deusillus) | 198 | yes | | | 1 | A gigantic Saurian creature! |
 | [Dino Piñata](#dino-piñata) | 238 | | | | 1 | Pile Æmber onto your creatures and exile them! |
-| [Dis Damage](#dis-damage) | 218 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
+| [Dis Damage](#dis-damage) | 155 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
 | [Epic Quest](#epic-quest) | 157 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
 | [Exchange Officer](#exchange-officer) | 214 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
 | [GenKA](#genka) | 361 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
@@ -81,35 +86,35 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Kaspara](#kaspara) | 236 | | | | 0 | Precocious Fragments try to buff Kaspara higher and higher! |
 | [Kelifi Dragon](#kelifi-dragon) | 230 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
 | [Keyraken](#keyraken) | 719 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
-| [Leader](#leader) | 1235 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
+| [Leader](#leader) | 1242 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
 | [Logos Draw-ma](#logos-draw-ma) | 78 | | | | 0 | Logos with a explosive draw power |
 | [Lycanthropy](#lycanthropy) | 164 | | | | 1 | The curse spreads when the moon is full. |
 | [Mars Abduction](#mars-abduction) | 354 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
 | [Miss Chievous](#miss-chievous) | 202 | | | | 0 | Miss Chievous is up to no good along with her band of playmates |
-| [Molluscaller](#molluscaller) | 326 | | | | 1 | The Strange Shell appears. What do they contain? |
-| [Moor Wolves](#moor-wolves) | 133 | | | | 0 | The adorable pack animal blinks into existence. |
+| [Molluscaller](#molluscaller) | 325 | | | | 1 | The Strange Shell appears. What do they contain? |
+| [Moor Wolves](#moor-wolves) | 135 | | | | 0 | The adorable pack animal blinks into existence. |
 | [Nautilixian](#nautilixian) | 213 | | | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
-| [Niffle Kong](#niffle-kong) | 166 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
-| [Norbyn's Cavern](#norbyns-cavern) | 213 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
+| [Niffle Kong](#niffle-kong) | 167 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
+| [Norbyn's Cavern](#norbyns-cavern) | 212 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
 | [Obsidian Forge](#obsidian-forge) | 188 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
 | [Omnipus](#omnipus) | 224 | yes | | | 0 | A powerful and dynamic creature emerges from the sea |
 | [Pennys for Æmber](#pennys-for-æmber) | 286 | | | | 0 | Aember for sale. All it costs is a Penny. |
-| [Precision Exploiters](#precision-exploiters) | 177 | | | | 1 | |
+| [Precision Exploiters](#precision-exploiters) | 174 | | | | 1 | |
 | [Revna Starsong](#revna-starsong) | 236 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
 | [Rocket Tezzy](#rocket-tezzy) | 169 | | | | 0 | Lock your opponent out of the game. |
-| [Sanctum Laws](#sanctum-laws) | 134 | | | | 1 | The laws of Sanctum are numerous and fair. |
-| [Saurian Laws](#saurian-laws) | 136 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
-| [Saurian Philosophers](#saurian-philosophers) | 155 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
-| [Shadows Weapons](#shadows-weapons) | 263 | | | | 0 | Weapons are a fun and effective last resort. |
+| [Sanctum Laws](#sanctum-laws) | 136 | | | | 1 | The laws of Sanctum are numerous and fair. |
+| [Saurian Laws](#saurian-laws) | 137 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
+| [Saurian Philosophers](#saurian-philosophers) | 154 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
+| [Shadows Weapons](#shadows-weapons) | 264 | | | | 0 | Weapons are a fun and effective last resort. |
 | [Shadys](#shadys) | 125 | | | | 0 | Shadys and Pursaphone interact to bring each other back. |
 | [Shards](#shards) | 50 | | | | 0 | |
 | [Star Alliance Laws](#star-alliance-laws) | 245 | | | | 0 | The laws of Star Alliance are available to all. |
 | [Super Charged Infurnace](#super-charged-infurnace) | 171 | | | | 0 | A feared demon gets a boost |
 | [Tangaika](#tangaika) | 283 | | | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
 | [The Sins](#the-sins) | 157 | | | | 1 | The mighty team of Sins for house Dis. |
-| [Thing from the Deep](#thing-from-the-deep) | 156 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
-| [Total Exhaustion](#total-exhaustion) | 286 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
-| [Training Costs](#training-costs) | 161 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
+| [Thing from the Deep](#thing-from-the-deep) | 158 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
+| [Total Exhaustion](#total-exhaustion) | 287 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
+| [Training Costs](#training-costs) | 159 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
 | [Treachery](#treachery) | 222 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
 | [Ultra Gravitron](#ultra-gravitron) | 140 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
 | [Varad](#varad) | 238 | | | | 0 | The mighty Varad will use Æmber to become stronger. |
@@ -215,7 +220,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > You can never have too many weapons.
 
-- **Decks:** 428
+- **Decks:** 425
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -249,7 +254,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Conductor Jãrroyã has arrived and brings all the buggies.
 
-- **Decks:** 323
+- **Decks:** 322
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -264,7 +269,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > All your opponent's Aember will captured.
 
-- **Decks:** 75
+- **Decks:** 76
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -290,7 +295,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A relic stops by along with the tools to make it leave.
 
-- **Decks:** 315
+- **Decks:** 316
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -320,7 +325,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Dark Æmber Vault has opened and mutants have gathered.
 
-- **Decks:** 1137
+- **Decks:** 1174
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-05: the vault is only in the 7 houses of Mass Mutation (Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance, Untamed)
 
@@ -350,6 +355,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Dark Harbinger | pool | yes | | review 2026-12-08: a mutant; in 19% of the Untamed decks with the vault in Untamed, against 1% of the other Untamed decks |
 | Dark Queen Gloriana | pool | | | review 2026-12-08: a mutant; in 21% of the Untamed decks with the vault in Untamed, against 1% of the other Untamed decks |
 | Hapsis | pool | yes | | review 2026-12-08: a mutant; in 14% of the Logos decks with the vault in Logos, against 1% of the other Logos decks |
+| Maleficorn | pool | yes | no | review 2026-12-09: a Dis mutant that the vault in Dis brings. Legacy no: it counts only next to the vault. Real Dis Damage decks have 3-6 copies of Maleficorn, Hystricog and Dark Minion; the decks with the vault in Dis have 0-4 Dis mutants |
+| Hystricog | pool | yes | no | review 2026-12-09: a Dis mutant that the vault in Dis brings. Legacy no: it counts only next to the vault. Real Dis Damage decks have 3-6 copies of Maleficorn, Hystricog and Dark Minion; the decks with the vault in Dis have 0-4 Dis mutants |
+| Dark Minion | pool | yes | no | review 2026-12-09: a Dis mutant that the vault in Dis brings. Legacy no: it counts only next to the vault. Real Dis Damage decks have 3-6 copies of Maleficorn, Hystricog and Dark Minion; the decks with the vault in Dis have 0-4 Dis mutants |
+| Xeno-Fiend | pool | | no | review 2026-12-09: a Dis mutant that the vault in Dis brings. Legacy no: it counts only next to the vault. Real Dis Damage decks have 3-6 copies of Maleficorn, Hystricog and Dark Minion; the decks with the vault in Dis have 0-4 Dis mutants |
 
 ## Data Forge
 
@@ -389,7 +398,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A gigantic Saurian creature!
 
-- **Decks:** 197
+- **Decks:** 198
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
@@ -432,7 +441,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Maleficorn has stacked the deck with damage enhancements.
 
-- **Decks:** 218
+- **Decks:** 155
 - **House:** dis
 - **Pool minimum:** 1
 - **Note:** review 2026-12-05: house dis; Auto-Frog brings Maleficorn and Hystricog to Untamed. Review 2026-12-09: Snarette is not in the pool. It is in 0% of the Dis Damage decks without the vault and comes with the vault in Dis
@@ -636,7 +645,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 1235
+- **Decks:** 1242
 - **Titular:** yes
 - **Max per deck:** 2
 - **Pool minimum:** 1
@@ -730,7 +739,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Strange Shell appears. What do they contain?
 
-- **Decks:** 326
+- **Decks:** 325
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -752,7 +761,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The adorable pack animal blinks into existence.
 
-- **Decks:** 133
+- **Decks:** 135
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -780,7 +789,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The colossal Niffle wrecks havoc downtown!
 
-- **Decks:** 166
+- **Decks:** 167
 - **Titular:** yes
 - **Pool minimum:** 0
 - **Note:** analysis
@@ -794,7 +803,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Rare Star Alliance token turns your team into Aember-like creatures
 
-- **Decks:** 213
+- **Decks:** 212
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -856,7 +865,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 ## Precision Exploiters
 
-- **Decks:** 177
+- **Decks:** 174
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -910,7 +919,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The laws of Sanctum are numerous and fair.
 
-- **Decks:** 134
+- **Decks:** 136
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -925,7 +934,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The laws of Saurian have been debated and enforced for ages.
 
-- **Decks:** 136
+- **Decks:** 137
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -938,7 +947,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Philosophers gather to debate in the Saurian battleline.
 
-- **Decks:** 155
+- **Decks:** 154
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -957,7 +966,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Weapons are a fun and effective last resort.
 
-- **Decks:** 263
+- **Decks:** 264
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -1071,7 +1080,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A group of Unfathomable zealots have released that which had been locked away.
 
-- **Decks:** 156
+- **Decks:** 158
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -1084,7 +1093,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Unfathomable will take advantage of an opponent caught sleeping.
 
-- **Decks:** 286
+- **Decks:** 287
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-09: Extrematode Infection is not in the pool. It is in 0% of the Total Exhaustion decks without Tangaika: it is a Tangaika card
 
@@ -1108,7 +1117,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results.
 
-- **Decks:** 161
+- **Decks:** 159
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 

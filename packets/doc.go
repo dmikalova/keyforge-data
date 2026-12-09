@@ -48,6 +48,11 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Pod: the cards count only in one house of the deck: the house where the packet has its best
   score. Dark Æmber Vault is a pod: its mutants are in the house of the vault. A Scrivener
   Favian in another house is evidence for Capture Chaos, not for the vault.
+- Sure: an anchor card that only this packet brings (no Menagerie printing, and no other packet
+  has a row for it) makes the packet sure. A deck has 2 packets, so a deck with 2 sure packets
+  gets only those 2. Hastatus Raptor and Rocket Boots are sure anchors.
+- Two packets do not share a house. A packet with a House gives way to a pod with its home in
+  that house: with the vault in Dis, Maleficorn and Hystricog are vault mutants, not Dis Damage.
 - Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
   have a leader packet in each of 2 houses.
 - The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.

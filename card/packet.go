@@ -79,6 +79,9 @@ type PacketCard struct {
 	// card never comes from the normal deck generation. Most such cards have no
 	// Menagerie printing, so each copy is a legacy copy.
 	PacketOnly bool `json:"packetOnly,omitzero"`
+	// Sure is true for an anchor card that only this packet brings. A deck
+	// with the card always has the packet.
+	Sure bool `json:"sure,omitzero"`
 }
 
 // PacketDeck is the part of a deck that the packet models read.
@@ -307,6 +310,9 @@ func (p Packet) claimed(d PacketDeck, out map[string]bool) {
 //     of Fill or more fills it. It does not count the cards of the packet
 //     of the deck.
 func DeckPackets(ps []Packet, d PacketDeck) []int {
+	if sure := surePackets(ps, d); len(sure) >= 2 {
+		return sure
+	}
 	d.dup = false
 	out := deckPackets(ps, d)
 	if len(out) == 1 && d.Copies != nil {
@@ -352,7 +358,8 @@ func deckPackets(ps []Packet, d PacketDeck) []int {
 	var out []int
 	claimed := map[string]bool{}
 	for i, p := range ps {
-		if p.Confidence == "none" || len(p.Cards) == 0 || p.Last || p.Titular || !p.Has(d) {
+		if p.Confidence == "none" || len(p.Cards) == 0 || p.Last || p.Titular || !p.Has(d) ||
+			yields(ps, d, i) {
 			continue
 		}
 		for range p.copies(d, p.MinScore) {
@@ -366,7 +373,8 @@ func deckPackets(ps []Packet, d PacketDeck) []int {
 	rest := d.without(claimed)
 	var fill []int
 	for i, p := range ps {
-		if p.Confidence == "none" || len(p.Cards) == 0 || p.Last || slices.Contains(out, i) {
+		if p.Confidence == "none" || len(p.Cards) == 0 || p.Last || slices.Contains(out, i) ||
+			yields(ps, d, i) {
 			continue
 		}
 		if p.Titular && p.Has(rest) || p.fills(rest) {
@@ -408,4 +416,38 @@ func PacketsOf(ps []Packet, confirmed []string, d PacketDeck) []int {
 	}
 	slices.Sort(out)
 	return out
+}
+
+// surePackets returns the packets that the deck has for sure: the deck has
+// a Sure card of each one. A deck has 2 packets, so a deck with 2 sure
+// packets has no other packet.
+func surePackets(ps []Packet, d PacketDeck) []int {
+	var out []int
+	for i, p := range ps {
+		home := p.home(d)
+		for _, c := range p.Cards {
+			if c.Sure && d.hasIn(c, home) {
+				out = append(out, i)
+				break
+			}
+		}
+	}
+	return out
+}
+
+// yields reports whether packet i gives way to a pod packet of the deck:
+// packet i has a House, and the deck has a pod packet with its home in
+// that house. Two packets do not share a house, and the pod brings cards
+// of its home house that look like the cards of packet i: the vault in Dis
+// brings Maleficorn and Hystricog, the cards of Dis Damage.
+func yields(ps []Packet, d PacketDeck, i int) bool {
+	if ps[i].House == "" {
+		return false
+	}
+	for j, q := range ps {
+		if j != i && q.Pod && q.House == "" && q.Has(d) && q.home(d) == ps[i].House {
+			return true
+		}
+	}
+	return false
 }

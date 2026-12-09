@@ -49,6 +49,8 @@ func (x *Detection) model(p *RulePacket) card.Packet {
 			if strong {
 				f.Weight += strongWeight
 			}
+			f.Sure = row.Role == RoleAnchor && only && row.Legacy != LegacyNo &&
+				x.Rules.sole(p, row.Card)
 			m.Cards = append(m.Cards, f)
 		case RoleMember:
 			// The sites show the card in the packet. It adds nothing to the
