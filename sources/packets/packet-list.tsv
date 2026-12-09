@@ -43,7 +43,7 @@ Rocket Tezzy	Lock your opponent out of the game.	0		analysis
 Sanctum Laws	The laws of Sanctum are numerous and fair.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks				
 Saurian Laws	The laws of Saurian have been debated and enforced for ages.	0		analysis				
 Saurian Philosophers	Philosophers gather to debate in the Saurian battleline.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks				
-Shadows Weapons	Weapons are a fun and effective last resort.	0		analysis				
+Shadows Weapons	Weapons are a fun and effective last resort.	0		analysis. Review 2026-12-09: house shadows. Only 2 of the 309 decks with the vault in Shadows have Miasma Bomb, Longfused Mines or Spike Trap, against 17% of the Shadows decks without the vault: the packet gives way to the vault	shadows			
 Shadys	Shadys and Pursaphone interact to bring each other back.	0		analysis				
 Star Alliance Laws	The laws of Star Alliance are available to all.	0		analysis				
 Super Charged Infurnace	A feared demon gets a boost	0		analysis				

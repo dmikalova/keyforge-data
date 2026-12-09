@@ -430,3 +430,45 @@ func TestDeckPacketsYields(t *testing.T) {
 		t.Errorf("vault in Logos: got %v, want [1 2]", got)
 	}
 }
+
+// TestDeckPacketsFillOnly checks the weak evidence (FillOnly): it fills an
+// open slot, but it gives no third packet and it does not win a slot from
+// another fill-in packet.
+func TestDeckPacketsFillOnly(t *testing.T) {
+	rule := func(name string, cards ...PacketCard) Packet {
+		return Packet{Name: name, Confidence: "high", MinScore: 1, Fill: 0.75, Cards: cards}
+	}
+	weak := PacketCard{AnyOf: []string{"Call of the Void", "Dirge of the Deep"}, Min: 2,
+		Weight: 0.25, FillOnly: true}
+	ps := []Packet{
+		rule("Keyraken", PacketCard{Title: "Legendary Keyraken", Weight: 1}),
+		rule("Leader", PacketCard{Title: "Eldest Bear", Weight: 0.75}),
+		rule("Total Exhaustion", PacketCard{Title: "Echo Pearl", Weight: 0.75}, weak),
+		rule("Varad", PacketCard{Title: "Varad", Weight: 1}),
+	}
+	deck := func(titles ...string) PacketDeck {
+		var d PacketDeck
+		for _, c := range titles {
+			d.Add(c, nil)
+		}
+		return d
+	}
+	te := []string{"Echo Pearl", "Call of the Void", "Dirge of the Deep"}
+	for _, c := range []struct {
+		name string
+		d    PacketDeck
+		want []int
+	}{
+		{"open slot", deck(append(te, "Legendary Keyraken")...), []int{0, 2}},
+		{"no third packet", deck(append(te, "Legendary Keyraken", "Varad")...), []int{0, 3}},
+		{"no win over a tie", deck(append(te, "Legendary Keyraken", "Eldest Bear")...),
+			[]int{0, 1}},
+	} {
+		if got := DeckPackets(ps, c.d); !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
+	}
+	if s := ps[2].Score(deck(te...)); math.Abs(s-1) > 1e-9 {
+		t.Errorf("Score = %v, want 1 with the weak cards", s)
+	}
+}

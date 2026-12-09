@@ -269,7 +269,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 341,
+      "decks": 342,
       "minScore": 1,
       "fill": 0.75
     },
@@ -394,7 +394,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 76,
+      "decks": 75,
       "minScore": 1,
       "fill": 0.75,
       "last": true
@@ -617,7 +617,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1174,
+      "decks": 1176,
       "minScore": 1,
       "fill": 0.75,
       "pod": true
@@ -765,7 +765,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 198,
+      "decks": 199,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1147,7 +1147,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 361,
+      "decks": 360,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2104,12 +2104,14 @@
             "Life for a Life"
           ],
           "min": 2,
-          "weight": 0.25
+          "weight": 0.25,
+          "fillOnly": true
         }
       ],
-      "decks": 264,
+      "decks": 258,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "house": "shadows"
     },
     {
       "name": "Shadys",
@@ -2124,7 +2126,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 125,
+      "decks": 127,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2186,7 +2188,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 245,
+      "decks": 246,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2376,10 +2378,14 @@
           "anyOf": [
             "Dirge of the Deep",
             "Azure Basin Outpost",
-            "Sleep with the Fishes"
+            "Sleep with the Fishes",
+            "Call of the Void",
+            "Hukaru Icefin",
+            "Giltspine Netcaster"
           ],
           "min": 2,
-          "weight": 0.25
+          "weight": 0.25,
+          "fillOnly": true
         },
         {
           "title": "Frigorific Rod",
@@ -2387,7 +2393,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 287,
+      "decks": 293,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2597,6 +2603,10 @@
     "1c557c5a-9dcc-4fa4-bb3a-afb9d46e427b": [
       "Dark Æmber Vault",
       "Horseman"
+    ],
+    "20b30872-4e89-4ee8-ba44-fdb3e6580a82": [
+      "Buggies",
+      "Capture Chaos"
     ],
     "29841b36-60e4-4317-806c-76e7ac4a73a7": [
       "Dark Æmber Vault",
@@ -2855,6 +2865,10 @@
     "b17d2b56-63ca-4517-b40f-72b4b7339ad1": [
       "Dino Piñata",
       "Rocket Tezzy"
+    ],
+    "b2b6cff5-764a-4624-bba2-9acb14165e9e": [
+      "Capture Chaos",
+      "Leader"
     ],
     "b3a06787-4182-45f4-b7b6-3a66b4520775": [
       "Cursed Relic",

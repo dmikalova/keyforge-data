@@ -887,6 +887,95 @@ confirmed packet. These changes fix the causes:
   packet frequency moved hundreds of decks (Leader 1,011 to 1,549) for a change of 1 confirmed
   deck either way. The confirmed decks cannot tell the tie rules apart.
 
+## Enrichment table and spread (2026-12-09)
+
+### The enrichment table
+
+Run `kfdata packets -enrich "<packet>"` to see the cards of a packet. The command writes no
+files. It compares 3 groups of decks. Each group has only the decks with the house of the
+packet, and a card counts only with a copy in that house:
+
+- The packet decks: the decks of the rules and the confirmed decks.
+- The base: all the other decks. A deck with a titular fill-in or with 1 packet stays in the
+  base.
+- The open decks: the decks with 1 packet.
+
+For each card, the table gives the share in each group, the lift, and the 2-proportion z-score
+against the base. A packet takes slots of its house, so a normal card of the house is in fewer
+packet decks than base decks. The dilution is the median lift of the common cards (base share
+10% or more) that no packet has a row for. The adjusted z-score compares the packet share with
+the base share times the dilution. "Brought" estimates the share of the packet decks where the
+packet brings the card. The shared-card check gives the share of a card in the decks of this
+packet without the other packet, and in the decks of the other packet without this packet.
+
+Options:
+
+- `-enrich-house <house>` or `-enrich-house any` sets the house.
+- `-enrich-copies 2` counts a card only with 2 or more copies.
+- `-enrich-min` and `-enrich-top` set the least count and the number of rows.
+
+### Total Exhaustion
+
+The dilution of Total Exhaustion is 0.79. The table is from before the new rows. Common
+Unfathomable cards have a small lift, but a
+high adjusted z-score:
+
+| Card                  | Packet decks | Base | Adjusted z | Brought | Open decks (of 7) |
+| --------------------- | -----------: | ---: | ---------: | ------: | ----------------: |
+| Call of the Void      |          48% |  36% |        7.2 |     27% |                 5 |
+| Hukaru Icefin         |          23% |  15% |        6.0 |     13% |                 3 |
+| Giltspine Netcaster   |          42% |  38% |        4.4 |     17% |                 3 |
+| Storm Surge           |          25% |  34% |       -0.7 |      0% |                 2 |
+| Sleep with the Fishes |          30% |  15% |        9.4 |     21% |                 2 |
+| Dirge of the Deep     |          28% |  15% |        8.5 |     18% |                 3 |
+
+- Call of the Void, Hukaru Icefin and Giltspine Netcaster are weak rows now. Storm Surge is not
+  enriched. With 2 or more copies, no card is enriched more than with 1 copy.
+- Weak cards count only for a fill-in now (`card.PacketCard.FillOnly`). Before, the weak cards
+  and a strong core card made 1.00 and gave a third packet: the new rows gave 6 to 17 more decks
+  with 3 packets. Weak cards also do not win a slot from another fill-in packet.
+- Result: 1-packet decks 17 to 12, 3-packet decks 205 to 204, 7 decks change, precision 0.925
+  and recall 0.948 do not change. Resolved: 0421e364, 6a016d3b, 7b86b5f9, 9663aec9, be927664.
+- Still at 1 packet: caa4f784 (Dirge of the Deep, Sleep with the Fishes, Giltspine Netcaster
+  and Hukaru Icefin, but no core or pool card), and f7884e54 (no Total Exhaustion card).
+- Tangaika brings legacy copies of Nightmare Inducer, Frigorific Rod and Echo Pearl. The
+  confirmed deck e45b5e87 (Tangaika and Leader) has a legacy Frigorific Rod. 27% of the
+  Tangaika decks have a legacy Total Exhaustion card. No other deck has one, except the decks
+  of Total Exhaustion and Antiquities Dealer. So these 3 cards are not 100% Total Exhaustion
+  in a Tangaika deck. 78 decks have both packets now; no confirmed deck has both.
+
+### Shadows Weapons gives way to the vault
+
+Only 2 of the 309 decks with Dark Æmber Vault in Shadows have Miasma Bomb, Longfused Mines or
+Spike Trap, against 17% of the Shadows decks without the vault. So 2 packets do not share
+Shadows. Shadows Weapons has the house Shadows now, and it gives way to the vault in Shadows.
+This changes 1 deck: 5f3a9fa1 gets Dark Æmber Vault and Star Alliance Laws (2 Ceaseforge).
+
+### The spread
+
+Run `kfdata packets -spread` to compare the rules with a second method. A pod is the cards of
+one house of a deck. The spread starts from seeds: the confirmed decks, and the pods where a
+rule model has a score of 1.0 or more. Then it learns the enriched cards of each packet from
+its pods, and assigns the most certain free pods first, a batch at a time, until each deck has
+2 packets. The test uses 5 folds: the confirmed decks of a fold are not seeds.
+
+| Seed score | Rule weight | Same packets as the rules | Precision | Recall |
+| ---------: | ----------: | ------------------------: | --------: | -----: |
+|        1.5 |           2 |                     64.7% |     0.855 |  0.855 |
+|        1.0 |           2 |                     70.9% |     0.867 |  0.867 |
+|        1.5 |           4 |                     68.3% |     0.879 |  0.879 |
+|        1.0 |           4 |                     74.3% |     0.887 |  0.887 |
+|        1.0 |           8 |                     77.3% |     0.895 |  0.895 |
+| The rules  |             |                           |     0.925 |  0.948 |
+
+- The spread is worse than the rules. Its precision and recall are the same, because it
+  gives each deck 2 packets. The default is seed score 1.0 and rule weight 8.
+- Use it to find pool cards. Examples of its proposals: Tangaika gets Nightmare Inducer,
+  Frigorific Rod and Echo Pearl (see above); Dark Æmber Vault gets Citizen Shrix and
+  Professor Terato; Mars Abduction gets Curse of Disappearances (lift 15); Data Forge gets
+  Hysteria (lift 26); Bot Team gets Shard of Knowledge (lift 7).
+- The spread gives Bot Team 84 decks, against 342 of the rules. Check Bot Team first.
+
 ## Next steps
 
 1. Ask the owners of the decks with 4 packets, with Shards and with Grey Monks (the

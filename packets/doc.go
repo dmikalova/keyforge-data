@@ -42,6 +42,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
   its evidence again, and 2 copies count as 2 pool cards. The deck gets the result only if it
   has 2 packets. A packet often brings a second copy, such as a second Ceaseforge for Star
   Alliance Laws.
+- Weak: the weak cards count only for a fill-in. They do not make the score of a third packet
+  %.2f, and they do not win a slot from another fill-in packet. Weak cards are common in other
+  decks too, such as Call of the Void for Total Exhaustion.
 - Last: a last-resort packet fills a deck only if all the other rules leave it with 1 packet.
   Capture Chaos is last: its only evidence is Scrivener Favian.
 - House: a card counts only if the deck has a copy in this house.
@@ -78,7 +81,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 func (r *Rules) WriteDoc(w io.Writer, decks map[string]int) error {
 	var b strings.Builder
 	fmt.Fprintf(&b, docIntro,
-		anchorWeight, coreWeight, poolWeight, weakWeight, strongWeight, Enough, Fill)
+		anchorWeight, coreWeight, poolWeight, weakWeight, strongWeight, Enough, Fill, Enough)
 	b.WriteString("\n## Packets\n\n")
 	b.WriteString("| Packet | Decks | Titular | House | Max | Pool minimum | Description |\n")
 	b.WriteString("| ------ | ----: | ------- | ----- | --: | -----------: | ----------- |\n")

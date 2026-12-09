@@ -82,6 +82,11 @@ type PacketCard struct {
 	// Sure is true for an anchor card that only this packet brings. A deck
 	// with the card always has the packet.
 	Sure bool `json:"sure,omitzero"`
+	// FillOnly is true for weak evidence: its Weight counts only for a fill-in
+	// (Fill, a deck with fewer than 2 other packets), not for MinScore. Weak
+	// cards of a packet are also common in other decks, so they must not give a
+	// deck a third packet.
+	FillOnly bool `json:"fillOnly,omitzero"`
 }
 
 // PacketDeck is the part of a deck that the packet models read.
@@ -216,10 +221,14 @@ func (p Packet) home(d PacketDeck) string {
 	return best
 }
 
-func (p Packet) scoreIn(d PacketDeck, house string) float64 {
+func (p Packet) scoreIn(d PacketDeck, house string) float64 { return p.scoreWith(d, house, true) }
+
+// scoreWith returns the score of a deck in a house. fill false leaves out
+// the FillOnly features.
+func (p Packet) scoreWith(d PacketDeck, house string, fill bool) float64 {
 	s := 0.0
 	for _, c := range p.Cards {
-		if d.hasIn(c, house) {
+		if (fill || !c.FillOnly) && d.hasIn(c, house) {
 			s += c.Weight
 			if c.Title != "" && !c.Token && d.count(c.Title) == 2 {
 				s += c.Weight
@@ -241,9 +250,10 @@ func (p Packet) Features(d PacketDeck) []PacketCard {
 	return out
 }
 
-// Has reports whether a deck has the packet: a Score of MinScore or more.
+// Has reports whether a deck has the packet: a Score of MinScore or more,
+// without the FillOnly features.
 func (p Packet) Has(d PacketDeck) bool {
-	return p.MinScore > 0 && p.Score(d) >= p.MinScore
+	return p.MinScore > 0 && p.scoreWith(d, p.home(d), false) >= p.MinScore
 }
 
 // fills reports whether a model has a Score of Fill or more: it can fill a
@@ -271,8 +281,12 @@ func (p Packet) copies(d PacketDeck, bar float64) int {
 // PacketLow is the confidence of a model that the analysis is not sure of.
 const PacketLow = "low"
 
-// strength returns how far the Score of a deck is over MinScore.
-func (p Packet) strength(d PacketDeck) float64 { return p.Score(d) - p.MinScore }
+// strength returns how far the Score of a deck is over MinScore, without the
+// FillOnly features: weak evidence fills an open slot, but it does not win
+// the slot from another fill-in packet.
+func (p Packet) strength(d PacketDeck) float64 {
+	return p.scoreWith(d, p.home(d), false) - p.MinScore
+}
 
 // claimed returns the card titles of the features of a packet that a deck
 // has: the cards that the packet brings. A feature without weight (a

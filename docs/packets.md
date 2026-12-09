@@ -28,6 +28,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
   its evidence again, and 2 copies count as 2 pool cards. The deck gets the result only if it
   has 2 packets. A packet often brings a second copy, such as a second Ceaseforge for Star
   Alliance Laws.
+- Weak: the weak cards count only for a fill-in. They do not make the score of a third packet
+  1.00, and they do not win a slot from another fill-in packet. Weak cards are common in other
+  decks too, such as Call of the Void for Total Exhaustion.
 - Last: a last-resort packet fills a deck only if all the other rules leave it with 1 packet.
   Capture Chaos is last: its only evidence is Scrivener Favian.
 - House: a card counts only if the deck has a copy in this house.
@@ -64,22 +67,22 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Auto-Frog](#auto-frog) | 180 | | untamed | | 1 | Keep the chazzawazzers in check with some handy extermination options. |
 | [Batariel the Grey](#batariel-the-grey) | 155 | | | | 1 | Monks as far as the eye can see. |
 | [Blorb Hive](#blorb-hive) | 306 | | | | 0 | A hive for you and as many Blorbs as you can make. |
-| [Bot Team](#bot-team) | 341 | | | | 0 | Momo and Bookton appear in force! |
+| [Bot Team](#bot-team) | 342 | | | | 0 | Momo and Bookton appear in force! |
 | [Brobnar Weapons](#brobnar-weapons) | 425 | | | | 1 | You can never have too many weapons. |
 | [Bräkken](#bräkken) | 251 | | | | 3 | |
 | [Buggies](#buggies) | 322 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
-| [Capture Chaos](#capture-chaos) | 76 | | | | 0 | All your opponent's Aember will captured. |
+| [Capture Chaos](#capture-chaos) | 75 | | | | 0 | All your opponent's Aember will captured. |
 | [Clocks](#clocks) | 238 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
 | [Cursed Relic](#cursed-relic) | 316 | | | | 0 | A relic stops by along with the tools to make it leave. |
 | [Dark Discovery](#dark-discovery) | 259 | | | | 0 | A classic Unfathomable combo to forge a free key. |
-| [Dark Æmber Vault](#dark-æmber-vault) | 1174 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
+| [Dark Æmber Vault](#dark-æmber-vault) | 1176 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
 | [Data Forge](#data-forge) | 170 | | | | 2 | Logos capitalizing on drawing by forging a key. |
-| [Deusillus](#deusillus) | 198 | yes | | | 1 | A gigantic Saurian creature! |
+| [Deusillus](#deusillus) | 199 | yes | | | 1 | A gigantic Saurian creature! |
 | [Dino Piñata](#dino-piñata) | 238 | | | | 1 | Pile Æmber onto your creatures and exile them! |
 | [Dis Damage](#dis-damage) | 155 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
 | [Epic Quest](#epic-quest) | 157 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
 | [Exchange Officer](#exchange-officer) | 214 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
-| [GenKA](#genka) | 361 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
+| [GenKA](#genka) | 360 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
 | [Gizelhart's Legacy](#gizelharts-legacy) | 171 | | | | 3 | The entire Gizelhart cadre makes an appearance. |
 | [Hastatus Raptor](#hastatus-raptor) | 165 | | | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
 | [Horseman](#horseman) | 166 | | | | 3 | The Four Horseman will bring doom to your opponents. |
@@ -105,15 +108,15 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Sanctum Laws](#sanctum-laws) | 136 | | | | 1 | The laws of Sanctum are numerous and fair. |
 | [Saurian Laws](#saurian-laws) | 137 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
 | [Saurian Philosophers](#saurian-philosophers) | 154 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
-| [Shadows Weapons](#shadows-weapons) | 264 | | | | 0 | Weapons are a fun and effective last resort. |
-| [Shadys](#shadys) | 125 | | | | 0 | Shadys and Pursaphone interact to bring each other back. |
+| [Shadows Weapons](#shadows-weapons) | 258 | | shadows | | 0 | Weapons are a fun and effective last resort. |
+| [Shadys](#shadys) | 127 | | | | 0 | Shadys and Pursaphone interact to bring each other back. |
 | [Shards](#shards) | 50 | | | | 0 | |
-| [Star Alliance Laws](#star-alliance-laws) | 245 | | | | 0 | The laws of Star Alliance are available to all. |
+| [Star Alliance Laws](#star-alliance-laws) | 246 | | | | 0 | The laws of Star Alliance are available to all. |
 | [Super Charged Infurnace](#super-charged-infurnace) | 171 | | | | 0 | A feared demon gets a boost |
 | [Tangaika](#tangaika) | 283 | | | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
 | [The Sins](#the-sins) | 157 | | | | 1 | The mighty team of Sins for house Dis. |
 | [Thing from the Deep](#thing-from-the-deep) | 158 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
-| [Total Exhaustion](#total-exhaustion) | 287 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
+| [Total Exhaustion](#total-exhaustion) | 293 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
 | [Training Costs](#training-costs) | 159 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
 | [Treachery](#treachery) | 222 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
 | [Ultra Gravitron](#ultra-gravitron) | 140 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
@@ -208,7 +211,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Momo and Bookton appear in force!
 
-- **Decks:** 341
+- **Decks:** 342
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -269,7 +272,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > All your opponent's Aember will captured.
 
-- **Decks:** 76
+- **Decks:** 75
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -325,7 +328,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Dark Æmber Vault has opened and mutants have gathered.
 
-- **Decks:** 1174
+- **Decks:** 1176
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-05: the vault is only in the 7 houses of Mass Mutation (Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance, Untamed)
 
@@ -398,7 +401,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A gigantic Saurian creature!
 
-- **Decks:** 198
+- **Decks:** 199
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
@@ -519,7 +522,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Iconic Mars combo of Martian Generocity and Key Abduction.
 
-- **Decks:** 361
+- **Decks:** 360
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -966,9 +969,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Weapons are a fun and effective last resort.
 
-- **Decks:** 264
+- **Decks:** 258
+- **House:** shadows
 - **Pool minimum:** 0
-- **Note:** analysis
+- **Note:** analysis. Review 2026-12-09: house shadows. Only 2 of the 309 decks with the vault in Shadows have Miasma Bomb, Longfused Mines or Spike Trap, against 17% of the Shadows decks without the vault: the packet gives way to the vault
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |
@@ -984,7 +988,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Shadys and Pursaphone interact to bring each other back.
 
-- **Decks:** 125
+- **Decks:** 127
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -1013,7 +1017,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The laws of Star Alliance are available to all.
 
-- **Decks:** 245
+- **Decks:** 246
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -1093,7 +1097,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Unfathomable will take advantage of an opponent caught sleeping.
 
-- **Decks:** 287
+- **Decks:** 293
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-09: Extrematode Infection is not in the pool. It is in 0% of the Total Exhaustion decks without Tangaika: it is a Tangaika card
 
@@ -1112,6 +1116,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Dirge of the Deep | weak | | | review 2026-12-08: frequent in the 18 Unfathomable decks with 1 packet and no Scrivener Favian (exhaust-heavy, like the packet decks) |
 | Azure Basin Outpost | weak | | | review 2026-12-08: frequent in the 18 Unfathomable decks with 1 packet and no Scrivener Favian (exhaust-heavy, like the packet decks) |
 | Sleep with the Fishes | weak | | | review 2026-12-08: frequent in the 18 Unfathomable decks with 1 packet and no Scrivener Favian (exhaust-heavy, like the packet decks) |
+| Call of the Void | weak | | | review 2026-12-09: kfdata packets -enrich, dilution 0.79. 48% of the packet decks, 36% of the base (adj z 7.2, brought 27%); 5 of the 7 Unfathomable decks with 1 packet |
+| Hukaru Icefin | weak | | | review 2026-12-09: kfdata packets -enrich, dilution 0.79. 23% of the packet decks, 15% of the base (adj z 6.0, brought 13%); 3 of the 7 Unfathomable decks with 1 packet |
+| Giltspine Netcaster | weak | | | review 2026-12-09: kfdata packets -enrich, dilution 0.79. 42% of the packet decks, 38% of the base (adj z 4.4, brought 17%); 3 of the 7 Unfathomable decks with 1 packet |
 
 ## Training Costs
 
