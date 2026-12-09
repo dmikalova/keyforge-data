@@ -108,7 +108,11 @@ func (x *Detection) writeDeckMarkdown(w io.Writer, d int, lines []string) error 
 	}
 	fmt.Fprintf(&b, "- **Houses:** %s\n", strings.Join(dk.Houses, ", "))
 	fmt.Fprintf(&b, "- **Packets:** %s\n", x.scoreList(d, x.Assigned[d], "; "))
-	fmt.Fprintf(&b, "- **Possible:** %s\n", x.scoreList(d, x.possible(d), "; "))
+	possible := x.scoreList(d, x.possible(d), "; ")
+	if possible == "" {
+		possible = "none"
+	}
+	fmt.Fprintf(&b, "- **Possible:** %s\n", possible)
 	fmt.Fprintf(&b, "\n[![%s](%s)](%s)\n", name, DecklistURL(dk.ID), url)
 	_, err := io.WriteString(w, b.String())
 	return err

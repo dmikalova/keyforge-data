@@ -4,21 +4,36 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/dmikalova/keyforge-data/card"
 )
 
 // reviewDetection is a detection of three decks with 0, 2 and 3 packets.
+// Bob has 2 cards of P, so P is possible, and 1 normal card of S, so S is
+// not.
 func reviewDetection() *Detection {
+	model := func(titles ...string) card.Packet {
+		var p card.Packet
+		for _, t := range titles {
+			p.Cards = append(p.Cards, card.PacketCard{Title: t, Weight: 0.25})
+		}
+		return p
+	}
 	return &Detection{
-		Rules: &Rules{Packets: []*RulePacket{{Name: "P"}, {Name: "Q"}, {Name: "R"}}},
+		Rules:  &Rules{Packets: []*RulePacket{{Name: "P"}, {Name: "Q"}, {Name: "R"}, {Name: "S"}}},
+		Models: []card.Packet{model("p1", "p2"), model("q1"), model("r1"), model("s1")},
 		Decks: []Deck{
-			{ID: "id-b", Name: `Bob "Big" B`, Houses: []string{"dis", "mars"}},
+			{
+				ID: "id-b", Name: `Bob "Big" B`, Houses: []string{"dis", "mars"},
+				Cards: []Copy{{Title: "p1"}, {Title: "p2"}, {Title: "s1"}},
+			},
 			{ID: "id-a", Name: "Ann", Houses: []string{"logos"}},
 			{ID: "id-c", Name: "Cid", Houses: []string{"sanctum"}},
 		},
 		Scores: [][]float64{
-			{0.5, 0, 0},
-			{1.5, 1, 0},
-			{2, 1.5, 1},
+			{0.5, 0, 0, 0.5},
+			{1.5, 1, 0, 0},
+			{2, 1.5, 1, 0},
 		},
 		Assigned: [][]int{nil, {0, 1}, {0, 1, 2}},
 	}

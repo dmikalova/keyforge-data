@@ -20,6 +20,13 @@ func TestWriteReviewMarkdown(t *testing.T) {
 	if b.String() != want {
 		t.Errorf("got\n%s\nwant\n%s", b.String(), want)
 	}
+	b.Reset()
+	if err := reviewDetection().WriteReviewMarkdown(&b, 3); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.String(), "- **Possible:** none\n") {
+		t.Errorf("no possible packet:\n%s", b.String())
+	}
 }
 
 // TestWriteTestMarkdown checks that only the decks with a missed or an

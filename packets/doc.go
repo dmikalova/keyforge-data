@@ -37,6 +37,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - If a deck has fewer than 2 packets, a packet with a score of %.2f or more fills it, best
   score first, up to 2 packets. A fill-in packet does not count the cards of the other packets
   of the deck: a deck with all the Gizelhart's Legacy cards needs another leader for Leader.
+- If a deck still has 1 packet, the rules run again with copies: a second copy of a card adds
+  its evidence again, and 2 copies count as 2 pool cards. The deck gets the result only if it
+  has 2 packets. A packet often brings a second copy, such as a second Ceaseforge for Star
+  Alliance Laws.
 - House: a card counts only if the deck has a copy in this house.
 - Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
   have a leader packet in each of 2 houses.

@@ -265,3 +265,42 @@ func TestDeckPacketsMemberNotClaimed(t *testing.T) {
 		t.Errorf("got %v, want [0 1]", got)
 	}
 }
+
+// TestDeckPacketsCopies checks step 3 of DeckPackets: a second copy counts
+// only for a deck that has 1 packet without copies, and only if the copies
+// give it 2 packets.
+func TestDeckPacketsCopies(t *testing.T) {
+	rule := func(name string, cards ...PacketCard) Packet {
+		return Packet{Name: name, Confidence: "high", MinScore: 1, Fill: 0.75, Cards: cards}
+	}
+	ps := []Packet{
+		rule("Keyraken", PacketCard{Title: "Legendary Keyraken", Weight: 1}),
+		rule("Star Alliance Laws", PacketCard{Title: "Ceaseforge", Weight: 0.5}),
+		rule("Pennys", PacketCard{AnyOf: []string{"Bad Penny", "Rad Penny"}, Min: 2, Weight: 1}),
+	}
+	deck := func(titles ...string) PacketDeck {
+		var d PacketDeck
+		for _, c := range titles {
+			d.Add(c, nil)
+		}
+		return d
+	}
+	for _, tc := range []struct {
+		name string
+		deck PacketDeck
+		want []int
+	}{
+		{"one copy", deck("Legendary Keyraken", "Ceaseforge"), []int{0}},
+		{"two copies", deck("Legendary Keyraken", "Ceaseforge", "Ceaseforge"), []int{0, 1}},
+		{"two copies of a list card", deck("Legendary Keyraken", "Bad Penny", "Bad Penny"), []int{0, 2}},
+		{"no packet", deck("Ceaseforge", "Ceaseforge"), nil},
+	} {
+		if got := DeckPackets(ps, tc.deck); !slices.Equal(got, tc.want) {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
+		}
+	}
+	// Score does not count copies.
+	if s := ps[1].Score(deck("Ceaseforge", "Ceaseforge")); s != 0.5 {
+		t.Errorf("score: got %v, want 0.5", s)
+	}
+}

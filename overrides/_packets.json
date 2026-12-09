@@ -141,7 +141,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 179,
+      "decks": 180,
       "minScore": 1,
       "fill": 0.75,
       "house": "untamed"
@@ -546,7 +546,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1088,
+      "decks": 1089,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1086,7 +1086,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 360,
+      "decks": 361,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1363,7 +1363,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1240,
+      "decks": 1239,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -2001,7 +2001,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 153,
+      "decks": 155,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2104,7 +2104,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 230,
+      "decks": 247,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2301,7 +2301,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 277,
+      "decks": 279,
       "minScore": 1,
       "fill": 0.75
     },

@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/dmikalova/keyforge-data/card"
 )
 
 // SiteDeckURL returns the deck page of a deck on decks.keyforge.cards. The
@@ -31,11 +33,15 @@ func (x *Detection) ReviewCounts() []int {
 }
 
 // possible returns the packets of deck d with a score of possibleScore or
-// more that the deck does not get, best first.
+// more that the deck does not get, best first. One card that a normal deck
+// also gets is not enough: the deck must have a packet-only card of the
+// packet, or 2 or more features of its model. Dino-Beast alone does not
+// make Auto-Frog possible.
 func (x *Detection) possible(d int) []int {
 	var out []int
+	pd := x.Decks[d].PacketDeck()
 	for i, s := range x.Scores[d] {
-		if s >= possibleScore && !slices.Contains(x.Assigned[d], i) {
+		if s >= possibleScore && !slices.Contains(x.Assigned[d], i) && evidence(x.Models[i], pd) {
 			out = append(out, i)
 		}
 	}
@@ -59,6 +65,7 @@ func (x *Detection) possible(d int) []int {
 //   - Houses: the houses of the deck.
 //   - Confident: the packets of the deck, with their scores.
 //   - Possible: the other packets with a score of possibleScore or more.
+//     The deck must have more than one normal card of the packet (possible).
 //
 // The rows are in the order of the deck names.
 func (x *Detection) WriteReviewTSV(w io.Writer, n int) error {
@@ -233,3 +240,11 @@ func (x *Detection) cardList(p *RulePacket, role Role, decks []int) string {
 
 // DeckURL returns the deck page of a deck on Decks of KeyForge.
 func DeckURL(id string) string { return "https://decksofkeyforge.com/decks/" + id }
+
+// evidence reports whether a deck has more than one card of evidence for a
+// packet: a packet-only card, or 2 or more features of the model.
+func evidence(p card.Packet, d card.PacketDeck) bool {
+	fs := p.Features(d)
+	return len(fs) >= 2 ||
+		slices.ContainsFunc(fs, func(c card.PacketCard) bool { return c.PacketOnly })
+}

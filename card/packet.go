@@ -81,6 +81,11 @@ type PacketDeck struct {
 	Token string
 	// Traits are the number of card titles with each trait, in lowercase.
 	Traits map[string]int
+	// Copies are the number of copies of each title.
+	Copies map[string]int
+	// dup is true if a second copy of a title counts as more evidence: only
+	// for a deck that has 1 packet without it (DeckPackets).
+	dup bool
 }
 
 // Add adds a card copy of the deck, without its house. A title counts once
@@ -94,7 +99,9 @@ func (d *PacketDeck) AddIn(title, house string, traits []string) {
 		d.Cards = map[string]bool{}
 		d.Houses = map[string][]string{}
 		d.Traits = map[string]int{}
+		d.Copies = map[string]int{}
 	}
+	d.Copies[title]++
 	if house != "" && !slices.Contains(d.Houses[title], house) {
 		d.Houses[title] = append(d.Houses[title], house)
 	}
@@ -105,6 +112,15 @@ func (d *PacketDeck) AddIn(title, house string, traits []string) {
 	for _, t := range traits {
 		d.Traits[t]++
 	}
+}
+
+// count returns the number of copies of a title that the models count: 1,
+// or 2 for 2 or more copies if the deck counts copies (dup).
+func (d PacketDeck) count(title string) int {
+	if !d.dup {
+		return 1
+	}
+	return min(2, d.Copies[title])
 }
 
 // in reports whether the deck has a copy of a title in a house. An empty
@@ -125,7 +141,7 @@ func (d PacketDeck) hasIn(c PacketCard, house string) bool {
 		n := 0
 		for _, t := range c.AnyOf {
 			if d.in(t, house) {
-				n++
+				n += d.count(t)
 			}
 		}
 		return n >= max(1, c.Min)
@@ -143,7 +159,8 @@ func (d PacketDeck) without(titles map[string]bool) PacketDeck {
 	if len(titles) == 0 {
 		return d
 	}
-	out := PacketDeck{Cards: map[string]bool{}, Houses: d.Houses, Token: d.Token, Traits: d.Traits}
+	out := d
+	out.Cards = map[string]bool{}
 	for t := range d.Cards {
 		if !titles[t] {
 			out.Cards[t] = true
@@ -175,9 +192,24 @@ func (p Packet) scoreIn(d PacketDeck, house string) float64 {
 	for _, c := range p.Cards {
 		if d.hasIn(c, house) {
 			s += c.Weight
+			if c.Title != "" && !c.Token && d.count(c.Title) == 2 {
+				s += c.Weight
+			}
 		}
 	}
 	return s
+}
+
+// Features returns the features of the model that a deck has in the House
+// of the packet (any house if empty): the evidence of its Score.
+func (p Packet) Features(d PacketDeck) []PacketCard {
+	var out []PacketCard
+	for _, c := range p.Cards {
+		if d.hasIn(c, p.House) {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // Has reports whether a deck has the packet: a Score of MinScore or more.
@@ -239,7 +271,25 @@ func (p Packet) claimed(d PacketDeck, out map[string]bool) {
 //     does not count the cards of the packets of step 1: a deck with all
 //     the Gizelhart's Legacy cards does not get Leader for Mad Prophet
 //     Gizelhart.
+//  3. If it still has 1 packet, steps 1 and 2 run again with copies:
+//     a second copy of a card of a model adds its Weight again, and 2
+//     copies count as 2 cards of a list. The deck gets the result only if
+//     it has 2 packets. A packet often brings a second copy of its cards,
+//     such as a second Ceaseforge for Star Alliance Laws.
 func DeckPackets(ps []Packet, d PacketDeck) []int {
+	d.dup = false
+	out := deckPackets(ps, d)
+	if len(out) == 1 && d.Copies != nil {
+		d.dup = true
+		if o := deckPackets(ps, d); len(o) == 2 {
+			return o
+		}
+	}
+	return out
+}
+
+// deckPackets is steps 1 and 2 of DeckPackets.
+func deckPackets(ps []Packet, d PacketDeck) []int {
 	var out []int
 	claimed := map[string]bool{}
 	for i, p := range ps {

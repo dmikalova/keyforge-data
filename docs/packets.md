@@ -23,6 +23,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - If a deck has fewer than 2 packets, a packet with a score of 0.75 or more fills it, best
   score first, up to 2 packets. A fill-in packet does not count the cards of the other packets
   of the deck: a deck with all the Gizelhart's Legacy cards needs another leader for Leader.
+- If a deck still has 1 packet, the rules run again with copies: a second copy of a card adds
+  its evidence again, and 2 copies count as 2 pool cards. The deck gets the result only if it
+  has 2 packets. A packet often brings a second copy, such as a second Ceaseforge for Star
+  Alliance Laws.
 - House: a card counts only if the deck has a copy in this house.
 - Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
   have a leader packet in each of 2 houses.
@@ -46,7 +50,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Packet | Decks | Titular | House | Max | Pool minimum | Description |
 | ------ | ----: | ------- | ----- | --: | -----------: | ----------- |
 | [Antiquities Dealer](#antiquities-dealer) | 265 | yes | | | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
-| [Auto-Frog](#auto-frog) | 179 | | untamed | | 1 | Keep the chazzawazzers in check with some handy extermination options. |
+| [Auto-Frog](#auto-frog) | 180 | | untamed | | 1 | Keep the chazzawazzers in check with some handy extermination options. |
 | [Batariel the Grey](#batariel-the-grey) | 155 | | | | 1 | Monks as far as the eye can see. |
 | [Blorb Hive](#blorb-hive) | 306 | | | | 0 | A hive for you and as many Blorbs as you can make. |
 | [Bot Team](#bot-team) | 375 | | | | 0 | Momo and Bookton appear in force! |
@@ -57,21 +61,21 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Clocks](#clocks) | 238 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
 | [Cursed Relic](#cursed-relic) | 314 | | | | 0 | A relic stops by along with the tools to make it leave. |
 | [Dark Discovery](#dark-discovery) | 259 | | | | 0 | A classic Unfathomable combo to forge a free key. |
-| [Dark Æmber Vault](#dark-æmber-vault) | 1088 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
+| [Dark Æmber Vault](#dark-æmber-vault) | 1089 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
 | [Data Forge](#data-forge) | 170 | | | | 2 | Logos capitalizing on drawing by forging a key. |
 | [Deusillus](#deusillus) | 199 | yes | | | 1 | A gigantic Saurian creature! |
 | [Dino Piñata](#dino-piñata) | 239 | | | | 1 | Pile Æmber onto your creatures and exile them! |
 | [Dis Damage](#dis-damage) | 250 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
 | [Epic Quest](#epic-quest) | 157 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
 | [Exchange Officer](#exchange-officer) | 215 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
-| [GenKA](#genka) | 360 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
+| [GenKA](#genka) | 361 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
 | [Gizelhart's Legacy](#gizelharts-legacy) | 171 | | | | 3 | The entire Gizelhart cadre makes an appearance. |
 | [Hastatus Raptor](#hastatus-raptor) | 165 | | | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
 | [Horseman](#horseman) | 166 | | | | 3 | The Four Horseman will bring doom to your opponents. |
 | [Kaspara](#kaspara) | 236 | | | | 0 | Precocious Fragments try to buff Kaspara higher and higher! |
 | [Kelifi Dragon](#kelifi-dragon) | 230 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
 | [Keyraken](#keyraken) | 719 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
-| [Leader](#leader) | 1240 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
+| [Leader](#leader) | 1239 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
 | [Logos Draw-ma](#logos-draw-ma) | 78 | | | | 0 | Logos with a explosive draw power |
 | [Lycanthropy](#lycanthropy) | 164 | | | | 1 | The curse spreads when the moon is full. |
 | [Mars Abduction](#mars-abduction) | 354 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
@@ -89,16 +93,16 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Rocket Tezzy](#rocket-tezzy) | 169 | | | | 0 | Lock your opponent out of the game. |
 | [Sanctum Laws](#sanctum-laws) | 134 | | | | 1 | The laws of Sanctum are numerous and fair. |
 | [Saurian Laws](#saurian-laws) | 136 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
-| [Saurian Philosophers](#saurian-philosophers) | 153 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
+| [Saurian Philosophers](#saurian-philosophers) | 155 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
 | [Shadows Weapons](#shadows-weapons) | 223 | | | | 0 | Weapons are a fun and effective last resort. |
 | [Shadys](#shadys) | 127 | | | | 0 | Shadys and Pursaphone interact to bring each other back. |
 | [Shards](#shards) | 50 | | | | 0 | |
-| [Star Alliance Laws](#star-alliance-laws) | 230 | | | | 0 | The laws of Star Alliance are available to all. |
+| [Star Alliance Laws](#star-alliance-laws) | 247 | | | | 0 | The laws of Star Alliance are available to all. |
 | [Super Charged Infurnace](#super-charged-infurnace) | 171 | | | | 0 | A feared demon gets a boost |
 | [Tangaika](#tangaika) | 283 | | | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
 | [The Sins](#the-sins) | 157 | | | | 1 | The mighty team of Sins for house Dis. |
 | [Thing from the Deep](#thing-from-the-deep) | 156 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
-| [Total Exhaustion](#total-exhaustion) | 277 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
+| [Total Exhaustion](#total-exhaustion) | 279 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
 | [Training Costs](#training-costs) | 161 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
 | [Treachery](#treachery) | 222 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
 | [Ultra Gravitron](#ultra-gravitron) | 141 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
@@ -130,7 +134,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Keep the chazzawazzers in check with some handy extermination options.
 
-- **Decks:** 179
+- **Decks:** 180
 - **House:** untamed
 - **Pool minimum:** 1
 - **Note:** review 2026-12-05: house untamed, so its Maleficorn and Hystricog do not count for Dis Damage
@@ -310,7 +314,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Dark Æmber Vault has opened and mutants have gathered.
 
-- **Decks:** 1088
+- **Decks:** 1089
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-05: the vault is only in the 7 houses of Mass Mutation (Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance, Untamed)
 
@@ -490,7 +494,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Iconic Mars combo of Martian Generocity and Key Abduction.
 
-- **Decks:** 360
+- **Decks:** 361
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -616,7 +620,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 1240
+- **Decks:** 1239
 - **Titular:** yes
 - **Max per deck:** 2
 - **Pool minimum:** 1
@@ -918,7 +922,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Philosophers gather to debate in the Saurian battleline.
 
-- **Decks:** 153
+- **Decks:** 155
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -981,7 +985,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The laws of Star Alliance are available to all.
 
-- **Decks:** 230
+- **Decks:** 247
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -1061,7 +1065,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Unfathomable will take advantage of an opponent caught sleeping.
 
-- **Decks:** 277
+- **Decks:** 279
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
