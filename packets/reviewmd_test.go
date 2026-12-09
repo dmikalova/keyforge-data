@@ -1,6 +1,7 @@
 package packets
 
 import (
+	"encoding/hex"
 	"strings"
 	"testing"
 )
@@ -12,13 +13,18 @@ func TestWriteReviewMarkdown(t *testing.T) {
 	if err := reviewDetection().WriteReviewMarkdown(&b, 0); err != nil {
 		t.Fatal(err)
 	}
+	got := b.String()
+	key := ""
+	if i := strings.Index(got, "?v="); i >= 0 && len(got) >= i+13 {
+		key = got[i+3 : i+13]
+	}
 	want := "# Decks with 0 packets\n\n1 decks.\n" +
 		"\n## [Bob \"Big\" B](https://decks.keyforge.cards/d/id-b)\n\n" +
 		"- **Houses:** dis, mars\n- **Packets:** \n- **Possible:** P (0.50)\n" +
-		"\n[![Bob \"Big\" B](https://decks.keyforge.cards/d/id-b/decklist.jpg)]" +
+		"\n[![Bob \"Big\" B](https://decks.keyforge.cards/d/id-b/decklist.jpg?v=" + key + ")]" +
 		"(https://decks.keyforge.cards/d/id-b)\n"
-	if b.String() != want {
-		t.Errorf("got\n%s\nwant\n%s", b.String(), want)
+	if got != want || !isHex(key) {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
 	b.Reset()
 	if err := reviewDetection().WriteReviewMarkdown(&b, 3); err != nil {
@@ -61,4 +67,32 @@ func TestMdText(t *testing.T) {
 	if got := mdText(`a [b] \c`); got != `a \[b\] \\c` {
 		t.Errorf("mdText = %q", got)
 	}
+}
+
+// TestWriteKeyed checks that the cache key of the deck list images is the
+// same for the same page and changes with the page.
+func TestWriteKeyed(t *testing.T) {
+	keyed := func(page string) string {
+		var b strings.Builder
+		if err := writeKeyed(&b, page); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
+	a, a2, c := keyed("x "+keyMark), keyed("x "+keyMark), keyed("y "+keyMark)
+	if strings.Contains(a, keyMark) || len(a) != len("x ")+10 {
+		t.Errorf("the key mark is not replaced: %q", a)
+	}
+	if a != a2 {
+		t.Errorf("the same page has 2 keys: %q, %q", a, a2)
+	}
+	if a[2:] == c[2:] {
+		t.Errorf("2 pages have the same key: %q", a)
+	}
+}
+
+// isHex reports whether s is 10 lowercase hexadecimal digits.
+func isHex(s string) bool {
+	_, err := hex.DecodeString(s)
+	return err == nil && len(s) == 10 && strings.ToLower(s) == s
 }

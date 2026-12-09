@@ -1,6 +1,8 @@
 package packets
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"maps"
@@ -8,8 +10,27 @@ import (
 	"strings"
 )
 
-// DecklistURL returns the deck list image of a deck on decks.keyforge.cards.
-func DecklistURL(id string) string { return SiteDeckURL(id) + "/decklist.jpg" }
+// DecklistURL returns the deck list image of a deck on decks.keyforge.cards,
+// with a cache key v (letters and digits). The site redirects any v other than the current image
+// version to the current image, so a new key gives the newest image. The
+// GitHub image proxy keeps an image by its URL, so a new key makes it get the
+// image again.
+func DecklistURL(id, key string) string {
+	return SiteDeckURL(id) + "/decklist.jpg?v=" + key
+}
+
+// keyMark is the place of the cache key in a review page before writeKeyed.
+// A deck name has no NUL character.
+const keyMark = "\x00key\x00"
+
+// writeKeyed writes a review page with the cache key of its deck list
+// images: a short hash of the page. The key changes when the page changes.
+func writeKeyed(w io.Writer, page string) error {
+	sum := sha256.Sum256([]byte(page))
+	key := hex.EncodeToString(sum[:])[:10]
+	_, err := io.WriteString(w, strings.ReplaceAll(page, keyMark, key))
+	return err
+}
 
 // WriteReviewMarkdown writes the decks with n packets as a Markdown page
 // for a person to check: each deck has a heading with a link to its deck
@@ -27,8 +48,9 @@ func (x *Detection) WriteReviewMarkdown(w io.Writer, n int) error {
 		decks,
 		func(a, b int) int { return strings.Compare(x.Decks[a].Name, x.Decks[b].Name) },
 	)
+	var b strings.Builder
 	if _, err := fmt.Fprintf(
-		w,
+		&b,
 		"# Decks with %d packets\n\n%d decks.\n",
 		n,
 		len(decks),
@@ -36,11 +58,11 @@ func (x *Detection) WriteReviewMarkdown(w io.Writer, n int) error {
 		return err
 	}
 	for _, d := range decks {
-		if err := x.writeDeckMarkdown(w, d, nil); err != nil {
+		if err := x.writeDeckMarkdown(&b, d, nil); err != nil {
 			return err
 		}
 	}
-	return nil
+	return writeKeyed(w, b.String())
 }
 
 // WriteTestMarkdown writes the confirmed decks where the packets differ
@@ -74,8 +96,9 @@ func (x *Detection) WriteTestMarkdown(w io.Writer, e Eval, seeds []Seed) error {
 		decks,
 		func(a, b int) int { return strings.Compare(x.Decks[a].Name, x.Decks[b].Name) },
 	)
+	var b strings.Builder
 	if _, err := fmt.Fprintf(
-		w,
+		&b,
 		"# Confirmed decks with other packets\n\n%d decks.\n",
 		len(decks),
 	); err != nil {
@@ -88,11 +111,11 @@ func (x *Detection) WriteTestMarkdown(w io.Writer, e Eval, seeds []Seed) error {
 			"- **Missed:** " + strings.Join(missed[id], "; "),
 			"- **Extra:** " + strings.Join(extra[id], "; "),
 		}
-		if err := x.writeDeckMarkdown(w, d, lines); err != nil {
+		if err := x.writeDeckMarkdown(&b, d, lines); err != nil {
 			return err
 		}
 	}
-	return nil
+	return writeKeyed(w, b.String())
 }
 
 // writeDeckMarkdown writes one deck of a review page: the heading, the
@@ -113,7 +136,7 @@ func (x *Detection) writeDeckMarkdown(w io.Writer, d int, lines []string) error 
 		possible = "none"
 	}
 	fmt.Fprintf(&b, "- **Possible:** %s\n", possible)
-	fmt.Fprintf(&b, "\n[![%s](%s)](%s)\n", name, DecklistURL(dk.ID), url)
+	fmt.Fprintf(&b, "\n[![%s](%s)](%s)\n", name, DecklistURL(dk.ID, keyMark), url)
 	_, err := io.WriteString(w, b.String())
 	return err
 }
