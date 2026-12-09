@@ -83,6 +83,9 @@ func (x *Index) page(st *stop, q *query.Query, bm *roaring.Bitmap, offset, limit
 	if key == "" || key == "seen" {
 		return walk(bm, offset, limit, desc)
 	}
+	if key == "name" && x.byName.ok() {
+		return x.namePage(st, q, bm, offset, limit, desc)
+	}
 	sorted := x.sorted(st, q, bm, key, desc)
 	end := min(offset+limit, len(sorted))
 	return slices.Clone(sorted[offset:end])

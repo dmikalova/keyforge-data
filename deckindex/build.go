@@ -298,7 +298,12 @@ func (b *Builder) Build(deltaSeq int64) (*Index, error) {
 	}
 	x.s.Cards, x.s.Prints = pb.cards, pb.prints
 	x.s.Header.Version = hex.EncodeToString(hash.Sum(nil))[:12]
-	return newIndex(x.s)
+	y, err := newIndex(x.s)
+	if err != nil {
+		return nil, err
+	}
+	y.byName = newNameOrder(nameRanks(&y.folded), len(y.s.DeckIDs))
+	return y, nil
 }
 
 // usedSets returns the sets that the decks use, oldest first.

@@ -85,15 +85,29 @@ func bigFixture(t *testing.T) *Index {
 
 // TestSearchStopsInTheScan checks that a search whose context ends during a
 // scan stops with the context error, and keeps no part of its result: the
-// same search after it finds the deck.
+// same search after it finds the deck. A deep page of sort:name walks the
+// name order, and an index without the name ranks sorts the names.
 func TestSearchStopsInTheScan(t *testing.T) {
 	x := bigFixture(t)
+	noRanks := bigFixture(t)
+	noRanks.byName = nameOrder{}
 
-	for _, q := range []string{`"deck 66000"`, "sort:name", "card(troll)"} {
+	cases := []struct {
+		x      *Index
+		q      string
+		offset int
+	}{
+		{x, `"deck 66000"`, 0},
+		{x, "sort:name", stopEvery},
+		{noRanks, "sort:name", 0},
+		{x, "card(troll)", 0},
+	}
+	for _, c := range cases {
+		q := c.q
 		// The first check, at the start of the match, passes. The next
 		// one, in the scan, ends the search.
 		ctx := &laterCtx{Context: context.Background(), live: 1}
-		if _, err := x.Search(ctx, q, 0, 10); !errors.Is(err, context.Canceled) {
+		if _, err := c.x.Search(ctx, q, c.offset, 10); !errors.Is(err, context.Canceled) {
 			t.Fatalf("Search(%q) with a context that ends: got %v, want context.Canceled", q, err)
 		}
 		if ctx.calls.Load() < 2 {

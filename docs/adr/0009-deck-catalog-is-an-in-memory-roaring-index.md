@@ -203,6 +203,22 @@ user wants fast queries and correct, durable data.
   - The live heap is 1,096 MiB after the load and 1,254 MiB after 24
     broad queries, in place of 1,278 and 1,534 MiB. With a GOMEMLIMIT
     of 1700MiB, the peak RSS is 1.44 GB in place of 1.94 GB.
+- Name ranks (2026-12-09), at the end of the format 3 stream:
+  - `sort:name` sorted all 3.62M folded names on each new query. On the
+    site (1 vCPU), that took about 8 s.
+  - The build gives each deck the rank of its folded name. Decks with the
+    same folded name have the same rank. The snapshot keeps the ranks
+    (`uint32`, one per deck).
+  - At the load, a counting sort makes the decks in rank order. A tie
+    goes to the newer deck, as before. A broad result walks this order
+    until the page is full. A narrow result sorts its decks by rank.
+  - A deck that `deck_delta` adds or renames has no correct rank. The
+    search sorts these decks by name and merges them into the page.
+  - A snapshot without the ranks still loads. Then `sort:name` sorts the
+    names, as before. A reader from before the ranks stops after the
+    bonus orders, so it reads a snapshot with the ranks.
+  - Cost: the snapshot is about 14 MB larger, the heap is about 28 MiB
+    larger, and the load time does not change.
 
 ### Live updates
 

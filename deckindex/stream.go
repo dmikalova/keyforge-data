@@ -69,6 +69,12 @@ func (r *streamReader) get(v any) {
 func getChunks[T any](r *streamReader) []T {
 	var n int
 	r.get(&n)
+	return getChunksOf[T](r, n)
+}
+
+// getChunksOf reads the n values of a slice that putChunks wrote, after
+// the length.
+func getChunksOf[T any](r *streamReader, n int) []T {
 	if r.err != nil || n == 0 {
 		return nil
 	}
@@ -137,6 +143,10 @@ func writeStreamParts(w io.Writer, s *snapshot, withOrder bool) error {
 		sw.put(s.BonusOrders)
 		putChunks(sw, slots, chunkColumn)
 		putChunks(sw, idx, chunkColumn)
+		// The name ranks come after the bonus orders, for the same reason.
+		if len(s.NameRank) > 0 {
+			putChunks(sw, s.NameRank, chunkColumn)
+		}
 	}
 	if sw.err != nil {
 		_ = zw.Close()
@@ -195,8 +205,8 @@ func readStream(r io.Reader) (snapshot, error) {
 		s.Bonus[k] = getChunks[*roaring.Bitmap](sr)
 	}
 	s.AccoladeDecks = getChunks[*roaring.Bitmap](sr)
-	if sr.err == nil {
-		readBonusOrder(sr, &s)
+	if sr.err == nil && readBonusOrder(sr, &s) {
+		s.NameRank = readNameRank(sr)
 	}
 	if sr.err != nil {
 		return snapshot{}, fmt.Errorf("deckindex: decode: %w", sr.err)
@@ -275,27 +285,42 @@ func LoadIDs(r io.Reader) (Header, [][16]byte, error) {
 }
 
 // readBonusOrder reads the bonus orders at the end of a stream. A snapshot
-// from before them ends after the accolades.
-func readBonusOrder(sr *streamReader, s *snapshot) {
+// from before them ends after the accolades. It returns true if it read
+// them.
+func readBonusOrder(sr *streamReader, s *snapshot) bool {
 	var orders []string
 	if err := sr.dec.Decode(&orders); err != nil {
 		if !errors.Is(err, io.EOF) {
 			sr.err = err
 		}
-		return
+		return false
 	}
 	slots := getChunks[uint32](sr)
 	idx := getChunks[uint16](sr)
 	if sr.err != nil {
-		return
+		return false
 	}
 	if len(slots) != len(idx) {
 		sr.err = errors.New("deckindex: bonus order columns differ in length")
-		return
+		return false
 	}
 	s.BonusOrders = orders
 	s.BonusOrder = make(map[uint32]uint16, len(slots))
 	for i, slot := range slots {
 		s.BonusOrder[slot] = idx[i]
 	}
+	return true
+}
+
+// readNameRank reads the name ranks after the bonus orders. A snapshot from
+// before them ends after the bonus orders, and has no ranks.
+func readNameRank(sr *streamReader) []uint32 {
+	var n int
+	if err := sr.dec.Decode(&n); err != nil {
+		if !errors.Is(err, io.EOF) {
+			sr.err = err
+		}
+		return nil
+	}
+	return getChunksOf[uint32](sr, n)
 }

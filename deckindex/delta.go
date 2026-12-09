@@ -3,8 +3,6 @@ package deckindex
 import (
 	"slices"
 	"time"
-
-	"github.com/dmikalova/keyforge-data/query"
 )
 
 // DeltaRow is one deck_delta row: a deck that a writer fetched after the
@@ -88,7 +86,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 			x.indexDeckColumns(d)
 		}
 		d, _ := x.byID.find(x.s.DeckIDs, id)
-		x.folded.Set(int(d), query.Fold(x.s.NameCol.Get(int(d))))
+		x.setFolded(d, x.s.NameCol.Get(int(d)))
 		for i := range uint32(Stride) {
 			if x.s.SlotPrint[d*Stride+i] > 0 {
 				x.allSlots.Add(d*Stride + i)

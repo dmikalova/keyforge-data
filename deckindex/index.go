@@ -154,6 +154,9 @@ type snapshot struct {
 	BonusOrder map[uint32]uint16
 	// AccoladeDecks is the deck bitmap of each accolade.
 	AccoladeDecks []*roaring.Bitmap
+	// NameRank is the rank of the folded name of each deck, for sort:name
+	// (nameorder.go). A snapshot from before it has none.
+	NameRank []uint32
 }
 
 // Index is a loaded deck catalog. It is safe for concurrent use.
@@ -161,19 +164,21 @@ type Index struct {
 	mu sync.RWMutex
 	s  snapshot
 
-	byID      deckLookup
-	byMVID    map[string]uint16
-	folded    Strings
-	items     []*cardquery.Item
-	cards     *query.Registry[*cardquery.Item]
-	schema    *deckSchema
-	all       *roaring.Bitmap
-	allSlots  *roaring.Bitmap
-	houseBM   []*roaring.Bitmap
-	setBM     map[uint16]*roaring.Bitmap
-	houseIdx  map[string]uint8
-	accIdx    map[string]int
-	delta     int64
+	byID     deckLookup
+	byMVID   map[string]uint16
+	folded   Strings
+	items    []*cardquery.Item
+	cards    *query.Registry[*cardquery.Item]
+	schema   *deckSchema
+	all      *roaring.Bitmap
+	allSlots *roaring.Bitmap
+	houseBM  []*roaring.Bitmap
+	setBM    map[uint16]*roaring.Bitmap
+	houseIdx map[string]uint8
+	accIdx   map[string]int
+	delta    int64
+	// byName is the order of sort:name.
+	byName    nameOrder
 	cache     *lru
 	sortCache *lru
 	// orderIdx finds an entry of s.BonusOrders by its text.
@@ -184,10 +189,13 @@ type Index struct {
 var ErrFormat = errors.New("deckindex: unknown snapshot format")
 
 // Write writes the snapshot of the index in format 3, compressed with zstd.
+// It writes the name ranks of every deck.
 func (x *Index) Write(w io.Writer) error {
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	return writeStream(w, &x.s)
+	s := x.s
+	s.NameRank = x.writeRanks()
+	return writeStream(w, &s)
 }
 
 // Load reads a snapshot that Write wrote, or a snapshot of an older format.
@@ -238,6 +246,8 @@ func newIndex(s snapshot) (*Index, error) {
 	x.s.Names = nil
 	x.s.Header.Format = format
 	x.foldNames()
+	x.byName = newNameOrder(x.s.NameRank, len(x.s.DeckIDs))
+	x.s.NameRank = nil
 	if err := x.rebuildCards(); err != nil {
 		return nil, err
 	}
