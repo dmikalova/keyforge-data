@@ -9,12 +9,14 @@ import (
 
 // The memory limits of the caches. A slot bitmap of a broad card query
 // can take 20 MB, and a sorted result of every deck takes 14.5 MB, so a
-// limit by the number of entries alone does not limit the memory.
+// limit by the number of entries alone does not limit the memory. The
+// decks site runs near its memory limit (GOMEMLIMIT), so the caches stay
+// small: 112 MB together.
 const (
 	cacheEntries   = 256
-	cacheBytes     = 96 << 20
+	cacheBytes     = 64 << 20
 	sortEntries    = 16
-	sortCacheBytes = 64 << 20
+	sortCacheBytes = 48 << 20
 )
 
 // lru is a small cache of bitmaps and sorted results by key. It drops the

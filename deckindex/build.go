@@ -824,7 +824,7 @@ func (pb *printBuilder) deckCopies(d Deck, legacy map[string]int) []deckCopy {
 		p := pb.prints[pi]
 		card := &pb.cards[p.Card]
 		dc := deckCopy{print: pi, house: houseIndex(p.DeckHouse), title: card.Title}
-		if strings.EqualFold(card.Type, "prophecy") {
+		if card.Group == "prophecy" {
 			prophecies++
 			dc.prophecy = prophecies
 		}

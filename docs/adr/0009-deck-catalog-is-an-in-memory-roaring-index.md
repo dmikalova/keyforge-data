@@ -198,8 +198,8 @@ user wants fast queries and correct, durable data.
     stat column of the 3.62M decks is over 255 (69 MB in place of
     138 MB).
   - The query cache and the sort cache have a byte limit (96 MB and
-    64 MB) as well as an entry limit. Before, 24 broad queries added
-    about 260 MB.
+    64 MB, then 64 MB and 48 MB since 2026-12-09) as well as an entry
+    limit. Before, 24 broad queries added about 260 MB.
   - The live heap is 1,096 MiB after the load and 1,254 MiB after 24
     broad queries, in place of 1,278 and 1,534 MiB. With a GOMEMLIMIT
     of 1700MiB, the peak RSS is 1.44 GB in place of 1.94 GB.
