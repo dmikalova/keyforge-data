@@ -1,6 +1,6 @@
 # Decks with 1 packets
 
-23 decks.
+17 decks.
 
 ## [Altonudge, the “Illustrator” of Houses](https://decks.keyforge.cards/d/7494af97-cb4d-4eb7-aca7-5dbe57e37e7b)
 
@@ -9,14 +9,6 @@
 - **Possible:** none
 
 [![Altonudge, the “Illustrator” of Houses](https://decks.keyforge.cards/d/7494af97-cb4d-4eb7-aca7-5dbe57e37e7b/decklist.jpg)](https://decks.keyforge.cards/d/7494af97-cb4d-4eb7-aca7-5dbe57e37e7b)
-
-## [Aoi, Castle Soothsayer](https://decks.keyforge.cards/d/05a514ee-a23a-435c-be16-cdc8408ff0e8)
-
-- **Houses:** sanctum, staralliance, untamed
-- **Packets:** Dark Æmber Vault (1.50)
-- **Possible:** none
-
-[![Aoi, Castle Soothsayer](https://decks.keyforge.cards/d/05a514ee-a23a-435c-be16-cdc8408ff0e8/decklist.jpg)](https://decks.keyforge.cards/d/05a514ee-a23a-435c-be16-cdc8408ff0e8)
 
 ## [Baba Elskit Young](https://decks.keyforge.cards/d/8694c423-5bc0-41b4-8491-30571546e1bc)
 
@@ -50,14 +42,6 @@
 
 [![Gunel Z. Capique, the Third-and-a-Half](https://decks.keyforge.cards/d/6a016d3b-fbb2-4a9f-bfdc-654a587c4475/decklist.jpg)](https://decks.keyforge.cards/d/6a016d3b-fbb2-4a9f-bfdc-654a587c4475)
 
-## [Hogan, Orbit Governor](https://decks.keyforge.cards/d/e1bdb466-cce8-4b8b-86e2-b1751e28b61b)
-
-- **Houses:** dis, sanctum, shadows
-- **Packets:** Dark Æmber Vault (1.50)
-- **Possible:** Pennys for Æmber (0.75)
-
-[![Hogan, Orbit Governor](https://decks.keyforge.cards/d/e1bdb466-cce8-4b8b-86e2-b1751e28b61b/decklist.jpg)](https://decks.keyforge.cards/d/e1bdb466-cce8-4b8b-86e2-b1751e28b61b)
-
 ## [Litbon de Servian, the Antlered and Cold](https://decks.keyforge.cards/d/7b86b5f9-50ec-4ab7-bbb0-9be7980ff83a)
 
 - **Houses:** brobnar, shadows, unfathomable
@@ -65,14 +49,6 @@
 - **Possible:** none
 
 [![Litbon de Servian, the Antlered and Cold](https://decks.keyforge.cards/d/7b86b5f9-50ec-4ab7-bbb0-9be7980ff83a/decklist.jpg)](https://decks.keyforge.cards/d/7b86b5f9-50ec-4ab7-bbb0-9be7980ff83a)
-
-## [Prof. N. Piflank](https://decks.keyforge.cards/d/bad572cc-56d0-44be-9b85-53414d4c1657)
-
-- **Houses:** dis, sanctum, shadows
-- **Packets:** Dark Æmber Vault (1.75)
-- **Possible:** Pennys for Æmber (0.75)
-
-[![Prof. N. Piflank](https://decks.keyforge.cards/d/bad572cc-56d0-44be-9b85-53414d4c1657/decklist.jpg)](https://decks.keyforge.cards/d/bad572cc-56d0-44be-9b85-53414d4c1657)
 
 ## [Qhyr, the Interpreter of Quests](https://decks.keyforge.cards/d/16e0d084-44f8-413b-85a8-4509f37f1112)
 
@@ -130,14 +106,6 @@
 
 [![Thweepframe, the Mapmaker Enemy](https://decks.keyforge.cards/d/04ae09cc-14b5-495e-b2db-4a21a7d1df8e/decklist.jpg)](https://decks.keyforge.cards/d/04ae09cc-14b5-495e-b2db-4a21a7d1df8e)
 
-## [受傷的墳墓發明家阿斯崔德](https://decks.keyforge.cards/d/fdf8bfc8-f86c-4284-8cb6-105bb082fe84)
-
-- **Houses:** ekwidon, sanctum, shadows
-- **Packets:** Dark Æmber Vault (1.75)
-- **Possible:** Pennys for Æmber (0.75)
-
-[![受傷的墳墓發明家阿斯崔德](https://decks.keyforge.cards/d/fdf8bfc8-f86c-4284-8cb6-105bb082fe84/decklist.jpg)](https://decks.keyforge.cards/d/fdf8bfc8-f86c-4284-8cb6-105bb082fe84)
-
 ## [宝蓝外域骗术师奎比拉](https://decks.keyforge.cards/d/be927664-bd20-442d-8714-4ce78102f2b7)
 
 - **Houses:** ekwidon, shadows, unfathomable
@@ -146,14 +114,6 @@
 
 [![宝蓝外域骗术师奎比拉](https://decks.keyforge.cards/d/be927664-bd20-442d-8714-4ce78102f2b7/decklist.jpg)](https://decks.keyforge.cards/d/be927664-bd20-442d-8714-4ce78102f2b7)
 
-## [尖刺乡舍法师杰东](https://decks.keyforge.cards/d/45b5e014-b453-469e-ada7-a19491d6a067)
-
-- **Houses:** sanctum, saurian, untamed
-- **Packets:** Dark Æmber Vault (1.25)
-- **Possible:** none
-
-[![尖刺乡舍法师杰东](https://decks.keyforge.cards/d/45b5e014-b453-469e-ada7-a19491d6a067/decklist.jpg)](https://decks.keyforge.cards/d/45b5e014-b453-469e-ada7-a19491d6a067)
-
 ## [来自学会的莎薇琪·欧门](https://decks.keyforge.cards/d/5f3a9fa1-0f15-484c-b563-9024d99bc541)
 
 - **Houses:** sanctum, shadows, staralliance
@@ -161,14 +121,6 @@
 - **Possible:** Pennys for Æmber (0.75)
 
 [![来自学会的莎薇琪·欧门](https://decks.keyforge.cards/d/5f3a9fa1-0f15-484c-b563-9024d99bc541/decklist.jpg)](https://decks.keyforge.cards/d/5f3a9fa1-0f15-484c-b563-9024d99bc541)
-
-## [来自遗迹的菲斯·巴博萨](https://decks.keyforge.cards/d/68633f11-eb8c-437c-90ad-2b58a7d2e3c6)
-
-- **Houses:** ekwidon, sanctum, staralliance
-- **Packets:** Dark Æmber Vault (1.50)
-- **Possible:** none
-
-[![来自遗迹的菲斯·巴博萨](https://decks.keyforge.cards/d/68633f11-eb8c-437c-90ad-2b58a7d2e3c6/decklist.jpg)](https://decks.keyforge.cards/d/68633f11-eb8c-437c-90ad-2b58a7d2e3c6)
 
 ## [疾影者罗斯柴尔德](https://decks.keyforge.cards/d/f7884e54-c653-4d27-9dd6-196e620f466a)
 

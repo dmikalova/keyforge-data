@@ -64,7 +64,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 265,
+      "decks": 264,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -268,7 +268,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 374,
+      "decks": 341,
       "minScore": 1,
       "fill": 0.75
     },
@@ -326,7 +326,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 433,
+      "decks": 427,
       "minScore": 1,
       "fill": 0.75
     },
@@ -392,7 +392,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 69,
+      "decks": 75,
       "minScore": 1,
       "fill": 0.75,
       "last": true
@@ -494,7 +494,18 @@
             "Commander Dhrxgar",
             "Trimble",
             "Rad Penny",
-            "Scrivener Favian"
+            "Scrivener Favian",
+            "Dark Faerie",
+            "Mimic Gel",
+            "Munchling",
+            "Adaptoid",
+            "Research Smoko",
+            "Cyber-Clone",
+            "Dysania",
+            "Chonkers",
+            "Dark Harbinger",
+            "Dark Queen Gloriana",
+            "Hapsis"
           ],
           "min": 1,
           "weight": 0.5
@@ -553,11 +564,57 @@
           "title": "Rad Penny",
           "weight": 0.25,
           "packetOnly": true
+        },
+        {
+          "title": "Dark Faerie",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Mimic Gel",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Munchling",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Adaptoid",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Research Smoko",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Cyber-Clone",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Dysania",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Dark Harbinger",
+          "weight": 0.25,
+          "packetOnly": true
+        },
+        {
+          "title": "Hapsis",
+          "weight": 0.25,
+          "packetOnly": true
         }
       ],
-      "decks": 1083,
+      "decks": 1137,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "pod": true
     },
     {
       "name": "Data Forge",
@@ -701,7 +758,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 197,
+      "decks": 196,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1372,7 +1429,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1233,
+      "decks": 1234,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1614,7 +1671,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 172,
+      "decks": 166,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1721,7 +1778,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 227,
+      "decks": 224,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -2451,7 +2508,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 140,
+      "decks": 139,
       "titular": true,
       "minScore": 1,
       "fill": 0.75

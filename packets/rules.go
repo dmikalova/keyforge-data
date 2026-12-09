@@ -143,6 +143,9 @@ type RulePacket struct {
 	// Last marks a last-resort packet (card.Packet.Last): it fills a deck only
 	// if the other rules leave the deck with 1 packet.
 	Last bool
+	// Pod marks a packet whose cards count only in one house of the deck
+	// (card.Packet.Pod).
+	Pod  bool
 	Max  int
 	Note string
 	Rows []RuleRow
@@ -321,6 +324,7 @@ func (r *Rules) parseList(list *table) error {
 			Description: list.get(i, "description"),
 			Titular:     flag(list.get(i, "titular")),
 			Last:        flag(list.get(i, "last")),
+			Pod:         flag(list.get(i, "pod")),
 			House:       strings.ToLower(list.get(i, "house")),
 			Note:        list.get(i, "note"),
 		}

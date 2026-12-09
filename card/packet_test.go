@@ -341,3 +341,31 @@ func TestDeckPacketsLast(t *testing.T) {
 		}
 	}
 }
+
+// TestDeckPacketsPod checks that the cards of a pod model count only in the
+// house where the model has its best score.
+func TestDeckPacketsPod(t *testing.T) {
+	vault := Packet{
+		Name: "Dark Æmber Vault", Confidence: "high", MinScore: 1, Fill: 0.75, Pod: true,
+		Cards: []PacketCard{
+			{Title: "Dark Æmber Vault", Weight: 0.75},
+			{AnyOf: []string{"Trimble", "Scrivener Favian"}, Min: 1, Weight: 0.5},
+		},
+	}
+	deck := func(fav string) PacketDeck {
+		var d PacketDeck
+		d.AddIn("Dark Æmber Vault", "untamed", nil)
+		d.AddIn("Scrivener Favian", fav, nil)
+		return d
+	}
+	if got := vault.Score(deck("untamed")); math.Abs(got-1.25) > 1e-9 {
+		t.Errorf("same house: got %v, want 1.25", got)
+	}
+	if got := vault.Score(deck("sanctum")); math.Abs(got-0.75) > 1e-9 {
+		t.Errorf("other house: got %v, want 0.75", got)
+	}
+	vault.Pod = false
+	if got := vault.Score(deck("sanctum")); math.Abs(got-1.25) > 1e-9 {
+		t.Errorf("no pod: got %v, want 1.25", got)
+	}
+}

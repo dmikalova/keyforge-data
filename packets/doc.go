@@ -45,6 +45,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Last: a last-resort packet fills a deck only if all the other rules leave it with 1 packet.
   Capture Chaos is last: its only evidence is Scrivener Favian.
 - House: a card counts only if the deck has a copy in this house.
+- Pod: the cards count only in one house of the deck: the house where the packet has its best
+  score. Dark Æmber Vault is a pod: its mutants are in the house of the vault. A Scrivener
+  Favian in another house is evidence for Capture Chaos, not for the vault.
 - Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
   have a leader packet in each of 2 houses.
 - The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.

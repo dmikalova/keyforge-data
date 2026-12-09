@@ -49,6 +49,11 @@ type Packet struct {
 	// has only Scrivener Favian as evidence, so it must not take the slot
 	// of a packet with better evidence.
 	Last bool `json:"last,omitzero"`
+	// Pod is true for a model whose cards count only in one house of the
+	// deck: the house with the best score. The packet puts its anchor and
+	// its pool cards in the same house: Dark Æmber Vault brings the mutants
+	// of the house of the vault. A model with a House ignores Pod.
+	Pod bool `json:"pod,omitzero"`
 }
 
 // PacketCard is one feature of a packet model: a card, the token creature,
@@ -190,7 +195,23 @@ func (d PacketDeck) houses() []string {
 
 // Score returns the sum of the Weight of the features that a deck has in
 // the House of the packet (any house if empty).
-func (p Packet) Score(d PacketDeck) float64 { return p.scoreIn(d, p.House) }
+func (p Packet) Score(d PacketDeck) float64 { return p.scoreIn(d, p.home(d)) }
+
+// home returns the house in which the cards of a model count: House, or
+// for a Pod model the house of the deck with the best score. Empty is any
+// house.
+func (p Packet) home(d PacketDeck) string {
+	if !p.Pod || p.House != "" {
+		return p.House
+	}
+	best, score := "", -1.0
+	for _, h := range d.houses() {
+		if s := p.scoreIn(d, h); s > score {
+			best, score = h, s
+		}
+	}
+	return best
+}
 
 func (p Packet) scoreIn(d PacketDeck, house string) float64 {
 	s := 0.0
@@ -210,7 +231,7 @@ func (p Packet) scoreIn(d PacketDeck, house string) float64 {
 func (p Packet) Features(d PacketDeck) []PacketCard {
 	var out []PacketCard
 	for _, c := range p.Cards {
-		if d.hasIn(c, p.House) {
+		if d.hasIn(c, p.home(d)) {
 			out = append(out, c)
 		}
 	}
@@ -254,12 +275,13 @@ func (p Packet) strength(d PacketDeck) float64 { return p.Score(d) - p.MinScore 
 // has: the cards that the packet brings. A feature without weight (a
 // member card) claims nothing: it is not evidence of the packet.
 func (p Packet) claimed(d PacketDeck, out map[string]bool) {
+	home := p.home(d)
 	for _, c := range p.Cards {
 		if c.Weight == 0 {
 			continue
 		}
 		for _, t := range append([]string{c.Title}, c.AnyOf...) {
-			if t != "" && !c.Token && d.in(t, p.House) {
+			if t != "" && !c.Token && d.in(t, home) {
 				out[t] = true
 			}
 		}

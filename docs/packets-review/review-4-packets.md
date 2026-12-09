@@ -1,6 +1,6 @@
 # Decks with 4 packets
 
-10 decks.
+11 decks.
 
 ## [Avalon G. Wondroguts, the Kind](https://decks.keyforge.cards/d/4ac03454-0b0e-4a08-b19b-ee48fba7a2d6)
 
@@ -49,6 +49,14 @@
 - **Possible:** none
 
 [![The Eagle-eyed Crocag](https://decks.keyforge.cards/d/8afdf33f-3f09-42d5-906e-d45e08c6b993/decklist.jpg)](https://decks.keyforge.cards/d/8afdf33f-3f09-42d5-906e-d45e08c6b993)
+
+## [The Pretentious Claws of Lochbalt](https://decks.keyforge.cards/d/2d859c3c-d1d2-47a0-86d8-637b21fd5317)
+
+- **Houses:** brobnar, geistoid, logos
+- **Packets:** Dark Æmber Vault (1.50); Kaspara (1.50); Kelifi Dragon (1.75); Revna Starsong (1.50)
+- **Possible:** none
+
+[![The Pretentious Claws of Lochbalt](https://decks.keyforge.cards/d/2d859c3c-d1d2-47a0-86d8-637b21fd5317/decklist.jpg)](https://decks.keyforge.cards/d/2d859c3c-d1d2-47a0-86d8-637b21fd5317)
 
 ## [Tosca the Proudly Fanged](https://decks.keyforge.cards/d/1bcecddd-bcf7-4739-bf35-1436f888f581)
 

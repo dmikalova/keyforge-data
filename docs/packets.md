@@ -31,6 +31,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Last: a last-resort packet fills a deck only if all the other rules leave it with 1 packet.
   Capture Chaos is last: its only evidence is Scrivener Favian.
 - House: a card counts only if the deck has a copy in this house.
+- Pod: the cards count only in one house of the deck: the house where the packet has its best
+  score. Dark Æmber Vault is a pod: its mutants are in the house of the vault. A Scrivener
+  Favian in another house is evidence for Capture Chaos, not for the vault.
 - Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
   have a leader packet in each of 2 houses.
 - The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.
@@ -52,21 +55,21 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 | Packet | Decks | Titular | House | Max | Pool minimum | Description |
 | ------ | ----: | ------- | ----- | --: | -----------: | ----------- |
-| [Antiquities Dealer](#antiquities-dealer) | 265 | yes | | | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
+| [Antiquities Dealer](#antiquities-dealer) | 264 | yes | | | 1 | Antiquities Dealer has appeared with his strange and unique wares. |
 | [Auto-Frog](#auto-frog) | 180 | | untamed | | 1 | Keep the chazzawazzers in check with some handy extermination options. |
 | [Batariel the Grey](#batariel-the-grey) | 155 | | | | 1 | Monks as far as the eye can see. |
 | [Blorb Hive](#blorb-hive) | 306 | | | | 0 | A hive for you and as many Blorbs as you can make. |
-| [Bot Team](#bot-team) | 374 | | | | 0 | Momo and Bookton appear in force! |
-| [Brobnar Weapons](#brobnar-weapons) | 433 | | | | 1 | You can never have too many weapons. |
+| [Bot Team](#bot-team) | 341 | | | | 0 | Momo and Bookton appear in force! |
+| [Brobnar Weapons](#brobnar-weapons) | 427 | | | | 1 | You can never have too many weapons. |
 | [Bräkken](#bräkken) | 251 | | | | 3 | |
 | [Buggies](#buggies) | 323 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
-| [Capture Chaos](#capture-chaos) | 69 | | | | 0 | All your opponent's Aember will captured. |
+| [Capture Chaos](#capture-chaos) | 75 | | | | 0 | All your opponent's Aember will captured. |
 | [Clocks](#clocks) | 238 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
 | [Cursed Relic](#cursed-relic) | 314 | | | | 0 | A relic stops by along with the tools to make it leave. |
 | [Dark Discovery](#dark-discovery) | 259 | | | | 0 | A classic Unfathomable combo to forge a free key. |
-| [Dark Æmber Vault](#dark-æmber-vault) | 1083 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
+| [Dark Æmber Vault](#dark-æmber-vault) | 1137 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
 | [Data Forge](#data-forge) | 170 | | | | 2 | Logos capitalizing on drawing by forging a key. |
-| [Deusillus](#deusillus) | 197 | yes | | | 1 | A gigantic Saurian creature! |
+| [Deusillus](#deusillus) | 196 | yes | | | 1 | A gigantic Saurian creature! |
 | [Dino Piñata](#dino-piñata) | 238 | | | | 1 | Pile Æmber onto your creatures and exile them! |
 | [Dis Damage](#dis-damage) | 249 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
 | [Epic Quest](#epic-quest) | 157 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
@@ -78,7 +81,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Kaspara](#kaspara) | 236 | | | | 0 | Precocious Fragments try to buff Kaspara higher and higher! |
 | [Kelifi Dragon](#kelifi-dragon) | 230 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
 | [Keyraken](#keyraken) | 719 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
-| [Leader](#leader) | 1233 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
+| [Leader](#leader) | 1234 | yes | | 2 | 1 | A fearless house leader makes an appearance! |
 | [Logos Draw-ma](#logos-draw-ma) | 78 | | | | 0 | Logos with a explosive draw power |
 | [Lycanthropy](#lycanthropy) | 164 | | | | 1 | The curse spreads when the moon is full. |
 | [Mars Abduction](#mars-abduction) | 354 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
@@ -86,10 +89,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Molluscaller](#molluscaller) | 326 | | | | 1 | The Strange Shell appears. What do they contain? |
 | [Moor Wolves](#moor-wolves) | 133 | | | | 0 | The adorable pack animal blinks into existence. |
 | [Nautilixian](#nautilixian) | 213 | | | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
-| [Niffle Kong](#niffle-kong) | 172 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
+| [Niffle Kong](#niffle-kong) | 166 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
 | [Norbyn's Cavern](#norbyns-cavern) | 213 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
 | [Obsidian Forge](#obsidian-forge) | 188 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
-| [Omnipus](#omnipus) | 227 | yes | | | 0 | A powerful and dynamic creature emerges from the sea |
+| [Omnipus](#omnipus) | 224 | yes | | | 0 | A powerful and dynamic creature emerges from the sea |
 | [Pennys for Æmber](#pennys-for-æmber) | 286 | | | | 0 | Aember for sale. All it costs is a Penny. |
 | [Precision Exploiters](#precision-exploiters) | 177 | | | | 1 | |
 | [Revna Starsong](#revna-starsong) | 236 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
@@ -108,7 +111,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Total Exhaustion](#total-exhaustion) | 294 | | | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
 | [Training Costs](#training-costs) | 161 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
 | [Treachery](#treachery) | 222 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
-| [Ultra Gravitron](#ultra-gravitron) | 140 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
+| [Ultra Gravitron](#ultra-gravitron) | 139 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
 | [Varad](#varad) | 238 | | | | 0 | The mighty Varad will use Æmber to become stronger. |
 | [Verokter's Theorem](#verokters-theorem) | 72 | | | | 0 | The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams. |
 
@@ -116,7 +119,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Antiquities Dealer has appeared with his strange and unique wares.
 
-- **Decks:** 265
+- **Decks:** 264
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
@@ -200,7 +203,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Momo and Bookton appear in force!
 
-- **Decks:** 374
+- **Decks:** 341
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -212,7 +215,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > You can never have too many weapons.
 
-- **Decks:** 433
+- **Decks:** 427
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -261,7 +264,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > All your opponent's Aember will captured.
 
-- **Decks:** 69
+- **Decks:** 75
 - **Pool minimum:** 0
 - **Note:** analysis
 
@@ -317,7 +320,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The Dark Æmber Vault has opened and mutants have gathered.
 
-- **Decks:** 1083
+- **Decks:** 1137
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-05: the vault is only in the 7 houses of Mass Mutation (Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance, Untamed)
 
@@ -336,6 +339,17 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Trimble | pool | yes | | analysis |
 | Rad Penny | pool | yes | | analysis: a mutant; 100 of the 109 decks with Rad Penny and Dark Æmber Vault but no Bad Penny have no other Pennys card |
 | Scrivener Favian | pool | | | review 2026-12-06: a mutant; in 63% of the Sanctum decks with the vault in Sanctum, against 22% of the other Sanctum decks |
+| Dark Faerie | pool | yes | | review 2026-12-08: a mutant; in 17% of the Untamed decks with the vault in Untamed, against 0% of the other Untamed decks |
+| Mimic Gel | pool | yes | | review 2026-12-08: a mutant; in 17% of the Logos decks with the vault in Logos, against 0% of the other Logos decks |
+| Munchling | pool | yes | | review 2026-12-08: a mutant; in 14% of the Logos decks with the vault in Logos, against 0% of the other Logos decks |
+| Adaptoid | pool | yes | | review 2026-12-08: a mutant; in 14% of the Logos decks with the vault in Logos, against 0% of the other Logos decks |
+| Research Smoko | pool | yes | | review 2026-12-08: a mutant; in 12% of the Logos decks with the vault in Logos, against 0% of the other Logos decks |
+| Cyber-Clone | pool | yes | | review 2026-12-08: a mutant; in 11% of the Logos decks with the vault in Logos, against 0% of the other Logos decks |
+| Dysania | pool | yes | | review 2026-12-08: a mutant; in 10% of the Logos decks with the vault in Logos, against 0% of the other Logos decks |
+| Chonkers | pool | | | review 2026-12-08: a mutant; in 28% of the Untamed decks with the vault in Untamed, against 2% of the other Untamed decks |
+| Dark Harbinger | pool | yes | | review 2026-12-08: a mutant; in 19% of the Untamed decks with the vault in Untamed, against 1% of the other Untamed decks |
+| Dark Queen Gloriana | pool | | | review 2026-12-08: a mutant; in 21% of the Untamed decks with the vault in Untamed, against 1% of the other Untamed decks |
+| Hapsis | pool | yes | | review 2026-12-08: a mutant; in 14% of the Logos decks with the vault in Logos, against 1% of the other Logos decks |
 
 ## Data Forge
 
@@ -375,7 +389,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A gigantic Saurian creature!
 
-- **Decks:** 197
+- **Decks:** 196
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** analysis: pool_min is the 25th percentile of the pool cards in the packet decks
@@ -623,7 +637,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 1233
+- **Decks:** 1234
 - **Titular:** yes
 - **Max per deck:** 2
 - **Pool minimum:** 1
@@ -767,7 +781,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The colossal Niffle wrecks havoc downtown!
 
-- **Decks:** 172
+- **Decks:** 166
 - **Titular:** yes
 - **Pool minimum:** 0
 - **Note:** analysis
@@ -815,7 +829,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A powerful and dynamic creature emerges from the sea
 
-- **Decks:** 227
+- **Decks:** 224
 - **Titular:** yes
 - **Pool minimum:** 0
 - **Note:** review 2026-12-06: titular; Omnipus brings Tentaclid cards without the packet (user). The confirmed deck e9253f93 loses the packet: the rules find Molluscaller and Sanctum Laws there
@@ -1134,7 +1148,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > The gigantic Logos Robot will crush your opponent.
 
-- **Decks:** 140
+- **Decks:** 139
 - **Titular:** yes
 - **Pool minimum:** 0
 - **Note:** analysis
