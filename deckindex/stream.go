@@ -25,6 +25,9 @@ import (
 // chunks, so the load holds one chunk at a time.
 var streamMagic = []byte("KFDI3\n")
 
+// streamFormat is the format version of streamMagic.
+const streamFormat = 3
+
 // The chunk lengths of the columns, in elements.
 const (
 	chunkSmall   = 1 << 12 // cards, prints
@@ -107,7 +110,7 @@ func writeStreamParts(w io.Writer, s *snapshot, withOrder bool) error {
 	}
 	sw := &streamWriter{enc: gob.NewEncoder(zw)}
 	h := s.Header
-	h.Format = format
+	h.Format = streamFormat
 	sw.put(h)
 	putChunks(sw, s.Cards, chunkSmall)
 	sw.put(s.Sets)
@@ -172,7 +175,7 @@ func readStream(r io.Reader) (snapshot, error) {
 	sr := &streamReader{dec: gob.NewDecoder(zr)}
 	var s snapshot
 	sr.get(&s.Header)
-	if sr.err == nil && s.Header.Format != format {
+	if sr.err == nil && s.Header.Format != streamFormat {
 		return snapshot{}, fmt.Errorf("%w %d", ErrFormat, s.Header.Format)
 	}
 	s.Cards = getChunks[card.Card](sr)
@@ -214,17 +217,26 @@ func readStream(r io.Reader) (snapshot, error) {
 	return s, nil
 }
 
-// readSnapshot reads a snapshot of any format from minFormat to format.
-func readSnapshot(r io.Reader) (snapshot, error) {
-	br := bufio.NewReader(r)
+// readSnapshot reads a snapshot of any format from minFormat to format. A
+// snapshot of format 4 also gives the built parts of the index.
+func readSnapshot(r io.Reader) (snapshot, *built, error) {
+	br := bufio.NewReaderSize(r, 1<<20)
 	head, err := br.Peek(len(streamMagic))
+	if err == nil && bytes.Equal(head, sectionMagic) {
+		if _, err := br.Discard(len(sectionMagic)); err != nil {
+			return snapshot{}, nil, err
+		}
+		return readSections(br)
+	}
 	if err == nil && bytes.Equal(head, streamMagic) {
 		if _, err := br.Discard(len(streamMagic)); err != nil {
-			return snapshot{}, err
+			return snapshot{}, nil, err
 		}
-		return readStream(br)
+		s, err := readStream(br)
+		return s, nil, err
 	}
-	return readGob(br)
+	s, err := readGob(br)
+	return s, nil, err
 }
 
 // readGob reads a snapshot of format 1 or 2: one gob value.
@@ -238,7 +250,7 @@ func readGob(r io.Reader) (snapshot, error) {
 	if err := gob.NewDecoder(zr).Decode(&s); err != nil {
 		return snapshot{}, fmt.Errorf("deckindex: decode: %w", err)
 	}
-	if s.Header.Format < minFormat || s.Header.Format >= format {
+	if s.Header.Format < minFormat || s.Header.Format >= streamFormat {
 		return snapshot{}, fmt.Errorf("%w %d", ErrFormat, s.Header.Format)
 	}
 	s.stats = make(map[string]*column, len(s.Stats))
@@ -256,6 +268,12 @@ func readGob(r io.Reader) (snapshot, error) {
 func LoadIDs(r io.Reader) (Header, [][16]byte, error) {
 	br := bufio.NewReader(r)
 	head, err := br.Peek(len(streamMagic))
+	if err == nil && bytes.Equal(head, sectionMagic) {
+		if _, err := br.Discard(len(sectionMagic)); err != nil {
+			return Header{}, nil, err
+		}
+		return loadIDsSections(br)
+	}
 	if err != nil || !bytes.Equal(head, streamMagic) {
 		s, err := readGob(br)
 		return s.Header, s.DeckIDs, err

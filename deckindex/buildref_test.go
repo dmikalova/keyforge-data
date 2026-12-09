@@ -154,7 +154,7 @@ func (b *refBuilder) Build(deltaSeq int64) (*Index, error) {
 	}
 	x.s.Cards, x.s.Prints = pb.cards, pb.prints
 	x.s.Header.Version = hex.EncodeToString(hash.Sum(nil))[:12]
-	return newIndex(x.s)
+	return newIndex(x.s, nil)
 }
 
 func refUsedSets(ds *card.Dataset, decks map[[16]byte]*refDeck) []sets.Set {

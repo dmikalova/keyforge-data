@@ -219,6 +219,29 @@ user wants fast queries and correct, durable data.
     bonus orders, so it reads a snapshot with the ranks.
   - Cost: the snapshot is about 14 MB larger, the heap is about 28 MiB
     larger, and the load time does not change.
+- Snapshot format 4 (2026-12-09) keeps the built index:
+  - The load of format 3 made these parts again: the folded names (about
+    1.2 s of one CPU), the deck ID lookup, the house and set bitmaps, and
+    the bitmap of all slots. Format 4 keeps them, with the name ranks.
+  - The file is the magic `KFDI4`, a gob meta frame, and then sections.
+    The meta has the small parts and the list of the sections. Each
+    section is one zstd frame with a part of one column (about 8 MB raw),
+    and its compressed length comes before it. The flat columns are
+    little endian. The bitmaps are in the roaring portable format.
+  - The load reads the sections in order and gives them to workers
+    (`GOMAXPROCS`, at least 2). Each worker decompresses a section and
+    decodes it into its own range of the column, while the reader reads
+    the next sections.
+  - `deckstore` downloads a snapshot in parts of 16 MiB, with 4 parts in
+    flight. One GCS stream gives less than the bandwidth of the instance.
+  - `LoadIDs` reads the meta and the deck ID sections, and stops.
+  - Load still reads formats 1 to 3. Write writes only format 4. Deploy
+    the readers (the decks site and data.keyforge.cards) before the build
+    on den writes format 4.
+  - Measured on the 3.63M decks, from a local file: the load takes 0.85 s
+    in place of 4.2 s on one CPU, and 0.43 s on two CPUs. The snapshot is
+    607 MB in place of 576 MB. The heap after the load is about the same
+    (1,130 to 1,150 MiB).
 
 ### Live updates
 

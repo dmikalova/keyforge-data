@@ -36,8 +36,9 @@ const Stride = 40
 // format is the version of the snapshot format. Load reads the versions
 // from minFormat to format. Format 1 kept the deck names as strings.
 // Format 2 was one gob value. Format 3 is a stream of chunks (stream.go).
+// Format 4 is the built index in zstd sections (sections.go).
 const (
-	format    = 3
+	format    = 4
 	minFormat = 1
 )
 
@@ -188,27 +189,28 @@ type Index struct {
 // ErrFormat is the error of a snapshot in another format version.
 var ErrFormat = errors.New("deckindex: unknown snapshot format")
 
-// Write writes the snapshot of the index in format 3, compressed with zstd.
-// It writes the name ranks of every deck.
+// Write writes the snapshot of the index in format 4: the built index in
+// zstd sections, with the name ranks of every deck.
 func (x *Index) Write(w io.Writer) error {
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	s := x.s
-	s.NameRank = x.writeRanks()
-	return writeStream(w, &s)
+	return x.writeSections(w)
 }
 
 // Load reads a snapshot that Write wrote, or a snapshot of an older format.
+// A snapshot of format 4 has the built parts of the index, so the load
+// does not make them again.
 func Load(r io.Reader) (*Index, error) {
-	s, err := readSnapshot(r)
+	s, b, err := readSnapshot(r)
 	if err != nil {
 		return nil, err
 	}
-	return newIndex(s)
+	return newIndex(s, b)
 }
 
-// newIndex makes the derived maps and bitmaps of a snapshot.
-func newIndex(s snapshot) (*Index, error) {
+// newIndex makes the derived maps and bitmaps of a snapshot. It takes the
+// built parts from b, or makes them if b is nil.
+func newIndex(s snapshot, b *built) (*Index, error) {
 	if s.stats == nil {
 		s.stats = map[string]*column{}
 	}
@@ -220,7 +222,6 @@ func newIndex(s snapshot) (*Index, error) {
 	}
 	x := &Index{
 		s:         s,
-		byID:      newDeckLookup(s.DeckIDs),
 		byMVID:    make(map[string]uint16, len(s.Prints)),
 		setBM:     map[uint16]*roaring.Bitmap{},
 		houseIdx:  map[string]uint8{},
@@ -245,12 +246,22 @@ func newIndex(s snapshot) (*Index, error) {
 	}
 	x.s.Names = nil
 	x.s.Header.Format = format
-	x.foldNames()
-	x.byName = newNameOrder(x.s.NameRank, len(x.s.DeckIDs))
-	x.s.NameRank = nil
 	if err := x.rebuildCards(); err != nil {
 		return nil, err
 	}
+	if b != nil {
+		x.byID = deckLookup{sorted: b.lookup, added: map[[16]byte]uint32{}}
+		x.folded = b.folded
+		x.byName = newNameOrder(b.nameRank, len(x.s.DeckIDs))
+		x.houseBM, x.setBM, x.allSlots = b.houseBM, b.setBM, b.allSlots
+		x.all = roaring.New()
+		x.all.AddRange(0, uint64(len(x.s.DeckIDs)))
+		return x, nil
+	}
+	x.byID = newDeckLookup(s.DeckIDs)
+	x.foldNames()
+	x.byName = newNameOrder(x.s.NameRank, len(x.s.DeckIDs))
+	x.s.NameRank = nil
 	x.rebuildDeckBitmaps()
 	return x, nil
 }

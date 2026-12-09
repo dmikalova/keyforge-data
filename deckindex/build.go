@@ -298,7 +298,7 @@ func (b *Builder) Build(deltaSeq int64) (*Index, error) {
 	}
 	x.s.Cards, x.s.Prints = pb.cards, pb.prints
 	x.s.Header.Version = hex.EncodeToString(hash.Sum(nil))[:12]
-	y, err := newIndex(x.s)
+	y, err := newIndex(x.s, nil)
 	if err != nil {
 		return nil, err
 	}

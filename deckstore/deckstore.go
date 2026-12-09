@@ -104,19 +104,31 @@ func (s *Store) Manifest(ctx context.Context) (Manifest, error) {
 	return m, nil
 }
 
-// Load reads the current snapshot.
+// Load reads the current snapshot. It downloads the parts of the snapshot
+// in parallel (parts.go), and the load decodes them as they come.
 func (s *Store) Load(ctx context.Context) (*deckindex.Index, Manifest, error) {
 	m, err := s.Manifest(ctx)
 	if err != nil {
 		return nil, m, err
 	}
-	r, err := s.object(m.Object).NewReader(ctx)
-	if err != nil {
-		return nil, m, fmt.Errorf("deckstore: open %s: %w", m.Object, err)
+	obj := s.object(m.Object)
+	size := m.Bytes
+	if size <= 0 {
+		attrs, err := obj.Attrs(ctx)
+		if err != nil {
+			return nil, m, fmt.Errorf("deckstore: open %s: %w", m.Object, err)
+		}
+		size = attrs.Size
 	}
+	r := newPartsReader(ctx, func(ctx context.Context, off, n int64) (io.ReadCloser, error) {
+		return obj.NewRangeReader(ctx, off, n)
+	}, size)
 	defer func() { _ = r.Close() }()
 	x, err := deckindex.Load(r)
-	return x, m, err
+	if err != nil {
+		return nil, m, fmt.Errorf("deckstore: load %s: %w", m.Object, err)
+	}
+	return x, m, nil
 }
 
 // LoadIDs reads the header and the deck IDs of the current snapshot

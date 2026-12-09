@@ -409,7 +409,7 @@ func writeGob(t *testing.T, s *snapshot) *bytes.Buffer {
 }
 
 // TestLoadFormat2 checks that Load reads a snapshot of format 2, one gob
-// value, and that a snapshot from Write is format 3.
+// value, and that a snapshot from Write is format 4.
 func TestLoadFormat2(t *testing.T) {
 	x := fixture(t)
 	x.s.Header.Format = 2
@@ -427,8 +427,8 @@ func TestLoadFormat2(t *testing.T) {
 	if err := y.Write(&buf); err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.HasPrefix(buf.Bytes(), streamMagic) {
-		t.Errorf("Write did not write format 3")
+	if !bytes.HasPrefix(buf.Bytes(), sectionMagic) {
+		t.Errorf("Write did not write format 4")
 	}
 }
 
@@ -446,7 +446,7 @@ func TestStreamRoundTrip(t *testing.T) {
 	if err := writeStream(&buf, &x.s); err != nil {
 		t.Fatal(err)
 	}
-	s, err := readSnapshot(&buf)
+	s, _, err := readSnapshot(&buf)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -793,7 +793,7 @@ func TestHouseAndIconTerms(t *testing.T) {
 }
 
 // TestLoadIDs checks that LoadIDs reads the deck IDs of a snapshot of format
-// 3 and of format 2.
+// 4, 3, and 2.
 func TestLoadIDs(t *testing.T) {
 	x := fixture(t)
 	var buf bytes.Buffer
@@ -801,6 +801,14 @@ func TestLoadIDs(t *testing.T) {
 		t.Fatal(err)
 	}
 	h, ids, err := LoadIDs(&buf)
+	if err != nil || h.Decks != 2 || !slices.Equal(ids, x.s.DeckIDs) {
+		t.Errorf("format 4: %+v %v %v", h, ids, err)
+	}
+	buf.Reset()
+	if err := writeStream(&buf, &x.s); err != nil {
+		t.Fatal(err)
+	}
+	h, ids, err = LoadIDs(&buf)
 	if err != nil || h.Decks != 2 || !slices.Equal(ids, x.s.DeckIDs) {
 		t.Errorf("format 3: %+v %v %v", h, ids, err)
 	}
