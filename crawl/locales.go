@@ -2,12 +2,14 @@ package crawl
 
 import (
 	"context"
+	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -54,6 +56,12 @@ const probeWorkers = 32
 //     complete before the next one starts. A set stops in a language when
 //     Master Vault sends no translated planned card of the set for
 //     notServedAfter decks in a row. The other sets of the language go on.
+//  3. Image only: a planned card without translated text gets an
+//     image-only object (the English object with the translated image),
+//     so the language file has the image. This is true for each card of a
+//     fetched deck, of a stopped set and without a cover deck. Master
+//     Vault has Russian images of Mass Mutation and Dark Tidings, but no
+//     Russian text.
 //
 // The store is the state: a restart plans again and continues. A plan runs
 // again LocalesEvery after the last one ends.
@@ -79,6 +87,11 @@ type Locales struct {
 	// misses is, for each language and set, the count of decks in a row
 	// that sent no translated planned card of the set. A plan clears it.
 	misses map[string]map[int]int
+	// images is, for each language, the translated image URL of each
+	// planned card, from the plan.
+	images map[string]map[string]string
+	// english is the English card object of each planned card, by ID.
+	english map[string][]byte
 }
 
 // Plan checks the translated images of each language and keeps the cards
@@ -115,11 +128,27 @@ func (l *Locales) Plan(ctx context.Context, log *slog.Logger) error {
 		if err != nil {
 			return err
 		}
-		want, err := l.probe(ctx, en, have, img)
+		urls, err := l.probe(ctx, en, have, img)
+		if err != nil {
+			return err
+		}
+		want := map[string]bool{}
+		for id := range urls {
+			want[id] = true
+		}
+		english, err := englishObjects(l.Store, urls)
 		if err != nil {
 			return err
 		}
 		l.mu.Lock()
+		if l.images == nil {
+			l.images = map[string]map[string]string{}
+		}
+		if l.english == nil {
+			l.english = map[string][]byte{}
+		}
+		maps.Copy(l.english, english)
+		l.images[lang] = urls
 		l.plans[lang] = want
 		l.mu.Unlock()
 		log.Info("locale plan", "locale", lang, "translated", len(have), "missing", len(want))
@@ -131,14 +160,14 @@ func (l *Locales) Plan(ctx context.Context, log *slog.Logger) error {
 	return nil
 }
 
-// probe returns the card IDs of en without a translation in have whose
-// translated image exists.
+// probe returns the translated image URL of each card of en without a
+// translation in have whose translated image exists, by card ID.
 func (l *Locales) probe(
 	ctx context.Context,
 	en map[string]string,
 	have map[string]bool,
 	img string,
-) (map[string]bool, error) {
+) (map[string]string, error) {
 	exists := l.Exists
 	if exists == nil {
 		exists = headExists
@@ -146,7 +175,7 @@ func (l *Locales) probe(
 	type job struct{ id, url string }
 	jobs := make(chan job)
 	var mu sync.Mutex
-	want := map[string]bool{}
+	want := map[string]string{}
 	var wg sync.WaitGroup
 	for range probeWorkers {
 		wg.Go(func() {
@@ -154,7 +183,7 @@ func (l *Locales) probe(
 				ok, err := exists(ctx, j.url)
 				if err == nil && ok {
 					mu.Lock()
-					want[j.id] = true
+					want[j.id] = j.url
 					mu.Unlock()
 				}
 			}
@@ -188,7 +217,7 @@ func (l *Locales) Step(ctx context.Context, log *slog.Logger, client *mv.Client)
 		return false, nil
 	}
 	l.mu.Lock()
-	lang, deck, n := l.next()
+	lang, deck, n := l.next(log)
 	l.mu.Unlock()
 	if deck == "" {
 		return false, nil
@@ -209,14 +238,23 @@ func (l *Locales) Step(ctx context.Context, log *slog.Logger, client *mv.Client)
 		}
 	}
 	got := 0
+	gotIDs := map[string]bool{}
 	if p != nil {
 		for _, o := range p.Linked["cards"] {
 			if l.plans[lang][o.ID] && isTranslated(o.Raw, img) {
 				got++
+				gotIDs[o.ID] = true
 				sets[l.sets[o.ID]] = true
 			}
 		}
 	}
+	var imageOnly []string
+	for _, id := range l.Decks[deck] {
+		if l.plans[lang][id] && !gotIDs[id] {
+			imageOnly = append(imageOnly, id)
+		}
+	}
+	l.keepImages(log, lang, imageOnly)
 	for _, id := range l.Decks[deck] {
 		delete(l.plans[lang], id)
 	}
@@ -263,6 +301,13 @@ func (l *Locales) count(log *slog.Logger, lang, deck string, sets map[int]bool) 
 			continue
 		}
 		delete(misses, set)
+		var rest []string
+		for id := range l.plans[lang] {
+			if l.sets[id] == set {
+				rest = append(rest, id)
+			}
+		}
+		l.keepImages(log, lang, rest)
 		maps.DeleteFunc(l.plans[lang], func(id string, _ bool) bool {
 			return l.sets[id] == set
 		})
@@ -315,7 +360,7 @@ func (l *Locales) ready() bool {
 // next returns the first language with a planned card in a cover deck, the
 // cover deck with the most planned cards, and its count. It returns no deck
 // when a plan of a language before it is not done.
-func (l *Locales) next() (string, string, int) {
+func (l *Locales) next(log *slog.Logger) (string, string, int) {
 	for _, lang := range l.Langs {
 		want, ok := l.plans[lang]
 		if !ok {
@@ -338,6 +383,7 @@ func (l *Locales) next() (string, string, int) {
 		}
 		if len(want) > 0 {
 			// No cover deck has the rest. The next plan checks them again.
+			l.keepImages(log, lang, slices.Collect(maps.Keys(want)))
 			clear(want)
 		}
 	}
@@ -371,12 +417,13 @@ func cardImages(store *raw.Store, lang string) (map[string]string, map[string]in
 }
 
 // translated returns the IDs of the card objects of a language in the
-// store with a translated image. Master Vault sends the English object
+// store with a translated image. An image-only object does not count, so
+// each plan asks Master Vault again for the text. Master Vault sends the English object
 // for a card that it has no translation of.
 func translated(store *raw.Store, lang, img string) (map[string]bool, error) {
 	out := map[string]bool{}
 	err := store.EachLinked("cards", lang, func(v raw.LinkedVersion) error {
-		if isTranslated(v.Raw, img) {
+		if isTranslated(v.Raw, img) && !isImageOnly(v.Raw) {
 			out[v.ID] = true
 		}
 		return nil
@@ -475,4 +522,84 @@ func fetchDeck(
 		return nil, err
 	}
 	return p, nil
+}
+
+// imageOnlyKey marks a card object that the crawler made: the English
+// object with the translated image. Master Vault has the image of the card
+// in the language, and sends the English text.
+const imageOnlyKey = "kfdata_image_only"
+
+// keepImages stores an image-only object for each card: Master Vault sent
+// no translated text, but the translated image exists. The language file
+// then has the image of the card, with the English text. The caller holds
+// l.mu.
+func (l *Locales) keepImages(log *slog.Logger, lang string, ids []string) {
+	var objs []mv.Object
+	for _, id := range ids {
+		u := l.images[lang][id]
+		obj, ok := l.english[id]
+		if u == "" || !ok {
+			continue
+		}
+		b, err := imageOnly(obj, u)
+		if err != nil {
+			log.Warn("image-only card", "locale", lang, "card", id, "err", err)
+			continue
+		}
+		objs = append(objs, mv.Object{ID: id, Raw: b})
+	}
+	if len(objs) == 0 {
+		return
+	}
+	n, err := l.Crawl.PutLinked(lang, map[string][]mv.Object{"cards": objs})
+	if err != nil {
+		log.Warn("image-only cards", "locale", lang, "err", err)
+		return
+	}
+	log.Info("image-only cards", "locale", lang, "cards", len(objs), "new", n)
+}
+
+// imageOnly returns the English card object with the translated image and
+// the imageOnlyKey mark. The output is deterministic, so the store keeps
+// one file for the same object.
+func imageOnly(en []byte, url string) ([]byte, error) {
+	var m map[string]jsontext.Value
+	if err := json.Unmarshal(en, &m); err != nil {
+		return nil, err
+	}
+	u, err := json.Marshal(url)
+	if err != nil {
+		return nil, err
+	}
+	m["front_image"] = u
+	m[imageOnlyKey] = jsontext.Value("true")
+	return json.Marshal(m, json.Deterministic(true))
+}
+
+// isImageOnly reports whether a card object is an image-only object.
+func isImageOnly(obj []byte) bool {
+	var m map[string]jsontext.Value
+	if json.Unmarshal(obj, &m) != nil {
+		return false
+	}
+	_, ok := m[imageOnlyKey]
+	return ok
+}
+
+// englishObjects returns the newest English card object of each card of
+// urls, by ID. It reads the store only if urls has a card.
+func englishObjects(store *raw.Store, urls map[string]string) (map[string][]byte, error) {
+	out := map[string][]byte{}
+	if len(urls) == 0 {
+		return out, nil
+	}
+	newest := map[string]time.Time{}
+	err := store.EachLinked("cards", "en", func(v raw.LinkedVersion) error {
+		if urls[v.ID] != "" && v.ModTime.After(newest[v.ID]) {
+			out[v.ID] = v.Raw
+			newest[v.ID] = v.ModTime
+		}
+		return nil
+	})
+	return out, err
 }

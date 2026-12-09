@@ -456,3 +456,60 @@ func TestTailFromResumes(t *testing.T) {
 		)
 	}
 }
+
+// TestLocalesImageOnly checks that a card with a translated image and no
+// translated text gets an image-only object: the cards of fetched decks,
+// and the cards of the set after the set stops.
+func TestLocalesImageOnly(t *testing.T) {
+	const n = notServedAfter + 3
+	f := &fakeMV{english: map[string]bool{"ru-ru": true}}
+	var ids []string
+	decks := map[string][]string{}
+	for i := range n {
+		id := "c" + strconv.Itoa(i+1)
+		ids = append(ids, id)
+		f.decks = append(f.decks, []string{id})
+		decks["deck-"+strconv.Itoa(i)] = []string{id}
+	}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	store, err := raw.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.OpenCrawl("locales", ModeLocales)
+	if err != nil {
+		t.Fatal(err)
+	}
+	putCards(t, store, "en", "en", ids...)
+	l := &Locales{
+		Crawl: c, Store: store, Langs: []string{"ru"},
+		Decks:  decks,
+		Exists: func(context.Context, string) (bool, error) { return true, nil },
+	}
+	stepAll(t, l, testClient(srv.URL))
+
+	if len(f.requests) != notServedAfter {
+		t.Errorf("requests = %d, want %d", len(f.requests), notServedAfter)
+	}
+	got := map[string]bool{}
+	err = store.EachLinked("cards", "ru", func(v raw.LinkedVersion) error {
+		if isImageOnly(v.Raw) && isTranslated(v.Raw, "ru") {
+			got[v.ID] = true
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != n {
+		t.Errorf("image-only cards = %d, want %d", len(got), n)
+	}
+	have, err := translated(store, "ru", "ru")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(have) != 0 {
+		t.Errorf("translated = %v, want none: an image-only card is planned again", have)
+	}
+}
