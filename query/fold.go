@@ -3,6 +3,7 @@ package query
 import (
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/text/runes"
 	"golang.org/x/text/transform"
@@ -54,7 +55,16 @@ var foldReplacer = func() *strings.Replacer {
 // their diacritics, and typographic quotes and dashes become plain ones.
 // Other characters stay.
 func Fold(s string) string {
+	// The pairs and the diacritics are not ASCII, so an ASCII string only
+	// needs the lowercase. The search folds the text of every card, so this
+	// path saves the allocations of the transform.
+	if isASCII(s) {
+		return strings.ToLower(s)
+	}
 	s = foldReplacer.Replace(s)
+	if isASCII(s) {
+		return strings.ToLower(s)
+	}
 	t := transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn)), norm.NFC)
 	if folded, _, err := transform.String(t, s); err == nil {
 		s = folded
@@ -98,6 +108,16 @@ func FoldWords(s string) string {
 		b.WriteRune(r)
 	}
 	return b.String()
+}
+
+// isASCII reports whether s has only ASCII bytes.
+func isASCII(s string) bool {
+	for i := range len(s) {
+		if s[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
 }
 
 func isWordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
