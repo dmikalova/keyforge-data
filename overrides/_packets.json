@@ -64,7 +64,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 264,
+      "decks": 265,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -326,7 +326,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 427,
+      "decks": 428,
       "minScore": 1,
       "fill": 0.75
     },
@@ -446,7 +446,7 @@
           "title": "Trade Secrets"
         }
       ],
-      "decks": 314,
+      "decks": 315,
       "minScore": 1,
       "fill": 0.75
     },
@@ -758,7 +758,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 196,
+      "decks": 197,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -883,21 +883,9 @@
           "title": "Dark Minion",
           "weight": 0.75,
           "packetOnly": true
-        },
-        {
-          "anyOf": [
-            "Snarette"
-          ],
-          "min": 1,
-          "weight": 0.5
-        },
-        {
-          "title": "Snarette",
-          "weight": 0.25,
-          "packetOnly": true
         }
       ],
-      "decks": 249,
+      "decks": 218,
       "minScore": 1,
       "fill": 0.75,
       "house": "dis"
@@ -1429,7 +1417,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1234,
+      "decks": 1235,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -2362,7 +2350,6 @@
             "Sobogg’s Thingamabob",
             "Deep Priest Glebe",
             "Sibyl Waimare",
-            "Extrematode Infection",
             "The Chosen One"
           ],
           "min": 1,
@@ -2381,14 +2368,9 @@
           "title": "Frigorific Rod",
           "weight": 0.25,
           "packetOnly": true
-        },
-        {
-          "title": "Extrematode Infection",
-          "weight": 0.25,
-          "packetOnly": true
         }
       ],
-      "decks": 294,
+      "decks": 286,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2508,7 +2490,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 139,
+      "decks": 140,
       "titular": true,
       "minScore": 1,
       "fill": 0.75

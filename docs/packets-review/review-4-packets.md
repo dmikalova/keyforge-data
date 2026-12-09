@@ -1,6 +1,6 @@
 # Decks with 4 packets
 
-11 decks.
+8 decks.
 
 ## [Avalon G. Wondroguts, the Kind](https://decks.keyforge.cards/d/4ac03454-0b0e-4a08-b19b-ee48fba7a2d6)
 
@@ -34,22 +34,6 @@
 
 [![Nasir, Village Green Cooper](https://decks.keyforge.cards/d/729a5a54-09c5-48c5-bff5-863337a79302/decklist.jpg)](https://decks.keyforge.cards/d/729a5a54-09c5-48c5-bff5-863337a79302)
 
-## [Rioter Mariam Quipberry](https://decks.keyforge.cards/d/6a961da6-e1c9-4763-bc2d-d68ab06ff273)
-
-- **Houses:** dis, ekwidon, saurian
-- **Packets:** Buggies (2.25); Dark Æmber Vault (1.50); Dis Damage (1.50); Saurian Philosophers (1.25)
-- **Possible:** none
-
-[![Rioter Mariam Quipberry](https://decks.keyforge.cards/d/6a961da6-e1c9-4763-bc2d-d68ab06ff273/decklist.jpg)](https://decks.keyforge.cards/d/6a961da6-e1c9-4763-bc2d-d68ab06ff273)
-
-## [The Eagle-eyed Crocag](https://decks.keyforge.cards/d/8afdf33f-3f09-42d5-906e-d45e08c6b993)
-
-- **Houses:** dis, saurian, staralliance
-- **Packets:** Dark Æmber Vault (1.50); Dino Piñata (1.25); Dis Damage (1.50); Training Costs (1.50)
-- **Possible:** none
-
-[![The Eagle-eyed Crocag](https://decks.keyforge.cards/d/8afdf33f-3f09-42d5-906e-d45e08c6b993/decklist.jpg)](https://decks.keyforge.cards/d/8afdf33f-3f09-42d5-906e-d45e08c6b993)
-
 ## [The Pretentious Claws of Lochbalt](https://decks.keyforge.cards/d/2d859c3c-d1d2-47a0-86d8-637b21fd5317)
 
 - **Houses:** brobnar, geistoid, logos
@@ -65,14 +49,6 @@
 - **Possible:** none
 
 [![Tosca the Proudly Fanged](https://decks.keyforge.cards/d/1bcecddd-bcf7-4739-bf35-1436f888f581/decklist.jpg)](https://decks.keyforge.cards/d/1bcecddd-bcf7-4739-bf35-1436f888f581)
-
-## [“Preditor” Thorarna, Refinery Centurion](https://decks.keyforge.cards/d/e3187b03-4a99-4caa-90e6-288c111903e8)
-
-- **Houses:** dis, ekwidon, untamed
-- **Packets:** Buggies (2.25); Dark Æmber Vault (1.50); Dis Damage (1.50); Molluscaller (1.50)
-- **Possible:** none
-
-[![“Preditor” Thorarna, Refinery Centurion](https://decks.keyforge.cards/d/e3187b03-4a99-4caa-90e6-288c111903e8/decklist.jpg)](https://decks.keyforge.cards/d/e3187b03-4a99-4caa-90e6-288c111903e8)
 
 ## [分区宗主“公义”纳丁](https://decks.keyforge.cards/d/6a856c85-b1e0-4d12-bae2-0df2d7f7a556)
 

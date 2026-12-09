@@ -14,7 +14,7 @@ Dark Æmber Vault	The Dark Æmber Vault has opened and mutants have gathered.	1	
 Data Forge	Logos capitalizing on drawing by forging a key.	2		analysis: pool_min is the 25th percentile of the pool cards in the packet decks				
 Deusillus	A gigantic Saurian creature!	1	yes	analysis: pool_min is the 25th percentile of the pool cards in the packet decks				
 Dino Piñata	Pile Æmber onto your creatures and exile them!	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks				
-Dis Damage	Maleficorn has stacked the deck with damage enhancements.	1		review 2026-12-05: house dis; Auto-Frog brings Maleficorn and Hystricog to Untamed	dis			
+Dis Damage	Maleficorn has stacked the deck with damage enhancements.	1		review 2026-12-05: house dis; Auto-Frog brings Maleficorn and Hystricog to Untamed. Review 2026-12-09: Snarette is not in the pool. It is in 0% of the Dis Damage decks without the vault and comes with the vault in Dis	dis			
 Epic Quest	The knights of Sanctum embark of the most Epic Quest.	2		review 2026-12-05: house sanctum; Siphonapterian and The Terror are knights of other houses that the packet brings to Sanctum	sanctum			
 Exchange Officer	Star Alliance has assigned the Exchange Officer to this deck.	0		analysis				
 GenKA	The Iconic Mars combo of Martian Generocity and Key Abduction.	0		analysis				
@@ -50,7 +50,7 @@ Super Charged Infurnace	A feared demon gets a boost	0		analysis
 Tangaika	A group of Unfathomable cultists have summoned a creature with immense power.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks				
 The Sins	The mighty team of Sins for house Dis.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks				
 Thing from the Deep	A group of Unfathomable zealots have released that which had been locked away.	0		analysis				
-Total Exhaustion	Unfathomable will take advantage of an opponent caught sleeping.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks				
+Total Exhaustion	Unfathomable will take advantage of an opponent caught sleeping.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-09: Extrematode Infection is not in the pool. It is in 0% of the Total Exhaustion decks without Tangaika: it is a Tangaika card				
 Training Costs	Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results.	1		analysis: pool_min is the 25th percentile of the pool cards in the packet decks				
 Treachery	Treat your opponent to a variety of cards featuring Treachery.	0		analysis				
 Ultra Gravitron	The gigantic Logos Robot will crush your opponent.	0	yes	analysis				
