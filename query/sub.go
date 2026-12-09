@@ -79,8 +79,8 @@ func (p *parser) sub(t token, f FieldInfo, depth int) (Node, error) {
 	if err != nil {
 		return nil, err
 	}
-	closing := p.next()
-	if closing.kind != tokRParen {
+	closing, ok := p.closeParen()
+	if !ok {
 		return nil, &Error{Pos: open.pos, Msg: `"(" has no matching ")"`}
 	}
 	n := &Sub{Field: f.Name, Child: child, Pos: Span{t.pos.Start, closing.pos.End}}

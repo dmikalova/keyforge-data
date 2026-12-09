@@ -30,9 +30,28 @@ const NumberField = "number"
 const FlagField = "is"
 
 // Parse parses a query with the fields of the schema.
+//
+// Parse accepts some mistakes of a typed query, and the canonical form
+// (Query.String) shows the fix:
+//
+//   - A space after the operator, or around it: "set: men" and
+//     "power >= 3" are "set:men" and "power>=3". A phone adds the space
+//     after the colon.
+//   - A "(" without its ")": the end of the query closes it.
+//   - A ")" without its "(": the parser drops it.
+//   - An "and" without a term before it.
+//   - An empty value in a comma list: "is:anomaly,maverick," is
+//     "is:anomaly,maverick".
+//
+// The bare words right after a name term are part of the name:
+// "name:scrivener favian set:men" is `name:"scrivener favian" set:men`
+// (joinName).
 func Parse(src string, schema Schema) (*Query, error) {
-	p := &parser{toks: lex(src), schema: schema, src: src}
+	p := &parser{toks: dropStrayClose(lex(src)), schema: schema, src: src}
 	q := &Query{Source: src}
+	for p.peek().kind == tokAnd {
+		p.next() // a stray "and" (parser.and)
+	}
 	if p.peek().kind == tokEOF {
 		return q, nil
 	}
@@ -102,10 +121,9 @@ func (p *parser) and(depth int) (Node, error) {
 			}
 			return &And{Children: flattenAnd(children), Pos: spanOf(children)}, nil
 		case tokAnd:
+			// An "and" without a term before it adds nothing: a site that
+			// cuts the first term out of "a and b" leaves "and b".
 			p.next()
-			if len(children) == 0 {
-				return nil, &Error{Pos: t.pos, Msg: `"and" needs a term before it`}
-			}
 			continue
 		}
 		n, err := p.unary(depth)
@@ -143,7 +161,7 @@ func (p *parser) primary(depth int) (Node, error) {
 		if err != nil {
 			return nil, err
 		}
-		if c := p.next(); c.kind != tokRParen {
+		if _, ok := p.closeParen(); !ok {
 			return nil, &Error{Pos: t.pos, Msg: `"(" has no matching ")"`}
 		}
 		return n, nil
@@ -151,7 +169,11 @@ func (p *parser) primary(depth int) (Node, error) {
 		if f, ok := p.subStart(t); ok {
 			return p.sub(t, f, depth)
 		}
-		return p.word(t)
+		n, err := p.word(p.joinSpaced(t))
+		if err != nil {
+			return nil, err
+		}
+		return p.joinName(n), nil
 	case tokError:
 		return nil, &Error{Pos: t.pos, Msg: "a quote has no closing quote"}
 	case tokRParen:
@@ -288,10 +310,8 @@ func list(t token, f FieldInfo, op Op, parts []listPart) (Node, error) {
 	or := &Or{Pos: t.pos, List: true}
 	for _, part := range parts {
 		if part.text == "" && !part.quoted {
-			return nil, &Error{
-				Pos: t.pos,
-				Msg: "a list of " + f.Name + " values has an empty value",
-			}
+			// A doubled or a trailing comma adds nothing.
+			continue
 		}
 		term, err := value(t, f, op, part.text, part.quoted)
 		if err != nil {
@@ -301,6 +321,12 @@ func list(t token, f FieldInfo, op Op, parts []listPart) (Node, error) {
 			return nil, &Error{Pos: t.pos, Msg: "a list of " + f.Name + " values takes only keys"}
 		}
 		or.Children = append(or.Children, term)
+	}
+	switch len(or.Children) {
+	case 0:
+		return nil, &Error{Pos: t.pos, Msg: "expected a value for " + f.Name}
+	case 1:
+		return or.Children[0], nil
 	}
 	return or, nil
 }
@@ -336,22 +362,26 @@ func enumValue(t token, f FieldInfo, text string) (string, error) {
 	want := Normalize(text)
 	var prefixed []string
 	// Two spellings of one value, for example a set slug and a set name,
-	// are one match.
+	// or a set code and a set slug (FieldInfo.Canon), are one match.
 	seen := map[string]bool{}
 	for _, v := range f.Values {
 		n := Normalize(v)
 		if n == want {
-			return strings.ToLower(v), nil
+			return canonValue(f, v), nil
 		}
-		if want != "" && strings.HasPrefix(n, want) && !seen[n] {
-			seen[n] = true
+		key := n
+		if c, ok := f.Canon[n]; ok {
+			key = c
+		}
+		if want != "" && strings.HasPrefix(n, want) && !seen[key] {
+			seen[key] = true
 			prefixed = append(prefixed, v)
 		}
 	}
 	// A prefix of one value is enough: "h:ek" is house:ekwidon.
 	switch len(prefixed) {
 	case 1:
-		return strings.ToLower(prefixed[0]), nil
+		return canonValue(f, prefixed[0]), nil
 	case 0:
 	default:
 		return "", &Error{
@@ -365,6 +395,15 @@ func enumValue(t token, f FieldInfo, text string) (string, error) {
 		Msg:     fmt.Sprintf("%q is not a %s value", text, f.Name),
 		Suggest: closest(text, f.Values),
 	}
+}
+
+// canonValue returns the spelling of a value that the canonical form
+// writes.
+func canonValue(f FieldInfo, v string) string {
+	if c, ok := f.Canon[Normalize(v)]; ok {
+		return c
+	}
+	return strings.ToLower(v)
 }
 
 func numberValue(t token, f FieldInfo, op Op, text string) (Value, error) {

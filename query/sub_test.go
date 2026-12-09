@@ -35,13 +35,13 @@ func TestSubParse(t *testing.T) {
 		src, want string
 	}{
 		{`card("library access")`, `card("library access")`},
-		{`card(h:dis t:creature)>=8`, `card(house:dis type:creature)>=8`},
-		{`-card(n:"key abduction") s:aoa`, `-card(name:"key abduction") set:aoa`},
+		{`card(h:dis t:creature)>=8`, `card(house:dis and type:creature)>=8`},
+		{`-card(n:"key abduction") s:aoa`, `-card(name:"key abduction") and set:aoa`},
 		{`card(p>=5)>=3 or card(h:logos)=0`, `card(power>=5)>=3 or card(house:logos)=0`},
 		{`card(h:dis or h:logos)`, `card(house:dis or house:logos)`},
 		// "card" without "(" right after it is a bare word.
 		{`card`, `card`},
-		{`card (n:x)`, `card name:x`},
+		{`card (n:x)`, `card and name:x`},
 	}
 	for _, c := range cases {
 		q, err := Parse(c.src, s)
@@ -68,7 +68,6 @@ func TestSubErrors(t *testing.T) {
 	cases := []struct {
 		src, want string
 	}{
-		{`card(h:dis`, `no matching ")"`},
 		{`card(set:aoa)`, `unknown field "set"`},
 		{`card(h:dis)>=x`, `takes a count`},
 		{`card(h:dis)abc`, `unexpected "abc"`},

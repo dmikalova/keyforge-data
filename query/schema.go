@@ -1,5 +1,7 @@
 package query
 
+import "strings"
+
 // Kind is the value type of a field.
 type Kind int
 
@@ -34,6 +36,12 @@ type FieldInfo struct {
 	// Values are the allowed values of an enum, flag, or directive field,
 	// and the keys of a keyed field. Empty means any value.
 	Values []string
+	// Canon maps the Normalize form of a value spelling to the spelling
+	// that the canonical form writes. One value can have more than one
+	// spelling, for example the set code "Men" and the set slug
+	// "menagerie". Make it with CanonOf. A value without an entry keeps
+	// its own spelling, in lowercase.
+	Canon map[string]string
 	// Bare is true for a text field that a bare word searches.
 	Bare bool
 	// Sub is the schema of the query inside the parentheses of a KindSub
@@ -47,4 +55,20 @@ type Schema interface {
 	Field(name string) (FieldInfo, bool)
 	// Fields returns every field.
 	Fields() []FieldInfo
+}
+
+// CanonOf returns a Canon map: each spelling of a group maps to the first
+// spelling of the group, in lowercase. CanonOf([]string{"menagerie", "Men",
+// "Menagerie"}) writes "set:men" as "set:menagerie".
+func CanonOf(groups ...[]string) map[string]string {
+	out := map[string]string{}
+	for _, g := range groups {
+		if len(g) == 0 {
+			continue
+		}
+		for _, s := range g {
+			out[Normalize(s)] = strings.ToLower(g[0])
+		}
+	}
+	return out
 }

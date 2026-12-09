@@ -173,10 +173,10 @@ func TestLexKeepsLetters(t *testing.T) {
 		{"voilà", "voilà"},
 		{"x:Åmber", "text:Åmber"},
 		{"n:déjà", "name:déjà"},
-		{"a\u00a0b", "a b"},
+		{"a\u00a0b", "a and b"},
 		{`x:"a` + "\u00a0" + `b"`, `text:"a` + "\u00a0" + `b"`},
 		{"x:\r", "text:"},
-		{"#001\u2003troll", "number:001 troll"},
+		{"#001\u2003troll", "number:001 and troll"},
 	}
 	for _, c := range cases {
 		q, err := r.Parse(c.in)

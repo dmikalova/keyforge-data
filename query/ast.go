@@ -167,13 +167,21 @@ func (*Not) node()  {}
 func (*Term) node() {}
 func (*Word) node() {}
 
-// String formats the query in canonical form: full field names, lowercase
-// operators, and parentheses only where precedence needs them. Parse of the
+// String formats the query in canonical form: full field names, the
+// canonical enum values (FieldInfo.Canon), lowercase operators, an explicit
+// "and" between the terms of an AND, and parentheses only where precedence
+// needs them. The directives follow the filter, with a space. Parse of the
 // result gives the same AST.
 func (q *Query) String() string {
 	var parts []string
 	if q.Root != nil {
-		parts = append(parts, format(q.Root, precOr))
+		// With directives after it, an OR needs its parentheses: the
+		// directives are in the top AND.
+		outer := precOr
+		if len(q.Directives) > 0 {
+			outer = precAnd
+		}
+		parts = append(parts, format(q.Root, outer))
 	}
 	for _, d := range q.Directives {
 		parts = append(parts, d.Name+":"+quoteIfNeeded(d.Value))
@@ -201,7 +209,7 @@ func format(n Node, outer int) string {
 		}
 		return s
 	case *And:
-		s := joinNodes(n.Children, " ", precAnd)
+		s := joinNodes(n.Children, " and ", precAnd)
 		if outer > precAnd {
 			return "(" + s + ")"
 		}

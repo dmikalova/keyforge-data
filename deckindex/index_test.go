@@ -163,6 +163,17 @@ func TestSearch(t *testing.T) {
 		{`is:legacy`, []string{deckB}},
 		{`is:enhanced`, []string{deckA}},
 		{`is:accoladed`, []string{deckB}},
+		// has:flag is card(is:flag).
+		{`has:maverick`, []string{deckB}},
+		{`has:legacy`, []string{deckB}},
+		{`has:enhanced`, []string{deckA}},
+		{`-has:maverick`, []string{deckA}},
+		{`has:maverick,enhanced`, []string{deckB, deckA}},
+		{`has: enhanced`, []string{deckA}},
+		// The fixes of a typed query.
+		{`card(n:troll`, []string{deckB, deckA}},
+		{`card(n:troll is:maverick,enhanced,)`, []string{deckB}},
+		{`set: cota and h:dis)`, []string{deckB, deckA}},
 		{`accolade:world`, []string{deckB}},
 		{`set:cota h:dis`, []string{deckB, deckA}},
 		{`h:brobnar -h:logos`, nil},
@@ -178,7 +189,7 @@ func TestSearch(t *testing.T) {
 
 func TestSearchError(t *testing.T) {
 	x := fixture(t)
-	for _, q := range []string{`card(set:nope)`, `card(h:dis`, `unknown:1`} {
+	for _, q := range []string{`card(set:nope)`, `card(h:diss)`, `unknown:1`, `has:nope`} {
 		if _, err := x.Search(context.Background(), q, 0, 10); err == nil {
 			t.Errorf("Search(%q) has no error", q)
 		}
@@ -892,5 +903,25 @@ func TestDistribution(t *testing.T) {
 	}
 	if _, ok := x.Distribution("aember"); ok {
 		t.Error("a distribution of aember")
+	}
+}
+
+func TestCanonicalQuery(t *testing.T) {
+	x := fixture(t)
+	cases := []struct{ in, want string }{
+		{"set:cota h:dis", "set:callofthearchons and house:dis"},
+		{"s: cota n:alpha of", `set:callofthearchons and name:"alpha of"`},
+		{"has:anom", "has:anomaly"},
+		{"cards(n:troll is:maverick,", "card(name:troll and is:maverick)"},
+	}
+	for _, c := range cases {
+		q, err := x.Parse(c.in)
+		if err != nil {
+			t.Errorf("Parse(%q): %v", c.in, err)
+			continue
+		}
+		if got := q.String(); got != c.want {
+			t.Errorf("Parse(%q).String() = %q, want %q", c.in, got, c.want)
+		}
 	}
 }

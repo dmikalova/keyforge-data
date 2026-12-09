@@ -25,6 +25,9 @@ const (
 	// FieldPod is the pod subquery: pod(<card query>)>=n matches a deck with
 	// a pod (the copies in one of its houses) of n or more matching copies.
 	FieldPod = "pod"
+	// FieldHas is a card flag of a copy in the deck: has:anomaly is
+	// card(is:anomaly).
+	FieldHas = "has"
 	// FieldPodBonus is the largest number of bonus icons of a kind in one
 	// pod of the deck: podbonus:damage>=5.
 	FieldPodBonus = "podbonus"
@@ -144,7 +147,10 @@ func newDeckSchema(x *Index) *deckSchema {
 	sub := newSubSchema(x, icons)
 	fields := []query.FieldInfo{
 		{Name: FieldName, Alias: "n", Kind: query.KindName, Bare: true},
-		{Name: FieldSet, Alias: "s", Kind: query.KindEnum, Values: x.setValues()},
+		{
+			Name: FieldSet, Alias: "s", Kind: query.KindEnum, Values: x.setValues(),
+			Canon: cardquery.SetCanon(x.setValues(), x.setNames),
+		},
 		{Name: FieldHouse, Alias: "h", Kind: query.KindEnum, Values: houses},
 		{Name: FieldAccolade, Alias: "acc", Kind: query.KindText},
 		{Name: FieldCard, Alias: "cards", Kind: query.KindSub, Sub: sub},
@@ -162,6 +168,7 @@ func newDeckSchema(x *Index) *deckSchema {
 				FlagMVError,
 			},
 		},
+		{Name: FieldHas, Kind: query.KindFlag, Values: sub.is.Values},
 		{Name: DirSort, Kind: query.KindDirective, Values: x.SortKeys()},
 		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}},
 		{Name: DirSeed, Kind: query.KindDirective},

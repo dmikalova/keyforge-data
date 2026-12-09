@@ -110,6 +110,7 @@ func fields(
 			houses = appendNew(houses, it.Printing.House)
 		}
 	}
+	setCanon := SetCanon(setValues, setNames)
 	printing := func(get func(*card.Printing) []string) func(*Item) []string {
 		return func(it *Item) []string {
 			if it.Printing == nil {
@@ -164,11 +165,11 @@ func fields(
 			},
 		},
 		{
-			Name: "set", Alias: "s", Kind: query.KindEnum, Values: setValues,
+			Name: "set", Alias: "s", Kind: query.KindEnum, Values: setValues, Canon: setCanon,
 			Strings: printing(func(p *card.Printing) []string { return setNames(p.Set) }),
 		},
 		{
-			Name: "first", Kind: query.KindEnum, Values: setValues,
+			Name: "first", Kind: query.KindEnum, Values: setValues, Canon: setCanon,
 			Strings: func(it *Item) []string { return setNames(it.FirstSet) },
 		},
 		{
@@ -339,4 +340,17 @@ func MVError(it *Item) bool {
 		house = PrintHouse(it.Card, it.Printing)
 	}
 	return it.DeckHouse == house
+}
+
+// SetCanon returns the Canon map of a set field: the canonical form writes
+// each set by its slug, so "set:men" becomes "set:menagerie". setNames
+// returns the spellings of a slug, and only the slug, for another value.
+func SetCanon(setValues []string, setNames func(string) []string) map[string]string {
+	var groups [][]string
+	for _, v := range setValues {
+		if names := setNames(v); len(names) > 1 {
+			groups = append(groups, append([]string{v}, names...))
+		}
+	}
+	return query.CanonOf(groups...)
 }

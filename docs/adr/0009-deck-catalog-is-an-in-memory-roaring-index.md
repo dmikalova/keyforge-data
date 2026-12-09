@@ -93,6 +93,8 @@ user wants fast queries and correct, durable data.
   - `set:`, `house:`, `name:` (the deck name), `accolade:`.
   - `is:maverick`, `is:legacy`, `is:anomaly`, `is:enhanced`,
     `is:accoladed`: the deck has 1 or more such copies.
+  - `has:<flag>` for each card flag of a copy: `has:anomaly` is
+    `card(is:anomaly)`, and `has:gigantic` is `card(is:gigantic)`.
   - Counts by key: `type:<type>` (`type:creature>=12`) and
     `rarity:<rarity>`.
   - Counts: `mavericks`, `legacies`, `anomalies`, `enhanced`, and

@@ -22,6 +22,19 @@ Put the query engine in `keyforge-data/query`:
 The AST does not know about the backend. Move the engine to its own module
 only if its release cycle becomes different from the data.
 
+The parser fixes some mistakes of a typed query, and the canonical form
+(`Query.String`) shows the fix in the search bar:
+
+- A space around the operator: `set: men` is `set:men`.
+- A missing `)` at the end, and a `)` without a `(`.
+- An empty value in a comma list: `is:anomaly,maverick,`.
+- An `and` without a term before it.
+- The bare words right after a name term: `name:scrivener favian` is
+  `name:"scrivener favian"`.
+
+The canonical form writes full field names, the canonical enum values
+(`set:menagerie`, not `set:men`), and an explicit `and`.
+
 ## Consequences
 
 - A new field (a deck field or a rating) is one registry entry.

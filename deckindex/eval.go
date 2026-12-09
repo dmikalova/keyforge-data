@@ -93,6 +93,8 @@ func (x *Index) deckTerm(st *stop, t *query.Term) *roaring.Bitmap {
 		return x.accoladeDecks(t)
 	case query.FlagField:
 		return x.negate(t, x.flagDecks(st, query.Normalize(t.Value.Text)))
+	case FieldHas:
+		return x.negate(t, x.sub(st, hasSub(t.Value.Text)))
 	case FieldType:
 		return x.keyedStat(st, t, statType)
 	case FieldRarity:
@@ -571,4 +573,12 @@ func (x *Index) podMax(st *stop, slotSets []*roaring.Bitmap) []uint16 {
 		out[d] = max(pods[d*3], pods[d*3+1], pods[d*3+2])
 	}
 	return out
+}
+
+// hasSub returns the card subquery of has:flag: card(is:flag).
+func hasSub(flag string) *query.Sub {
+	return &query.Sub{
+		Field: FieldCard,
+		Child: &query.Term{Field: query.FlagField, Op: query.OpHas, Value: query.Value{Text: flag}},
+	}
 }
