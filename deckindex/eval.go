@@ -162,6 +162,9 @@ func (x *Index) setDecks(v string) *roaring.Bitmap {
 
 func (x *Index) houseDecks(v string) *roaring.Bitmap {
 	want := query.Normalize(v)
+	if want == marsHouse || want == query.Normalize(x.HouseName(marsHouse)) {
+		return x.marsDecks()
+	}
 	for i, h := range x.s.Houses {
 		if query.Normalize(h) == want || query.Normalize(x.HouseName(h)) == want {
 			return x.houseBM[i]

@@ -236,8 +236,20 @@ func (x *Index) facets(bm *roaring.Bitmap) ([]Count, []Count) {
 			}
 		}
 	}
+	fold := !x.onlyMCW(bm)
+	folded := false
 	for i, h := range x.s.Houses {
 		if h == "" {
+			continue
+		}
+		if fold && (h == marsHouse || marsFactions[h]) {
+			if !folded {
+				folded = true
+				if n := int(bm.AndCardinality(x.marsDecks())); n > 0 {
+					houseCounts = append(houseCounts,
+						Count{Value: marsHouse, Label: x.HouseName(marsHouse), N: n})
+				}
+			}
 			continue
 		}
 		if n := int(bm.AndCardinality(x.houseBM[i])); n > 0 {
