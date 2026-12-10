@@ -63,6 +63,13 @@ Community card that changes the turn, or pays its skip cost to skip it.
 Each card names a community project, for example a site or a store.
 _Avoid_: creator card.
 
+**Vault Assault card**:
+A card of Vault Assault, an official variant for three or more players by
+Ghost Galaxy (2024). It is not a Master Vault card and not a **Card**. The
+set code is VA. The cards are the first player title and six boons. Each
+boon has an initiative from 1 to 6.
+_Avoid_: VA boon card.
+
 **Prophecy order**:
 The Master Vault order of the 4 prophecies of a Prophetic Visions deck. The
 first two are the sides of one prophecy card, and the last two the sides of

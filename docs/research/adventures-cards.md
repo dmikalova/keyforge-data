@@ -12,7 +12,8 @@ images that we have, and the cards that the user must still scan.
   seals, at 300 dpi. The 18 card fronts of the Conspiracy deck (015 to
   1) are missing, because we do not have the card pool PDF.
 - **Vault Assault:** we have all 7 cards and the deck list card, at 600
-  dpi. Nothing to scan.
+  dpi. Nothing to scan. Since 2026-12-10 the 7 cards are in the public
+  dataset (`Dataset.VaultAssault`, set code VA, `overrides/_vaultassault.json`).
 - **Fall of the House Gormengeist, The Great Hunt and the Nightmare
   cards:** retail only, with no PnP. The user must scan all of them. No
   card list is available.
@@ -175,6 +176,10 @@ from Damlip, Spawn of Hurvhowh) in slot 1. See
   and `kfa002-nightmare-bed-NN.png`.
 
 ## Open decisions
+
+The user decided on 2026-12-10: Vault Assault uses the set code VA, the card
+data can come from the Archon Arcana sheets, and the Adventures images use
+the best art that we have. The Adventures wait for a later decision.
 
 We did not add these cards to the public dataset. These decisions come
 first:

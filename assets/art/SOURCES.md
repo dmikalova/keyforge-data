@@ -6,15 +6,16 @@ the older sets) that the user collected on 2026-12-01. Each file is the
 original converted to webp with `cwebp`. Files wider than the limit below were
 resized to it.
 
-| Group       | Width limit | Quality |
-| ----------- | ----------- | ------- |
-| `logo`      | 1200 px     | 82      |
-| `bg`        | 1600 px     | 82      |
-| `texture`   | 1600 px     | 75      |
-| `box`       | 800 px      | 82      |
-| `set`       | 800 px      | 82      |
-| `product`   | 1200 px     | 82      |
-| `community` | 600 px      | 85      |
+| Group          | Width limit | Quality |
+| -------------- | ----------- | ------- |
+| `logo`         | 1200 px     | 82      |
+| `bg`           | 1600 px     | 82      |
+| `texture`      | 1600 px     | 75      |
+| `box`          | 800 px      | 82      |
+| `set`          | 800 px      | 82      |
+| `product`      | 1200 px     | 82      |
+| `community`    | 600 px      | 85      |
+| `vaultassault` | 600 px      | 85      |
 
 ## Logos
 
@@ -212,3 +213,23 @@ data is in
 | `community/078-research-partners.webp`             | `Community_078_ResearchPartners.png`                  |
 | `community/079-2026-victory.webp`                  | `Community_079_2026Victory.png`                       |
 | `community/logo.webp`                              | `Community_Logo.png` (the Community logo, not a card) |
+
+## Vault Assault cards
+
+The 7 cards of Vault Assault, an official variant by Ghost Galaxy (2024).
+The source is the official print-and-play file `KF_Vault_Assault_Cards_PnP.pdf`.
+We rendered each page at 600 dpi (1500 x 2100 px). The renders are in the
+private bucket at `gs://mklv-keyforge-cards/reference/pnp/vault-assault/`. The
+card files are resized to 600 x 840 px, two times the Master Vault card size
+(`cwebp -q 85 -resize 600 840`). The card data is in
+`overrides/_vaultassault.json`. We typed the text from the renders.
+
+| File                                   | Original                 |
+| -------------------------------------- | ------------------------ |
+| `vaultassault/va01-first-player.webp`  | `va01-first-player.png`  |
+| `vaultassault/va02-security.webp`      | `va02-security.png`      |
+| `vaultassault/va03-expertise.webp`     | `va03-expertise.png`     |
+| `vaultassault/va04-destruction.webp`   | `va04-destruction.png`   |
+| `vaultassault/va05-authority.webp`     | `va05-authority.png`     |
+| `vaultassault/va06-proliferation.webp` | `va06-proliferation.png` |
+| `vaultassault/va07-stratagem.webp`     | `va07-stratagem.png`     |

@@ -263,9 +263,11 @@ func (c *Card) HasFlag(flag string) bool {
 //   - The Card.Aliases from the set files.
 //   - The fields that Card.Overlay names.
 //   - Community: the cards of the unofficial Community variant.
+//   - VaultAssault: the cards of the Vault Assault variant.
 type Dataset struct {
 	// Version changes each time the content changes. It is a hash of the
-	// sets, the cards, the labels, the packets, and the Community cards.
+	// sets, the cards, the labels, the packets, the Community cards, and the
+	// Vault Assault cards.
 	Version string `json:"version"`
 	// Generated is when distillation made the dataset.
 	Generated time.Time `json:"generated"`
@@ -296,6 +298,10 @@ type Dataset struct {
 	// number. They are not Master Vault cards. People curate them in
 	// overrides/_community.json.
 	Community []CommunityCard `json:"community,omitempty"`
+	// VaultAssault are the cards of Vault Assault, an official variant, by
+	// number. They are not Master Vault cards. People curate them in
+	// overrides/_vaultassault.json.
+	VaultAssault []VaultAssaultCard `json:"vaultAssault,omitempty"`
 }
 
 // ImageBase is the public URL that Printing.Image and Localization.Image are

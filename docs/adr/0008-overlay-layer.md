@@ -41,6 +41,11 @@ where it can.
      People edit the file. Distillation puts the cards in the dataset
      (`Dataset.Community`). The images are in `assets/art/community/`
      (ADR 0010). (Added 2026-12-09.)
+   - `_vaultassault.json` has `vaultAssault`: the cards of Vault Assault,
+     an official variant by Ghost Galaxy. They are not Master Vault cards.
+     People edit the file. Distillation puts the cards in the dataset
+     (`Dataset.VaultAssault`). The images are in `assets/art/vaultassault/`
+     (ADR 0010). (Added 2026-12-10.)
 2. The loader rejects an unknown field, so that a misspelled section does
    not go unseen.
 3. `kfdata overrides lint` (`mage overrides:lint`) checks the files against
@@ -51,6 +56,8 @@ where it can.
    does not have yet.
    It also checks the Community cards: a unique number, the required
    fields, a known rarity, and an image file in `assets/art`.
+   It checks the Vault Assault cards too: a unique number, the required
+   fields, a known type, an initiative for a boon only, and an image file.
 4. The overlay stays separate from the Master Vault data in the dataset:
    - Some fields are always overlay data: the printing artist, the artist
      aliases, the card notes, the curated and deck-rule related threads,

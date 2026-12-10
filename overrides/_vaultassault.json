@@ -1,0 +1,72 @@
+{
+  "vaultAssault": [
+    {
+      "number": "VA01",
+      "name": "First Player",
+      "type": "title",
+      "text": "You are the first player this round.\nAt the end of this round, the player with the highest initiative becomes the first player for the next round.",
+      "artist": "Gabriela Marchioro",
+      "image": "vaultassault/va01-first-player.webp"
+    },
+    {
+      "number": "VA02",
+      "name": "Security",
+      "type": "boon",
+      "initiative": 1,
+      "text": "Your Æmber cannot be captured or stolen.",
+      "flavor": "The reckless may seize a moment, but the cautious will rule a lifetime.",
+      "artist": "Shady Khoury",
+      "image": "vaultassault/va02-security.webp"
+    },
+    {
+      "number": "VA03",
+      "name": "Expertise",
+      "type": "boon",
+      "initiative": 2,
+      "text": "Your keys cost –1 Æmber.",
+      "flavor": "Timing is everything.",
+      "artist": "Mihai Radu",
+      "image": "vaultassault/va03-expertise.webp"
+    },
+    {
+      "number": "VA04",
+      "name": "Destruction",
+      "type": "boon",
+      "initiative": 3,
+      "text": "Reveal: Choose a creature or an artifact. The player to your left chooses a creature or an artifact. Destroy both chosen cards.",
+      "flavor": "The swiftest solution is often the best.",
+      "artist": "Daniel Cotter",
+      "image": "vaultassault/va04-destruction.webp"
+    },
+    {
+      "number": "VA05",
+      "name": "Authority",
+      "type": "boon",
+      "initiative": 4,
+      "text": "Reveal: Choose a house. Exhaust all creatures and artifacts of that house.",
+      "flavor": "Temper your authority with prudence and wisdom.",
+      "artist": "Helena Butenkova",
+      "image": "vaultassault/va05-authority.webp"
+    },
+    {
+      "number": "VA06",
+      "name": "Proliferation",
+      "type": "boon",
+      "initiative": 5,
+      "text": "Reveal: Choose an opponent. You and that opponent each draw 3 cards.",
+      "flavor": "Gather allies before seeking enemies.",
+      "artist": "Mike Parker",
+      "image": "vaultassault/va06-proliferation.webp"
+    },
+    {
+      "number": "VA07",
+      "name": "Stratagem",
+      "type": "boon",
+      "initiative": 6,
+      "text": "Reveal: Choose an opponent. That opponent gains 1 Æmber.",
+      "flavor": "Those with power can afford to be generous.",
+      "artist": "Evander Ravanelli",
+      "image": "vaultassault/va07-stratagem.webp"
+    }
+  ]
+}

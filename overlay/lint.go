@@ -65,6 +65,7 @@ func Lint(files map[string]File, cards []card.Card) []Finding {
 	l.artistNames(files)
 	l.artistAliases(files[ArtistsFile].ArtistAliases, known)
 	l.community(files[CommunityFile].Community)
+	l.vaultAssault(files[VaultAssaultFile].VaultAssault)
 	for _, name := range slices.Sorted(maps.Keys(files)) {
 		f := files[name]
 		if IsSet(name) {
@@ -72,6 +73,9 @@ func Lint(files map[string]File, cards []card.Card) []Finding {
 		}
 		if name != CommunityFile && len(f.Community) > 0 {
 			l.add(name, true, "the community cards belong in %s.json", CommunityFile)
+		}
+		if name != VaultAssaultFile && len(f.VaultAssault) > 0 {
+			l.add(name, true, "the Vault Assault cards belong in %s.json", VaultAssaultFile)
 		}
 		l.threads(name, f.Threads)
 		l.rules(name, f.Rules)

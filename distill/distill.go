@@ -564,16 +564,18 @@ func (r *run) dataset(cards map[string]*card.Card) card.Dataset {
 		Packets:          packets,
 		ConfirmedPackets: r.in.Overrides[overlay.PacketsFile].Confirmed,
 		Community:        community(r.in.Overrides[overlay.CommunityFile].Community),
+		VaultAssault:     vaultAssault(r.in.Overrides[overlay.VaultAssaultFile].VaultAssault),
 	}
 	b, err := json.Marshal(struct {
-		Sets      []sets.Set
-		Cards     []card.Card
-		Aliases   map[string]string
-		Labels    map[string]map[string]string
-		Packets   []card.Packet
-		Confirmed map[string][]string
-		Community []card.CommunityCard
-	}{ss, out, d.ArtistAliases, d.Labels, d.Packets, d.ConfirmedPackets, d.Community}, json.Deterministic(true))
+		Sets         []sets.Set
+		Cards        []card.Card
+		Aliases      map[string]string
+		Labels       map[string]map[string]string
+		Packets      []card.Packet
+		Confirmed    map[string][]string
+		Community    []card.CommunityCard
+		VaultAssault []card.VaultAssaultCard
+	}{ss, out, d.ArtistAliases, d.Labels, d.Packets, d.ConfirmedPackets, d.Community, d.VaultAssault}, json.Deterministic(true))
 	if err == nil {
 		sum := sha256.Sum256(b)
 		d.Version = hex.EncodeToString(sum[:6])

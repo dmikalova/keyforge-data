@@ -19,6 +19,8 @@
 //   - _labels.json has the names for people of the data values.
 //   - _community.json has the cards of Community, an unofficial variant by
 //     Bad Penny Press. People edit it.
+//   - _vaultassault.json has the cards of Vault Assault, an official variant
+//     by Ghost Galaxy. People edit it.
 package overlay
 
 import (
@@ -36,11 +38,12 @@ import (
 
 // The names of the files that are not a set.
 const (
-	ThreadsFile   = "_threads"
-	PacketsFile   = "_packets"
-	ArtistsFile   = "_artists"
-	LabelsFile    = "_labels"
-	CommunityFile = "_community"
+	ThreadsFile      = "_threads"
+	PacketsFile      = "_packets"
+	ArtistsFile      = "_artists"
+	LabelsFile       = "_labels"
+	CommunityFile    = "_community"
+	VaultAssaultFile = "_vaultassault"
 )
 
 // File is one override file. A section that a file does not use is empty.
@@ -111,6 +114,9 @@ type File struct {
 	// Community are the cards of the unofficial Community variant, by
 	// number. They are not Master Vault cards. _community.json.
 	Community []card.CommunityCard `json:"community,omitempty"`
+	// VaultAssault are the cards of the Vault Assault variant, by number.
+	// They are not Master Vault cards. _vaultassault.json.
+	VaultAssault []card.VaultAssaultCard `json:"vaultAssault,omitempty"`
 }
 
 // CardFix corrects a Master Vault mistake.

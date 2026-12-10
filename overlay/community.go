@@ -69,8 +69,9 @@ func (l *linter) community(cards []card.CommunityCard) {
 	}
 }
 
-// LintImages checks that the image of each Community card is in art, the
-// assets/art directory that mage art:publish uploads (ADR 0010).
+// LintImages checks that the image of each Community card and each Vault
+// Assault card is in art, the assets/art directory that mage art:publish
+// uploads (ADR 0010).
 func LintImages(files map[string]File, art fs.FS) []Finding {
 	l := &linter{}
 	for _, c := range files[CommunityFile].Community {
@@ -79,6 +80,20 @@ func LintImages(files map[string]File, art fs.FS) []Finding {
 		}
 		if _, err := fs.Stat(art, c.Image); err != nil {
 			l.add(CommunityFile, true, "community card %s: no image file %s", c.Number, c.Image)
+		}
+	}
+	for _, c := range files[VaultAssaultFile].VaultAssault {
+		if c.Image == "" {
+			continue
+		}
+		if _, err := fs.Stat(art, c.Image); err != nil {
+			l.add(
+				VaultAssaultFile,
+				true,
+				"vault assault card %s: no image file %s",
+				c.Number,
+				c.Image,
+			)
 		}
 	}
 	return l.out
