@@ -66,8 +66,47 @@ func (p *parser) subStart(t token) (FieldInfo, bool) {
 }
 
 // sub parses the rest of a subquery after its field name: "(" query ")"
-// and an optional count right after the ")".
+// and an optional count right after the ")". It lifts the directives of the
+// subquery out to the outer query, where they must be valid directives.
 func (p *parser) sub(t token, f FieldInfo, depth int) (Node, error) {
+	n, err := p.subTerm(t, f, depth)
+	if err != nil {
+		return nil, err
+	}
+	var dirs []Directive
+	n.Child = liftDirectives(n.Child, &dirs)
+	var out []Node
+	// A subquery of only directives asks nothing, so the term goes.
+	if n.Child != nil {
+		out = append(out, n)
+	}
+	for _, d := range dirs {
+		dn, err := p.outerDirective(d)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, dn)
+	}
+	if len(out) == 1 {
+		return out[0], nil
+	}
+	return &And{Children: out, Pos: spanOf(out)}, nil
+}
+
+// outerDirective checks a directive of a subquery against the outer schema.
+func (p *parser) outerDirective(d Directive) (Node, error) {
+	f, ok := p.lookup(d.Name)
+	if !ok || f.Kind != KindDirective {
+		return nil, &Error{Pos: d.Pos, Msg: d.Name + ": is not a directive of the outer search"}
+	}
+	v, err := enumValue(token{pos: d.Pos}, f, d.Value)
+	if err != nil {
+		return nil, err
+	}
+	return &directiveNode{Directive{Name: f.Name, Value: v, Pos: d.Pos}}, nil
+}
+
+func (p *parser) subTerm(t token, f FieldInfo, depth int) (*Sub, error) {
 	open := p.next()
 	if depth >= maxDepth {
 		return nil, &Error{Pos: open.pos, Msg: "too many nested parentheses"}

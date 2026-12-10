@@ -62,11 +62,7 @@ func Parse(src string, schema Schema) (*Query, error) {
 	if t := p.peek(); t.kind != tokEOF {
 		return nil, &Error{Pos: t.pos, Msg: fmt.Sprintf("unexpected %q", t.text)}
 	}
-	root, q.Directives, err = splitDirectives(root)
-	if err != nil {
-		return nil, err
-	}
-	q.Root = root
+	q.Root = liftDirectives(root, &q.Directives)
 	return q, nil
 }
 
@@ -500,40 +496,31 @@ func isOpByte(c byte) bool {
 	return c == ':' || c == '=' || c == '!' || c == '<' || c == '>'
 }
 
-// directiveNode carries a directive from the parser to splitDirectives.
+// directiveNode carries a directive from the parser to liftDirectives.
 type directiveNode struct{ d Directive }
 
 func (n *directiveNode) Span() Span { return n.d.Pos }
 func (*directiveNode) node()        {}
 
-// splitDirectives takes the directives out of the ANDs and ORs of the
-// query, in query order. A search has one list of results, so a directive
-// such as sort applies to the whole query wherever it is: "a or b sort:set"
-// is "(a or b) sort:set". A directive in a NOT or in a subquery such as
-// card(...) is an error.
-func splitDirectives(root Node) (Node, []Directive, error) {
-	var dirs []Directive
-	root = liftDirectives(root, &dirs)
-	if root != nil {
-		if d := findDirective(root); d != nil {
-			return nil, nil, &Error{
-				Pos: d.d.Pos,
-				Msg: d.d.Name + ": cannot be inside not or a subquery",
-			}
-		}
-	}
-	return root, dirs, nil
-}
-
-// liftDirectives removes the directives of the ANDs and ORs of n and adds
-// them to dirs. It returns n without them, or nil if nothing is left.
+// liftDirectives takes the directives out of n, in query order, and adds
+// them to dirs. It returns n without them, or nil if nothing is left. A
+// search has one list of results, so a directive such as sort applies to
+// the whole query wherever it is: "a or b sort:set" is "(a or b) sort:set",
+// and "-(troll sort:power)" is "-troll sort:power". The subquery parser
+// lifts the directives of a subquery (parser.sub).
 func liftDirectives(n Node, dirs *[]Directive) Node {
 	switch n := n.(type) {
 	case *directiveNode:
 		*dirs = append(*dirs, n.d)
 		return nil
+	case *Not:
+		c := liftDirectives(n.Child, dirs)
+		if c == nil {
+			return nil
+		}
+		return &Not{Child: c, Pos: n.Pos}
 	case *And:
-		kids := liftEach(n.Children, dirs)
+		kids := flattenAnd(liftEach(n.Children, dirs))
 		switch len(kids) {
 		case 0:
 			return nil
@@ -545,7 +532,7 @@ func liftDirectives(n Node, dirs *[]Directive) Node {
 		if n.List {
 			return n
 		}
-		kids := liftEach(n.Children, dirs)
+		kids := flattenOr(liftEach(n.Children, dirs))
 		switch len(kids) {
 		case 0:
 			return nil
@@ -565,30 +552,6 @@ func liftEach(children []Node, dirs *[]Directive) []Node {
 		}
 	}
 	return keep
-}
-
-func findDirective(n Node) *directiveNode {
-	switch n := n.(type) {
-	case *Sub:
-		return findDirective(n.Child)
-	case *directiveNode:
-		return n
-	case *And:
-		for _, c := range n.Children {
-			if d := findDirective(c); d != nil {
-				return d
-			}
-		}
-	case *Or:
-		for _, c := range n.Children {
-			if d := findDirective(c); d != nil {
-				return d
-			}
-		}
-	case *Not:
-		return findDirective(n.Child)
-	}
-	return nil
 }
 
 // flattenAnd merges nested ANDs: (a b) c becomes a b c.

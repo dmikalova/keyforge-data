@@ -101,3 +101,30 @@ func TestSubMatches(t *testing.T) {
 		}
 	}
 }
+
+func TestSubLiftsDirectives(t *testing.T) {
+	s := newDeckSchema(t)
+	s.fields = append(
+		s.fields,
+		FieldInfo{Name: "sort", Kind: KindDirective, Values: []string{"name", "power"}},
+	)
+	for _, c := range []struct{ src, want string }{
+		{`card(h:dis sort:power)`, `card(house:dis) sort:power`},
+		{`card(h:dis sort:power)>=2 s:aoa`, `card(house:dis)>=2 and set:aoa sort:power`},
+		{`-card(sort:name)`, `sort:name`},
+	} {
+		q, err := Parse(c.src, s)
+		if err != nil {
+			t.Errorf("Parse(%q): %v", c.src, err)
+			continue
+		}
+		if got := q.String(); got != c.want {
+			t.Errorf("Parse(%q).String() = %q, want %q", c.src, got, c.want)
+		}
+	}
+	for _, src := range []string{`card(seed:1)`, `card(sort:random)`} {
+		if _, err := Parse(src, s); err == nil {
+			t.Errorf("Parse(%q): no error, want one: the outer search has no such directive", src)
+		}
+	}
+}
