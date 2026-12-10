@@ -36,6 +36,11 @@ where it can.
    - `_labels.json` has `labels`: names for people of the data values,
      such as the houseless group labels and the ability names. They win
      over the house and type names that Master Vault gives.
+   - `_community.json` has `community`: the cards of Community, an
+     unofficial variant by Bad Penny Press. They are not Master Vault cards.
+     People edit the file. Distillation puts the cards in the dataset
+     (`Dataset.Community`). The images are in `assets/art/community/`
+     (ADR 0010). (Added 2026-12-09.)
 2. The loader rejects an unknown field, so that a misspelled section does
    not go unseen.
 3. `kfdata overrides lint` (`mage overrides:lint`) checks the files against
@@ -44,6 +49,8 @@ where it can.
    runs it and stops on an error. A missing title in the generated deck
    rules is a warning, because it names a card of a set that the crawl
    does not have yet.
+   It also checks the Community cards: a unique number, the required
+   fields, a known rarity, and an image file in `assets/art`.
 4. The overlay stays separate from the Master Vault data in the dataset:
    - Some fields are always overlay data: the printing artist, the artist
      aliases, the card notes, the curated and deck-rule related threads,

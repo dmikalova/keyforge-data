@@ -47,6 +47,10 @@ wiki team runs its own bots. Ask the team for access (see
 
 ### The Community page
 
+Update of 2026-12-09: the user downloaded the card images from the page and
+added them to `assets/art/community/`. The card data is in
+`overrides/_community.json`.
+
 `Community` is an unofficial variant by Bad Penny Press, from KeyForge
 Celebration 2025. Each turn, a player reveals a Community card that changes
 the turn. A player can pay the skip cost of a card to skip it.

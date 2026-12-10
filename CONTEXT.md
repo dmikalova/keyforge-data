@@ -56,6 +56,13 @@ A card that is not part of a deck's 36 cards: an archon power, a prophecy, or
 the tide. Master Vault gives these cards a pseudo-house (`archonpower`,
 `prophecy`, `thetide`). The flag is `is:reference`.
 
+**Community card**:
+A card of Community, an unofficial variant by Bad Penny Press. It is not a
+Master Vault card and not a **Card**. Each turn, a player reveals a
+Community card that changes the turn, or pays its skip cost to skip it.
+Each card names a community project, for example a site or a store.
+_Avoid_: creator card.
+
 **Prophecy order**:
 The Master Vault order of the 4 prophecies of a Prophetic Visions deck. The
 first two are the sides of one prophecy card, and the last two the sides of

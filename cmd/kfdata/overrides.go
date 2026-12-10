@@ -5,22 +5,25 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 
 	"github.com/dmikalova/keyforge-data/overlay"
 )
 
 // overridesCmd runs "kfdata overrides lint": it checks the override files
-// against a dataset and fails on an error. A warning names a card of a set
+// against a dataset and the Community card images against the art
+// directory, and fails on an error. A warning names a card of a set
 // that the crawl does not have yet.
 func overridesCmd(args []string, stdout io.Writer) error {
 	if len(args) == 0 || args[0] != "lint" {
 		return errors.New(
-			"usage: kfdata overrides lint [-dataset tmp/cards.json] [-overrides overrides]",
+			"usage: kfdata overrides lint [-dataset tmp/cards.json] [-overrides overrides] [-art assets/art]",
 		)
 	}
 	fs := flag.NewFlagSet("overrides lint", flag.ContinueOnError)
 	dataset := fs.String("dataset", "tmp/cards.json", "distilled dataset")
 	dir := fs.String("overrides", "overrides", "overrides directory")
+	art := fs.String("art", "assets/art", "art directory with the Community card images")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
 	}
@@ -33,7 +36,8 @@ func overridesCmd(args []string, stdout io.Writer) error {
 		return err
 	}
 	errs, warnings := 0, 0
-	for _, f := range overlay.Lint(files, cards) {
+	findings := append(overlay.Lint(files, cards), overlay.LintImages(files, os.DirFS(*art))...)
+	for _, f := range findings {
 		_, _ = fmt.Fprintln(stdout, f)
 		if f.Error {
 			errs++

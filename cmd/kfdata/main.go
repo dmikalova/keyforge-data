@@ -87,7 +87,8 @@ commands:
   raster-compose [-texture f] [-out dir]
                                         compose the enhanced scanned cards from the parts, next to the scans
   threads <todo|add|rules> ...           list and edit the curated threads of related cards
-  overrides lint [-dataset f]            check the override files against the dataset
+  overrides lint [-dataset f] [-art d]
+                                        check the override files against the dataset and the art
   feed [-dataset f] [-old f] [-old-feed f]
                                         write data/latest.json and data/feed.xml for a new dataset
   distill [-out file] [-problems file] [-overrides dir] [-artists dir]

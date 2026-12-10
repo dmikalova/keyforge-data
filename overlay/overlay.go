@@ -17,6 +17,8 @@
 //     packets writes it. Do not edit it.
 //   - _artists.json has the known artists and the artist aliases.
 //   - _labels.json has the names for people of the data values.
+//   - _community.json has the cards of Community, an unofficial variant by
+//     Bad Penny Press. People edit it.
 package overlay
 
 import (
@@ -34,10 +36,11 @@ import (
 
 // The names of the files that are not a set.
 const (
-	ThreadsFile = "_threads"
-	PacketsFile = "_packets"
-	ArtistsFile = "_artists"
-	LabelsFile  = "_labels"
+	ThreadsFile   = "_threads"
+	PacketsFile   = "_packets"
+	ArtistsFile   = "_artists"
+	LabelsFile    = "_labels"
+	CommunityFile = "_community"
 )
 
 // File is one override file. A section that a file does not use is empty.
@@ -105,6 +108,9 @@ type File struct {
 	// Confirmed are the packet names of the decks whose packets a person
 	// confirmed, by deck ID: sources/packets/confirmed.tsv. _packets.json.
 	Confirmed map[string][]string `json:"confirmed,omitempty"`
+	// Community are the cards of the unofficial Community variant, by
+	// number. They are not Master Vault cards. _community.json.
+	Community []card.CommunityCard `json:"community,omitempty"`
 }
 
 // CardFix corrects a Master Vault mistake.

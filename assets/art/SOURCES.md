@@ -1,18 +1,20 @@
 # Art sources
 
-This file lists the source of each art file. All files are official KeyForge
-art (Ghost Galaxy, and Fantasy Flight Games for the older sets) that the user
-collected on 2026-12-01. Each file is the original converted to webp with
-`cwebp`. Files wider than the limit below were resized to it.
+This file lists the source of each art file. All files except the Community
+cards are official KeyForge art (Ghost Galaxy, and Fantasy Flight Games for
+the older sets) that the user collected on 2026-12-01. Each file is the
+original converted to webp with `cwebp`. Files wider than the limit below were
+resized to it.
 
-| Group     | Width limit | Quality |
-| --------- | ----------- | ------- |
-| `logo`    | 1200 px     | 82      |
-| `bg`      | 1600 px     | 82      |
-| `texture` | 1600 px     | 75      |
-| `box`     | 800 px      | 82      |
-| `set`     | 800 px      | 82      |
-| `product` | 1200 px     | 82      |
+| Group       | Width limit | Quality |
+| ----------- | ----------- | ------- |
+| `logo`      | 1200 px     | 82      |
+| `bg`        | 1600 px     | 82      |
+| `texture`   | 1600 px     | 75      |
+| `box`       | 800 px      | 82      |
+| `set`       | 800 px      | 82      |
+| `product`   | 1200 px     | 82      |
+| `community` | None        | 90      |
 
 ## Logos
 
@@ -113,3 +115,98 @@ lossless webp (`cwebp -lossless -z 9`).
 | ---------------------- | ------------ | ------------------------------------------------------------------- |
 | `map/kf-map.webp`      | `kf-map.png` | Resized to 480 px wide. The landing page Local groups tile uses it. |
 | `map/kf-map-full.webp` | `kf-map.png` | Full size, 26 MB. Only in the bucket: too large for the repository. |
+
+## Community cards
+
+The cards of Community, an unofficial variant by Bad Penny Press. The user
+downloaded the images from the Archon Arcana `Community` page on 2026-12-09.
+Each card image is 750 x 1050 px, and the logo is 1080 x 1080 px. The files
+keep the original size (`cwebp -q 90 -m 6`). The card data is in
+`overrides/_community.json`.
+
+| File                                               | Original                                              |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| `community/001-keyforge.webp`                      | `Community_001_KeyForge.png`                          |
+| `community/002-community.webp`                     | `Community_002_Community.png`                         |
+| `community/003-bad-penny-press.webp`               | `Community_003_BadPennyPress.png`                     |
+| `community/004-kfc-2025.webp`                      | `Community_004_KFC2025.png`                           |
+| `community/005-ghost-galaxy.webp`                  | `Community_005_GhostGalaxy.png`                       |
+| `community/006-artiforge.webp`                     | `Community_006_Artiforge.png`                         |
+| `community/007-ace-of-keys.webp`                   | `Community_007_AceofKeys.png`                         |
+| `community/008-aembarsowls.webp`                   | `Community_008_Aembarsowls.png`                       |
+| `community/009-ancient-bear-republic.webp`         | `Community_009_AncientBearRepublic.png`               |
+| `community/010-archon-arcana.webp`                 | `Community_010_ArchonArcana.png`                      |
+| `community/011-archons-corner.webp`                | `Community_011_ArchonsCorner.png`                     |
+| `community/012-bottom-of-the-beaker.webp`          | `Community_012_BottomoftheBeaker.png`                 |
+| `community/013-cornforge.webp`                     | `Community_013_CornForge.png`                         |
+| `community/014-data-forge.webp`                    | `Community_014_DataForge.png`                         |
+| `community/015-dinobot333.webp`                    | `Community_015_dinobot333.png`                        |
+| `community/016-the-final-refrain.webp`             | `Community_016_TheFinalRefrain.png`                   |
+| `community/017-flightless-pheasant.webp`           | `Community_017_FlightlessPheasant.png`                |
+| `community/018-fudgenator.webp`                    | `Community_018_Fudgenator.png`                        |
+| `community/019-future-sight.webp`                  | `Community_019_FutureSight.png`                       |
+| `community/020-help-from-future-self.webp`         | `Community_020_HelpFromFutureSelf.png`                |
+| `community/021-kagi.webp`                          | `Community_021_KAGI.png`                              |
+| `community/022-key-of-the-emperor.webp`            | `Community_022_KeyoftheEmperor.png`                   |
+| `community/023-keychain.webp`                      | `Community_023_KeyChain.png`                          |
+| `community/024-keyforge-public-radio.webp`         | `Community_024_KeyForgePublicRadio.png`               |
+| `community/025-keyforge-vietnam.webp`              | `Community_025_KeyForgeVietnam.png`                   |
+| `community/026-keymander.webp`                     | `Community_026_Keymander.png`                         |
+| `community/027-keytracker.webp`                    | `Community_027_KeyTracker.png`                        |
+| `community/028-kf-art-bot.webp`                    | `Community_028_KFArtBot.png`                          |
+| `community/029-moor-wolf-pack.webp`                | `Community_029_MoorWolfPack.png`                      |
+| `community/030-mwkfco.webp`                        | `Community_030_MWKFCO.png`                            |
+| `community/031-neko.webp`                          | `Community_031_NEKO.png`                              |
+| `community/032-netherforge-lions.webp`             | `Community_032_NetherforgeLions.png`                  |
+| `community/033-phloxem-all.webp`                   | `Community_033_PhloxemAll.png`                        |
+| `community/034-quizzy-gruen.webp`                  | `Community_034_QuizzyGruen.png`                       |
+| `community/035-reapout.webp`                       | `Community_035_Reapout.png`                           |
+| `community/036-redacted.webp`                      | `Community_036_REDACTED.png`                          |
+| `community/037-s-regulations.webp`                 | `Community_037_SRegulations.png`                      |
+| `community/038-sloppy-labwork.webp`                | `Community_038_SloppyLabwork.png`                     |
+| `community/039-sparkeys.webp`                      | `Community_039_SparKeys.png`                          |
+| `community/040-team-visible-hand.webp`             | `Community_040_TeamVisibleHand.png`                   |
+| `community/041-the-warcast-reforged.webp`          | `Community_041_TheWarCastReforged.png`                |
+| `community/042-2025-victory.webp`                  | `Community_042_2025Victory.png`                       |
+| `community/043-kfc-2026.webp`                      | `Community_043_KFC2026.png`                           |
+| `community/044-gamezenter.webp`                    | `Community_044_Gamezenter.png`                        |
+| `community/045-playstile.webp`                     | `Community_045_Playstile.png`                         |
+| `community/046-aembermedes.webp`                   | `Community_046_Aembermedes.png`                       |
+| `community/047-b-league.webp`                      | `Community_047_BLeague.png`                           |
+| `community/048-the-bay-witches.webp`               | `Community_048_TheBayWitches.png`                     |
+| `community/049-certain-darkness.webp`              | `Community_049_CertainDarkness.png`                   |
+| `community/050-connecticut-keyforge.webp`          | `Community_050_ConnecticutKeyForge.png`               |
+| `community/051-cozy-dragon-games.webp`             | `Community_051_CozyDragonGames.png`                   |
+| `community/052-crucible-cube.webp`                 | `Community_052_CrucibleCube.png`                      |
+| `community/053-the-crucible-online.webp`           | `Community_053_TheCrucibleOnline.png`                 |
+| `community/054-d20-board-game-cafe.webp`           | `Community_054_d20BoardGameCafe.png`                  |
+| `community/055-dayton-kelifi-dragons.webp`         | `Community_055_DaytonKelifiDragons.png`               |
+| `community/056-decks-of-keyforge.webp`             | `Community_056_DecksOfKeyForge.png`                   |
+| `community/057-drazscore.webp`                     | `Community_057_draZscore.png`                         |
+| `community/058-games-and-stuff.webp`               | `Community_058_GamesAndStuff.png`                     |
+| `community/059-houston-keyforgers.webp`            | `Community_059_HoustonKeyForgers.png`                 |
+| `community/060-keyforge-amasser.webp`              | `Community_060_KeyForgeAmasser.png`                   |
+| `community/061-1-keyforge-bingo.webp`              | `Community_061-1_KeyForgeBingo.png`                   |
+| `community/061-2-keyforge-bingo.webp`              | `Community_061-2_KeyForgeBingo.png`                   |
+| `community/061-3-keyforge-bingo.webp`              | `Community_061-3_KeyForgeBingo.png`                   |
+| `community/061-4-keyforge-bingo.webp`              | `Community_061-4_KeyForgeBingo.png`                   |
+| `community/061-5-keyforge-bingo.webp`              | `Community_061-5_KeyForgeBingo.png`                   |
+| `community/062-keyforge-online.webp`               | `Community_062_KeyForgeOnline.png`                    |
+| `community/063-michigan-keyforge-den.webp`         | `Community_063_MichiganKeyForgeDen.png`               |
+| `community/064-the-mines.webp`                     | `Community_064_TheMines.png`                          |
+| `community/065-modern-explorers-guild.webp`        | `Community_065_ModernExplorersGuild.png`              |
+| `community/066-players-union-of-the-crucible.webp` | `Community_066_PlayersUnionOfTheCrucible.png`         |
+| `community/067-r-keyforgegame.webp`                | `Community_067_rKeyforgeGame.png`                     |
+| `community/068-scrubs-revenge-party.webp`          | `Community_068_ScrubsRevengeParty.png`                |
+| `community/069-seattle-keyforge.webp`              | `Community_069_SeattleKeyForge.png`                   |
+| `community/070-snackforge.webp`                    | `Community_070_SnackForge.png`                        |
+| `community/071-uncharted-lands.webp`               | `Community_071_UnchartedLands.png`                    |
+| `community/072-upper-crust-games.webp`             | `Community_072_UpperCrustGames.png`                   |
+| `community/073-vault-tour.webp`                    | `Community_073_VaultTour.png`                         |
+| `community/074-spire.webp`                         | `Community_074_SPIRE.png`                             |
+| `community/075-the-rift-opens.webp`                | `Community_075_TheRiftOpens.png`                      |
+| `community/076-gul-ti-zols-scientific-method.webp` | `Community_076_GultiZolsScientificMethod.png`         |
+| `community/077-leos-inquisitiveness.webp`          | `Community_077_LeosInquisitiveness.png`               |
+| `community/078-research-partners.webp`             | `Community_078_ResearchPartners.png`                  |
+| `community/079-2026-victory.webp`                  | `Community_079_2026Victory.png`                       |
+| `community/logo.webp`                              | `Community_Logo.png` (the Community logo, not a card) |

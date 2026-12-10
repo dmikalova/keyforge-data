@@ -262,9 +262,10 @@ func (c *Card) HasFlag(flag string) bool {
 //     "Mentioned by", which distillation derives.
 //   - The Card.Aliases from the set files.
 //   - The fields that Card.Overlay names.
+//   - Community: the cards of the unofficial Community variant.
 type Dataset struct {
 	// Version changes each time the content changes. It is a hash of the
-	// sets, the cards, the labels, and the packets.
+	// sets, the cards, the labels, the packets, and the Community cards.
 	Version string `json:"version"`
 	// Generated is when distillation made the dataset.
 	Generated time.Time `json:"generated"`
@@ -291,6 +292,10 @@ type Dataset struct {
 	// ConfirmedPackets are the packet names of the decks whose packets a
 	// person confirmed, by deck ID. They win over the rules (PacketsOf).
 	ConfirmedPackets map[string][]string `json:"confirmedPackets,omitempty"`
+	// Community are the cards of Community, an unofficial variant, by
+	// number. They are not Master Vault cards. People curate them in
+	// overrides/_community.json.
+	Community []CommunityCard `json:"community,omitempty"`
 }
 
 // ImageBase is the public URL that Printing.Image and Localization.Image are
