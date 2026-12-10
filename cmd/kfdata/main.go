@@ -80,6 +80,8 @@ commands:
                                         find, identify, align and clean the cards of bed scans
   scan-sprites [-manifest f] [-upload gs://bucket/prefix]
                                         cut the enhancement sprites and the layout from the scans
+  enhance -run tag [-houses a,b] stage...
+                                        make the enhancement sprites: prepare generate resume cut compose review serve
   raster-parts [-pnp-plate f,...] [-pnp-ribbon f,...] [-keyteki dir]
                                         build the raster part masters, the Gemini packs and the proof
   raster-import -part name -in file [-fit]
@@ -212,6 +214,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return scanCards(ctx, log, rest, stdout)
 	case "scan-sprites":
 		return scanSprites(ctx, log, rest, stdout)
+	case "enhance":
+		return enhanceCmd(ctx, log, rest)
 	case "raster-parts":
 		return rasterParts(log, rest, stdout)
 	case "raster-compose":

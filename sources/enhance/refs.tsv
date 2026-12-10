@@ -1,0 +1,94 @@
+# page	card	house	places	roles
+scan-02.png	Fortune Reverser	Ekwidon	printed,none,none,none,none	
+scan-03.png	Sandwyrm	Ekwidon	house:brobnar,printed,printed,capture,none	
+scan-04.png	Sabotage Mission	Star Alliance	printed,capture,capture,draw,discard	
+scan-05.png	Wind Shield	Mars	house:ekwidon,printed,damage,none,none	
+scan-06.png	Mating Season	Mars	printed,capture,none,none,none	
+scan-07.png	Dreadstarr the Lone	Brobnar	house:mars,none,none,none,none	
+scan-08.png	Survey	Star Alliance	printed,none,none,none,none	
+scan-09.png	Cacophonous Riot	Brobnar	printed,none,none,none,none	
+scan-10.png	Lieutenant Halasta	Star Alliance	discard,none,none,none,none	
+scan-1-02.png	Seeker Missiles	Skyborn	printed,none,none,none,none	
+scan-1-03.png	Weigh the Anchor	Logos	house:dis,printed,damage,discard,none	
+scan-1-04.png	Placeholder	Logos	printed,draw,none,none,none	
+scan-1-05.png	A Gift of Æmber	Dis	printed,amber,draw,discard,none	
+scan-1-06.png	Library of the Damned	Dis	house:logos,none,none,none,none	
+scan-1-07.png	Clipped Wings	Dis	printed,none,none,none,none	
+scan-1-08.png	Quantum Fingertrap	Logos	printed,capture,none,none,none	
+scan-1-09.png	Connectome Transfer	Logos	printed,none,none,none,none	
+scan-1-10.png	Quantum Compass	Logos	printed,amber,none,none,none	
+scan-2-02.png	Absolve	Sanctum	printed,none,none,none,none	
+scan-2-03.png	Efficient Æmber Burner	Skyborn	damage,damage,none,none,none	
+scan-2-04.png	CPO Zytar	Star Alliance	amber,damage,draw,draw,none	
+scan-2-05.png	Ornate Talking Tray	Ekwidon	printed,none,none,none,none	
+scan-2-06.png	Photon Blast	Star Alliance	amber,draw,none,none,none	
+scan-2-07.png	Stronger Together	Star Alliance	printed,none,none,none,none	
+scan-2-08.png	Timequake	Ekwidon	printed,none,none,none,none	
+scan-2-09.png	Scout Chief Korijir	Star Alliance	damage,none,none,none,none	
+scan-2-10.png	Request Donations	Sanctum	draw,none,none,none,none	
+scan-3-02.png	Fertility Chant	Untamed	printed,printed,printed,printed,capture	
+scan-3-03.png	Redhand Registry	Sanctum	printed,none,none,none,none	
+scan-3-04.png	Exile	Saurian	printed,none,none,none,none	
+scan-3-05.png	Deepwater Gruen	Untamed	printed,printed,none,none,none	
+scan-3-06.png	Bawretchadontius	Saurian	none,none,none,none,none	
+scan-3-07.png	Strange Ordination	Sanctum	printed,printed,printed,none,none	
+scan-3-09.png	Fertility Chant	Untamed	printed,printed,printed,printed,none	
+scan-3-10.png	Pax Sauriana	Saurian	printed,printed,damage,none,none	
+scan-4-02.png	Digging Up the Monster	Mars	printed,none,none,none,none	
+scan-4-03.png	Agent Buuff	Mars	damage,draw,power,power,none	
+scan-4-04.png	Ley Lines	Ouboros	printed,none,none,none,none	
+scan-4-05.png	Brine Reckoning	Unfathomable	printed,power,none,none,none	
+scan-4-06.png	Subtle Chain	Shadows	printed,none,none,none,none	
+scan-4-07.png	Flash Freeze	Unfathomable	printed,none,none,none,none	
+scan-4-08.png	Memette	Geistoid	house:unfathomable,none,none,none,none	
+scan-4-09.png	Ecto-Charge	Geistoid	printed,none,none,none,none	
+scan-4-10.png	Ritual of Tognath	Dis	house:untamed,printed,printed,printed,none	
+scan-5-02.png	Hamstrung	Dis	house:untamed,printed,draw,none,none	
+scan-5-03.png	Lifeward	Dis	house:star alliance,printed,damage,none,none	
+scan-5-04.png	Strategic Feint	Star Alliance	house:shadows,printed,none,none,none	
+scan-5-05.png	Into the Warp	Star Alliance	house:sanctum,none,none,none,none	
+scan-5-06.png	Vial of Mutation	Redemption	printed,none,none,none,none	
+scan-5-07.png	Sedimentary Nap	Saurian	house:redemption,printed,discard,none,none	
+scan-5-08.png	Radix of Suffering	Dis	house:skyborn,printed,amber,none,none	
+scan-5-09.png	Word of Returning	Untamed	house:saurian,printed,draw,none,none	
+scan-5-10.png	Offering to Invidius	Dis	house:untamed,printed,none,none,none	
+scan-6-02.png	Ironyx Propaganda	Ironyx Rebels	printed,none,none,none,none	
+scan-6-03.png	Vĕsted Harŏld	Ekwidon	house:geistoid,capture,none,none,none	
+scan-6-04.png	Defend the Keyraken!	Keyraken	printed,none,none,none,none	
+scan-6-05.png	The Grim Reaper	Geistoid	capture,damage,damage,discard,none	
+scan-6-06.png	Hock	Untamed	printed,none,none,none,none	
+scan-6-07.png	Sacro-Alien	Star Alliance	capture,capture,draw,none,none	
+scan-6-08.png	Life for a Life	Skyborn	printed,discard,none,none,none	
+scan-6-09.png	Deep Probe	Elders	printed,none,none,none,none	
+scan-6-10.png	Hobnobber	Shadows	capture,none,none,none,none	
+scan-7-02.png	Æmberfly	Untamed	house:star alliance,none,none,none,none	
+scan-7-03.png	Hoist Operations	Ekwidon	printed,none,none,none,none	
+scan-7-04.png	Break of Dawn	Untamed	house:saurian,printed,none,none,none	
+scan-7-05.png	Echofly	Geistoid	house:logos,capture,none,none,none	
+scan-7-06.png	Sedimentary Nap	Saurian	house:star alliance,printed,none,none,none	
+scan-7-07.png	Odd Clawde	Redemption	house:star alliance,damage,none,none,none	
+scan-7-08.png	Zomok	Skyborn	none,none,none,none,none	
+scan-7-09.png	Ruthless Avenger	Redemption	damage,damage,none,none,none	
+scan-7-10.png	Recyclops	Geistoid	capture,discard,power,none,none	
+scan-8-03.png	Dammater	Geistoid	capture,power,none,none,none	
+scan-8-05.png	Dreamcall	Unfathomable	printed,capture,capture,none,none	
+scan-14-02.png	Braindart	Dis	printed,discard,discard,none,none	
+scan-14-03.png	Deusillus	Saurian	none,none,none,none,none	
+scan-14-04.png	Future Booster	Star Alliance	printed,capture,none,none,none	
+scan-14-05.png	Sleep with the Fishes	Unfathomable	printed,amber,capture,discard,none	
+scan-14-06.png	Pax Sauriana	Saurian	printed,printed,capture,discard,none	
+scan-14-07.png	Watney’s Calculation	Mars	house:dis,printed,amber,none,none	
+scan-14-08.png	Recklessness	Brobnar	printed,amber,damage,none,none	
+scan-14-09.png	The Grim Reaper	Sanctum	damage,none,none,none,none	
+scan-14-10.png	Loot or Pillage	Shadows	capture,none,none,none,none	
+scan-15-02.png	Eye of Judgment	Redemption	printed,amber,amber,damage,none	
+scan-15-03.png	Fertility Chant	Untamed	printed,printed,printed,printed,amber	
+scan-15-04.png	Security Detail	Ekwidon	house:dis,printed,amber,damage,none	
+scan-15-05.png	Fertility Chant	Untamed	printed,printed,printed,printed,damage	
+scan-15-06.png	Junk Restoration	Geistoid	printed,capture,discard,discard,none	
+scan-15-07.png	Regrowth	Untamed	printed,amber,amber,damage,damage	
+scan-15-08.png	Monster Zero	Mars	none,none,none,none,none	
+scan-15-09.png	Yxlyx Stimrager	Mars	amber,amber,capture,discard,none	
+scan-15-10.png	Æmber Imp	Sanctum	damage,none,none,none,none	
+vw.png	Virtuous Works	Sanctum	printed,printed,printed,none,none	
+primordial-vault.png	Primordial Vault	Keyraken	printed,printed,printed,printed,printed	gem,shape

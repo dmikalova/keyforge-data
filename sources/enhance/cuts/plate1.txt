@@ -1,0 +1,7 @@
+# hand-edited plate, page coords at place 1, one vertex a line (review editor 2026-12-10)
+35.24 160.74
+48.36 150
+98.25 194.8
+94.8 223.6
+46.25 267
+35.24 257.64

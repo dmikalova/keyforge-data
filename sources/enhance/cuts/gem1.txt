@@ -1,0 +1,9 @@
+# hand-edited cut, page coords at place 1, one vertex a line (review editor 2026-12-10)
+86.75 173.75
+63.12 185.5
+52.5 210
+82.75 239.75
+87.5 240.25
+120 229
+134.75 206.75
+112.75 173.75

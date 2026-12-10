@@ -1,0 +1,117 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/dmikalova/keyforge-data/enhance"
+)
+
+// enhanceCmd runs stages of the enhancement sprite pipeline on one run:
+//
+//	kfdata enhance -run tag [-houses a,b] stage...
+//
+// The stages are prepare, generate, resume, cut, compose, review and serve.
+// generate reads the Gemini key from GEMINI_API_KEY.
+func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
+	fs := flag.NewFlagSet("enhance", flag.ContinueOnError)
+	src := fs.String("src", "sources/enhance", "the committed tables and cuts")
+	work := fs.String("work", "tmp/enhance", "the work dir: refs/, mv/, runs/<tag>/, review.html")
+	badges := fs.String("badges", "assets/icons/house-circle", "the house badges, <slug>.png")
+	run := fs.String("run", "", "the run tag: runs/<tag>")
+	prev := fs.String("prev", "", "an earlier run tag to flip to on the review page")
+	houses := fs.String("houses", "", "ribbon houses, comma list (default all)")
+	model := fs.String("model", "gemini-nano-banana-3", "the Gemini image model")
+	size := fs.String("size", "2K", "the image size: 1K, 2K or 4K")
+	thinking := fs.String("thinking", "", "the thinking level, or empty for the default")
+	direct := fs.Bool("direct", false, "one call a sheet instead of one batch")
+	addr := fs.String("addr", "127.0.0.1:8765", "the serve address")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	stages := fs.Args()
+	if len(stages) == 0 {
+		return errors.New(
+			"usage: kfdata enhance -run tag stage... (prepare generate resume cut compose review serve)",
+		)
+	}
+	if len(stages) == 1 && stages[0] == "serve" {
+		log.Info("serving", "url", "http://"+*addr+"/review.html")
+		srv := &http.Server{
+			Addr:              *addr,
+			Handler:           http.FileServer(http.Dir(*work)),
+			ReadHeaderTimeout: 10 * time.Second,
+		}
+		return srv.ListenAndServe()
+	}
+	if *run == "" {
+		return errors.New("enhance: -run is required")
+	}
+	s, err := enhance.LoadSource(
+		*src,
+		filepath.Join(*work, "refs"),
+		filepath.Join(*work, "mv"),
+		*badges,
+	)
+	if err != nil {
+		return err
+	}
+	r := &enhance.Run{Dir: filepath.Join(*work, "runs", *run), Src: s, Log: log}
+	if *houses != "" {
+		r.Houses = strings.Split(*houses, ",")
+	}
+	gemini := func() (*enhance.Gemini, error) {
+		key := os.Getenv("GEMINI_API_KEY")
+		if key == "" {
+			return nil, errors.New("enhance: GEMINI_API_KEY is not set")
+		}
+		return &enhance.Gemini{
+			Key:      key,
+			Model:    *model,
+			Size:     *size,
+			Thinking: *thinking,
+			HTTP:     &http.Client{Timeout: 10 * time.Minute},
+		}, nil
+	}
+	for _, st := range stages {
+		log.Info("stage", "run", *run, "stage", st)
+		switch st {
+		case "prepare":
+			err = r.Prepare()
+		case "generate", "resume":
+			var g *enhance.Gemini
+			if g, err = gemini(); err != nil {
+				return err
+			}
+			if st == "resume" {
+				err = r.Resume(ctx, g)
+			} else {
+				err = r.Generate(ctx, g, !*direct)
+			}
+		case "cut":
+			err = r.Cut()
+		case "compose":
+			err = r.Compose()
+		case "review":
+			p := ""
+			if *prev != "" {
+				p = filepath.Join(*work, "runs", *prev)
+			}
+			err = r.Review(filepath.Join(*work, "review.html"), p)
+		default:
+			return fmt.Errorf("enhance: unknown stage %q", st)
+		}
+		if err != nil {
+			return fmt.Errorf("enhance %s: %w", st, err)
+		}
+	}
+	return nil
+}
