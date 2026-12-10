@@ -1,0 +1,80 @@
+{
+  "certainDarkness": [
+    {
+      "number": "001",
+      "name": "Seething Corruption",
+      "type": "action",
+      "aember": 1,
+      "rarity": "common",
+      "text": "Fate/Play/Scrap: Purge a non-Darkness card from your hand or discard pile. If you do, shuffle a random card from your void into your deck.",
+      "flavor": "Hear that? That is the sound of inevitability.",
+      "artist": "Marko Fiedler",
+      "image": "certaindarkness/001-seething-corruption.webp"
+    },
+    {
+      "number": "002",
+      "name": "Encroaching Darkness",
+      "type": "creature",
+      "traits": ["nothing"],
+      "power": 1,
+      "rarity": "uncommon",
+      "text": "Play/After Reap: Gain 1 Æmber. Purge a friendly non-Darkness creature or artifact. Shuffle a random card from your void into your deck.\nDestroyed: Return Encroaching Darkness to your hand.",
+      "artist": "Victor García Cenescail",
+      "image": "certaindarkness/002-encroaching-darkness.webp"
+    },
+    {
+      "number": "003",
+      "name": "Black Razor",
+      "type": "creature",
+      "traits": ["nothing"],
+      "power": 3,
+      "rarity": "uncommon",
+      "text": "Skirmish. Splash-attack 3.\nAfter Fight: For each creature destroyed in the fight, gain 1 Æmber. Purge a friendly non-Darkness creature or artifact. Shuffle a random card from your void to your deck.",
+      "artist": "Arthur Magalhaes",
+      "image": "certaindarkness/003-black-razor.webp"
+    },
+    {
+      "number": "004",
+      "name": "Crawling Chaos",
+      "type": "creature",
+      "traits": ["nothing"],
+      "power": 9,
+      "rarity": "rare",
+      "text": "Play/After Fight: Capture 3 Æmber. Purge a non-Darkness card from your hand or discard pile. Shuffle a random card from your void to your deck.",
+      "artist": "Marko Fiedler",
+      "image": "certaindarkness/004-crawling-chaos.webp"
+    },
+    {
+      "number": "005",
+      "name": "Embrace the Void",
+      "type": "action",
+      "aember": 1,
+      "rarity": "uncommon",
+      "text": "Fate/Play/Scrap: Purge a non-Darkness card from play. Its owner shuffles a random card from their void to their deck.",
+      "flavor": "It is the only way to save your friends…",
+      "artist": "Victor García Cenescail",
+      "image": "certaindarkness/005-embrace-the-void.webp"
+    },
+    {
+      "number": "006",
+      "name": "Mark of the Dark",
+      "type": "upgrade",
+      "aember": 1,
+      "rarity": "rare",
+      "text": "This creature gains “Destroyed: Purge this creature and each of its neighbors. For each creature purged in this way, its owner shuffles a random card from their void into their deck.”",
+      "artist": "Arthur Magalhaes",
+      "image": "certaindarkness/006-mark-of-the-dark.webp"
+    },
+    {
+      "number": "007",
+      "name": "Portal to Nowhere",
+      "type": "artifact",
+      "traits": ["nothing"],
+      "rarity": "rare",
+      "text": "Omni: Gain 1 Æmber. Purge a friendly non-Darkness creature from play. Shuffle a random card from your void to your deck.",
+      "flavor": "Initial tests inconclusive. Proceeding to Phase 2…",
+      "artist": "Marko Fiedler",
+      "image": "certaindarkness/007-portal-to-nowhere.webp"
+    }
+  ]
+}

@@ -2,20 +2,21 @@
 
 This file lists the source of each art file. All files except the Community
 cards are official KeyForge art (Ghost Galaxy, and Fantasy Flight Games for
-the older sets) that the user collected on 2026-12-01. Each file is the
-original converted to webp with `cwebp`. Files wider than the limit below were
-resized to it.
+the older sets). The user collected most of them on 2026-12-01. Each file is
+the original converted to webp with `cwebp`. Files wider than the limit below
+were resized to it.
 
-| Group          | Width limit | Quality |
-| -------------- | ----------- | ------- |
-| `logo`         | 1200 px     | 82      |
-| `bg`           | 1600 px     | 82      |
-| `texture`      | 1600 px     | 75      |
-| `box`          | 800 px      | 82      |
-| `set`          | 800 px      | 82      |
-| `product`      | 1200 px     | 82      |
-| `community`    | 600 px      | 85      |
-| `vaultassault` | 600 px      | 85      |
+| Group             | Width limit | Quality |
+| ----------------- | ----------- | ------- |
+| `logo`            | 1200 px     | 82      |
+| `bg`              | 1600 px     | 82      |
+| `texture`         | 1600 px     | 75      |
+| `box`             | 800 px      | 82      |
+| `set`             | 800 px      | 82      |
+| `product`         | 1200 px     | 82      |
+| `community`       | 600 px      | 85      |
+| `vaultassault`    | 600 px      | 85      |
+| `certaindarkness` | 600 px      | 85      |
 
 ## Logos
 
@@ -233,3 +234,38 @@ card files are resized to 600 x 840 px, two times the Master Vault card size
 | `vaultassault/va05-authority.webp`     | `va05-authority.png`     |
 | `vaultassault/va06-proliferation.webp` | `va06-proliferation.png` |
 | `vaultassault/va07-stratagem.webp`     | `va07-stratagem.png`     |
+
+## Certain Darkness cards
+
+The 7 cards of Certain Darkness, an official event set by Ghost Galaxy
+(2025), and the 3 other cards of the event. Master Vault never had them. The
+source is the user's flatbed scan `Scan 12.png` (600 dpi, bed 13 of the card
+scans). The scan is in the private bucket under `scans/`.
+
+- `kfdata scan-cards` found each card on the bed. It turned the card straight
+  by the angle of its box, cut it at the card edge, turned it upright, and
+  removed the print dot pattern (`scan.Crop` and `scan.Descreen`). The crops
+  are 1500 x 2100 px. The clean crops are in the private bucket at
+  `gs://mklv-keyforge-cards/scans/cards/scan-12/` (the `-clean.webp` files).
+- Crawling Chaos and the title card lay upside down on the bed. We turned
+  them 180°.
+- The card files are resized to 600 x 840 px, two times the Master Vault
+  card size (`cwebp -q 85 -resize 600 840`).
+
+The card data is in `overrides/_certaindarkness.json`. We typed the text from
+the crops and checked it with `tools/textocr`. The PURGED and VOID marker
+cards and the title card have no number, no text, and no artist. They are
+art only, as the Community logo is.
+
+| File                                            | Original (`scan-12/`)                         |
+| ----------------------------------------------- | --------------------------------------------- |
+| `certaindarkness/001-seething-corruption.webp`  | `01-unknown-seething-corruption-clean.webp`   |
+| `certaindarkness/002-encroaching-darkness.webp` | `03-unknown-encroaching-darkness-clean.webp`  |
+| `certaindarkness/003-black-razor.webp`          | `05-unknown-black-razor-clean.webp`           |
+| `certaindarkness/004-crawling-chaos.webp`       | `07-unknown-marko-piedler-clean.webp`         |
+| `certaindarkness/005-embrace-the-void.webp`     | `09-unknown-embrace-the-void-clean.webp`      |
+| `certaindarkness/006-mark-of-the-dark.webp`     | `02-unknown-mark-of-the-dark-clean.webp`      |
+| `certaindarkness/007-portal-to-nowhere.webp`    | `04-unknown-portal-to-nowhere-clean.webp`     |
+| `certaindarkness/purged.webp`                   | `06-unknown-purged-clean.webp` (marker card)  |
+| `certaindarkness/void.webp`                     | `08-unknown-voio-clean.webp` (marker card)    |
+| `certaindarkness/title.webp`                    | `10-unknown-darkness-clean.webp` (title card) |

@@ -46,6 +46,11 @@ where it can.
      People edit the file. Distillation puts the cards in the dataset
      (`Dataset.VaultAssault`). The images are in `assets/art/vaultassault/`
      (ADR 0010). (Added 2026-12-10.)
+   - `_certaindarkness.json` has `certainDarkness`: the 7 cards of Certain
+     Darkness, an official event set by Ghost Galaxy (2025). Master Vault
+     never had them. People edit the file. Distillation puts the cards in
+     the dataset (`Dataset.CertainDarkness`). The images are in
+     `assets/art/certaindarkness/` (ADR 0010). (Added 2026-12-10.)
 2. The loader rejects an unknown field, so that a misspelled section does
    not go unseen.
 3. `kfdata overrides lint` (`mage overrides:lint`) checks the files against
@@ -58,6 +63,9 @@ where it can.
    fields, a known rarity, and an image file in `assets/art`.
    It checks the Vault Assault cards too: a unique number, the required
    fields, a known type, an initiative for a boon only, and an image file.
+   It checks the Certain Darkness cards too: a unique number, the required
+   fields, a known type and rarity, power for a creature only, and an image
+   file.
 4. The overlay stays separate from the Master Vault data in the dataset:
    - Some fields are always overlay data: the printing artist, the artist
      aliases, the card notes, the curated and deck-rule related threads,

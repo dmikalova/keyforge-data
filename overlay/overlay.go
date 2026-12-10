@@ -21,6 +21,8 @@
 //     Bad Penny Press. People edit it.
 //   - _vaultassault.json has the cards of Vault Assault, an official variant
 //     by Ghost Galaxy. People edit it.
+//   - _certaindarkness.json has the cards of Certain Darkness, an official
+//     event set by Ghost Galaxy. People edit it.
 package overlay
 
 import (
@@ -38,12 +40,13 @@ import (
 
 // The names of the files that are not a set.
 const (
-	ThreadsFile      = "_threads"
-	PacketsFile      = "_packets"
-	ArtistsFile      = "_artists"
-	LabelsFile       = "_labels"
-	CommunityFile    = "_community"
-	VaultAssaultFile = "_vaultassault"
+	ThreadsFile         = "_threads"
+	PacketsFile         = "_packets"
+	ArtistsFile         = "_artists"
+	LabelsFile          = "_labels"
+	CommunityFile       = "_community"
+	VaultAssaultFile    = "_vaultassault"
+	CertainDarknessFile = "_certaindarkness"
 )
 
 // File is one override file. A section that a file does not use is empty.
@@ -117,6 +120,9 @@ type File struct {
 	// VaultAssault are the cards of the Vault Assault variant, by number.
 	// They are not Master Vault cards. _vaultassault.json.
 	VaultAssault []card.VaultAssaultCard `json:"vaultAssault,omitempty"`
+	// CertainDarkness are the cards of the Certain Darkness event set, by
+	// number. They are not Master Vault cards. _certaindarkness.json.
+	CertainDarkness []card.CertainDarknessCard `json:"certainDarkness,omitempty"`
 }
 
 // CardFix corrects a Master Vault mistake.

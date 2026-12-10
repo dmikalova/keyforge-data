@@ -69,32 +69,30 @@ func (l *linter) community(cards []card.CommunityCard) {
 	}
 }
 
-// LintImages checks that the image of each Community card and each Vault
-// Assault card is in art, the assets/art directory that mage art:publish
-// uploads (ADR 0010).
+// LintImages checks that the image of each Community card, each Vault
+// Assault card, and each Certain Darkness card is in art, the assets/art
+// directory that mage art:publish uploads (ADR 0010).
 func LintImages(files map[string]File, art fs.FS) []Finding {
 	l := &linter{}
 	for _, c := range files[CommunityFile].Community {
-		if c.Image == "" {
-			continue
-		}
-		if _, err := fs.Stat(art, c.Image); err != nil {
-			l.add(CommunityFile, true, "community card %s: no image file %s", c.Number, c.Image)
-		}
+		l.image(art, CommunityFile, "community card "+c.Number, c.Image)
 	}
 	for _, c := range files[VaultAssaultFile].VaultAssault {
-		if c.Image == "" {
-			continue
-		}
-		if _, err := fs.Stat(art, c.Image); err != nil {
-			l.add(
-				VaultAssaultFile,
-				true,
-				"vault assault card %s: no image file %s",
-				c.Number,
-				c.Image,
-			)
-		}
+		l.image(art, VaultAssaultFile, "vault assault card "+c.Number, c.Image)
+	}
+	for _, c := range files[CertainDarknessFile].CertainDarkness {
+		l.image(art, CertainDarknessFile, "certain darkness card "+c.Number, c.Image)
 	}
 	return l.out
+}
+
+// image checks that the image path of a card is a file in art. A card
+// without an image path has an error from the lint of its file.
+func (l *linter) image(art fs.FS, file, what, path string) {
+	if path == "" {
+		return
+	}
+	if _, err := fs.Stat(art, path); err != nil {
+		l.add(file, true, "%s: no image file %s", what, path)
+	}
 }

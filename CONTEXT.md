@@ -70,6 +70,14 @@ set code is VA. The cards are the first player title and six boons. Each
 boon has an initiative from 1 to 6.
 _Avoid_: VA boon card.
 
+**Certain Darkness card**:
+A card of Certain Darkness, an official event set by Ghost Galaxy (2025). It
+is not a Master Vault card and not a **Card**. The set slug is
+`certaindarkness` and the set code is CD. The 7 cards are a fixed side deck
+in the Darkness house. They purge cards and shuffle cards back from the
+void. The PURGED and VOID marker cards and the title card are art only.
+_Avoid_: CD card, Darkness card.
+
 **Prophecy order**:
 The Master Vault order of the 4 prophecies of a Prophetic Visions deck. The
 first two are the sides of one prophecy card, and the last two the sides of
