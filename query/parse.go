@@ -506,8 +506,8 @@ type directiveNode struct{ d Directive }
 func (n *directiveNode) Span() Span { return n.d.Pos }
 func (*directiveNode) node()        {}
 
-// splitDirectives takes the directives out of the top-level AND. A directive
-// anywhere else is an error.
+// splitDirectives takes the directives out of the top-level AND and off the
+// ends of a top-level OR. A directive anywhere else is an error.
 func splitDirectives(root Node) (Node, []Directive, error) {
 	var dirs []Directive
 	if d, ok := root.(*directiveNode); ok {
@@ -532,6 +532,9 @@ func splitDirectives(root Node) (Node, []Directive, error) {
 		}
 	}
 	if root != nil {
+		var lifted []Directive
+		root, lifted = liftOrDirectives(root)
+		dirs = append(dirs, lifted...)
 		if d := findDirective(root); d != nil {
 			return nil, nil, &Error{
 				Pos: d.d.Pos,
@@ -540,6 +543,60 @@ func splitDirectives(root Node) (Node, []Directive, error) {
 		}
 	}
 	return root, dirs, nil
+}
+
+// liftOrDirectives takes the directives off the ends of a top-level OR. AND
+// binds tighter than OR, so "a or b sort:set" parses as "a or (b sort:set)",
+// but the user means "(a or b) sort:set".
+func liftOrDirectives(root Node) (Node, []Directive) {
+	or, ok := root.(*Or)
+	if !ok || or.List {
+		return root, nil
+	}
+	children := slices.Clone(or.Children)
+	var lead, trail []Directive
+	children[0], lead = trimAndDirectives(children[0], true)
+	last := len(children) - 1
+	children[last], trail = trimAndDirectives(children[last], false)
+	if lead == nil && trail == nil {
+		return root, nil
+	}
+	return &Or{Children: children, Pos: spanOf(children)}, append(lead, trail...)
+}
+
+// trimAndDirectives removes the directives at the start (or the end) of an
+// AND. It keeps at least one term, so the OR branch is never empty.
+func trimAndDirectives(n Node, start bool) (Node, []Directive) {
+	and, ok := n.(*And)
+	if !ok {
+		return n, nil
+	}
+	kids := and.Children
+	var dirs []Directive
+	for len(kids) > 1 {
+		i := len(kids) - 1
+		if start {
+			i = 0
+		}
+		d, ok := kids[i].(*directiveNode)
+		if !ok {
+			break
+		}
+		if start {
+			dirs = append(dirs, d.d)
+			kids = kids[1:]
+		} else {
+			dirs = append([]Directive{d.d}, dirs...)
+			kids = kids[:i]
+		}
+	}
+	if dirs == nil {
+		return n, nil
+	}
+	if len(kids) == 1 {
+		return kids[0], dirs
+	}
+	return &And{Children: kids, Pos: spanOf(kids)}, dirs
 }
 
 func findDirective(n Node) *directiveNode {
