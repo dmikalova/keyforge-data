@@ -103,3 +103,13 @@ colors from them. The file name is the house slug of the dataset.
 | `house/staralliance.webp` | `star-alliance.webp`                |
 | `house/unfathomable.webp` | `unfathomable.webp`                 |
 | `house/untamed.webp`      | `untamed.webp`                      |
+
+## Maps
+
+The user collected `kf-map.png` (4158 x 3046 px) on 2026-12-09. The files are
+lossless webp (`cwebp -lossless -z 9`).
+
+| File                   | Original     | Notes                                                               |
+| ---------------------- | ------------ | ------------------------------------------------------------------- |
+| `map/kf-map.webp`      | `kf-map.png` | Resized to 480 px wide. The landing page Local groups tile uses it. |
+| `map/kf-map-full.webp` | `kf-map.png` | Full size, 26 MB. Only in the bucket: too large for the repository. |
