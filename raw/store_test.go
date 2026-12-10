@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/dmikalova/keyforge-data/mv"
 )
@@ -143,6 +144,35 @@ func TestPutLinkedKeepsEachVersionOnce(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(s.Root, "linked", "cards", "de")); err == nil {
 		t.Error("a language directory exists with no objects")
+	}
+}
+
+func TestLatestLinkedIsTheNewestVersion(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, err := s.LatestLinked("cards", "en", "c1"); err != nil || b != nil {
+		t.Fatalf("missing object = %s, %v", b, err)
+	}
+	for i, p := range []string{"1", "2"} {
+		raw := jsontext.Value(`{"id":"c1","p":` + p + `}`)
+		if _, err := s.PutLinked(
+			"en",
+			map[string][]mv.Object{"cards": {{ID: "c1", Raw: raw}}},
+		); err != nil {
+			t.Fatal(err)
+		}
+		// Make the file times differ, so the order does not depend on the clock.
+		path := filepath.Join(s.Root, "linked", "cards", "en", "c1", linkedHash(raw)+".json")
+		at := time.Date(2026, 12, 1, i, 0, 0, 0, time.UTC)
+		if err := os.Chtimes(path, at, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, err := s.LatestLinked("cards", "en", "c1")
+	if err != nil || string(b) != `{"id":"c1","p":2}` {
+		t.Errorf("latest = %s, %v", b, err)
 	}
 }
 

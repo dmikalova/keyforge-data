@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json/jsontext"
 	"errors"
 	"log/slog"
 	"os"
@@ -33,11 +34,14 @@ type deckFeed struct {
 	crawl     *raw.Crawl
 	accolades map[string]deckindex.Accolade
 	unknown   map[string]bool
+	// sent are the card objects that the feed wrote to the database.
+	sent map[string]bool
 }
 
 // sink writes the decks of a checkpoint to deck_delta.
 func (f *deckFeed) sink(decks []raw.Written) {
 	rows := make([]deckindex.DeltaRow, 0, len(decks))
+	var sent []string
 	for _, w := range decks {
 		d, err := deckindex.ParseDeck(w.Deck.Raw, w.Fetched)
 		if err != nil {
@@ -50,13 +54,47 @@ func (f *deckFeed) sink(decks []raw.Written) {
 		if len(names) == 0 {
 			names = d.Accolades
 		}
-		rows = append(rows, deckindex.DeltaRow{Deck: d, Accolades: f.accoladesOf(names)})
+		cards, ids := f.cardsOf(d.Cards)
+		sent = append(sent, ids...)
+		rows = append(
+			rows,
+			deckindex.DeltaRow{Deck: d, Accolades: f.accoladesOf(names), Cards: cards},
+		)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 	if err := f.db.PutDelta(ctx, rows); err != nil {
 		f.log.Error("delta: write", "decks", len(rows), "err", err)
+		// The cards did not reach the database: send them with a later deck.
+		for _, id := range sent {
+			delete(f.sent, id)
+		}
 	}
+}
+
+// cardsOf returns the stored card objects of a deck that the feed has not
+// sent yet, and their IDs. The database keeps one row for each card, so the
+// feed sends a card one time and not with each deck.
+func (f *deckFeed) cardsOf(ids []string) ([]jsontext.Value, []string) {
+	var out []jsontext.Value
+	var sent []string
+	for _, id := range ids {
+		if f.sent[id] {
+			continue
+		}
+		b, err := f.store.LatestLinked("cards", "en", id)
+		if err != nil {
+			f.log.Warn("delta: read card", "card", id, "err", err)
+			continue
+		}
+		if b == nil {
+			continue
+		}
+		f.sent[id] = true
+		out = append(out, jsontext.Value(b))
+		sent = append(sent, id)
+	}
+	return out, sent
 }
 
 // accoladesOf returns the accolades with their names. It reads the stored
@@ -222,6 +260,6 @@ func openDeckFeed(
 	}
 	return &deckFeed{
 		db: db, log: log, store: store, client: client, crawl: c,
-		accolades: acc, unknown: map[string]bool{},
+		accolades: acc, unknown: map[string]bool{}, sent: map[string]bool{},
 	}
 }

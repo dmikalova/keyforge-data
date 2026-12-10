@@ -94,6 +94,12 @@ CREATE TABLE IF NOT EXISTS keyforge_data.deck_delta (
 	created   timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS deck_delta_deck_id ON keyforge_data.deck_delta (deck_id);
+CREATE TABLE IF NOT EXISTS keyforge_data.deck_delta_card (
+	mvid text PRIMARY KEY,
+	seq  bigint NOT NULL,
+	card jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS deck_delta_card_seq ON keyforge_data.deck_delta_card (seq);
 CREATE TABLE IF NOT EXISTS keyforge_data.deck_refresh (
 	deck_id   uuid PRIMARY KEY,
 	priority  smallint NOT NULL,
@@ -133,12 +139,28 @@ func (db *DB) PutDelta(ctx context.Context, rows []deckindex.DeltaRow) error {
 				return err
 			}
 		}
+		cards := []byte("[]")
+		if len(r.Cards) > 0 {
+			if cards, err = json.Marshal(r.Cards); err != nil {
+				return err
+			}
+		}
+		// A card object goes with the first row that has it. A reader that
+		// applies the rows in order then knows each card of each deck.
 		batch.Queue(
-			`INSERT INTO keyforge_data.deck_delta (deck_id, fetched, deck, accolades) VALUES ($1, $2, $3, $4)`,
+			`WITH d AS (
+				INSERT INTO keyforge_data.deck_delta (deck_id, fetched, deck, accolades)
+				VALUES ($1, $2, $3, $4) RETURNING seq
+			)
+			INSERT INTO keyforge_data.deck_delta_card (mvid, seq, card)
+			SELECT c->>'id', d.seq, c FROM d, jsonb_array_elements($5::jsonb) c
+			WHERE c->>'id' IS NOT NULL
+			ON CONFLICT (mvid) DO NOTHING`,
 			r.Deck.ID,
 			r.Deck.Fetched,
 			string(deck),
 			nullable(acc),
+			string(cards),
 		)
 	}
 	if err := db.pool.SendBatch(ctx, batch).Close(); err != nil {
@@ -168,8 +190,11 @@ func (db *DB) MaxSeq(ctx context.Context) (int64, error) {
 // DeltaAfter returns at most limit rows after a sequence number, in order.
 func (db *DB) DeltaAfter(ctx context.Context, seq int64, limit int) ([]deckindex.DeltaRow, error) {
 	rows, err := db.pool.Query(ctx,
-		`SELECT seq, deck::text, coalesce(accolades::text, '') FROM keyforge_data.deck_delta
-		 WHERE seq > $1 ORDER BY seq LIMIT $2`, seq, limit)
+		`SELECT d.seq, d.deck::text, coalesce(d.accolades::text, ''),
+			coalesce((SELECT jsonb_agg(c.card)::text FROM keyforge_data.deck_delta_card c
+				WHERE c.seq = d.seq), '')
+		 FROM keyforge_data.deck_delta d
+		 WHERE d.seq > $1 ORDER BY d.seq LIMIT $2`, seq, limit)
 	if err != nil {
 		return nil, fmt.Errorf("deckdb: delta: %w", err)
 	}
@@ -177,9 +202,14 @@ func (db *DB) DeltaAfter(ctx context.Context, seq int64, limit int) ([]deckindex
 	var out []deckindex.DeltaRow
 	for rows.Next() {
 		var r deckindex.DeltaRow
-		var deck, acc string
-		if err := rows.Scan(&r.Seq, &deck, &acc); err != nil {
+		var deck, acc, cards string
+		if err := rows.Scan(&r.Seq, &deck, &acc, &cards); err != nil {
 			return nil, err
+		}
+		if cards != "" {
+			if err := json.Unmarshal([]byte(cards), &r.Cards); err != nil {
+				return nil, fmt.Errorf("deckdb: decode cards %d: %w", r.Seq, err)
+			}
 		}
 		if err := json.Unmarshal([]byte(deck), &r.Deck); err != nil {
 			return nil, fmt.Errorf("deckdb: decode delta %d: %w", r.Seq, err)
@@ -202,6 +232,13 @@ func (db *DB) PruneDelta(ctx context.Context, upTo int64, keep time.Duration) (i
 		upTo, fmt.Sprintf("%d seconds", int(keep.Seconds())))
 	if err != nil {
 		return 0, fmt.Errorf("deckdb: prune: %w", err)
+	}
+	// The snapshot has the card objects of the rows that it has, so a card
+	// row whose deck row is gone is not needed.
+	if _, err := db.pool.Exec(ctx,
+		`DELETE FROM keyforge_data.deck_delta_card c
+		 WHERE NOT EXISTS (SELECT 1 FROM keyforge_data.deck_delta d WHERE d.seq = c.seq)`); err != nil {
+		return 0, fmt.Errorf("deckdb: prune cards: %w", err)
 	}
 	return tag.RowsAffected(), nil
 }

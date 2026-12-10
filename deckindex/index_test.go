@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/gob"
+	"encoding/json/jsontext"
 	"maps"
 	"slices"
 	"strconv"
@@ -290,6 +291,31 @@ func TestApply(t *testing.T) {
 	}
 	if v, _ := x.Deck(deckA); v.Name != "Alpha Renamed" || len(v.Cards) != 1 {
 		t.Errorf("deck A = %q with %d cards", v.Name, len(v.Cards))
+	}
+}
+
+// TestApplyReadsTheCardObjects checks that a row with the object of a card
+// that the snapshot does not have shows the card, not an unknown card.
+func TestApplyReadsTheCardObjects(t *testing.T) {
+	x := fixture(t)
+	obj := jsontext.Value(`{"id":"` + mvNew + `","card_title":"Titanarpon","house":"Brobnar",` +
+		`"card_type":"Creature","power":"10","expansion":999}`)
+	n := x.Apply([]DeltaRow{{
+		Seq: 8,
+		Deck: Deck{
+			ID: deckC, Name: "Gamma", Expansion: 341, Houses: []string{"Dis", "Logos", "Brobnar"},
+			Cards: []string{mvPit, mvNew}, Fetched: time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC),
+		},
+		Cards: []jsontext.Value{obj},
+	}})
+	if n != 1 {
+		t.Fatalf("applied %d", n)
+	}
+	if got := ids(t, x, `card(n:titanarpon power:10)`); !slices.Equal(got, []string{deckC}) {
+		t.Errorf("new card = %v", got)
+	}
+	if got := ids(t, x, `card(n:unknown)`); len(got) != 0 {
+		t.Errorf("unknown = %v", got)
 	}
 }
 

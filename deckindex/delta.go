@@ -1,6 +1,7 @@
 package deckindex
 
 import (
+	"encoding/json/jsontext"
 	"slices"
 	"time"
 )
@@ -12,6 +13,10 @@ type DeltaRow struct {
 	Deck Deck
 	// Accolades are the accolades of the deck, with their names.
 	Accolades []Accolade
+	// Cards are Master Vault card objects of the deck that the writer sent
+	// first with this row. A card that is new to Master Vault is not in the
+	// snapshot, and without its object the deck shows an unknown card.
+	Cards []jsontext.Value
 }
 
 // DeltaSeq returns the highest deck_delta sequence number in the index.
@@ -65,6 +70,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 			continue
 		}
 		x.delta = r.Seq
+		pb.addMVCards(r.Cards)
 		id, ok := ParseID(r.Deck.ID)
 		if !ok {
 			continue
@@ -167,4 +173,14 @@ func (x *Index) slotProphecies(d uint32, pb *printBuilder) []string {
 		}
 	}
 	return out
+}
+
+// addMVCards adds the card objects of a delta row. An object that does not
+// parse is left out, and its cards show as unknown cards.
+func (pb *printBuilder) addMVCards(cards []jsontext.Value) {
+	for _, raw := range cards {
+		if c, err := ParseMVCard(raw); err == nil && c.ID != "" {
+			pb.mvCards[c.ID] = c
+		}
+	}
 }

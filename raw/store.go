@@ -157,6 +157,37 @@ func (s *Store) Linked(kind, locale string) (map[string][]LinkedVersion, error) 
 	return out, err
 }
 
+// LatestLinked returns the newest stored version of one linked object, or
+// nil if the store does not have it.
+func (s *Store) LatestLinked(kind, locale, id string) ([]byte, error) {
+	dir := filepath.Join(s.Root, "linked", kind, locale, id)
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var newest string
+	var at time.Time
+	for _, e := range entries {
+		if e.IsDir() || filepath.Ext(e.Name()) != ".json" {
+			continue
+		}
+		info, err := e.Info()
+		if err != nil {
+			return nil, err
+		}
+		if newest == "" || info.ModTime().After(at) {
+			newest, at = e.Name(), info.ModTime()
+		}
+	}
+	if newest == "" {
+		return nil, nil
+	}
+	return os.ReadFile(filepath.Join(dir, newest))
+}
+
 // EachLinked calls fn with every stored version of every object of a kind
 // in a language. It keeps no version, so it reads a large kind with little
 // memory.
