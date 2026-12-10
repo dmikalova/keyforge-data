@@ -165,10 +165,12 @@ func newDeckSchema(x *Index) *deckSchema {
 			Name: query.FlagField, Kind: query.KindFlag,
 			Values: []string{
 				FlagMaverick, FlagLegacy, FlagAnomaly, FlagEnhanced, FlagAccoladed, FlagToken,
-				FlagMVError,
+				FlagMVError, FlagMine,
 			},
 		},
 		{Name: FieldHas, Kind: query.KindFlag, Values: sub.is.Values},
+		{Name: FieldTag, Kind: query.KindText},
+		{Name: FieldNote, Kind: query.KindText},
 		{Name: DirSort, Kind: query.KindDirective, Values: x.SortKeys()},
 		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}},
 		{Name: DirSeed, Kind: query.KindDirective},

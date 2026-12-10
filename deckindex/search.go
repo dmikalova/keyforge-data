@@ -47,15 +47,38 @@ type Result struct {
 }
 
 // Search runs a deck query and returns the page of decks from offset. The
-// default order is the newest deck first.
-func (x *Index) Search(ctx context.Context, src string, offset, limit int) (_ *Result, err error) {
+// default order is the newest deck first. A user term (is:mine, tag:,
+// note:) matches no deck: use SearchFor.
+func (x *Index) Search(ctx context.Context, src string, offset, limit int) (*Result, error) {
+	return x.SearchFor(ctx, src, offset, limit, nil)
+}
+
+// SearchFor is Search with the decks of the user terms from user. A nil
+// user matches no deck. The results of a query with a user term stay out
+// of the caches.
+func (x *Index) SearchFor(
+	ctx context.Context,
+	src string,
+	offset, limit int,
+	user UserDecks,
+) (_ *Result, err error) {
 	q, err := x.Parse(src)
+	if err != nil {
+		return nil, err
+	}
+	found, err := userDecks(ctx, q, user)
 	if err != nil {
 		return nil, err
 	}
 	x.mu.RLock()
 	defer x.mu.RUnlock()
 	st := newStop(ctx)
+	if found != nil {
+		st.user = make(map[UserTerm]*roaring.Bitmap, len(found))
+		for t, ids := range found {
+			st.user[t] = x.deckSet(ids)
+		}
+	}
 	defer func() {
 		if e := stopErr(recover()); e != nil {
 			err = e
@@ -153,7 +176,7 @@ func (x *Index) sorted(
 ) []uint32 {
 	ck := q.String() + "|" + key + "|" + strconv.FormatBool(desc) + "|" +
 		strconv.FormatInt(x.delta, 10)
-	if v, ok := x.sortCache.get(ck); ok {
+	if v, ok := x.sortCache.get(ck); ok && !st.private() {
 		return v.([]uint32)
 	}
 	decks := bm.ToArray()
@@ -190,7 +213,9 @@ func (x *Index) sorted(
 		}
 		return r
 	})
-	x.sortCache.put(ck, decks)
+	if !st.private() {
+		x.sortCache.put(ck, decks)
+	}
 	return decks
 }
 

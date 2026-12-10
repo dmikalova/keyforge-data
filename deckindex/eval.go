@@ -18,6 +18,11 @@ func (x *Index) match(st *stop, n query.Node) *roaring.Bitmap {
 	if n == nil {
 		return x.all
 	}
+	// The decks of a user term belong to one person, so the bitmap of a node
+	// with one never goes in the shared cache.
+	if st.private() && hasUserTerm(n) {
+		return x.deckNode(st, n)
+	}
 	key := "d:" + (&query.Query{Root: n}).String()
 	if v, ok := x.cache.get(key); ok {
 		return v.(*roaring.Bitmap)
@@ -82,6 +87,9 @@ func (x *Index) and(
 }
 
 func (x *Index) deckTerm(st *stop, t *query.Term) *roaring.Bitmap {
+	if ut, ok := userTerm(t); ok {
+		return x.negate(t, st.userDecks(ut))
+	}
 	switch t.Field {
 	case FieldName:
 		return x.names(st, t.Op, t.Value.Text)

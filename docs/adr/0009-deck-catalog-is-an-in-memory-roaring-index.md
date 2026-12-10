@@ -104,6 +104,13 @@ user wants fast queries and correct, durable data.
   - Card counts: `keyword:<keyword>` and `trait:<trait>` count the cards
     of the 36 with the keyword or trait. A card counts once, also with a
     keyword value (`assault 3`). `sort:keyword:<keyword>` ranks by it.
+- The user terms: `is:mine`, `tag:<tag>` and `note:<text>`. They match by
+  the data of the person who searches: the decks that the person marked as
+  theirs, the decks with their tag, and the decks with the text in their
+  note. The index does not hold this data. The site gives the deck IDs of
+  each user term to `SearchFor`, and the index makes a bitmap of them. A
+  query with a user term never puts a result in the shared caches.
+  `Search` matches no deck for a user term.
 - The counts and the printed totals are flat `uint8` columns per deck. The
   build computes them. The bonus, keyword, and trait totals come from a
   walk of the slots.

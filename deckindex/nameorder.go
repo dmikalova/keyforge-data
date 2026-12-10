@@ -204,7 +204,7 @@ func (x *Index) walkNames(st *stop, ranked *roaring.Bitmap, want int, desc bool)
 func (x *Index) sortedNames(st *stop, q *query.Query, ranked *roaring.Bitmap, desc bool) []uint32 {
 	ck := q.String() + "|name-rank|" + strconv.FormatBool(desc) + "|" +
 		strconv.FormatInt(x.delta, 10)
-	if v, ok := x.sortCache.get(ck); ok {
+	if v, ok := x.sortCache.get(ck); ok && !st.private() {
 		return v.([]uint32)
 	}
 	// The key is the rank, and then the deck inverted: a tie goes to the
@@ -225,7 +225,9 @@ func (x *Index) sortedNames(st *stop, q *query.Query, ranked *roaring.Bitmap, de
 	for i, k := range keys {
 		out[i] = ^uint32(k)
 	}
-	x.sortCache.put(ck, out)
+	if !st.private() {
+		x.sortCache.put(ck, out)
+	}
 	return out
 }
 

@@ -1,6 +1,10 @@
 package deckindex
 
-import "context"
+import (
+	"context"
+
+	"github.com/RoaringBitmap/roaring/v2"
+)
 
 // stopEvery is the number of work units between two checks of the context
 // of a search. A unit is about one deck in a scan of every deck, so a check
@@ -23,6 +27,10 @@ const (
 type stop struct {
 	ctx context.Context
 	n   int
+	// user holds the decks of the user terms of the query. A search with
+	// user terms is private: its results never go in a cache that other
+	// searches read.
+	user map[UserTerm]*roaring.Bitmap
 }
 
 // stopped is the panic value of a stop: the error of the context.
@@ -70,4 +78,15 @@ func stopErr(p any) error {
 		panic(p)
 	}
 	return s.err
+}
+
+// private reports whether the search has user terms.
+func (s *stop) private() bool { return s != nil && s.user != nil }
+
+// userDecks returns the decks of a user term.
+func (s *stop) userDecks(t UserTerm) *roaring.Bitmap {
+	if s == nil || s.user[t] == nil {
+		return roaring.New()
+	}
+	return s.user[t]
 }
