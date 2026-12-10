@@ -14,7 +14,7 @@ resized to it.
 | `box`       | 800 px      | 82      |
 | `set`       | 800 px      | 82      |
 | `product`   | 1200 px     | 82      |
-| `community` | None        | 90      |
+| `community` | 600 px      | 85      |
 
 ## Logos
 
@@ -120,8 +120,10 @@ lossless webp (`cwebp -lossless -z 9`).
 
 The cards of Community, an unofficial variant by Bad Penny Press. The user
 downloaded the images from the Archon Arcana `Community` page on 2026-12-09.
-Each card image is 750 x 1050 px, and the logo is 1080 x 1080 px. The files
-keep the original size (`cwebp -q 90 -m 6`). The card data is in
+The original card images are 750 x 1050 px. The card files are resized to
+600 x 840 px, two times the Master Vault card size (`cwebp -q 85 -resize 600
+840`). The logo keeps its original 1080 x 1080 px (`cwebp -q 90 -m 6`). The card
+data is in
 `overrides/_community.json`.
 
 | File                                               | Original                                              |
