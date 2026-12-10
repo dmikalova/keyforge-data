@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-10",
   "groups": [
     {
       "id": "balboa-s-hobby-games-fortaleza",
@@ -363,6 +363,20 @@
       "checked": "2026-12-04"
     },
     {
+      "id": "netherforge-lions",
+      "name": "NetherForge Lions",
+      "kind": "club",
+      "country": "Netherlands",
+      "links": {
+        "website": "https://netherforgelions.nl/",
+        "discord": "https://discord.gg/9DwBuTKCJq"
+      },
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
+    },
+    {
       "id": "a-jogar-e-que-a-gente-se-entende-vila-do-conde",
       "name": "A Jogar é que a gente se entende",
       "kind": "store",
@@ -485,6 +499,17 @@
         "url": "https://archonarcana.com/Local_Groups_and_Shops"
       },
       "checked": "2026-12-04"
+    },
+    {
+      "id": "uk-keyforge",
+      "name": "UK KeyForge",
+      "kind": "club",
+      "country": "United Kingdom",
+      "notes": "The national community for the United Kingdom.",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
     },
     {
       "id": "the-gaming-den-basingstoke",
@@ -1270,6 +1295,17 @@
       "checked": "2026-12-04"
     },
     {
+      "id": "arizona-keyforge",
+      "name": "Arizona Keyforge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Arizona",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
+    },
+    {
       "id": "game-goblins-little-rock",
       "name": "Game Goblins",
       "kind": "store",
@@ -1439,6 +1475,40 @@
       "checked": "2026-12-04"
     },
     {
+      "id": "total-escape-games-broomfield",
+      "name": "Total Escape Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Colorado",
+      "city": "Broomfield",
+      "lat": 39.921,
+      "lng": -105.087,
+      "links": {
+        "website": "https://www.totalescapegames.com/"
+      },
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "petrie-s-family-games-colorado-springs",
+      "name": "Petrie's Family Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Colorado",
+      "city": "Colorado Springs",
+      "lat": 38.834,
+      "lng": -104.821,
+      "links": {
+        "website": "https://petriesgames.com/"
+      },
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
+    },
+    {
       "id": "connecticut-keyforge",
       "name": "Connecticut KeyForge",
       "kind": "club",
@@ -1484,6 +1554,7 @@
       "links": {
         "website": "https://www.cozy-dragon.com/"
       },
+      "schedule": "Thursdays at 6 PM",
       "source": {
         "name": "Community card 051",
         "url": "https://archonarcana.com/Community"
@@ -1546,6 +1617,21 @@
         "url": "https://archonarcana.com/Local_Groups_and_Shops"
       },
       "checked": "2026-12-04"
+    },
+    {
+      "id": "atlanta-keyforge-atlanta",
+      "name": "Atlanta KeyForge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Georgia",
+      "city": "Atlanta",
+      "lat": 33.749,
+      "lng": -84.388,
+      "schedule": "Tuesdays",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
     },
     {
       "id": "titan-games-comics-smyrna",
@@ -1621,6 +1707,21 @@
       "checked": "2026-12-04"
     },
     {
+      "id": "indy-keyforge-the-key-chargers-indianapolis",
+      "name": "Indy Keyforge - The Key Chargers",
+      "kind": "club",
+      "country": "United States",
+      "region": "Indiana",
+      "city": "Indianapolis",
+      "lat": 39.768,
+      "lng": -86.158,
+      "notes": "A small group that does not meet on a schedule.",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
+    },
+    {
       "id": "canton-games-baltimore",
       "name": "Canton Games",
       "kind": "store",
@@ -1677,6 +1778,24 @@
         "url": "https://archonarcana.com/Local_Groups_and_Shops"
       },
       "checked": "2026-12-04"
+    },
+    {
+      "id": "pandemonium-books-games-cambridge",
+      "name": "Pandemonium Books & Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Massachusetts",
+      "city": "Cambridge",
+      "lat": 42.373,
+      "lng": -71.11,
+      "links": {
+        "website": "https://pandemoniumbooks.com/"
+      },
+      "notes": "Open to KeyForge events if enough players come.",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
     },
     {
       "id": "michigan-keyforge-den",
@@ -1816,6 +1935,21 @@
       "checked": "2026-12-04"
     },
     {
+      "id": "keyforge-stl-st-louis",
+      "name": "Keyforge STL",
+      "kind": "club",
+      "country": "United States",
+      "region": "Missouri",
+      "city": "St. Louis",
+      "lat": 38.627,
+      "lng": -90.199,
+      "notes": "St. Louis and southern Illinois.",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
+    },
+    {
       "id": "fortress-of-gaming-albany",
       "name": "Fortress of Gaming",
       "kind": "store",
@@ -1853,6 +1987,20 @@
         "url": "https://archonarcana.com/Local_Groups_and_Shops"
       },
       "checked": "2026-12-04"
+    },
+    {
+      "id": "rochester-keyforge-rochester",
+      "name": "Rochester Keyforge",
+      "kind": "club",
+      "country": "United States",
+      "region": "New York",
+      "city": "Rochester",
+      "lat": 43.157,
+      "lng": -77.616,
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
     },
     {
       "id": "carolina-reapers",
@@ -2098,7 +2246,7 @@
       "lng": -86.784,
       "links": {
         "website": "https://gamepointcafe.com/events/",
-        "discord": "https://discord.com/invite/qdgCtqfk"
+        "discord": "https://discord.gg/hXbtV4Gs5r"
       },
       "notes": "Weekly Events (Thursdays)",
       "source": {
@@ -2106,6 +2254,60 @@
         "url": "https://archonarcana.com/Local_Groups_and_Shops"
       },
       "checked": "2026-12-04"
+    },
+    {
+      "id": "austin-keyforge-austin",
+      "name": "Austin Keyforge",
+      "kind": "club",
+      "country": "United States",
+      "region": "Texas",
+      "city": "Austin",
+      "lat": 30.267,
+      "lng": -97.743,
+      "links": {
+        "discord": "https://discord.gg/stafRjParu"
+      },
+      "schedule": "Weekly meetups and some weekend events at Dragon's Lair",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "dragon-s-lair-austin",
+      "name": "Dragon's Lair",
+      "kind": "store",
+      "country": "United States",
+      "region": "Texas",
+      "city": "Austin",
+      "lat": 30.267,
+      "lng": -97.743,
+      "links": {
+        "website": "https://www.dlair.net/"
+      },
+      "notes": "Austin Keyforge meets here.",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "keyforge-north-dallas-dallas",
+      "name": "Keyforge North Dallas",
+      "kind": "club",
+      "country": "United States",
+      "region": "Texas",
+      "city": "Dallas",
+      "lat": 32.783,
+      "lng": -96.8,
+      "links": {
+        "discord": "https://discord.gg/ZtHB7xK5vD"
+      },
+      "schedule": "Every two weeks",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
     },
     {
       "id": "houston-keyforgers",
@@ -2124,6 +2326,21 @@
         "url": "https://archonarcana.com/Community"
       },
       "checked": "2026-12-04"
+    },
+    {
+      "id": "dragonfire-games-lynchburg",
+      "name": "Dragonfire Games",
+      "kind": "store",
+      "country": "United States",
+      "region": "Virginia",
+      "city": "Lynchburg",
+      "lat": 37.414,
+      "lng": -79.142,
+      "notes": "Runs KeyForge events. Ask the store for an invite to its local Discord.",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
     },
     {
       "id": "cole-street-game-vault-enumclaw",
@@ -2398,6 +2615,16 @@
         "url": "https://archonarcana.com/Local_Groups_and_Shops"
       },
       "checked": "2026-12-04"
+    },
+    {
+      "id": "the-nkfl",
+      "name": "The NKFL",
+      "kind": "online",
+      "notes": "An online KeyForge league and community.",
+      "source": {
+        "name": "KeyForge Discord"
+      },
+      "checked": "2026-12-10"
     }
   ]
 }
