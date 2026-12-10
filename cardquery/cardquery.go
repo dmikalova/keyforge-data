@@ -104,7 +104,9 @@ func fields(
 	for _, it := range items {
 		houses = appendNew(houses, HouseOf(it.Card))
 		houses = appendNew(houses, it.DeckHouse)
-		types = appendNew(types, it.Card.Type)
+		for _, t := range Types(it.Card) {
+			types = appendNew(types, t)
+		}
 		if it.Printing != nil {
 			rarities = appendNew(rarities, it.Printing.Rarity)
 			houses = appendNew(houses, it.Printing.House)
@@ -174,7 +176,7 @@ func fields(
 		},
 		{
 			Name: "type", Alias: "t", Kind: query.KindEnum, Values: types,
-			Strings: func(it *Item) []string { return []string{it.Card.Type} },
+			Strings: func(it *Item) []string { return Types(it.Card) },
 		},
 		{
 			Name: "rarity", Alias: "r", Kind: query.KindEnum, Values: rarities,
@@ -353,4 +355,28 @@ func SetCanon(setValues []string, setNames func(string) []string) map[string]str
 		}
 	}
 	return query.CanonOf(groups...)
+}
+
+// referenceTypes are the type values of the reference card groups
+// (card.Card.Group). Master Vault gives these cards the type "reference",
+// and the group tells their kind.
+var referenceTypes = map[string]string{
+	"prophecy":    "prophecy",
+	"archonpower": "archon power",
+	"thetide":     "tide",
+}
+
+// Types returns the type values of a card: its type, the kind of a
+// reference card ("prophecy", "archon power", or "tide"), and "token
+// creature" for a token creature. So type:prophecy finds the prophecies,
+// and type:reference still finds every reference card.
+func Types(c *card.Card) []string {
+	out := []string{c.Type}
+	if t := referenceTypes[c.Group]; t != "" && t != c.Type {
+		out = append(out, t)
+	}
+	if IsToken(c) && !strings.EqualFold(c.Type, "token creature") {
+		out = append(out, "token creature")
+	}
+	return out
 }
