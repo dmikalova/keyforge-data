@@ -5,6 +5,7 @@
 package main
 
 import (
+	"path/filepath"
 	"strings"
 
 	"github.com/magefile/mage/mg"
@@ -44,9 +45,18 @@ func (Raw) Push() error {
 	return kfdata("push", rawBucket)
 }
 
-// Pull copies the private bucket's raw store to ./raw.
+// Pull copies the crawls and the linked card objects of the private
+// bucket's raw store to the raw root (KFDATA_ROOT or ./raw). It copies only
+// the objects that changed.
 func (Raw) Pull() error {
-	return sh.RunV("gcloud", "storage", "rsync", "--recursive", rawBucket, "raw")
+	for _, dir := range []string{"crawls", "linked"} {
+		if err := sh.RunV("gcloud", "storage", "rsync", "--recursive",
+			rawBucket+"/"+dir, filepath.Join(rawRoot(), dir)); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func kfdata(args ...string) error {

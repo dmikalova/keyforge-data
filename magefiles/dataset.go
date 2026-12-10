@@ -29,7 +29,8 @@ const (
 	// notifiedFile is the problems file of the last Discord post.
 	notifiedFile = "tmp/dataset-problems.notified.md"
 	repo         = "dmikalova/keyforge-data"
-	// discordSecrets holds the maintenance channel webhook.
+	// discordSecrets holds the maintenance channel webhook. The path is
+	// relative to the main checkout (discordSecretsPath).
 	discordSecrets = "../infrastructure/secrets/discord.sops.json"
 )
 
@@ -51,16 +52,15 @@ func (Dataset) Distill() error {
 	)
 }
 
-// Publish pulls the card objects of every language, distills the dataset,
+// Publish pulls the raw store, distills the dataset,
 // fills missing card images from Master Vault, uploads it to the public
 // bucket if its version changed, and posts changed problems to the
 // maintenance Discord channel.
 func (Dataset) Publish() error {
-	// Pull the card objects of every language from the bucket first, so
-	// the dataset and the language files use what the den crawler fetched.
-	// An old local copy published a list without the newest languages
-	// (publish-locales also keeps the published ones).
-	mg.SerialDeps(Raw.PullLocales, Dataset.Distill)
+	// Pull the crawls and the card objects of every language first, so the
+	// dataset uses all that the den crawler fetched. A copy with only the
+	// language files dropped the cards that only the set crawls have.
+	mg.SerialDeps(Raw.Pull, Dataset.Distill)
 	if err := kfdata("overrides", "lint", "-dataset", datasetFile); err != nil {
 		return err
 	}
@@ -177,7 +177,11 @@ func notifyProblems() error {
 		fmt.Println("the dataset problems did not change")
 		return nil
 	}
-	secrets, err := sh.Output("sops", "-d", discordSecrets)
+	path, err := discordSecretsPath()
+	if err != nil {
+		return err
+	}
+	secrets, err := sh.Output("sops", "-d", path)
 	if err != nil {
 		return err
 	}
@@ -417,4 +421,14 @@ func checkGreyFrames() (int, error) {
 		}
 	}
 	return 0, nil
+}
+
+// discordSecretsPath returns discordSecrets from the main checkout, so that
+// a publish from a git worktree finds the infrastructure repository too.
+func discordSecretsPath() (string, error) {
+	common, err := sh.Output("git", "rev-parse", "--path-format=absolute", "--git-common-dir")
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(filepath.Dir(common), discordSecrets), nil
 }
