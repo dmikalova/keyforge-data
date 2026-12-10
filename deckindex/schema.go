@@ -195,12 +195,13 @@ func (s *deckSchema) Fields() []query.FieldInfo { return slices.Clone(s.fields) 
 
 // subSchema is the language inside a card subquery: the card fields of
 // one Master Vault card object, and the fields of one copy in one deck
-// (is:legacy, bonus:, icons:).
+// (is:legacy, bonus:, icons:, pair:).
 type subSchema struct {
 	cards query.Schema
 	is    query.FieldInfo
 	bonus query.FieldInfo
 	icons query.FieldInfo
+	pair  query.FieldInfo
 }
 
 func newSubSchema(x *Index, icons []string) *subSchema {
@@ -211,6 +212,7 @@ func newSubSchema(x *Index, icons []string) *subSchema {
 		is:    is,
 		bonus: query.FieldInfo{Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons},
 		icons: query.FieldInfo{Name: FieldIcons, Kind: query.KindKeyed, Values: icons},
+		pair:  query.FieldInfo{Name: FieldPair, Kind: query.KindName},
 	}
 }
 
@@ -222,6 +224,8 @@ func (s *subSchema) Field(name string) (query.FieldInfo, bool) {
 		return s.bonus, true
 	case s.icons.Name:
 		return s.icons, true
+	case s.pair.Name:
+		return s.pair, true
 	}
 	return s.cards.Field(name)
 }
@@ -233,13 +237,13 @@ func (s *subSchema) Fields() []query.FieldInfo {
 			out = append(out, f)
 		}
 	}
-	return append(out, s.is, s.bonus, s.icons)
+	return append(out, s.is, s.bonus, s.icons, s.pair)
 }
 
 // slotTerm reports whether a term of a card subquery tests the copy in the
-// deck and not the card object: is:legacy, bonus:, and icons:.
+// deck and not the card object: is:legacy, bonus:, icons:, and pair:.
 func slotTerm(t *query.Term) bool {
-	return t.Field == FieldBonus || t.Field == FieldIcons ||
+	return t.Field == FieldBonus || t.Field == FieldIcons || t.Field == FieldPair ||
 		t.Field == query.FlagField && query.Normalize(t.Value.Text) == FlagLegacy
 }
 

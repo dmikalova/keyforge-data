@@ -36,9 +36,10 @@ const Stride = 40
 // format is the version of the snapshot format. Load reads the versions
 // from minFormat to format. Format 1 kept the deck names as strings.
 // Format 2 was one gob value. Format 3 is a stream of chunks (stream.go).
-// Format 4 is the built index in zstd sections (sections.go).
+// Format 4 is the built index in zstd sections (sections.go). Format 5 adds
+// the deck bitmap of the known prophecy pairs (snapshot.ProphecyPairs).
 const (
-	format    = 4
+	format    = 5
 	minFormat = 1
 )
 
@@ -155,6 +156,12 @@ type snapshot struct {
 	BonusOrder map[uint32]uint16
 	// AccoladeDecks is the deck bitmap of each accolade.
 	AccoladeDecks []*roaring.Bitmap
+	// ProphecyPairs is the deck bitmap of the decks whose prophecy slots
+	// are in the Master Vault order (Deck.Prophecies). In these decks, the
+	// first two prophecy slots are the two sides of one prophecy card, and
+	// the next two the sides of the other card. A snapshot from before
+	// format 5 has none.
+	ProphecyPairs *roaring.Bitmap
 	// NameRank is the rank of the folded name of each deck, for sort:name
 	// (nameorder.go). A snapshot from before it has none.
 	NameRank []uint32
@@ -189,12 +196,12 @@ type Index struct {
 // ErrFormat is the error of a snapshot in another format version.
 var ErrFormat = errors.New("deckindex: unknown snapshot format")
 
-// Write writes the snapshot of the index in format 4: the built index in
+// Write writes the snapshot of the index in format 5: the built index in
 // zstd sections, with the name ranks of every deck.
 func (x *Index) Write(w io.Writer) error {
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	return x.writeSections(w)
+	return x.writeSections(w, format)
 }
 
 // Load reads a snapshot that Write wrote, or a snapshot of an older format.
@@ -219,6 +226,9 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	}
 	if s.Legacy == nil {
 		s.Legacy = roaring.New()
+	}
+	if s.ProphecyPairs == nil {
+		s.ProphecyPairs = roaring.New()
 	}
 	x := &Index{
 		s:         s,

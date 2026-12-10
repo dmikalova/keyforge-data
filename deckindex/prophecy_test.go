@@ -1,6 +1,7 @@
 package deckindex
 
 import (
+	"bytes"
 	"encoding/json/jsontext"
 	"fmt"
 	"slices"
@@ -191,5 +192,121 @@ func TestProphecyOrderWithoutOrder(t *testing.T) {
 	want := []string{"Heads, I Win", "It Only Gets Worse", "Stars Aligned", "Trust Your Feelings"}
 	if got := prophecyTitles(t, x, deckA); !slices.Equal(got, want) {
 		t.Errorf("prophecies = %q, want %q", got, want)
+	}
+}
+
+// pairIndex builds deckA with the Master Vault order of the example
+// prophecies, and deckB with the same cards and no order.
+func pairIndex(t *testing.T) (*Index, []string) {
+	t.Helper()
+	ds, cards, ids, linked := prophecyFixture()
+	order, err := mv.ProphecyOrder(ids, linked)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := NewBuilder(ds, cards, nil)
+	b.Add(Deck{
+		ID: deckA, Name: "A", Expansion: 341, Houses: []string{"Brobnar"},
+		Cards: append([]string{mvTroll}, ids...), Prophecies: order, Fetched: time.Unix(100, 0),
+	})
+	b.Add(Deck{
+		ID: deckB, Name: "B", Expansion: 341, Houses: []string{"Brobnar"},
+		Cards: append([]string{mvTroll}, ids...), Fetched: time.Unix(100, 0),
+	})
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return x, ids
+}
+
+// TestProphecyPair checks that pair: matches the other side of a prophecy
+// card, and only in a deck with the Master Vault order.
+func TestProphecyPair(t *testing.T) {
+	t.Parallel()
+
+	x, _ := pairIndex(t)
+	if got := x.PairedDecks(); got != 1 {
+		t.Errorf("PairedDecks = %d, want 1", got)
+	}
+	for _, c := range []struct {
+		q    string
+		want []string
+	}{
+		{`card("worse" pair:"stars aligned")`, []string{deckA}},
+		{`card("stars aligned" pair:worse)`, []string{deckA}},
+		{`card(pair="Heads, I Win")`, []string{deckA}},
+		{`card("trust your feelings" pair:"heads")`, []string{deckA}},
+		{`card("worse" pair:"heads")`, nil},
+		{`card("worse" pair:"trust")`, nil},
+		{`card(pair:"stars aligned")>=2`, nil},
+		{`card(pair!="stars aligned")>=3`, []string{deckA}},
+		{`card(pair!="stars aligned")>=4`, nil},
+		{`card(name:troll pair:"stars")`, nil},
+	} {
+		if got := ids(t, x, c.q); !slices.Equal(got, c.want) {
+			t.Errorf("%s = %v, want %v", c.q, got, c.want)
+		}
+	}
+}
+
+// TestProphecyPairDelta checks the pairs of the decks that deck_delta
+// changes: a feed row keeps the pairs of a deck with the order, a feed row
+// of a deck without the order does not add them, and a row with the order
+// adds them.
+func TestProphecyPairDelta(t *testing.T) {
+	t.Parallel()
+
+	x, mvids := pairIndex(t)
+	_, _, _, linked := prophecyFixture()
+	order, err := mv.ProphecyOrder(mvids, linked)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := `card("worse" pair:"stars aligned")`
+	feed := func(id string, seq int64, prophecies []string) DeltaRow {
+		return DeltaRow{Seq: seq, Deck: Deck{
+			ID: id, Name: "X", Expansion: 341, Houses: []string{"Brobnar"},
+			Cards:      append([]string{mvTroll}, mvids...),
+			Prophecies: prophecies, Fetched: time.Unix(200+seq, 0),
+		}}
+	}
+	x.Apply([]DeltaRow{feed(deckA, 1, nil), feed(deckB, 2, nil)})
+	if got := ids(t, x, q); !slices.Equal(got, []string{deckA}) {
+		t.Errorf("after feed rows: %s = %v", q, got)
+	}
+	x.Apply([]DeltaRow{feed(deckB, 3, order)})
+	if got := ids(t, x, q); !slices.Equal(got, []string{deckA, deckB}) &&
+		!slices.Equal(got, []string{deckB, deckA}) {
+		t.Errorf("after an ordered row: %s = %v", q, got)
+	}
+	if got := x.PairedDecks(); got != 2 {
+		t.Errorf("PairedDecks = %d, want 2", got)
+	}
+}
+
+// TestProphecyPairSnapshot checks that format 5 keeps the pairs, and that
+// a snapshot of format 4 loads without them.
+func TestProphecyPairSnapshot(t *testing.T) {
+	t.Parallel()
+
+	x, _ := pairIndex(t)
+	q := `card("worse" pair:"stars aligned")`
+	for _, version := range []int{format, sectionsFormat} {
+		var buf bytes.Buffer
+		if err := x.writeSections(&buf, version); err != nil {
+			t.Fatal(err)
+		}
+		y, err := Load(&buf)
+		if err != nil {
+			t.Fatalf("format %d: %v", version, err)
+		}
+		want := []string{deckA}
+		if version < pairsFormat {
+			want = nil
+		}
+		if got := ids(t, y, q); !slices.Equal(got, want) {
+			t.Errorf("format %d: %s = %v, want %v", version, q, got, want)
+		}
 	}
 }

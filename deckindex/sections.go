@@ -30,6 +30,13 @@ import (
 // decode the sections while the next sections download.
 var sectionMagic = []byte("KFDI4\n")
 
+// sectionsFormat is the first format of the sections. Format 5 has the
+// same file layout, with one more column: the prophecy pairs.
+const sectionsFormat = 4
+
+// pairsFormat is the first format with the prophecy pairs.
+const pairsFormat = 5
+
 // sectionBytes is about the raw size of one section. A variable, so that
 // a test can make many sections.
 var sectionBytes = 8 << 20
@@ -109,6 +116,7 @@ type sectionParts struct {
 	s         *snapshot
 	b         *built
 	legacy    []*roaring.Bitmap
+	pairs     []*roaring.Bitmap
 	allSlots  []*roaring.Bitmap
 	setBMs    []*roaring.Bitmap
 	bonusSlot []uint32
@@ -145,6 +153,9 @@ func (p *sectionParts) fields(m *meta4) []field {
 		field{"printslots", &s.PrintSlots},
 		field{"legacy", &p.legacy},
 	)
+	if m.Header.Format >= pairsFormat {
+		fs = append(fs, field{"prophecypairs", &p.pairs})
+	}
 	for _, k := range m.Icons {
 		bms := s.Bonus[k]
 		fs = append(fs, field{"bonus." + k, &bms})
@@ -180,8 +191,9 @@ func kindOf(ref any) (kind, n, size int) {
 	panic(fmt.Sprintf("deckindex: no kind for %T", ref))
 }
 
-// writeSections writes the index in format 4.
-func (x *Index) writeSections(w io.Writer) error {
+// writeSections writes the index in format version, 4 or 5. A test writes
+// format 4 to check the readers of format 5.
+func (x *Index) writeSections(w io.Writer, version int) error {
 	s := x.s
 	s.stats = map[string]*column{}
 	m := meta4{
@@ -196,7 +208,7 @@ func (x *Index) writeSections(w io.Writer) error {
 		Icons:       slices.Sorted(maps.Keys(s.Bonus)),
 		SetKeys:     slices.Sorted(maps.Keys(x.setBM)),
 	}
-	m.Header.Format = format
+	m.Header.Format = version
 	for _, k := range slices.Sorted(maps.Keys(x.s.stats)) {
 		c := x.s.stats[k]
 		// A copy of the column, so fields does not change the index.
@@ -213,6 +225,7 @@ func (x *Index) writeSections(w io.Writer) error {
 		b.lookup = newDeckLookup(s.DeckIDs).sorted
 	}
 	p := &sectionParts{s: &s, b: b, legacy: []*roaring.Bitmap{legacyOf(&s)}}
+	p.pairs = []*roaring.Bitmap{pairsOf(&s)}
 	p.allSlots = []*roaring.Bitmap{x.allSlots}
 	for _, k := range m.SetKeys {
 		p.setBMs = append(p.setBMs, x.setBM[k])
@@ -364,7 +377,7 @@ func (sr sectionReader) meta(dec *zstd.Decoder) (*meta4, error) {
 	if err := gob.NewDecoder(bytes.NewReader(raw)).Decode(&m); err != nil {
 		return nil, err
 	}
-	if m.Header.Format != format {
+	if m.Header.Format < sectionsFormat || m.Header.Format > format {
 		return nil, fmt.Errorf("%w %d", ErrFormat, m.Header.Format)
 	}
 	for _, sec := range m.Sections {
@@ -376,7 +389,7 @@ func (sr sectionReader) meta(dec *zstd.Decoder) (*meta4, error) {
 	return &m, nil
 }
 
-// readSections reads a snapshot of format 4, after sectionMagic. The
+// readSections reads a snapshot of format 4 or 5, after sectionMagic. The
 // workers decompress and decode the sections while the reader reads the
 // next ones.
 func readSections(br *bufio.Reader) (snapshot, *built, error) {
@@ -457,6 +470,13 @@ func (p *sectionParts) finish(m *meta4) error {
 		return errors.New("deckindex: bad bitmap counts")
 	}
 	s.Legacy = p.legacy[0]
+	s.ProphecyPairs = roaring.New()
+	if m.Header.Format >= pairsFormat {
+		if len(p.pairs) != 1 {
+			return errors.New("deckindex: bad bitmap counts")
+		}
+		s.ProphecyPairs = p.pairs[0]
+	}
 	b.allSlots = p.allSlots[0]
 	b.setBM = make(map[uint16]*roaring.Bitmap, len(m.SetKeys))
 	for i, k := range m.SetKeys {

@@ -165,6 +165,13 @@ func legacyOf(s *snapshot) *roaring.Bitmap {
 	return s.Legacy
 }
 
+func pairsOf(s *snapshot) *roaring.Bitmap {
+	if s.ProphecyPairs == nil {
+		return roaring.New()
+	}
+	return s.ProphecyPairs
+}
+
 // readStream reads a snapshot of format 3, after streamMagic.
 func readStream(r io.Reader) (snapshot, error) {
 	zr, err := zstd.NewReader(r, zstd.WithDecoderConcurrency(1), zstd.WithDecoderLowmem(true))

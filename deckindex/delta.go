@@ -75,13 +75,20 @@ func (x *Index) Apply(rows []DeltaRow) int {
 		}
 		if d, ok := x.byID.find(x.s.DeckIDs, id); ok {
 			deck := r.Deck
-			if len(deck.Prophecies) == 0 {
+			ordered := len(deck.Prophecies) > 0
+			paired := x.s.ProphecyPairs.Contains(d)
+			if !ordered {
 				// A fetch without the prophecy order (a feed page) keeps the
 				// order of the deck in the index.
 				deck.Prophecies = keptProphecies(deck, Deck{Prophecies: x.slotProphecies(d, pb)})
 			}
 			x.clearDeck(d)
 			x.fillDeck(d, deck, pb, acc)
+			if !ordered && !paired {
+				// The kept order is the order of the slots, and the index did
+				// not know that it is the Master Vault order.
+				x.s.ProphecyPairs.Remove(d)
+			}
 			x.indexDeckColumns(d)
 		} else {
 			d := uint32(len(x.s.DeckIDs))
@@ -136,6 +143,7 @@ func (x *Index) clearDeck(d uint32) {
 	for _, bm := range x.s.AccoladeDecks {
 		bm.Remove(d)
 	}
+	x.s.ProphecyPairs.Remove(d)
 	for _, bm := range x.houseBM {
 		bm.Remove(d)
 	}
@@ -154,7 +162,7 @@ func (x *Index) slotProphecies(d uint32, pb *printBuilder) []string {
 			continue
 		}
 		pr := pb.prints[p-1]
-		if pb.cards[pr.Card].Group == "prophecy" {
+		if pb.cards[pr.Card].Group == groupProphecy {
 			out = append(out, pr.MVID)
 		}
 	}

@@ -64,6 +64,9 @@ func Diff(a, b *Index) string {
 	if !sameBitmaps(sa.AccoladeDecks, sb.AccoladeDecks) {
 		return "accolade decks"
 	}
+	if !pairsOf(sa).Equals(pairsOf(sb)) {
+		return "prophecy pairs"
+	}
 	return ""
 }
 

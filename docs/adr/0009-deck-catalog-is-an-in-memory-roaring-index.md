@@ -490,3 +490,30 @@ Prophetic Visions deck without the order, before the other backfills.**
   reads later, such as a new deck of the tail of data.keyforge.cards, gets
   its fetch within about a day. A refresh of the deck on the site also
   gets the order.
+
+## Amendment (2026-12-10): the prophecy pairs and snapshot format 5
+
+The user asked for a search of two prophecies on one physical card.
+
+**Snapshot format 5 adds the deck bitmap `ProphecyPairs`: the decks whose
+prophecy slots are in the Master Vault order. In a card subquery,
+`pair:<name>` matches a prophecy copy whose other side matches the name.
+Only the decks of `ProphecyPairs` can match.**
+
+- A deck is in `ProphecyPairs` when its fetch has the prophecy order and
+  the order has each prophecy copy of the deck. An index has no other way
+  to tell the Master Vault order from the number order.
+- The two sides of one card are the prophecy slots 1 and 2, or 3 and 4, of
+  a deck. `card("forge ahead" pair:"stars aligned")` finds the decks with
+  Forge Ahead With Confidence and Stars Aligned on one card. The value of
+  `pair:` is a card name, as in `name:`.
+- A `deck_delta` row with the order adds the deck to `ProphecyPairs`. A row
+  without the order (a feed page) keeps the order of the slots. It keeps
+  the deck in `ProphecyPairs` only if the deck was in it.
+- The results grow while the den prophecy backfill runs. On 2026-12-10
+  about 46,000 decks have no order yet.
+- Format 5 has the same file as format 4, with one more column
+  (`prophecypairs`) after the legacy bitmap. Load reads formats 1 to 5. A
+  snapshot before format 5 loads with no pairs. Deploy the readers (the
+  decks site and data.keyforge.cards) before the build on den writes
+  format 5.

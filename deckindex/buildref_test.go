@@ -126,11 +126,12 @@ func (b *refBuilder) Build(deltaSeq int64) (*Index, error) {
 			Dataset:  b.ds.Version,
 			Decks:    len(ids),
 		},
-		Labels:    b.ds.Labels,
-		stats:     map[string]*column{},
-		Legacy:    roaring.New(),
-		Bonus:     map[string][]*roaring.Bitmap{},
-		Accolades: nil,
+		Labels:        b.ds.Labels,
+		stats:         map[string]*column{},
+		Legacy:        roaring.New(),
+		ProphecyPairs: roaring.New(),
+		Bonus:         map[string][]*roaring.Bitmap{},
+		Accolades:     nil,
 	}
 	x := &Index{
 		s:        s,

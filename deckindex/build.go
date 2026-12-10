@@ -306,11 +306,12 @@ func (b *Builder) Build(deltaSeq int64) (*Index, error) {
 			Dataset:  b.ds.Version,
 			Decks:    len(ids),
 		},
-		Labels:    b.ds.Labels,
-		stats:     map[string]*column{},
-		Legacy:    roaring.New(),
-		Bonus:     map[string][]*roaring.Bitmap{},
-		Accolades: nil,
+		Labels:        b.ds.Labels,
+		stats:         map[string]*column{},
+		Legacy:        roaring.New(),
+		ProphecyPairs: roaring.New(),
+		Bonus:         map[string][]*roaring.Bitmap{},
+		Accolades:     nil,
 	}
 	x := &Index{
 		s:        s,
@@ -645,6 +646,9 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 		legacy = inferLegacy(d, pb)
 	}
 	copies := pb.deckCopies(d, legacy)
+	if pb.pairsKnown(d, copies) {
+		x.s.ProphecyPairs.Add(di)
+	}
 	slices.SortStableFunc(copies, compareCopies)
 	if len(copies) > Stride {
 		copies = copies[:Stride]
@@ -880,7 +884,7 @@ func (pb *printBuilder) deckCopies(d Deck, legacy map[string]int) []deckCopy {
 		p := pb.prints[pi]
 		card := &pb.cards[p.Card]
 		dc := deckCopy{print: pi, house: houseIndex(p.DeckHouse), title: card.Title}
-		if card.Group == "prophecy" {
+		if card.Group == groupProphecy {
 			prophecies++
 			dc.prophecy = prophecyPlace(d.Prophecies, mvid, prophecies)
 		}
@@ -904,4 +908,18 @@ func (pb *printBuilder) deckCopies(d Deck, legacy map[string]int) []deckCopy {
 		}
 	}
 	return copies
+}
+
+// pairsKnown reports whether the copies of deck d have the prophecy pairs:
+// the deck has the Master Vault order, and the order has each prophecy.
+func (pb *printBuilder) pairsKnown(d Deck, copies []deckCopy) bool {
+	if len(d.Prophecies) == 0 {
+		return false
+	}
+	for _, c := range copies {
+		if c.prophecy > 0 && !slices.Contains(d.Prophecies, pb.prints[c.print].MVID) {
+			return false
+		}
+	}
+	return true
 }

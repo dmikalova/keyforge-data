@@ -416,14 +416,17 @@ func (x *Index) slotNode(st *stop, n query.Node) *roaring.Bitmap {
 		return roaring.AndNot(x.allSlots, x.slots(st, n.Child))
 	case *query.Term:
 		if slotTerm(n) {
-			return x.slotTermBM(n)
+			return x.slotTermBM(st, n)
 		}
 	}
 	return x.printMatch(st, n)
 }
 
-// slotTermBM matches is:legacy, bonus:, or icons: on one copy.
-func (x *Index) slotTermBM(t *query.Term) *roaring.Bitmap {
+// slotTermBM matches is:legacy, bonus:, icons:, or pair: on one copy.
+func (x *Index) slotTermBM(st *stop, t *query.Term) *roaring.Bitmap {
+	if t.Field == FieldPair {
+		return x.pairSlots(st, t)
+	}
 	if t.Field == query.FlagField {
 		if t.Op == query.OpNe {
 			return roaring.AndNot(x.allSlots, x.s.Legacy)
