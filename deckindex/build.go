@@ -371,7 +371,16 @@ func usedSets(ds *card.Dataset, decks map[[16]byte]packedDeck) []sets.Set {
 			out = append(out, s)
 		}
 	}
-	return out
+	return bySetNumber(out)
+}
+
+// bySetNumber sorts sets by set number, the Master Vault expansion. It is
+// about the release order. A snapshot of an older build can list a set out
+// of order, such as Unchained 2022 at the end.
+func bySetNumber(ss []sets.Set) []sets.Set {
+	return slices.SortedStableFunc(slices.Values(ss), func(a, b sets.Set) int {
+		return cmp.Compare(a.Expansion, b.Expansion)
+	})
 }
 
 // printBuilder makes the prints and the cards that the decks use.

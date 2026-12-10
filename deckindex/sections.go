@@ -406,7 +406,7 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 	s := snapshot{
 		Header:      m.Header,
 		Cards:       m.Cards,
-		Sets:        m.Sets,
+		Sets:        bySetNumber(m.Sets),
 		Labels:      m.Labels,
 		Prints:      m.Prints,
 		Houses:      m.Houses,
