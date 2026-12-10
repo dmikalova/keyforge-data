@@ -137,7 +137,7 @@ func localizePrinting(
 	})
 	e := en[o.ID]
 	var l card.Localization
-	if t := strings.TrimSpace(o.Title); t != "" && t != strings.TrimSpace(o.TitleEn) {
+	if t := derive.Clean(o.Title); t != "" && t != derive.Clean(o.TitleEn) {
 		l.Title = t
 	}
 	if o.Traits != nil && (e.Traits == nil || differs(*o.Traits, *e.Traits)) {

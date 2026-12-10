@@ -281,7 +281,7 @@ func (r *run) add(cards map[string]*card.Card, k printingKey, objs []mvCard) {
 		cards[id] = c
 	}
 	// The newest printing gives the card fields.
-	c.Title = k.title
+	c.Title = derive.Clean(k.title)
 	c.Folded = query.Fold(k.title)
 	c.House = house
 	// A later set can print a houseless kind with a plain number in the house

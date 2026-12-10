@@ -100,7 +100,7 @@ func TestLocalize(t *testing.T) {
 	flavor := "„Und wenn ich ‚Bär‘ sage …“"
 	de := [][]byte{
 		localObj(t, map[string]any{
-			"id": "bear", "card_title": "Uralter Bär", "card_title_en": "Ancient Bear",
+			"id": "bear", "card_title": "Uralter  Bär ", "card_title_en": "Ancient Bear",
 			"card_type": "Creature", "card_text": "Ansturm 2.", "traits": "Biest",
 			"flavor_text": flavor, "front_image": mvImages + "de/341_345_X_de.png",
 		}),
