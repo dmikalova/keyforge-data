@@ -110,7 +110,9 @@ user wants fast queries and correct, durable data.
   note. The index does not hold this data. The site gives the deck IDs of
   each user term to `SearchFor`, and the index makes a bitmap of them. A
   query with a user term never puts a result in the shared caches.
-  `Search` matches no deck for a user term.
+  `Search` matches no deck for a user term. The `user:<name>` term is a
+  user term too: the site gives the decks that the named person marked as
+  theirs, if that person shares their decks.
 - The counts and the printed totals are flat `uint8` columns per deck. The
   build computes them. The bonus, keyword, and trait totals come from a
   walk of the slots.

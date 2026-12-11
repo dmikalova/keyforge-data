@@ -12,11 +12,13 @@ import (
 // The fields of the user terms. A user term matches decks by the data of the
 // person who searches: the decks that they marked as theirs (is:mine), the
 // decks with one of their tags (tag:) and the decks with a text in their
-// note (note:). The index does not hold this data. The caller of SearchFor
+// note (note:). The user: term matches the decks that another person marked
+// as theirs, when that person shares their decks. The index does not hold this data. The caller of SearchFor
 // gives the decks of each user term.
 const (
 	FieldTag  = "tag"
 	FieldNote = "note"
+	FieldUser = "user"
 	// FlagMine is the deck flag of the decks that the person marked as
 	// theirs.
 	FlagMine = "mine"
@@ -24,10 +26,11 @@ const (
 
 // UserTerm is one user term of a query.
 type UserTerm struct {
-	// Field is query.FlagField for is:mine, FieldTag or FieldNote.
+	// Field is query.FlagField for is:mine, FieldTag, FieldNote or
+	// FieldUser.
 	Field string
-	// Value is FlagMine for is:mine, and the text of the term for tag: and
-	// note:.
+	// Value is FlagMine for is:mine, and the text of the term for tag:,
+	// note: and user:.
 	Value string
 }
 
@@ -68,7 +71,7 @@ func UserTerms(q *query.Query) []UserTerm {
 // userTerm returns the user term of a query term.
 func userTerm(t *query.Term) (UserTerm, bool) {
 	switch t.Field {
-	case FieldTag, FieldNote:
+	case FieldTag, FieldNote, FieldUser:
 		return UserTerm{Field: t.Field, Value: t.Value.Text}, true
 	case query.FlagField:
 		if query.Normalize(t.Value.Text) == FlagMine {

@@ -11,7 +11,9 @@ import (
 
 func TestUserTerms(t *testing.T) {
 	x := fixture(t)
-	q, err := x.Parse(`is:mine tag:combo -note:"keep it" card(is:maverick) tag:combo is:maverick`)
+	q, err := x.Parse(
+		`is:mine tag:combo -note:"keep it" card(is:maverick) tag:combo is:maverick user:Ada`,
+	)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,6 +21,7 @@ func TestUserTerms(t *testing.T) {
 		{Field: query.FlagField, Value: FlagMine},
 		{Field: FieldTag, Value: "combo"},
 		{Field: FieldNote, Value: "keep it"},
+		{Field: FieldUser, Value: "Ada"},
 	}
 	if got := UserTerms(q); !slices.Equal(got, want) {
 		t.Errorf("UserTerms = %v, want %v", got, want)
@@ -52,6 +55,7 @@ func TestSearchFor(t *testing.T) {
 		{Field: FieldNote, Value: "trade"}:   {deckA, deckB},
 		{Field: FieldTag, Value: "unused"}:   nil,
 		{Field: FieldNote, Value: "keep it"}: {deckB},
+		{Field: FieldUser, Value: "ada"}:     {deckA},
 	}
 	cases := []struct {
 		q    string
@@ -65,6 +69,8 @@ func TestSearchFor(t *testing.T) {
 		{`is:mine or tag:combo`, []string{deckB, deckA}},
 		{`note:trade -tag:combo`, []string{deckA}},
 		{`note:"keep it"`, []string{deckB}},
+		{`user:ada`, []string{deckA}},
+		{`user:ada or tag:combo`, []string{deckB, deckA}},
 		{`is:mine,maverick`, []string{deckB, deckA}},
 		{`note:trade sort:name order:desc`, []string{deckB, deckA}},
 		{`note:trade sort:power`, []string{deckB, deckA}},
