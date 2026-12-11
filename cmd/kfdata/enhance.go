@@ -28,6 +28,12 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	badges := fs.String("badges", "assets/icons/house-circle", "the house badges, <slug>.png")
 	run := fs.String("run", "", "the run tag: runs/<tag>")
 	prev := fs.String("prev", "", "an earlier run tag to flip to on the review page")
+	reuse := fs.String(
+		"reuse",
+		"",
+		"an earlier run tag: copy its replies for the sheets not in -sheets",
+	)
+	sheets := fs.String("sheets", "", "with -reuse, the sheets to generate again, comma list")
 	houses := fs.String("houses", "", "ribbon houses, comma list (default all)")
 	model := fs.String("model", "gemini-nano-banana-3", "the Gemini image model")
 	size := fs.String("size", "2K", "the image size: 1K, 2K or 4K")
@@ -67,6 +73,12 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	r := &enhance.Run{Dir: filepath.Join(*work, "runs", *run), Src: s, Log: log}
 	if *houses != "" {
 		r.Houses = strings.Split(*houses, ",")
+	}
+	if *reuse != "" {
+		r.Reuse = filepath.Join(*work, "runs", *reuse)
+	}
+	if *sheets != "" {
+		r.Only = strings.Split(*sheets, ",")
 	}
 	gemini := func() (*enhance.Gemini, error) {
 		key := os.Getenv("GEMINI_API_KEY")

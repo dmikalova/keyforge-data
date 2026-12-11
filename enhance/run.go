@@ -25,6 +25,11 @@ type Run struct {
 	Src    *Source
 	Houses []string // the ribbon houses; empty: all
 	Log    *slog.Logger
+
+	// Reuse is an earlier run dir. Generate copies its replies for every
+	// sheet that is not in Only, and sends only the sheets in Only.
+	Reuse string
+	Only  []string
 }
 
 func (r *Run) path(parts ...string) string {
@@ -123,7 +128,14 @@ func (r *Run) Generate(ctx context.Context, g *Gemini, batch bool) error {
 	if err != nil {
 		return err
 	}
-	var res []Result
+	rs, reused, err := r.reuse(rs)
+	if err != nil {
+		return err
+	}
+	res := reused
+	if len(rs) == 0 {
+		return r.saveResults(res)
+	}
 	if batch {
 		name, err := g.Submit(ctx, "enhance-"+filepath.Base(r.Dir), rs)
 		if err != nil {
@@ -133,9 +145,11 @@ func (r *Run) Generate(ctx context.Context, g *Gemini, batch bool) error {
 		if err := os.WriteFile(r.path("batch.txt"), []byte(name+"\n"), 0o644); err != nil {
 			return err
 		}
-		if res, err = r.wait(ctx, g, name); err != nil {
+		got, err := r.wait(ctx, g, name)
+		if err != nil {
 			return err
 		}
+		res = append(res, got...)
 	} else {
 		for _, q := range rs {
 			x, err := g.Generate(ctx, q)
@@ -149,17 +163,61 @@ func (r *Run) Generate(ctx context.Context, g *Gemini, batch bool) error {
 	return r.saveResults(res)
 }
 
+// reuse splits rs into the requests to send and the replies of r.Reuse for
+// the other sheets. With no r.Reuse it sends all of rs.
+func (r *Run) reuse(rs []Request) ([]Request, []Result, error) {
+	if r.Reuse == "" {
+		if len(r.Only) > 0 {
+			return nil, nil, errors.New("only sheets need a run to reuse")
+		}
+		return rs, nil, nil
+	}
+	if len(r.Only) == 0 {
+		return nil, nil, errors.New("reuse needs the sheets to generate again")
+	}
+	var send []Request
+	var got []Result
+	known := map[string]bool{}
+	for _, q := range rs {
+		known[q.Key] = true
+		if slices.Contains(r.Only, q.Key) {
+			send = append(send, q)
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(r.Reuse, "out", q.Key+".png"))
+		if err != nil {
+			return nil, nil, fmt.Errorf("reuse %s: %w", q.Key, err)
+		}
+		got = append(got, Result{Key: q.Key, Images: [][]byte{b}, Text: "reused from " + r.Reuse})
+	}
+	for _, s := range r.Only {
+		if !known[s] {
+			return nil, nil, fmt.Errorf("unknown sheet %q", s)
+		}
+	}
+	r.Log.Info("reuse", "from", r.Reuse, "send", len(send), "reused", len(got))
+	return send, got, nil
+}
+
 // Resume waits for the batch of the run (batch.txt) and saves the replies.
 func (r *Run) Resume(ctx context.Context, g *Gemini) error {
 	b, err := os.ReadFile(r.path("batch.txt"))
 	if err != nil {
 		return err
 	}
-	res, err := r.wait(ctx, g, string(bytes.TrimSpace(b)))
+	rs, err := r.requests()
 	if err != nil {
 		return err
 	}
-	return r.saveResults(res)
+	_, res, err := r.reuse(rs)
+	if err != nil {
+		return err
+	}
+	got, err := r.wait(ctx, g, string(bytes.TrimSpace(b)))
+	if err != nil {
+		return err
+	}
+	return r.saveResults(append(res, got...))
 }
 
 func (r *Run) wait(ctx context.Context, g *Gemini, name string) ([]Result, error) {

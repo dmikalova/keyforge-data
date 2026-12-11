@@ -283,7 +283,10 @@ func (p *planner) badges(houses []string, n int) (*Sheet, error) {
 		}
 		in := filled(cellW, cellH, Key)
 		over(in, badgeCell(b))
-		cell := Cell{Layer: BadgeLayer(slug), Place: 1, Input: in, Mask: disc, Note: slug + ".png"}
+		cell := Cell{
+			Layer: BadgeLayer(slug), Place: 1, Input: in, Mask: disc, Note: slug + ".png",
+			Keyed: true,
+		}
 		for k := 1; k <= Places && cell.Alt == nil; k++ {
 			for _, r := range p.src.Refs {
 				if v := r.At[k-1]; strings.HasPrefix(v, "house:") &&

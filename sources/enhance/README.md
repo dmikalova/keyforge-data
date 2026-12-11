@@ -40,6 +40,11 @@ The images are not in git. They are in `tmp/enhance`:
 - `runs/<tag>/`: one pass: `in/` (the sheets and briefs), `out/` (the
   Gemini replies), `layers/`, `stacks/`.
 - `review.html`: the review page of the last run.
+- `pnp/`: the page renders of the four Mass Mutation print-and-play decks,
+  from `deck1` to `deck4` in the KeyForge PnP download. `strips.png` shows
+  their icon strips side by side.
+- `dok/`: the Decks of KeyForge lists of the enhanced decks.
+- `tools/scanfit`: the fit of a scan to the gem cuts.
 
 ## Run a pass
 
@@ -52,6 +57,11 @@ The images are not in git. They are in `tmp/enhance`:
 
 Use a new tag for each pass. `generate` refuses a run that already has
 replies.
+
+To send only some sheets again, run
+`mage enhance:redo <tag> <from> <sheet,sheet>`. The new run copies the
+replies of run `<from>` for the other sheets. The sheet names are the file
+names in `runs/<from>/in/`.
 
 ## Add a new house
 
