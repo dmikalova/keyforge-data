@@ -128,6 +128,18 @@ the edit.
 | `data/reprint_update.csv`, `data/changed_cards_*.json` | The text changes between the printings of a card | The text of each printing |
 | `data/VM2024 Cards - List.csv`, `data/list_cards_928.csv`, `data/list_cards_964.csv`, `data/manual_cards_964.json` | The card lists of later sets | A check of the set coverage after a crawl |
 
+## Rulings
+
+The rulings and the FAQs, for a later card-data field. Nothing reads them yet.
+
+| Source | Content | Use |
+| --- | --- | --- |
+| `sources/rulings/archon-arcana-faqs.wiki` | The Archon Arcana FAQ page: one `{{RuleData}}` block for each FAQ entry | The rulings for each card |
+| `sources/rulings/archon-arcana-card-commentary.wiki` | The Archon Arcana card commentary page, in the same format | The same |
+| `sources/rulings/mbr-errata-and-faq.md` | The errata and the FAQ of the master rulebook | The same |
+| `docs/rulings/keyteki-corner-cases.md` | The card interactions that the keyteki tests and the card code show, sorted by confidence | New FAQ entries |
+| `docs/rulings/archon-arcana-ruling-siblings.md` | The Archon Arcana rulings that also apply to other cards, and the wiki cleanup items | Edits to the wiki |
+
 ## Deck registration counts
 
 Two sheets that a friend kept by hand. Each row is the deck count of each set

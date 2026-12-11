@@ -1,0 +1,1976 @@
+__NOTOC__
+<noinclude>
+This page uses this template:
+<pre>
+{{RuleData
+|RulesText=
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=
+|RulesOption1=
+}}
+</pre>
+Filled out like this:
+<pre>
+{{RuleData
+|RulesText=This is where the text of the Comment goes, ideally it is NOT in the form of Question/Answer but rather a statement clarifying how the rule works.
+|RulesType=For this page this should always be Commentary
+|RulesDate=(Leave blank unless there are multiple comments, then use this field to determine the order)
+|RulesSource=(Leave blank by default, other wise follow what is done for [[CardData:FFGRulings]], including the file format: [[File:Autolegion-Remote1.png|left|400px|frameless]]
+|RulesPages=Put any pages you want to force to show this ruling here
+|RulesOption1=If options are needed in the template, they can go here.
+}}
+</pre>
+</noinclude>
+==Comment==
+{{RuleData
+|RulesText=Facedown cards are typically considered to be hidden information.  In the original rulebook, Purge placed cards facedown and out of play.  FFG changed this in [[Rulebooks|Rulebook 1.3]] to make them faceup, which seems to indicate that facedown cards (with the exception of the [[Archives]]) are not viewable by either player.
+|RulesType=ArchivedCommentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Jargogle•Masterplan•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText={{BlasterCommentary2|Flerp}}
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=
+|RulesOption1=saluktest
+}}
+==Comment==
+{{RuleData
+|RulesText=[[Play_(step)#Upgrades|Upgrades]] enter play under the control of the player who played the upgrade. For this card, this means that it doesn't matter if it is attached to a [[Friendly]] or [[Enemy]] creature, the "You/Your" in the constant ability text refers to the person who played the card, regardless of which player controls the creature to which the upgrade is attached.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=Upgrades
+|RulesPages=•Quadracorder•Academy Training•Disruption Field•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If this card deals the damage to itself and it destroys this card, then the condition for the '''Reap:''' ability is satisfied.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Mack the Knife#Commentary|Mack the Knife]]
+|RulesPages=•A. Vinda•J. Vinda•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=[[Anger]] allows you to ready and fight with Bumpsy, the reason that Bumpsy is allowed to reap because it is a [[Ready and Exhausted|ready]] creature of the [[Active house]].  If Anger was played to ready and fight using a non-Brobnar creature, that creature would NOT be able to reap.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Anger•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=While [[Auto-Legionary]] is in the [[battleline]], it is considered a [[Play_(step)#Creatures|Creature]], not an [[Play_(step)#Artifacts|Artifact]]. Any cards that would interact with an artifact can not interact with it.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Auto-Legionary•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=When Banish's '''Play:''' ability is resolved, the rules for [[Leaves Play]] dictate that the targeted card will go into its owner's [[archives]], regardless if the owner is the opponent or not.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Banish•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Each time [[Bouncing Deathquark]]'s ability is [[Repeat|repeated]], two creatures (one [[enemy]] and one [[friendly]]) are [[Destroyed|destroyed]] simultaneously. For example, if the effect is repeated 4 times (destroying four enemy and four friendly creatures), it is resolved as 4 sequential pairs of simultaneous destruction. <p>When played, [[DAMAYC|resolve as much of the first sentence of Bouncing Deathquark's ability as possible]], only repeating the effect if both a friendly and an enemy creature can be destroyed. For example, if there are 2 enemy creatures and 1 friendly creature on the board, 1 enemy creature and 1 friendly creature will be destroyed, but the effect can't be repeated. If there are no friendly creatures in play, 1 enemy creature will be destroyed, but then with no friendly creatures in play, the effect cannot be repeated.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Bouncing Deathquark•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If [[Buzzle]] uses its ability to [[Purge|purge]] a [[Neighbor|neighbor]], but that neighbor is [[Ward|warded]], the neighbor is not successfully purged and Buzzle will not ready.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Buzzle•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=[[Quixxle Stone]] creates a play restriction that does not allow creatures to be played. According to the [[Shadow of Dis#FAQ|Shadow of Dis FAQ]], card abilities can modify how the card itself enters play ([[Silvertooth]]'s ability, for example, modifies how it enters play). Therefore, a creature with an ability that is a [[Replacement Effects|replacement effect]] that allows it to enter play as a different card type (such as [[Explo-rover]] or [[CALV-1N]], which can be played as upgrades) can be played as that card type, even while Quixxle Stone is in play.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Quixxle Stone•Explo-rover•CALV-1N•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=[[Captain Val Jericho]]'s ability allows you to play one card per turn that is not of the active house if it is in the [[Center of the Battleline|Center of your battleline]]. The wording here allows for Captain Val Jericho's ability to activate at any point during its controller's turn, but limits the number of [[Off House|off house]] cards played to one. If Captain Val Jericho is in the center and its constant ability is used to play a card off house, then another card is added to the battleline moving Captain Val Jericho from the center and yet it returns to the center later in the turn, its ability can not be resolved again.<p>
+However, if Captain Val Jericho leaves play and then returns to play in the same turn, it is considered to be a new object, and the ability can be resolved again if the card is in the center of the battleline.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Captain Val Jericho•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If [[Cincinnatus Rex]] is [[Ward|warded]] and there are no creatures in the opponent's battleline, its [[Constant ability]] resolves, tries to destroy Cinncinnatus Rex, removes its Ward, then destroys Cinncinnatus Rex.<p>If Cincinnatus Rex destroys the last creature in the opponent's battleline in a fight, Cincinnatus Rex's constant ability will resolve and destroy Cincinnatus Rex before its '''Fight:''' ability can resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Cincinnatus Rex•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The rules for [[House Choice]] state that if a player is presented with two or more "must choose" mandates (e.g. the opponent has played two copies of [[Control the Weak]] and declared two different houses), the player may choose either of those options.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Control the Weak•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=this card's ability specifically uses the word [[Pay]], and therefore Æmber used to satisfy this card's cost is not considered to be lost to a steal effect.
+|RulesType=Commentary
+|RulesDate=1
+|RulesSource=
+|RulesPages=•Tentacus•Customs Office•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Per the rules for [[Destroyed]], the three cards destroyed by [[Destroy Them All!]] are tagged for destruction simultaneously, then the active player chooses the order in which to resolve the “Destroyed:” abilities of any of those cards, and also chooses the order in which those cards are placed in their owner’s discard piles ([[Destroyed#Commentary|leaving play simultaneously]]).
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Destroy Them All!•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=In a follow up email with FFG, it was determined that the card's effect could be rephrased as: "For each friendly Mars creature you control, choose a non-Mars creature with lower power (You must choose a different creature each time). Destroy chosen creatures."<br><br>FFG also clarified that you can resolve these choices in a way to favor your [[battleline]]. For example, in your battleline, you have two Mars creatures, one a Power 5 and one a Power 3, as well as power 4 non-Mars creature. Your opponent has a single non-Mars Power 2 creature. If you play [[Exterminate! Exterminate!]], your Power 5 creature would select to destroy the opponent's Power 2 creature, leaving your Power 3 Mars creature with no valid target, thereby saving your Power 4 creature.<p>
+
+A further clarification states "The "for each" in this case determines the magnitude of the effect, so the number of Mars creatures you have is the maximum number of creatures that can potentially be chosen for destruction. While the "for each" rules here would allow you to choose the same creature for destruction multiple time, the "Destroyed" rules prevent this, because a creature that has already been chosen for destruction cannot be chosen again."</p>
+
+|RulesType=ArchivedCommentary
+|RulesDate=
+|RulesSource=Screenshot 2019-10-15 at 07.44.46.png•ExterminateExterminate2.png
+|RulesPages=•Exterminate! Exterminate!•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If there are multiple creatures that qualify as the [[Most Powerful|most powerful]], each is considered “most powerful”. If an ability requires the selection of a single most powerful creature, and multiple creatures are tied, the Active player chooses among the tied creatures.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Most Powerful]]
+|RulesPages=•Baldric the Bold•Champion's Challenge•Curia Saurus•Fangs of Gizelhart•Forum of Giants•Quicksand•Savage Clash•Sic Semper Tyrannosaurus•Soulkeeper•Three Fates•Tribute•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=All creatures are destroyed by a card’s effect simultaneously (like with [[Gateway to Dis]]) unless specified by a card’s effect.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Gateway to Dis•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=When this card's ability [[Play:_(ability)|“puts” a creature “into play,”]] the creature enters play [[Ready_and_Exhausted|exhausted]], and '''Play:''' abilities and [[Bonus icons]] on the card do not resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Gebuk•Overlord Greking•Purify•Spangler Box•Swap Widget•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=After choosing a creature they control, the active player destroys each creature of the house, regardless if they are [[friendly]] creatures or [[enemy]] creatures.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•General Order 24•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=The "[[Purge]] a card from your hand" effect must happen after the [[Rules#Turn_Sequence|ready cards]] step, it is not optional. However, if there are no cards in hand, a card cannot be purged. If no card is purged, [[Greater Oxtet]] does not receive two +1 [[Power_Counter|power counters]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Greater Oxtet•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If [[Hyde]] and [[Velum]] are [[Destroyed|destroyed]] simulataneously, both cards enter the discard pile at the same time, so neither '''Destroyed:''' ability resolves.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Hyde•Velum•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=[[Interdimensional Graft]] specifically states that the opponent must give the remaining Æmber, therefore it is not considered to be a [[Steal|steal]] effect.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Interdimensional Graft•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=While [[Kangaphant]] is in play, each creature (including Kangaphant itself!) gains an additional [[Use#Reap|Reap:]] ability.<p>
+When a creature reaps, all reap abilities the creature has must resolve, but they all resolve within the same window of the [[Timing Chart]], after the [[Active player]] has gained 1 Æmber. Since multiple abilities can be resolved, the Active player chooses the order in which they resolve.
+As the abilities are resolving, if an object that grants an ability [[Leaves Play]], it will no longer grant the ability. (Abilities are only active as long as they are in play.)
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Kangaphant•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=[[Livia the Elder]]'s ability:
+*Does not make a '''Before Fight:''' ability (such as [[Terrordactyl]]'s ability) become a reap ability.
+*Does make a '''Play/Fight:''' ability (such as [[Thero Centurion]]'s ability) become a '''Play/Fight/Reap:''' ability
+*'''Fight:''' abilities that reference the attacked creature (such as [[Snag]]'s ability) can't be resolved as '''Reap:''' abilities because there is no fight. The reap produces Æmber as normal.
+*Does not create an additional instance of an already present '''Reap:''' ability. For example, [[Senator Bracchus]]' '''Fight/Reap:''' ability does not become a '''Fight/Reap/Fight/Reap:''' ability.
+*Other abilities that provide additional '''Reap:''' abilities to a creature (such as [[Song of the Wild]]'s ability) add additional '''Reap:''' abilities that will resolve in addition to the '''Reap:''' abilities provided by Livia.
+*[[Kompsos Haruspex]] and [[Livia the Elder]] abilities can combine to grant '''Play/Fight/Reap:''' abilities.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Crucible_Cast#Episode_19|Crucible Cast 19]]
+|RulesPages=•Livia the Elder•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=[[Magda the Rat|Magda the Rat's]] '''Play:''' ability resolves and creates a [[Lasting effects|Lasting Effect]]. The controller of Magda steals 2 Æmber, and then whenever and however Magda leaves play, the opponent would steal 2 Æmber.<p>If Magda is [[Play:_(ability)|put into play]] instead of played, the play ability doesn't resolve, no Æmber will be stolen, no lasting effect is created, and no Æmber will then be stolen when Magda leaves play. <p> Further, if Magda the Rat is played under a [[Shadow of Dis]], the Play effect doesn't resolve, so the leaves play effect will also not resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=Magda email question.png•Magda email response.png•Screenshot 2019-10-25 at 08.45.32.png
+|RulesPages=•Magda the Rat•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=At the [[2019 Richmond Vault Tour]], it was ruled that when [[Master the Theory]] is played and there are no [[friendly]] creatures in play, the Active Player may archive any number of cards up to the number of [[enemy]] creatures in play.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[https://youtu.be/qF_0oQysLSE?t=985 Keyforge Vault Tour: Richmond - Round 4]
+|RulesPages=•Master the Theory•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If a card is not successfully purged, due to an effect such as [[Ward]] for example, then the controller of the card does not receive an Æmber, as the card was not purged [[This Way|"this way"]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Dysania]]
+|RulesPages=•Harvest Time•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Some printed cards were printed with the Reap: ability "'''Reap''': Enrage Shorty." FFG has not issued an official [[:Category:Errata|Errata]] to Mega Shorty, but it is believed the text listed in this article is correct.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Mega Shorty•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Much of how Mimic Gel interacts can be extrapolated from FFG's clarifications of [[Mimicry]]:
+*For the purposes of the [[Rule of Six]], you are considered to have played the card the Mimic Gel has copied.
+*If you copy [[Com. Officer Kirby]], then attaching [[Kirby’s Blaster]] to the Mimic Gel of Kirby would resolve the Blaster's attach ability.
+*If you copy an [[Omega]] card, you would play the card, resolve any pending abilities or effects, and then proceed to the next game step.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Mimicry]]
+|RulesPages=•Mimic Gel•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=[[Neffru]] works in the same manner as [[Tolas]], which FFG has clarified via official FAQ entries. If a card like [[Gateway to Dis]] destroys multiple creatures and Neffru is one of those creatures, all creatures are tagged for destruction, then '''Destroyed:''' abilities are resolved in the order of the active player's choosing, and finally all cards are placed into the discard pile simultaneously (with the active player determining their order in the discard pile). Neffru's ability does not resolve until after destroyed cards are put into discard piles. In this example, Neffru is entering the discard pile simultaneously with everything else, so its ability does not resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Tolas]]
+|RulesPages=•Neffru•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=When [[Neutron Shark]] destroys itself after destroying an enemy creature, the Neutron Shark's effect still resolves fully, which includes the discarding of the top card of the deck.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Neutron Shark•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If Neutron Shark is played and a player's deck is empty, the effect cannot repeat.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Crucible_Cast#Episode_4|Crucible Cast 4]]
+|RulesPages=•Neutron Shark•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Each time [[Neutron Shark]]'s ability is resolved, two creatures are [[Destroyed|destroyed]] simultaneously. If eight creatures are destroyed in total, the result is four sequential pairs of simultaneous destruction.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Destroyed]]
+|RulesPages=•Neutron Shark•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=[[Obsidian Forge]] specifically looks at whether a creature was successfully sacrificed to reduce the key cost. If a card was prevented from being sacrificed or leaving play by an effect like [[Ward]], the creature's ward token will be removed, but it will not reduce the cost to forge.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Obsidian Forge•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=When [[One Stood Against Many]] is played and there are no creatures in the opponent's battleline, the affected card is readied, but it will not fight, and the ability of One Stood against Many is considered resolved. If the creature readied by One Stood Against Many is of the [[Active house]], it may then be [[Use|used]] to resolve an '''Action''':, '''Omni''':, or '''Reap''': ability.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•One Stood Against Many•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=All of the damage done by [[Orbital Bombardment]] would be done simultaneously.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Damage]]
+|RulesPages=•Orbital Bombardment•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If you exalt a friendly creature to repeat the effect, it includes the text that allows you to choose a creature. Much like [[Bait and Switch]], you can only repeat the preceding effect once.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Preceding]]
+|RulesPages=•Tribute•Phalanx Strike•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=As long as [[Praefectus Ludo]] is in play, each other friendly creature gains the ability "'''Destroyed''': Move each Æmber on this creature to the common supply.” In a case where multiple creatures are destroyed simultaneously, including Praefectus Ludo, all the affected creatures would be tagged for destruction, then '''Destroyed''': abilities would resolve, moving Æmber from the creatures to the common supply, and then once all '''Destroyed''': abilities have finished resolving, all creatures would be placed into the discard pile simultaneously, in the order of the [[Active player]]'s choosing.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Destroyed]]
+|RulesPages=•Praefectus Ludo•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If a creature with the [[Poison]] keyword attacked a neighbor of [[Shadow Self]], then Shadow Self would be destroyed by the Poison effect because any damage dealt via the power of a creature with the poison keyword during a fight destroys the damaged creature.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Crucible_Cast#Episode_4|Crucible Cast 4]]•Shadowselfpoison.png|left|400px|frameless]]•SSSDinteraction.jpg•Poison•
+|RulesPages=•Shadow Self•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=When you play [[Song of Spring]] you may choose any number of creatures from your hand, any number of creatures from your discard pile, and any number of creatures from play to shuffle back into your deck.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Song of Spring•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=[[Song of the Wild]] creates a [[Lasting effects|lasting effect]] for the remainder of the turn that applies to all cards in play during the specified period, regardless of whether they were in play at the time the lasting effect was established.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Song of the Wild•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If [[Ganger Chieftain]] (a [[:Category:Giant|Giant]]) is played [[adjacent]] to [[Stilt-Kin]], both the [[Constant ability]] of Stilt-Kin and the [[Play:_(ability)|Play ability]] of Ganger Chieftain must resolve. The ordering of the resolution of these abilities is determined by the [[Active player]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Ganger Chieftain•Stilt-Kin•Mega Ganger Chieftain•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Though this card shows "Alien" as its trait in the Master Vault, the printed card may say "Elf" or "Alien". It seems this is dependent on the print run of the card. Until FFG issues an official errata, it is recommended that the trait be treated as printed on the card.
+|RulesType=ArchivedCommentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Symon•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Per the rules for [[Control]], "If an ability refers to cards that a player “has” in play, it is referring to cards that player controls." Upgrades are controlled by the player who played them.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Take that, Smartypants•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Multiple copies of [[Tentacus]] require your opponent to pay one Æmber for each copy of Tentacus in your battleline before an artifact can be used. If they are unable to pay the full requirement, they pay nothing.
+|RulesType=Commentary
+|RulesDate=2
+|RulesSource=Tentacus.jpg
+|RulesPages=•Tentacus•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The [[Active player]] determines which creatures will be destroyed by [[Tertiate]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Tertiate•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If this card's ability fails to return a creature to hand due to an ability prohibiting it from leaving play (for example, the targeted creature is [[Ward|warded]]), the upgrades attached to the creature will still return to their owner's hand.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Transporter Platform•Unity or Discord•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=When [[Exalt|exalting]] to [[Repeat the preceding|repeat the preceding effect]] of [[Tribute]]'s ability, if there is a tie for [[Most Powerful|most powerful]] creature, the active player may choose which creature among the tied creatures will capture 2 Æmber.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Preceding]]
+|RulesPages=•Tribute•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=[[Uncharted Lands]] does not specify [[friendly]] or [[enemy]] creatures. Star Alliance creatures in either player's [[battleline]] can reap to resolve the '''Reap:''' ability and gain an Æmber from Uncharted Lands.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Uncharted Lands•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=When resolving [[Unnatural Selection]]'s '''Play:''' ability, choose 3 friendly creatures and 3 enemy creatures, then Destroy the non-chosen creatures.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Unnatural Selection•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If a creature with the [[Assault]] keyword attacks a creature who has the [[Hazardous]] keyword, the [[active player]] chooses which keyword resolves first. If the creature is destroyed by  the Hazardous effect before the active player resolves the Assault keyword, the Assault is not applied. Similarly, if the creature is destroyed by the Assault keyword before the active player resolves Hazardous, the Hazardous is not applied. This is because the rules for [[Ability]] disallow either ability resolving on a card that is not in play.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Assault (X)•Hazardous (X)•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=
+Following the rule that [[Ability|abilities]] can only resolve while they are in play, Brad Andres clarified that when a [[Dust Imp]] (upgraded with a [[Biomatrix Backup]]) is destroyed, it could resolve in two ways, with the order being chosen by the [[active player]]. If the Dust Imp's '''Destroyed:''' ability is resolved first, its controller would gain 2 Æmber, and then the card would be moved to the owner's archive. If the '''Destroyed:''' ability of Biomatrix Backup is resolved first, then the Dust Imp is placed in its owner's archive, from which Dust Imp's '''Destroyed:''' ability cannot resolve, as it it no longer in play.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=DustImpBiomatrixBackup.jpg
+|RulesPages=•Destroyed•Dust Imp•Biomatrix Backup••
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=FFG has clarified that nothing goes to the discard pile until all the Destroyed: abilities are done resolving. Destroyed: abilities are unusual in that they can actually interrupt each other and cause this kind of effect nesting. Creatures can be tagged for destruction by something like [[Soulkeeper]] and then other effects will interrupt before they actually hit the discard pile. The key is that everything tagged for destruction from these kinds of chain reactions will go to the discard pile simultaneously, and therefore in the order of the active player's choosing.<p>The cards are not considered to be "destroyed" until the cards are placed in the discard pile; a [[Tolas]] that has been upgraded with a Soulkeeper that is being destroyed won't ever earn an Æmber because Tolas and any creature Soulkeeper destroys will both be destroyed at the same time.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=Image0.jpg•Image1.jpg•Image2.jpg
+|RulesPages=•Destroyed•Soulkeeper•Tolas•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If a card with a [[Destroyed]]: ability is directly purged, that '''Destroyed:''' ability will not resolve. For example, [[Oubliette]] is one of the few ways to cause a [[Bad Penny]] to leave play without it returning to its owner's hand.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Crucible_Cast#Episode_2|Crucible Cast #2]]
+|RulesPages=•Oubliette•Bad Penny•Purge•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=
+Taunt should only prevent choosing the creature that is protected by taunt. If you choose a creature which results in the battleline changing such that the chosen creature is now protected by taunt, it will still be available to continue the fight.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[http://www.reddit.com/r/KeyforgeGame/comments/ctof2q/interesting_interaction_bingle_bang_bang/ Reddit Thread]
+|RulesPages=•Taunt•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The [[Timing_Chart#Damage|Timing Chart]] clarifies that Ward's effect happens after effects that prevent [[Damage|damage]] are applied, but before [[Armor]] is used to prevent damage.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Ward•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Once attached, the blaster's ability refers only to this blaster and not any other copies of the card - using the creature with the attached blaster does not allow its controller to  move a different blaster. If the card is attached to the blaster's owner (For example [[Chan’s Blaster]] is attached to [[Commander Chan]]), the creature referenced is only the creature the blaster is attached to and not other copies of it - The creature with the attached blaster can not be used to move the blaster to a different copy. This was changed in the [[Self-referential text|self-referential rules]] of Rulebook 1.6 from a previous ruling in Crucible Cast 17. "Blaster bouncing" was also confirmed not to work in [[:File:Blaster_Clarification_23-November-2020png.png|an email from FFG]].
+|RulesType=ArchivedCommentary
+|RulesDate=
+|RulesSource=[[Self-referential text]]•Blaster_Clarification_23-November-2020png.png
+|RulesPages=•Chan’s Blaster•Frane’s Blaster•Garcia’s Blaster•Ingram’s Blaster•Khrkhar’s Blaster•Kirby’s Blaster•Molina’s Blaster•Qincan’s Blaster•Walls’ Blaster•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If there are multiple creatures that qualify as the [[Least Powerful|least powerful]], each is considered “least powerful”. If an ability requires the selection of a single least powerful creature, and multiple creatures are tied, the Active player chooses among the tied creatures.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Least Powerful]]
+|RulesPages=•Cull the Weak•Fangtooth Cavern•Horseman of Famine•Savage Clash•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=The ability text for this card is worded the same way as [[Sack of Coins]], clarifying that "[[For each]]" here means that the effect can be applied to multiple creatures.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Sack of Coins]]
+|RulesPages=•Xenotraining•Zap•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Some abilities in KeyForge grant creatures additional power; that power gain is contingent on the creature providing the ability remaining in play. For example, if Panpaca, Anga is in a player's battleline, as long as Panpaca, Anga is in play, creatures to the right of Panpaca, Anga get +2 power. If Panpaca, Anga leaves play, those creatures return to their normal printed power (providing there are no other upgrades on them). Other abilities give +1 Power Counters that will increase the creature's power as long as the power token is present on the creature. For example, the ability of Grovekeeper gives each of its neighbors a +1 Power counter at the end of Grovekeeper's controller's turn. If Grovekeeper leaves play, the power counter that was granted remains. For this reason, it is not recommended to track temporary power increases (like that of Panpaca, Anga) using power counters.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Power Counter +1•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=When an artifact with Æmber on it leaves play, the Æmber is returned to the common pool.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Leaves Play]]
+|RulesPages=•Safe Place•Pocket Universe•Uncharted Lands•(REDACTED)•Monument to Shrix•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=There is only a center of a battleline if there is an odd number of creatures in that battleline. When there is an even number of creatures in a battleline, there is no center. If there is only one creature in the battleline, that creature is in the center.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Center of the Battleline]]
+|RulesPages=•Beware the Ides•Captain Val Jericho•Eldest Bear•Lord Invidius•Kaloch Stonefather•Mad Prophet Gizelhart•Saurus Rex•The Shadow Council•Zenzizenzizenzic•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If the [[Book of leQ]]'s Action ability reveals a Star Alliance card or the deck is empty, the Active Player's turn ends immediately. Exhausted cards are not readied, and the Active Player does not draw cards to refill their hand.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Book of leQ•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=[[Dimension Door]] creates a [[Replacement Effects|replacement effect]] that replaces the source of Æmber for reaping with a steal from the opponent. If Dimension Door is played when an opponent has no Æmber in their pool, the active player will gain no Æmber for reaping.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Replacement Effects]]
+|RulesPages=•Dimension Door•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=With the exception of draw, if an ability references the top card of the deck and the deck is empty, the discard pile is not shuffled to form a new deck.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Crucible_Cast#Episode_4|Crucible Cast 4]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=CardData.Text LIKE '%top card%'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}•Omnipus•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If there is enough Æmber on this card (or other cards with this effect under the control of the active player) combined with the Æmber in the active player's Æmber pool during the "Forge a Key" step, the active player must forge a key.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Forge]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=(CardData.Text LIKE '%as if it were in your pool%' OR CardData.Name = 'Pocket Universe')
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=[[Bloodshard Imp]]'s ability takes place in the same window as other '''Reap:''' and "after reap" abilities. If a creature's reap ability causes Bloodshard Imp to [[Leaves Play|leave play]], Bloodshard Imp's ability will not resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Timing Chart]]
+|RulesPages=•Bloodshard Imp•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText={{MulliganCommentary}}
+|RulesType=Commentary
+|RulesDate=
+|RulesSource= Numbers courtesy of [https://twitter.com/SkyJedi SkyJedi]
+|RulesPages=•Mulligan•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText={{RarityCommentary}}
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Rarity•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Effects may still attempt to deal damage to a creature that "cannot be dealt damage", but the targeted creature's ability will prevent that damage according to the first step of the [[Timing Chart#Damage|Damage section of the Timing Chart]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Timing Chart]]
+|RulesPages=•Ardent Hero•Golden Aura•Hallowed Shield•Lucky Dice•Potion of Invulnerability•Protectrix•Shield of Justice•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=While there are three separate sentences to the ability of [[Positron Bolt]], all [[damage]] is dealt simultaneously, not sequentially.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=Positron Bolt clarification.jpg
+|RulesPages=•Positron Bolt•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Similar to [[Mug]], the active player may freely choose any creature when resolving the ability of [[Hadron Collision]] and is  not required to choose a warded creature.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Mug]]
+|RulesPages=•Hadron Collision•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=In order to play a [[gigantic]] creature, a player must have both halves of the creature in hand, and play those cards together as a single creature. The top half of a gigantic creature has the text “1 of 2” next to its title, while its corresponding bottom half shares the same title and has the text “2 of 2” next to its rarity icon.
+
+A gigantic creature counts as 2 cards while out of play, but as a single creature card while in play. Playing a gigantic creature only counts as playing 1 card, and therefore it is allowed on the first turn. After a gigantic creature leaves play, the 2 halves are treated as separate cards again.
+
+Both halves of a gigantic creature have the same title, [[Houses|house]], and [[Play_(step)#Card_Types|card type]]. Otherwise, each half has the attributes printed on it: the top half has [[bonus icons]], while the bottom half has power, [[armor]], and the text box (including [[traits]]).
+
+If a card instructing the active player to play or put into play a creature chooses one half of a gigantic creature, that effect will fail.
+
+''Examples:''
+* [[Regrowth]] would only be able to return one half of a gigantic creature to hand.
+* [[Tempting Offer]] returns both halves of a gigantic creature from play to its owner's hand.
+* [[Resurgence]] could return the bottom half of [[Niffle Kong]] (with the Mutant trait) and then return the top half, but the same would not work for [[Ultra Gravitron]] as the bottom half does not have the Mutant trait.
+* [[Troop Call]] can return all of Niffle Kong to hand from play. From the discard pile, however, Troop Call can only return the bottom half of Niffle Kong since only the bottom half has the Niffle trait.
+* The ability of [[Library Card]] draws a single card when Ultra Gravitron is played.
+* A gigantic creature counts as playing a single card in regards to the ability of [[Ember Imp]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Gigantic]]
+|RulesPages=•Deusillus•Niffle Kong•Ultra Gravitron•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Any time a stunned creature could normally be used, it can instead be used by exhausting it to remove its stun status card.
+
+If a card effect would cause a stunned creature to fight, reap, or use an action or omni ability, instead that creature is exhausted and the stun status card is removed. This is considered "using" that creature.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Stun]]
+|RulesPages=•Use•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=When creatures are tagged for destruction, the Active Player chooses the order in which '''Destroyed:''' abilities resolve.  If multiple creatures have multiple '''Destroyed:''' abilities the abilities are resolved on a per-ability basis, meaning that the active player can resolve a '''Destroyed:''' ability on one creature, then resolve a '''Destroyed:''' ability on another creature, then resolve another '''Destroyed:''' ability on the original creature.
+
+It's also possible for a creature to lose a '''Destroyed:''' ability in the process of resolving '''Destroyed:''' abilities, but it is not possible for a creature to gain a '''Destroyed:''' ability after it has been tagged for destruction.
+
+For example, the active player has [[Curia Saurus]] in their play area and in their battleline they have [[Praefectus Ludo]] as well as a creature with 1 Æmber on it. When the latter creature is tagged for destruction, it has 2 '''Destroyed:''' abilities:
+* '''Destroyed:''' Move 1{{aember}} from this creature to the most powerful enemy creature. (From [[Curia Saurus]])
+* '''Destroyed:''' Move each {{aember}} from this creature to the common supply. (From [[Praefectus Ludo]])
+
+If the active player resolves the '''Destroyed:''' ability granted by Praefectus Ludo first, the creature will lose the ability granted by Curia Saurus, as it no longer meets the requirement to have the ability. If some other effect moved an Æmber back to the creature, the creature would not regain the '''Destroyed:''' ability granted by Curia Saurus.
+
+<small>(''For a more in-depth review of KeyForge timing, see this [[Essay:How_Timing_Works_in_KeyForge|essay.]]'')</small>
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Destroyed]]
+|RulesPages=•Curia Saurus•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The default value of X is zero.  If [[Picaroon]] is played with no neighbors (or is played with a blank text box), it will have a power of 0 and be destroyed.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[X (value)|X]]
+|RulesPages=•Picaroon•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If multiple copies of [[Novu Dynamo]] are in play, each ability resolves separately; The active player would need to discard two cards to keep both copies in play.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Ability]]
+|RulesPages=•Novu Dynamo•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If an ability says "Choose a creature," the Active Player may choose a [[Friendly]] or [[Enemy]] creature when resolving the effect.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Rulebooks|Rulebook]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=(CardData.Text LIKE '%choose a creature.%') AND (CardData.Text NOT LIKE '%friendly%' OR CardData.Text NOT LIKE '%enemy%') AND CardData.Name NOT LIKE 'Deep Probe'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=•Thundertow•Swallow Whole•
+}}
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If an ability states an effect is applied to "each creature", the effect is resolved for both [[Friendly]] and [[Enemy]] creatures.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Rulebooks|Rulebook]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=(CardData.Text LIKE '%each creature%') AND (CardData.Text NOT LIKE '%friendly%' OR CardData.Text NOT LIKE '%enemy%') AND CardData.Name NOT LIKE 'Deep Probe' AND CardData.Name NOT LIKE 'General Order 24' AND CardData.Name NOT LIKE '%Paddy%' AND CardData.Name NOT LIKE 'Arise!'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The additional '''Reap:''' ability granted by this card is resolved along with any other '''Reap:''' abilities of the creature, in the order of the active player's choosing.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Reap]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=CardData.Text LIKE '%Reap:%' AND CardData.Type NOT LIKE '%Creature%'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Similar to [[Magda the Rat]], the '''Play:''' ability of this card resolves and creates a [[Lasting effects|lasting effect]]. This effect remains as long as the creature is in play, and the effect does not change if [[Control|control]] of the creature changes.
+Further, if this card is played under [[Shadow of Dis]], the Play ability doesn't resolve, so the lasting effect will not be created. The lasting effect does not change if it has already been established and then [[Shadow of Dis]] is played.
+|RulesType=ArchivedCommentary
+|RulesDate=03/22/2021
+|RulesSource=[[Magda the Rat]]
+|RulesPages=•Restringuntus•Turnkey•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If multiple cards with [[Bonus icons|bonus icons]] are played in a turn, the constant ability of [[Adaptoid]] will resolve after each card with bonus icons is played. A different option may be gained each time. If multiple instances of [[Assault]] or [[Armor]] are gained, those are combined following the respective rules for Assault and Armor. If multiple instances of the "'''Fight:''' Steal 1{{Aember}}" ability are gained, each instance is resolved separately.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Fight]]•[[Assault]]•[[Armor]]
+|RulesPages=•Adaptoid•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The additional '''Fight:''' ability granted by this card is resolved along with any other '''Fight:''' abilities of the creature, in the order of the active player's choosing.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Fight]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=CardData.Text LIKE '%Fight:%' AND CardData.Type NOT LIKE '%Creature%'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The ability of this card replaces a card’s original house.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Orator Hissaro]]
+|RulesPages=•Brain Stem Antenna•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If multiple creatures remain after the "Destroy" effects of [[Champion's Challenge]] ability have resolved, the [[active player]] chooses one of the remaining creatures to resolve the rest of the ability.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Active player]]
+|RulesPages=•Champion's Challenge•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=[[Collar of Subordination]]'s effect is active as long as it is in play. If it leaves play, the effect created by Collar of Subordination's ability expires and [[control]] of the creature Collar of Subordination was attached to reverts to its previous controller.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Control]]•[[Ability]]
+|RulesPages=•Collar of Subordination•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The ability of [[Gambling Den]] takes place in the "Start of Turn" effects window of the [[Timing Chart]].  Any Æmber earned during the resolution of Gambling Den's ability can then be spent in the "Forge a Key" step.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Timing Chart]]
+|RulesPages=•Gambling Den•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Playing this card will allow you to play another card from your hand on the first turn, since the First Turn Rule can be modified by card effects.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[First Turn Rule]]
+|RulesPages=•Helper Bot•Com. Officer Kirby•Captain Val Jericho•Subject Kirby•Together!•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Regardless if this card was the attacker in a fight, if this card survives a fight, its ability will resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Timing Chart]]•[[Fight]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=CardData.Text LIKE '%after an enemy creature is destroyed fighting%'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The ability of this card takes place in the same timing window as '''Play:''' abilities and other "After Play" or "After Enters Play" effects. If a creature with a '''Play:''' ability is destroyed by the damage from this card before the resolution of the creature's '''Play:''' ability, the creature's '''Play:''' ability will not resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Timing Chart]]•[[Ability]]
+|RulesPages=•Pingle Who Annoys•Autocannon•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If there are no enemy creatures in play or another card effect prevents creatures from fighting, the ability of [[Little Rapscal]] is ignored.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Enrage]]
+|RulesPages=•Little Rapscal•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=When resolving the ability of this card, "any number" can be treated as zero.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[["Any Number"]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=CardData.Text LIKE '%any number%' AND CardData.Text NOT LIKE '%among any number%'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=When playing this card, the [[bonus icons|bonus icon]] resolves prior to the resolution of the '''Play:''' ability.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Timing Chart]]
+|RulesPages=•Neuro Syphon•Doorstep to Heaven•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Cards put into play by another card's effect (rather than being played from an out-of-play area such as the hand or discard pile) are not considered "played" cards. If an ability “puts” a card “into play,” [[bonus icons]] and “Play:” abilities on the card put into play do not resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Play: (ability)]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=CardData.Text LIKE '%cannot play creatures%' OR CardData.Text LIKE '%[[Cannot_vs_Must|cannot]] play creatures%'OR CardData.Name LIKE '%Ember Imp%' OR CardData.Name LIKE '%Treasure Map%'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=When the ability of [[Numquid the Fair]] is resolved against a creature that is [[Ward|warded]], the ability resolves once to remove the Ward token, then when the effect repeats it will destroy the creature.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Repeat]]
+|RulesPages=•Numquid the Fair•
+}}
+==Comment==
+{{RuleData
+|RulesText=If there are no other creatures in play, the '''Play:''' ability of [[Skullion]] will destroy Skullion.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Timing Chart]]
+|RulesPages=•Skullion•
+}}
+==Comment==
+{{RuleData
+|RulesText=The [[constant ability]] of [[Speed Sigil]] only applies to the first creature played on a turn.  Multiple copies of Speed Sigil provide no additional effect.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Speed Sigil]]
+|RulesPages=•Speed Sigil•
+}}
+==Comment==
+{{RuleData
+|RulesText=The ability of [[United Action]] allows you to play cards from any house for which you have a card in play.  This is in addition to the normal allowance of playing cards in the [[House Choice|active house]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[House Choice]]
+|RulesPages=•United Action•
+}}
+==Comment==
+{{RuleData
+|RulesText=The ability of [[Veylan Analyst]] only resolves when an artifact is used; [[Constant ability|Constant abilities]] do not count for uses of an artifact. However, you may use an Artifact's '''Action:''' or '''Omni:''' ability to resolve the ability of Veylan Analyst, even if the Artifact's ability has no effect.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Constant ability]]
+|RulesPages=•Veylan Analyst•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If an ability saying keys cannot be forged is active, then keys cannot be forged, even if a player is outside the "Forge a key" step of the [[Timing Chart]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Cannot vs Must]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=CardData.Text LIKE '%cannot forge%'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The '''Action:''' ability of [[The Warchest]] will gain its controller Æmber only for creatures that were destroyed prior to The Warchest being used. Any creatures destroyed in a fight after The Warchest has been used will not gain Æmber through The Warchest's ability.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Action ability]]
+|RulesPages=•The Warchest•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If the ability of this card is used to destroy a creature with the [[Invulnerable]] keyword, the ability can continue to resolve against the creature with Invulnerable, as it cannot be destroyed.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Repeat]]•[[Invulnerable]]
+|RulesPages=•Neutron Shark•Bouncing Deathquark•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=The constant ability of [[Hunting Witch]] is available to resolve at the same point in the timing chart as the '''Play:''' ability of [[Chota Hazri]].  The active player may resolve these to abilities in the order of their choosing.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Timing Chart]]
+|RulesPages=•Hunting Witch•Chota Hazri•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=The constant ability of [[Customs Office]] creates a play restriction that must be met before an artifact can be played. If a player has no Æmber in their pool, that player would not be able to play an artifact with an Æmber bonus icon, as the bonus icon will not resolve until the Artifact is in play.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Timing Chart]]
+|RulesPages=•Customs Office•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Tokens and upgrades are only removed from a card through card effects or when the card they are attached to [[Leaves Play|leaves play]]. When an artifact that had been moved to the battleline using Animator's '''Action:''' ability returns to the artifact area, any tokens (damage, Æmber, wards, etc.) stay on the artifact, and upgrades will remain attached to the card. Tokens have no effect while on the artifact since token effects only apply to creatures. If an upgrade grants a creature an ability using the phrase "This creature gains", that ability does not apply to the artifact. Other constant abilities from upgrades (such as that of [[Quadracorder]]) would still be able to resolve.
+
+If an artifact leaves play, all tokens on that artifact, including Æmber, are returned to the common supply.
+|RulesType=ArchivedRulings
+|RulesDate=
+|RulesSource=[[Leaves Play]]
+|RulesPages=
+|RulesOption1=Archived based on updated ruling from FFG in https://archonarcana.com/File:RulingsUpdate29-October-2020.pdf
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If there is a single card in a battleline, it is both in the [[Center of the Battleline]] and on both [[Flank|flanks]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Flank]]•[[Center of the Battleline]]
+|RulesPages=•Flank•Center of the Battleline•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=There are currently no cards that force the non-active player to make any decisions. According to FFG, "The 'unless otherwise specified' language of [[Ability|card abilities]] was included more for future-proofing purposes in case there was a strange interaction between cards that would instruct the non-active player to make a decision."
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=Active_Player_Makes_All_Decisions.png
+|RulesPages=•Active Player•Ability•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=FFG has clarified that [[The Pale Star|The Pale Star's]] ability cancels any power and armor bonuses granted by other card effects granted by upgrades. "The creature is essentially modified by all buffs, and then The Pale Star drops it to 0/1." This overrides the effects of +1 [[Power Counter|power counters]] and card effects like [[Dark Æmber Vault]] as well.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=Palestarclarification.jpg
+|RulesPages=•The Pale Star•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Similar to [[Tentacus]], multiple copies of [[Customs Office]] require your opponent to pay one Æmber for each copy of Customs Office in your play area before an artifact can be played. If your opponent is unable to pay the full requirement, they pay nothing.
+|RulesType=Commentary
+|RulesDate=2
+|RulesSource=Tentacus.jpg
+|RulesPages=•Customs Office•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If [[Mark of Dis]] is played on an opponent's creature that belongs to a house not on the opponent's identity card, there must be a card of that creature's house under the opponent's control during their [[Choose a House]] step for Mark of Dis to force the house choice. <p>''Example: Chris is playing a deck with Brobnar, Mars, and Sanctum. Chris plays [[Hypnobeam]] to take control of a Saurian creature from Sam. On Sam's turn, Sam plays [[Mark of Dis]] and targets the Saurian creature, but doesn't destroy it, forcing Chris to choose Saurian for their active house next turn. Sam then subsequently plays a card that destroys the Saurian creature in Chris' battleline. On Chris' turn, when they reach the [[Choose a House]] step, they are forced to choose a house that they cannot choose as it is not on their identity card and they don't control a card of that house. Since [[Cannot vs May|Cannot effects take precedence]], Chris may freely choose their active house.''</p>
+|RulesType=ArchivedCommentary
+|RulesDate=2
+|RulesSource=Pitlord
+|RulesPages=•Mark of Dis•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=If [[Snag]] is used to fight an opponent's creature that belongs to a house not on the opponent's identity card, there must be a card of that creature's house under the opponent's control during their [[Choose a House]] step for Snag's '''Fight:''' ability to force the house choice. <p>''Example: Chris is playing a deck with Brobnar, Mars, and Sanctum. Chris plays [[Hypnobeam]] to take control of a Saurian creature from Sam. On Sam's turn, Sam uses [[Snag]] to fight the Saurian creature, destroying it and forcing Chris to choose Saurian for their active house next turn. On Chris' turn, when they reach the [[Choose a House]] step, they are forced to choose a house that they cannot choose as it is not on their identity card and they don't control a card of that house. Since [[Cannot vs May|Cannot effects take precedence]], Chris may freely choose their active house.''
+|RulesType=Commentary
+|RulesDate=2
+|RulesSource=Pitlord
+|RulesPages=•Snag•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=FFG has acknowledged that this FAQ should be updated to read: "[[Encounter Suit]]'s ability occurs after an action card is played and its bonus icons are resolved, at the same timing point as other effects that occur "after" an action card is played. However, the active player must trigger Encounter Suit's effect before triggering the "Play:" effect on that action card.
+|RulesType=Commentary
+|RulesDate=2
+|RulesSource=EnocounterSuitFAQUpdate.png
+|RulesPages=•Encounter Suit•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=In a conversation with former developer Brad Andres, Brad confirmed that the intent was that if a neighbor of [[Shadow Self]] is dealt damage by a card with a "if this damage destroys the creature" effect, that is also redirected to the Shadow Self. For example, my opponent's [[battleline]] consists of three creatures: a Shadow Self with 8 [[damage]] and a power 2 creature on each side. I play [[Special Delivery]] to deal damage to a flank creature, and that damage is redirected to the Shadow Self, destroying it. Since the creature that was 'actually' dealt damage is destroyed, Special Delivery's condition is met, and Shadow Self gets [[Purge|purged]].<p>
+<small>''Note from the Arcanists: To date, nothing has been added to the rulebook that demonstrates this intent.''</small></p>
+|RulesType=ArchivedCommentary
+|RulesDate=2
+|RulesSource=SSSDinteraction.png
+|RulesPages=•Shadow Self•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=''How exactly does Evasion Sigil work? If a card with a Before Fight ability tries to fight do we check first with Evasion Sigil if anything happens or does the active player decide which order Evasion Sigil and '''Before Fight:''' abilities resolve?''<p>Both of these effects have the same timing point (before a fight), so the active player chooses the order of resolution.
+|RulesType=ArchivedCommentary
+|RulesDate=
+|RulesSource=Email quoted from [https://community.fantasyflightgames.com/topic/290843-evasion-sigil-do-multiple-copies-stack/?do=findComment&comment=3625488 Fantasy Flight Games KeyForge forum] ''(The FFG Forums were deleted in early 2021.)''
+|RulesPages=•Evasion Sigil•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=Based on the clarification on the facedown cards under [[Jargogle]], it would seem that the card under Masterplan can be reviewed by the controlling player.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=•Jargogle•
+|RulesPages=•Masterplan•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=Based on the clarification provided by [[Wild Bounty]], when resolving bonus icons “an additional time”, do the additional time immediately after resolving that icon.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Wild Bounty]]
+|RulesPages=•Fission Bloom•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=Effects that reference bonus icons include all bonus icons, include Æmber icons.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Wild Bounty]]
+|RulesPages=•Bonus icon•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=FFG has clarified that [[Grommid|Grommid's]] "You cannot play creatures." ability should be treated as a [[Constant ability|constant ability]] that is active only while Grommid is in play rather than a play restriction that would be active in the hand.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=GrommidConstantAbility.jpg
+|RulesPages=•Grommid•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=FFG had stated in [[Crucible Cast#Episode 25|Crucible Cast 25]] that if the '''Play:''' ability of [[Ghosthawk]] would not allow an [[Enrage|Enraged]] neighbor to reap. This decision was reversed in the FAQ of [[Rulebooks|Rulebook 1.7]] and FFG provided a commentary in an article entitled ''A Mutation in the Rules'':<p> ''The team discussed it, and we considered going into greater detail in the Enrage section, specifying all the occasions where an enraged creature could or could not be used for anything other than fighting. This led to the problem, though, that if we missed any possible scenarios where a creature would not be able to fight in that list, we would be opening the door for a “lockout” scenario, where you can neither use your creature to fight, nor to do anything else. We try to avoid those interactions as much as possible in KeyForge.
+
+So ultimately, we decided that the “if able” exemption is better left open-ended. Accordingly, we have reversed our decision, and now we are saying that you can reap with an enraged creature when you play Ghosthawk next to it, because you are not able to fight with it via Ghosthawk’s ability.''</p>
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Rulebooks|Rulebook 1.7]] • [https://www.fantasyflightgames.com/en/news/2021/1/7/a-mutation-in-the-rules/ A Mutation in the Rules]
+|RulesPages=•Enrage•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=Evasion Sigil's ability is resolved at the same time as 'before fight' abilities (e.g. '''Before Fight:''' abilities, [[Assault]], [[Hazardous]]). If the card that is discarded when resolving Evasion Sigil's ability is of the active house, other 'before fight' abilities will still resolve, but the fight itself will not happen (i.e. Creatures will not exchange damage via their power, the attacking creature’s''Fight:'' abilities will not resolve.). If there are two copies of Evasion Sigil in play, the ability of each Evasion Sigil must resolve along with any other 'before fight' abilities in the order of the Active Player's choosing. <p>
+''Example: Aaron and Danny each have a copy of Evasion Sigil in their play areas. Aaron is the Active Player and chooses Brobnar as his active house. Aaron chooses to use a creature to fight.  After selecting the opponent's creature to fight, 'before fight' abilities resolve. Aaron chooses to resolve the ability of his Evasion Sigil, discarding a Brobnar card, meaning the fight will not happen. He then continues resolving 'before fight' abilities by resolving Danny's Evasion sigil, discarding a Shadows card. With no other 'before fight' abilities able to be resolved, the creature remains exhausted, but no damage exchange via creature power happens nor do ''Fight:'' abilities resolve. Card effects that reference “after a creature fights” or “after a creature is used” will still resolve, as the creature was used to fight (even though the fight did not resolve).''</p>
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Crucible Cast#Episode 4|Crucible Cast 4]] • Email quoted from [https://community.fantasyflightgames.com/topic/290843-evasion-sigil-do-multiple-copies-stack/?do=findComment&comment=3625488 Fantasy Flight Games KeyForge forum] ''(The FFG Forums were deleted in early 2021.)''
+|RulesPages=•Evasion Sigil•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=This card's ability blanks the text box of affected cards once they are in play. If a lasting effect was created prior to this card's ability being resolved, the lasting effect remains active for the duration specified by the effect, even though the text box creating the effect may be blank. <p>
+If an affected card with a '''Play:''' ability that establishes a lasting effect is played after this card, then the '''Play:''' ability does not resolve, and no lasting effect is created.</p>
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Lasting effects]]•[[Magda the Rat]]
+|RulesPages=•Shadow of Dis•Blossom Drake•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=The '''Play:''' ability of this card resolves and creates a lasting effect. This effect remains as long as the creature is in play, and the effect does not change if control of the creature changes.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Lasting effects]]•[[Magda the Rat]]
+|RulesPages=•Restringuntus•Turnkey•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=If you use [[Animator]] to turn an artifact into a creature, then play an upgrade on that creature, that upgrade will be discarded when that creature becomes an artifact again.
+|RulesType=ArchivedCommentary
+|RulesDate=
+|RulesSource=[[Play_(step)#Upgrades|Upgrades]]
+|RulesPages=•Animator•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=The [[Omega]] [[Keywords|keyword]] granted by [[Chronophage]]'s ability will resolve (resulting in the end of the current step), even if another '''Play:''' or "After Play" effect destroys the card upon entering play.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Duskwitch#FFG_Rulings|Duskwitch]]
+|RulesPages=•Chronophage•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=When resolving the '''Play:''' ability of [[Mælstrom]], the cards should be randomized first, then placed on top of the each players deck. After randomizing, the order of the cards should not be revealed to either player.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Mælstrom•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=[[Static Charge]]'s ability grants an ability to the creature to which it is attached. This results in the creature being the source of the damage, not Static Charge.
+
+For example, if Static Charge is attached to [[Shoulder Id]], Static Charge's ability grants a new ability to Shoulder Id, meaning Shoulder Id's text box now reads (numbers for reference):
+
+#Taunt.
+#Shoulder Id cannot fight.
+#When Shoulder Id would deal damage, steal 1 Æmber instead.
+#At the start of your turn, deal 2 damage to each of this creature's neighbors.
+
+At the start of the Shoulder Id's controller's turn, Ability 4 resolves and Shoulder Id would deal 2 damage to each of the creature's neighbors. However, since Shoulder Id would deal damage, that dealing of damage is [[Replacement Effects|replaced]] with a steal via Ability 3, and Shoulder Id's controller steals 1 Æmber. Since all damage is dealt simultaneously, the dealing of the damage only happens once, which means the replacement of that damage will also only happen once, resulting in Shoulder Id stealing 1 Æmber.</p>
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Shadow of Dis]]
+|RulesPages=•Static Charge•Shoulder Id•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=Based on the ruling for [[Undagnathus (Evil Twin)]], the damage dealt to [[Drecker]] during fights should be calculated after the neighbor has mitigated the damage.
+<p>
+''Example: In my battleline, I have a [[Sacro-Fiend]] next to Drecker. My opponent uses a 3-power creature to fight Sacro-Fiend. Sacro-Fiend's armor prevents 2 damage from being dealt, resulting in 1 damage being placed onto Sacro-Fiend and 1 damage being placed on Drecker. ''</p>
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Undagnathus (Evil Twin)]]
+|RulesPages=•Drecker•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=If [[Old Egad]]'s neighbors are already tagged for destruction when they become warded by Old Egad's '''Destroyed:''' ability, the neighbors will still be destroyed; a ward will not prevent an already-tagged creature from leaving play.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Ward]]
+|RulesPages=•Old Egad•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=It appears as though there is a typo on this card.  It should read, "'''Play:''' For the remainder of the turn, each friendly creature gains assault X, where X is the number of forged keys your opponent has."
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Avenging Aura•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=If a creature attacks and destroys [[Old Egad (Evil Twin)]], Old Egad (Evil Twin)'s '''Destroyed:''' ability will cause all of the enemy creatures to be [[Enrage|enraged]]. However, because the attacking creature will then resolve its "After fight" window, that creature will have its Enrage token removed.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Enrage]]
+|RulesPages=•Old Egad (Evil Twin)•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=The ability of The Ulfberht Device resolves during each player's "choose a house" phase (Step 2), so it would first resolve during the turn after it enters play, and would prevent the player from choosing the house that they chose in a previous turn. The Ulfberht Device does not have to be in play to be aware of a previous game state, in this case the house chosen by a player in the previous turn. <p>
+''For example: On turn 1, Player A chooses Dis as their active house. Player B chooses Star Alliance and plays The Ulfberht Device. On turn 2, Player A reaches Step 2, The Ulfberht Device resolves, and cannot choose Dis.''
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•The Ulfberht Device•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=Kiri Giltspine's ability creates a [[Lasting effects|lasting effect]] for an enemy creature after that enemy creature reaps. Even if Kiri Giltspine [[Leaves Play|leaves play]], any creatures that reaped will have resolved Kiri Giltspine's ability and established the lasting effect. The lasting effect will persist and the enemy creature that reaped will not ready during its controller's next "Ready Cards" phase.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Lasting effects]]
+|RulesPages=•Kiri Giltspine•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=Deep Priest Glebe's [[Constant ability|constant ability]] is established as soon as it is in play. As an Aquan creature itself, Deep Priest Glebe's ability would resolve in the "After play" window of the timing chart and an enemy creature will exhaust.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=•[[Constant ability]]•[[Timing Chart]]•
+|RulesPages=•Deep Priest Glebe•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=The '''Play:''' ability of Æmber-vac resolves and raises the tide for the player who plays Æmber-vac. The second ability is applied to the creature to which Æmber-vac is attached, and that creature will capture 2 Æmber from its controller's opponent at the start of the turn, if the [[Tide|tide]] is high.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=•[[Control]]•[[Play_(step)#Upgrades|Upgrades]]•
+|RulesPages=•Æmber-vac•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=When a creature deals damage to its neighbor as a result of the resolution of [[Infighting]]'s '''Play:''' ability, it is not "during a fight", so the [[Poison]] keyword will not resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=•[[Poison]]•
+|RulesPages=•Infighting•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=During the [[active player]]’s turn, they may use the ability “'''Omni:''' Raise the tide. Gain 3 chains.” Using this ability does not require the use of a card, and so therefore can be done at any point during the active player's turn. The tide may be raised (even from a neutral state) regardless of whether or not there are cards in play that refer to the state of the tide.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Tide]]
+|RulesPages=
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=While the rules for Destroyed say "Players cannot choose to sacrifice or destroy a '''creature''' that is already tagged for destruction," FFG have confirmed that this restriction should apply to all card types.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=Destroyedforallcardtypes.png
+|RulesPages=•Destroyed•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=When resolving [[Quintrino Flux]]'s '''Play:''' ability, choose an enemy creature and a friendly creature, then [[Destroyed|destroy]] all creatures with the same power as the chosen creatures. For example, if you choose a friendly creature with power 4 and an enemy creature with power 5, all creatures with power 4 and all creatures with power 5 would get tagged for destruction.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Quintrino Flux•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=If a creature or artifact changes control, it moves to its new controller's play area in whatever state it existed in its previous controller's play area; If the card was ready prior to changing control, it will remain ready in the new controller's play area. Any upgrades or tokens on the card remain on the card after it is moved to the new controller's play area.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Control•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=When resolving [[Entropic Manipulator]]'s '''Play:''' ability, after choosing a player, the active player removes and redistributes the damage tokens among the chosen player's creatures. This damage is not considered to be "dealt" for the purposes of card effects. After redistributing the damage to the creatures, any creatures that have been assigned damage greater than the creature's power are [[Destroyed|tagged for destruction]].
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Entropic Manipulator•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=Based on the ruling for [[Æmberlution#FFG_Rulings|Æmberlution]], when resolving [[Trojan Sauropod]]'s '''Omni:''' ability, the [[Active player]] makes all decisions in regards to how both player's creatures enter their respective battlelines.
+
+Also note that resolving the '''Omni:''' ability from [[Trojan Sauropod]] "puts the creatures into play", meaning that neither [[bonus icons]] nor '''Play:''' abilities on those cards will resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=•[[Æmberlution]]•[[Play:_(ability)|Play: (ability)]]•
+|RulesPages=•Trojan Sauropod•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=Based on the ruling for [[Shard of Greed#FFG_Rulings|Nexus and Shard of Greed]], a card that is being treated "[[as if it were yours]]" is considered to be [[friendly]] for the purposes of resolving the ability text.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=•[[Shard of Greed]]•
+|RulesPages=•As if it were yours•Friendly•
+|RulesOption1=
+}}
+
+==Ruling==
+{{RuleData
+|RulesText=Based on the clarifications of [[Livia the Elder]], [[Kompsos Haruspex]]'s ability:
+*Makes a '''Play/Fight:''' ability (such as [[Thero Centurion]]'s ability) become a '''Play/Fight/Reap:''' ability.
+*Does not create an additional instance of an already present '''Reap:''' ability. For example, [[Senator Shrix]]'s '''Play/Reap:''' ability does not become a '''Play/Reap/Reap:''' ability.
+*Other abilities that provide additional '''Reap:''' abilities to a creature (such as [[Song of the Wild]]'s ability) add additional '''Reap:''' abilities that will resolve in addition to the '''Reap:''' abilities provided by Kompsos Haruspex.
+*[[Kompsos Haruspex]] and [[Livia the Elder]] abilities can combine to grant '''Play/Fight/Reap:''' abilities.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=•[[Crucible_Cast#Episode_19|Crucible Cast 19]]•Livia the Elder•
+|RulesPages=•Kompsos Haruspex•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=[[Stampede]]'s ability focuses on the number of creatures used, rather than if the same creature is used multiple times in the turn. In other words, 3 ''different'' creatures must have been used for the ability to resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Stampede•
+|RulesOption1=
+}}
+==Ruling==
+{{RuleData
+|RulesText=If a player plays 2 copies of [[Befuddle]] and names two different houses on their opponent's Archon identity card, the opponent will be unable to play cards from any of their three houses during their next turn.<p>''Example: Player 1 has Ekwidon, Mars, and Sanctum on their Archon identity card. Player 2 plays Befuddle and names Ekwidon, meaning Player 1 cannot play cards from Mars or Sanctum during their next turn. Player 2 then plays another copy of Befuddle and names Mars, meaning Player 1 cannot play cards from Ekwidon or Sanctum during their next turn. As a result, Player 1 cannot play cards from Ekwidon, Mars, or Sanctum during their next turn. Player 1 can still use cards from whatever they choose for their active house.''
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Befuddle•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Closed-Door Negotiation's ability uses "trigger this effect again", meaning the effect will repeat until a player's  opponent does not have more Æmber in their pool than the player does.<p>''Example: Player 1 has 2 Æmber in their pool. Player 2 has 8 Æmber in their pool. Player 1 plays Closed-Door Negotiation and resolves the bonus icon, bringing Player 1's pool to 3 Æmber. Player 2 then draws a card due to the '''Play:''' ability, and Player 1 steals 1 Æmber, bringing their pool to 4. Since Player 2 still has more Æmber (7), the effect repeats. After this resolution, Player 2 has drawn a card and Player 1 has stolen another Æmber to bring their pool up to 5 Æmber, Player 2 has 6 Æmber in their pool. The effect repeats again, bringing Player 1's Æmber pool to 6. Player 2 no longer has more Æmber than Player 1, and so the effect's resolution is complete.''
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Closed-Door Negotiation•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=As of [[Rulebooks|KeyForge Master Rulebook v16]], the [[Tide]] is not in play unless one or more KeyForge decks used in a game includes a Tide reference card. As such, the Tide will have no effect for a player using a deck containing [[Valoocanth (Anomaly)]] unless their opponent is playing a deck that includes a Tide reference card.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Tide•The Tide•Valoocanth (Anomaly)•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=[[Keyfrog]]'s '''Destroyed:''' ability resolves before Keyfrog leaves play. For Keyfrog's ability to resolve, Keyfrog's controller must have enough Æmber in their pool at the time the ability resolves, which is before events like [[Capture|captured Æmber]] would return to a player's pool and also before abilities that resolve based on Keyfrog's destruction (e.g. "after a creature is destroyed" abilities or "if this damage destroys a creature" abilities) would resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Keyfrog•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Based on the clarification provided by [[Discombobulator]], effects that are dependent upon Æmber being stolen from your pool will not resolve if "your Æmber cannot be stolen."
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=[[Discombobulator]]
+|RulesPages={{#cargo_query:
+tables=CardData
+|fields=CardData.Name
+|where=CardData.Text LIKE '%cannot be stolen%' AND CardData.Name NOT LIKE 'Discombobulator'
+|limit=2500
+|offset=0
+|format=template
+|template=DotListCargoResults
+|delimiter=
+|intro=
+|outro=
+}}
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If the [[active player]] chooses to resolve Scoop Up's ability on an [[Control and Ownership|opponent-owned]] [[Friendly|friendly]] creature, that creature will go to the opponent’s archive following the rules for [[Leaves Play|leaving play]]. The [[Enemy|enemy]] creature will go to the active player's archives, returning to its [[Control and Ownership|owner’s]] hand instead when it would later leave their archives.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=Leaves Play
+|RulesPages=•Scoop Up•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Based on the ruling for [[Dysania]], if you play this card and the purge of an archived card is replaced by that card returning to its owner's hand due to a lasting effect from a card like [[Sample Collection]], the card that was returned to its owner's hand was not purged "[[This Way|this way]]".
+|RulesType=Commentary
+|RulesDate=02-26-2024
+|RulesSource=[[Dysania]]
+|RulesPages=•Destructive Analysis•Crop Circles•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Based on the ruling for [[Reverse Time]], when you resolve this card's ability, the entire deck should be turned over without changing the order of the cards and placed face up in the discard pile. (The top card of the deck should be the bottom card in the discard pile.)
+|RulesType=Commentary
+|RulesDate=02-26-2024
+|RulesSource=[[Reverse Time]]
+|RulesPages=•Future is Past•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If [[Witch Queen]] is in the center of the battleline when a board wipe (such as [[Gateway to Dis]]) is played, only one other friendly Witch will end up being returned to its owner's hand. First, all creatures would be tagged for destruction, then one Witch creature's '''Destroyed:''' ability will resolve and be returned to its owners hand. This causes Witch Queen to no longer be in the center of the battleline, resulting in other friendly Witch creatures no longer having the '''Destroyed:''' ability. Even if Witch Queen can return to the center of the battleline by the resolution of another Destroyed: ability, the newly gained '''Destroyed:''' ability on the Witch creatures will not resolve; per the rules of [[Destroyed]]: "If a card gains a “'''Destroyed:'''” ability after it is already tagged for destruction, that ability does not resolve.
+|RulesType=Commentary
+|RulesDate=04-22-2024
+|RulesSource=[[Destroyed]]
+|RulesPages=•Witch Queen•
+|RulesOption1=
+}}
+
+
+==Comment==
+{{RuleData
+|RulesText=If a card ability allows a player to play or use another card (or to fight or to reap with a card), the chosen card may belong to any house unless the ability specifically states otherwise.
+|RulesType=Commentary
+|RulesDate=08-12-2024
+|RulesSource=[[Using Cards Via Other Abilities]]
+|RulesPages=•Ability•Playing Cards•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText={{Barter and Games Commentary}}
+|RulesType=Commentary
+|RulesDate=10-15-2024
+|RulesSource=[[Resolve Abilities in the Order Written]]
+|RulesPages=•Barter and Games•
+|RulesOption1=
+}}
+
+
+==Comment==
+{{RuleData
+|RulesText=[[Ask Again Later]] has received an update and now reads, "At the start of your opponent's turn, they must name a house on your identity card. Reveal the top card of your deck. If the revealed card does not match the named house, fulfill Ask Again Later." This now resolves along with any other "start of turn" effects instead of after choosing a house in the "Choose a House step. When resolving Ask Again Later, your opponent names a house on your identity card and if the card revealed from your deck doesn't match the named house, Ask Again Later gets fulfilled. This timing window is the same as [[Director of Z.Y.X.]], [[Gambling Den]], and [[General Order 24]]. If your deck is empty, no card is revealed, and the prophecy will not fulfill.
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Ask Again Later•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText="At the end of your opponent's turn" is in the "end of turn" effects window, similar to [[Fangtooth Cavern]] or [[Curse of Cowardice]].
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Bad Omen•Signs Point to Yes•The Early Bird•The Second Mouse•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Expect the Unexpected is fulfilled any time your opponent shuffles their deck during their turn. If a player has an empty deck and is required to shuffle their deck to form a new draw pile, the prophecy would fulfill before the rest of the draw is completed. This prophecy is not limited to fulfilling only when shuffling to refresh the deck, meaning that it would also fulfill any time the deck is shuffled, including shuffling the deck after a search. In the case of such a shuffle, the search completes, then the deck shuffle completes, and then Expect the Unexpected will be fulfilled.
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Expect the Unexpected•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=[[Fate Laughs at Your Plans]] will fulfill after your opponent picks up their archives during step 2 of their turn. It will also fulfill if your opponent picks up only some of their archives as allowed by an effect like [[The Archivist]]. Abilities like that found on [[Prof. Garwynne]] and [[Cultural Exchange]] will not fulfill Fate Laughs at Your Plans.
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Fate Laughs at Your Plans•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Forge Ahead With Confidence will fulfill after your opponent forges a key during their turn. This includes forging a key during Step 1 or by using a card like [[Key Charge]] or [[Key Abduction]] to forge. Forge Ahead With Confidence will not fulfill after your opponent forges their third key, as the game is over.
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Forge Ahead with Confidence•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Go Forth and Conquer fulfills in the same window as other "after fight" effects like those found on [[Little Niff]] and [[Shattered Throne]]. These can be ordered by the active player in the same resolution window as '''After Fight:''' abilities as well.
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Go Forth and Conquer•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Heads, I win (and Tails, You Lose) has two abilities. The first ability can be resolved by the person who made the prophecy active. At the end of that player's turn, they can choose to flip the card over, essentially activating the prophecy on the reverse of the card.<p>
+The second ability of Heads, I Win will fulfill during the opponent's turn after playing a creature adjacent to a card that matches the played creature's house. If the existing card in the battleline belongs to 1 or more houses that the played card also belongs to, Heads is fulfilled. The prophecy fulfills at the same time as other "after play" effects resolve, which is after any bonus icons on the played creature resolve.<p>
+''Example: I play a Dis card next to a Logos card that has been enhanced with a Dis bonus icon. Since both cards belong to Dis, [[Heads, I Win]] will fulfill.''<p>
+''Example: I play a Dis card enhanced with a Logos bonus icon next to a Logos card. Since both cards belong to Logos, [[Heads, I Win]] will fulfill.</p>
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Heads, I Win•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=It Only Gets Worse resolves after the stolen Æmber is added to your opponent’s pool. The active player chooses the order of any other effects that resolve after Æmber is stolen, such as [[Book of Malefaction]] or [[Molephin]].
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•It Only Gets Worse•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Look How Far You’ve Come typically fulfills in step 3 of the turn, though it could possibly fulfill during other steps if another effect results in a creature being played. The prophecy fulfills in the same window as other “after play” effects, so the active player determines the order of resolution for those effects and fulfilling the Prophecy.
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Look How Far You’ve Come•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Outlook Not So Good fulfills in a player's “choose an active house” step. The prophecy fulfills after an active house has been selected, but before the choice is made to pick up cards from the player’s archive. Cards like [[Daat]] or [[Book of leQ]] will not cause Outlook Not So Good to fulfill.
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Outlook Not So Good•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=
+Overreach's "after an enemy creature is used to reap" will fulfill in the same window as other "after reap" effects. The prophecy fulfills after the Æmber is gained from the reap. If there are multiple "after reap" effects to be resolved, the active player chooses the order in which those effects are resolved, including when Overreach is fulfilled. Examples of cards would be any card with an '''After Reap:''' ability as well as cards like [[Æmber Imp]], [[Jackpot Greene]], and [[Psionic Officer Lang]].
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Overreach•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Stars Aligned's "at the start of your opponent's turn" fulfills in the "start of turn" effects window, which is before the "Forge a Key" and "Choose a House" steps. This is same timing window as the resolution of abilities on cards like [[Director of Z.Y.X.]], [[Gambling Den]], and [[General Order 24]].
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Stars Aligned•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Tails, You Lose (and Heads, I Win) has two abilities. The first ability can be resolved by the person who made the prophecy active. At the end of that player's turn, they can choose to flip the card over, essentially activating the prophecy on the reverse of the card.<p>
+The second ability of Tails, You Lose will fulfill during the opponent's turn after playing a creature adjacent to a card that is different from the played creature's house. If the played card does not belong to the same houses as either of its neighbors, Tails is fulfilled. The prophecy fulfills at the same time as other "after play" effects resolve, which is after any bonus icons on the played creature resolve.<p>''Example: I play a Dis card next to a Logos card that has been enhanced with a Dis bonus icon. Since the played card does not belong to Logos, [[Tails, You Lose]] will fulfill.''<p>
+''Example: I play a Dis card enhanced with a Logos bonus icon next to a Logos card. Since the played card's neighbor does not belong to Dis, [[Tails, You Lose]] will fulfill.''</p>
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Tails, You Lose•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=The Cards Will Tell fulfills when your opponent draws a card during their turn outside of step 5, the "draw cards" step. This fulfills in the same window as [[Ihaka of the Depths]] and [[The Amasser]].
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•The Cards Will Tell•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=The End is Nigh fulfills on your opponent's turn after the destruction of the third creature that turn. If multiple creatures are destroyed by an effect that results in the third creature being destroyed, complete the resolution of the destruction first, then, once all creatures have left play, fulfill The End is Nigh. The End is Nigh fulfills in the same timing window as the effects on cards like [[Pile of Skulls]], [[Soul Snatcher]], and [[Tolas]]. If the destruction of a creature is [[Replacement Effects|replaced]], it does not count as being destroyed for the fulfillment of The End is Nigh.
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•The End is Nigh•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Treat Each Action as Your Last is fulfilled after your opponent plays their second action card in a turn. This falls in the same resolution window as "after play" abilities, and your opponent as the active player chooses which order to resolve these in. This means it's possible for your opponent to choose to fulfill Treat Each Action as Your Last before ''or'' after the played action's '''Play:''' ability is resolved. Any bonus icons on the played action would still need to resolve first, as those bonus icon resolution happens before the "after play" resolution window.<p>
+The played action would not be put into its owner's discard pile until ''after'' all "after play" abilities have resolved, including the fulfillment of Treat Each Action as Your Last.</p>
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=When you place a card under Trust Your Feelings after making it an active prophecy, you must name any house. A lasting effect is then established that resolves in the same resolution window of other "after a player chooses an active house" abilities. Trust Your Feelings is fulfilled when your opponent chooses that house to be the active house for the turn.<p>
+
+Trust Your Feelings is not fulfilled by abilities such as [[Daat]]'s, which instruct your opponent to "choose a house", even if that selection results in your opponent's active house changing to the named house.<p>
+
+If Trust Your Feelings becomes a new active prophecy by virtue of it being flipped from [[Heads, I Win]] or [[Tails, You Lose]], the resolution of a card being placed under Trust Your Feelings never occurs, and thus its lasting effect is never established. If this happens, it is not possible for Trust Your Feelings to be fulfilled.
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Trust Your Feelings•
+|RulesOption1=
+}}
+
+==Comment==
+{{RuleData
+|RulesText=Wasteful Regret is fulfilled after your opponent discards a card from their hand during their turn. Since cards are discarded one at a time, Wasteful Regret must be fulfilled after the first card is discarded from their hand even if multiple cards are pending discard. Other cards in hand that are pending discard are still considered to be in that player's hand while Wasteful Regret is fulfilled, and can still be targeted by '''Fate:''' abilities that interact with cards in their hand.<p>Wasteful Regret also falls in the same resolution window as '''Scrap:''' abilities, so if your opponent discards a card from their hand that has a '''Scrap:''' ability, they as the active player choose if they wish to first resolve the card's '''Scrap:''' ability or fulfill Wasteful Regret.</p>
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Wasteful Regret•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Wounds Into Wisdom is fulfilled after a friendly creature is dealt damage during your opponent's turn. This requires damage to actually dealt to the creature (ie. if damage counters would be placed on the creature). If all pending damage would be prevented through effects, wards, and/or armor, Wounds Into Wisdom would not fulfill. Redistributing damage does not count as damage being dealt, and would also not cause Wounds Into Wisdom to fulfill.<p>
+The "after dealt damage" window is at the very end of the [[Damage|damage timing chart]] and would be processed prior to returning to other abilities in the same or later resolution windows. (For example, if the damage is dealt in a fight, Wounds Into Wisdom would resolve before abilities in the '''After Fight''': resolution window.)<p>
+However, if the damage dealt destroys the creature, the complete destruction sequence (resolving '''Destroyed:''' abilities, moving cards to discard, etc.) would be processed first prior to fulfilling Wounds Into Wisdom, as processing destruction is nested within the damage sequence itself, and comes before the end of the damage sequence where Wounds Into Wisdom would fulfill. (Similar to [[Venator Altum]]'s FAQ)<p>
+|RulesType=Commentary
+|RulesDate=06-25-2025
+|RulesSource=[[Essay:Prophecies_and_Their_Timing|Prophecies and Their Timing]]
+|RulesPages=•Wounds Into Wisdom•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If Reassembling Automaton is given an additional '''Destroyed''': ability from a card like [[Soulkeeper]] and then is destroyed, the additional '''Destroyed''': ability does resolve. When Reassembling Automaton’s '''Destroyed''': ability resolves, it establishes a replacement effect that does not complete its resolution until the card would be put into the discard pile. This means that even if the Active Player chooses to resolve the '''Destroyed''': ability of Reassembling Automaton first, the '''Destroyed''': ability granted by Soulkeeper will still resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Reassembling Automaton•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=Ankylo Formation’s ability establishes a [[Lasting effects|Lasting Effect]]. Lasting effects apply to all cards in play during the specified period, regardless of whether they were in play at the time the lasting effect was established. So in the case of Ankylo Formation’s second choice, it will apply to creatures that were in play at the time Ankylo Formation is resolved as well as any other creatures that are played for the remainder of the turn.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Ankylo Formation•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If Stealer of Souls kills a creature in a fight but that creature has a '''Destroyed''': ability that destroys Stealer of Souls, the creature that it fought will not be purged by Stealer of Souls' ability. The creature fought by Stealer of Souls is tagged for destruction, and then its '''Destroyed''': ability resolves tagging Stealer of Souls for destruction. Both cards will get moved to the discard at the same time, meaning Stealer of Souls will no longer be in play, so its ability will not resolve.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Stealer of Souls•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If Shoulder Id is enraged, it can still be used to reap. A creature that has an [[Enrage]] token on it must be used to fight, if able. In this case, since Shoulder Id cannot fight, the active player can choose to use Shoulder Id to reap.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Shoulder Id•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If your battleline contains both [[Seabringer Kekoa]] and Operative Espion and Seabringer Kekoa is destroyed raising the tide, Espion's ability can select the Seabringer Kekoa to be used. If the usage were to destroy Kekoa again it would not cause any '''Destroyed''': ability of Kekoa to be triggered a second time. If both creatures are destroyed at the same time, this interaction works the same way. Both cards have been tagged for destruction but Espion is still in play and its ability will still be resolved.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Operative Espion•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If Smite is used to ready and fight with [[Lord Golgotha]] and Lord Golgotha fights a creature with neighbors that would be killed by its '''Before Fight''': ability, Lord Golgotha exhausts, chooses the creature to fight. Then, Lord Golgotha’s '''Before Fight''': ability resolves and deals 3 damage to each neighbor of that creature, destroying them. After those creatures are removed from play, the battleline collapses. Next, Lord Golgotha and the opponent’s creature fight, exchanging damage via their power and destroying the opponent’s creature. Once the destruction of that creature resolves, the second sentence of Smite’s ability resolves, dealing 2 damage (and destroying) the remaining 2 creatures. This interaction does not work with Splash-Attack as explained in the official ruling.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Smite•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If Overlord Greking fights into and kills an [[Auto-Legionary]], the Auto-Legionary is not put into play under the control of the player that controls Overlord Greking. When Auto-Legionary leaves play, the [[Lasting effects|Lasting Effect]] that treated it like a creature expires, meaning it is no longer a creature. When Overlord Greking’s ability resolves, the creature it is targeting (Auto-Legionary) is no longer a creature, and Auto-Legionary will remain in its owner’s discard pile.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Overlord Greking•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If Feats of Strength has been played and then a creature with [[Splash-Attack]] is used to fight a creature and the splash attack destroys an enemy creature, an additional token creature is created for each creature destroyed by the splash attack. Splash-attack damage is set at the same time the damage from the creature’s power is set, then progresses simultaneously with the damage from the fight. If a creature is destroyed by splash-attack damage, that creature is considered to be destroyed in a fight, which would allow for Feats of Strength to resolve three times.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Feats of Strength•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If the damage from Special Delivery destroys a creature next to [[Archimedes]], that creature is not purged. If resolving part of a card’s ability causes another card ability to begin to resolve, the second card ability is resolved completely before continuing to resolve the effects of the first ability. In this case, when the active player resolves the second sentence of Special Delivery’s '''Omni''': ability, it results in Archimedes’ neighbor resolving the '''Destroyed''': ability granted by Archimedes and getting archived. Special Delivery’s ability then continues to resolve, trying to purge the destroyed creature. However, that creature has already left play for the archives, meaning that any pending effects for that creature will fail to resolve, so the destroyed creature will not be purged.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•Special Delivery•
+|RulesOption1=
+}}
+==Comment==
+{{RuleData
+|RulesText=If a player controls two copies of The Chosen One, only one will resolve. Similar to the interaction between [[Discombobulator]] and [[Gargantodon]], after the first copy of The Chosen One resolves, there is nothing for the second copy of The Chosen One's ability to replace.
+|RulesType=Commentary
+|RulesDate=
+|RulesSource=
+|RulesPages=•The Chosen One•
+|RulesOption1=
+}}
