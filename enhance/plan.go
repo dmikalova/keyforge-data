@@ -3,6 +3,7 @@ package enhance
 import (
 	"fmt"
 	"image"
+	"image/color"
 	"math"
 	"path/filepath"
 	"slices"
@@ -40,10 +41,9 @@ var (
 type Options struct {
 	Houses []string // the ribbon houses; empty: all
 	// Prior is the layers of an earlier run. Its gem, icon and badge layers
-	// snap the reference crops to the cuts, and its ribbons of Master are
-	// the model that the other houses recolor.
-	Prior  Layers
-	Master string
+	// snap the reference crops to the cuts, and its gems go on the ribbon
+	// layouts.
+	Prior Layers
 }
 
 // planner builds the sheets of a run from a source.
@@ -196,9 +196,6 @@ func (p *planner) context(score func(Ref) int) (*image.NRGBA, string, error) {
 
 // Plan returns the sheets of a run.
 func Plan(src *Source, o Options) ([]*Sheet, error) {
-	if o.Master == "" {
-		o.Master = src.Master
-	}
 	p := &planner{src: src, pages: map[string]*image.NRGBA{}, Options: o}
 	var sheets []*Sheet
 	for _, f := range []func() (*Sheet, error){p.gems, p.lightning, p.icons} {
@@ -231,12 +228,19 @@ func Plan(src *Source, o Options) ([]*Sheet, error) {
 		}
 		sheets = append(sheets, s)
 	}
-	for _, h := range houses {
-		s, err := p.ribbons(h)
-		if err != nil {
-			return nil, err
+	per := sheetCols * sheetRows
+	for k := 1; k <= Places; k++ {
+		for i := 0; i < len(houses); i += per {
+			n := 0
+			if len(houses) > per {
+				n = i/per + 1
+			}
+			s, err := p.ribbons(houses[i:min(len(houses), i+per)], k, n)
+			if err != nil {
+				return nil, err
+			}
+			sheets = append(sheets, s)
 		}
-		sheets = append(sheets, s)
 	}
 	return sheets, nil
 }
@@ -384,150 +388,125 @@ func (p *planner) icons() (*Sheet, error) {
 	return s, nil
 }
 
-// ribbons: the five ribbons of one house. With prior ribbons of the master
-// house, another house recolors them; else a place with a reference of a
-// printed Æmber of the house uses it, and another place uses the shape
-// reference recolored.
-func (p *planner) ribbons(slug string) (*Sheet, error) {
-	h, ok := p.src.House(slug)
-	if !ok {
-		return nil, fmt.Errorf("house %q is not in houses.tsv", slug)
-	}
-	var s *Sheet
-	var err error
-	if mh, ok := p.src.House(p.Master); ok && slug != p.Master && p.hasRibbons(p.Master) {
-		s, err = p.recolor(h, mh)
-	} else {
-		s, err = p.scanRibbons(h)
-	}
+// ribbons: one sheet a place, the ribbon of each house at that place. The
+// input is a layout: the plate in the flat house color with a dark outline,
+// and the gem. The other reference is the printed ribbon of the house on a
+// real card, at that place if there is one, else at another place.
+func (p *planner) ribbons(houses []string, k, n int) (*Sheet, error) {
+	plate, gem := p.src.Plate[k].Mask(k), p.src.Gem[k].Mask(k)
+	gl, err := p.gemLayout(k)
 	if err != nil {
 		return nil, err
 	}
-	s.Context, s.ContextNote, err = p.context(func(r Ref) int {
-		if r.House != slug {
-			return 0
+	var names []string
+	s := &Sheet{Name: fmt.Sprintf("ribbons-%d", k)}
+	if n > 0 {
+		s.Name += fmt.Sprintf("-%d", n)
+	}
+	for _, slug := range houses {
+		h, ok := p.src.House(slug)
+		if !ok {
+			return nil, fmt.Errorf("house %q is not in houses.tsv", slug)
 		}
-		return count(r.At, Printed)
-	})
-	if s.Context == nil && err == nil {
-		s.Context, s.ContextNote, err = p.context(func(r Ref) int {
-			if slices.Contains(r.Roles, "shape") {
-				return 1
-			}
-			return 0
-		})
-	}
-	return s, err
-}
-
-// scanRibbons: the ribbons of house h from its own references, else from
-// the shape reference recolored.
-func (p *planner) scanRibbons(h House) (*Sheet, error) {
-	shape, ok := p.src.RefWithRole("shape")
-	if !ok {
-		return nil, fmt.Errorf("refs.tsv: no reference with the shape role")
-	}
-	sh, ok := p.src.House(shape.House)
-	if !ok {
-		return nil, fmt.Errorf("shape house %q is not in houses.tsv", shape.House)
-	}
-	s := &Sheet{Name: "ribbon-" + h.Slug, Brief: briefRibbons(h)}
-	for k := 1; k <= Places; k++ {
-		plate, gem := p.src.Plate[k].Mask(k), p.src.Gem[k].Mask(k)
-		var own []Ref
-		for _, r := range p.src.RefsAt(k, Printed) {
-			if r.House == h.Slug {
-				own = append(own, r)
-			}
-		}
+		names = append(names, h.Name)
+		in := filled(cellW, cellH, Key)
+		over(in, withAlpha(filled(cellW, cellH, h.Color), plate))
+		outline(in, plate, color.NRGBA{25, 18, 18, 255})
+		over(in, gl)
 		cell := Cell{
-			Layer: RibbonLayer(h.Slug, k),
-			Place: k,
-			Mask:  plate,
-			Keyed: !greenish(h.Color),
+			Layer: RibbonLayer(slug, k), Place: k, Mask: plate, Keyed: !greenish(h.Color),
+			Input: p.markHidden(in, union(plate, gem), k),
+			Note:  h.Name + " layout",
 		}
-		src, note := shape, shape.Card+" recolored"
-		if len(own) > 0 {
-			src, note = own[0], own[0].Card
-		}
-		c, err := p.crop(src, k)
+		a, note, err := p.ribbonRef(slug, k)
 		if err != nil {
 			return nil, err
 		}
-		if len(own) == 0 {
-			c = tint(c, minus(plate, gem), sh.Color, h.Color)
-		}
-		cell.Input, cell.Note = p.part(c, union(plate, gem), k), note
-		if len(own) > 1 {
-			a, err := p.crop(own[1], k)
-			if err != nil {
-				return nil, err
-			}
-			cell.Alt = p.part(a, union(plate, gem), k)
-			cell.Note += "; also " + own[1].Card
+		if a != nil {
+			cell.Alt, cell.Note = p.part(a, union(plate, gem), k), cell.Note+"; look of "+note
 		}
 		s.Cells = append(s.Cells, cell)
 	}
+	s.Brief = briefRibbons(k, names)
 	return s, nil
 }
 
-func (p *planner) hasRibbons(slug string) bool {
-	for k := 1; k <= Places; k++ {
-		if _, ok := p.Prior[RibbonLayer(slug, k)]; !ok {
-			return false
-		}
+// gemLayout is the gem of place k for a layout: the prior gem layer, else
+// the gem reference crop.
+func (p *planner) gemLayout(k int) (*image.NRGBA, error) {
+	if g, ok := p.Prior[GemLayer(k)]; ok {
+		return g, nil
 	}
-	return true
+	r, ok := p.src.RefWithRole("gem")
+	if !ok {
+		return nil, fmt.Errorf("refs.tsv: no reference with the gem role")
+	}
+	c, err := p.crop(r, k)
+	if err != nil {
+		return nil, err
+	}
+	return withAlpha(c, p.src.Gem[k].Mask(k)), nil
 }
 
-// recolor: the prior ribbons of the master house, recolored to house h, on
-// the prior gems, with the printed Æmber of h at the same place as the
-// other reference.
-func (p *planner) recolor(h, master House) (*Sheet, error) {
-	s := &Sheet{Name: "ribbon-" + h.Slug, Brief: briefRecolor(h, master)}
-	for k := 1; k <= Places; k++ {
-		plate, gem := p.src.Plate[k].Mask(k), p.src.Gem[k].Mask(k)
-		in := filled(cellW, cellH, Key)
-		over(
-			in,
-			tint(p.Prior[RibbonLayer(master.Slug, k)], minus(plate, gem), master.Color, h.Color),
-		)
-		if g, ok := p.Prior[GemLayer(k)]; ok {
-			over(in, g)
-		}
-		cell := Cell{
-			Layer: RibbonLayer(h.Slug, k), Place: k, Mask: plate, Keyed: !greenish(h.Color),
-			Input: p.markHidden(in, union(plate, gem), k),
-			Note:  fmt.Sprintf("%s ribbon %d recolored", master.Name, k),
-		}
-		for _, r := range p.src.RefsAt(k, Printed) {
-			if r.House == h.Slug {
-				a, err := p.crop(r, k)
-				if err != nil {
-					return nil, err
+// ribbonRef is a crop of the printed ribbon of house slug in the cell of
+// place k: from a reference with a printed Æmber of the house at k, else at
+// the nearest other place. A Master Vault image serves where there is one,
+// else the reference page.
+func (p *planner) ribbonRef(slug string, k int) (*image.NRGBA, string, error) {
+	for d := range Places {
+		for _, at := range []int{k - d, k + d} {
+			if at < 1 || at > Places || (d == 0 && at != k) {
+				continue
+			}
+			for _, r := range p.src.RefsAt(at, Printed) {
+				if r.House != slug {
+					continue
 				}
-				cell.Alt = p.part(a, union(plate, gem), k)
-				cell.Note += "; truth " + r.Card
-				break
+				m, note, err := p.lookPage(r, at)
+				if err != nil {
+					return nil, "", err
+				}
+				// Shift the ribbon of place at into the cell of place k.
+				dy := float64(Offs[at]-Offs[k]) * scale
+				return cropCellAt(m, k, 0, dy), fmt.Sprintf("%s at %d (%s)", r.Card, at, note), nil
 			}
 		}
-		s.Cells = append(s.Cells, cell)
 	}
-	return s, nil
+	return nil, "", nil
+}
+
+// lookPage is the page image that shows the look of a reference best: the
+// print-and-play page as it is, else the Master Vault image of the card on
+// the page frame, else the scan. A Master Vault image shows the card with
+// no enhancements, so it serves only where it matches the scan at place k.
+func (p *planner) lookPage(r Ref, k int) (*image.NRGBA, string, error) {
+	if strings.HasPrefix(r.Page, "pnp-") {
+		m, err := p.page(r)
+		return m, "print", err
+	}
+	if f, ok := p.src.MV[r.Card]; ok {
+		mv, err := loadImage(filepath.Join(p.src.MVDir, f))
+		if err != nil {
+			return nil, "", err
+		}
+		page := mvOnPage(mv)
+		scan, err := p.page(r)
+		if err != nil {
+			return nil, "", err
+		}
+		part := union(p.src.Plate[k].Mask(k), p.src.Gem[k].Mask(k))
+		if corr(CropCell(page, k), CropCell(scan, k), part) > minLookCorr {
+			return page, "Master Vault", nil
+		}
+	}
+	m, err := p.page(r)
+	return m, "scan", err
 }
 
 func union(a, b *image.Alpha) *image.Alpha {
 	out := image.NewAlpha(a.Bounds())
 	for i := range out.Pix {
 		out.Pix[i] = max(a.Pix[i], b.Pix[i])
-	}
-	return out
-}
-
-func minus(a, b *image.Alpha) *image.Alpha {
-	out := image.NewAlpha(a.Bounds())
-	for i := range out.Pix {
-		out.Pix[i] = uint8(int(a.Pix[i]) * (255 - int(b.Pix[i])) / 255)
 	}
 	return out
 }
@@ -544,9 +523,13 @@ func (p *planner) badges(houses []string, n int) (*Sheet, error) {
 		}
 		in := filled(cellW, cellH, Key)
 		over(in, badgeCell(b))
+		// A green disc would key away: cut it by the disc alone, at the badge edge.
 		cell := Cell{
 			Layer: BadgeLayer(slug), Place: 1, Input: in, Mask: disc, Note: slug + ".png",
 			Keyed: true,
+		}
+		if greenish(meanColor(b)) {
+			cell.Mask, cell.Keyed = Disc(bonusCenter, bonusR), false
 		}
 		for k := 1; k <= Places && cell.Alt == nil; k++ {
 			for _, r := range p.src.Refs {

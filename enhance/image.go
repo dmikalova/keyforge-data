@@ -169,39 +169,6 @@ func resize(m image.Image, w, h int) *image.NRGBA {
 	return out
 }
 
-// tint recolors a ribbon cell of the shape house to color c: each pixel
-// keeps its luminance relative to from, and light pixels go toward white.
-func tint(m *image.NRGBA, mask *image.Alpha, from, to color.NRGBA) *image.NRGBA {
-	lf := lum(float64(from.R), float64(from.G), float64(from.B))
-	out := image.NewNRGBA(m.Bounds())
-	copy(out.Pix, m.Pix)
-	for j := range cellH {
-		for i := range cellW {
-			if mask.AlphaAt(i, j).A == 0 {
-				continue
-			}
-			c := m.NRGBAAt(i, j)
-			f := lum(float64(c.R), float64(c.G), float64(c.B)) / lf
-			ch := func(v uint8) uint8 {
-				if f <= 1 {
-					return clamp8(float64(v) * f)
-				}
-				// Lighter than the shape color: blend toward white.
-				return clamp8(float64(v) + (255-float64(v))*(1-1/f))
-			}
-			a := float64(mask.AlphaAt(i, j).A) / 255
-			n := color.NRGBA{ch(to.R), ch(to.G), ch(to.B), 255}
-			out.SetNRGBA(i, j, color.NRGBA{
-				clamp8(float64(n.R)*a + float64(c.R)*(1-a)),
-				clamp8(float64(n.G)*a + float64(c.G)*(1-a)),
-				clamp8(float64(n.B)*a + float64(c.B)*(1-a)),
-				255,
-			})
-		}
-	}
-	return out
-}
-
 func alphaOf(m *image.NRGBA) *image.Alpha {
 	out := image.NewAlpha(m.Bounds())
 	for i := range out.Pix {
@@ -249,4 +216,94 @@ func columnCell(page *image.NRGBA) *image.NRGBA {
 		draw.Src,
 	)
 	return out
+}
+
+// meanColor is the mean color of the opaque pixels of m.
+func meanColor(m *image.NRGBA) color.NRGBA {
+	var r, g, b, n float64
+	for i := 0; i+3 < len(m.Pix); i += 4 {
+		if m.Pix[i+3] > 128 {
+			r += float64(m.Pix[i])
+			g += float64(m.Pix[i+1])
+			b += float64(m.Pix[i+2])
+			n++
+		}
+	}
+	if n == 0 {
+		return color.NRGBA{}
+	}
+	return color.NRGBA{clamp8(r / n), clamp8(g / n), clamp8(b / n), 255}
+}
+
+// outline paints c on the pixels of m inside mask that are within
+// outlineW px of its edge.
+const outlineW = 5
+
+func outline(m *image.NRGBA, mask *image.Alpha, c color.NRGBA) {
+	in := func(x, y int) bool {
+		return image.Pt(x, y).In(mask.Rect) && mask.AlphaAt(x, y).A > 127
+	}
+	for y := range cellH {
+		for x := range cellW {
+			if !in(x, y) {
+				continue
+			}
+		edge:
+			for dy := -outlineW; dy <= outlineW; dy++ {
+				for dx := -outlineW; dx <= outlineW; dx++ {
+					if dx*dx+dy*dy <= outlineW*outlineW && !in(x+dx, y+dy) {
+						m.SetNRGBA(x, y, c)
+						break edge
+					}
+				}
+			}
+		}
+	}
+}
+
+// mvW is the width of a Master Vault card image.
+const mvW = 300
+
+// mvOnPage draws a Master Vault image on the page frame: page point (x, y)
+// is Master Vault point ((x+6)*0.4, y*0.4) at mvW.
+func mvOnPage(mv *image.NRGBA) *image.NRGBA {
+	out := image.NewNRGBA(image.Rect(0, 0, pageW, pageH))
+	k := float64(pageToCanvas) / canvasScale * float64(mv.Bounds().Dx()) / mvW
+	for y := range pageH {
+		for x := range pageW {
+			c := bilinear(mv, (float64(x)+0.5+pageShiftX)*k, (float64(y)+0.5)*k)
+			out.SetNRGBA(x, y, color.NRGBA{clamp8(c[0]), clamp8(c[1]), clamp8(c[2]), 255})
+		}
+	}
+	return out
+}
+
+// minLookCorr is the least luminance correlation between a Master Vault
+// crop and the scan of the same card for the Master Vault crop to serve.
+const minLookCorr = 0.6
+
+// corr is the correlation of the luminance of a and b where mask is set.
+func corr(a, b *image.NRGBA, mask *image.Alpha) float64 {
+	var sa, sb, sab, saa, sbb, n float64
+	for y := 0; y < cellH; y += 2 {
+		for x := 0; x < cellW; x += 2 {
+			if mask.AlphaAt(x, y).A < 128 {
+				continue
+			}
+			ca, cb := a.NRGBAAt(x, y), b.NRGBAAt(x, y)
+			la := lum(float64(ca.R), float64(ca.G), float64(ca.B))
+			lb := lum(float64(cb.R), float64(cb.G), float64(cb.B))
+			sa += la
+			sb += lb
+			sab += la * lb
+			saa += la * la
+			sbb += lb * lb
+			n++
+		}
+	}
+	va, vb := saa-sa*sa/n, sbb-sb*sb/n
+	if n == 0 || va <= 0 || vb <= 0 {
+		return 0
+	}
+	return (sab - sa*sb/n) / math.Sqrt(va*vb)
 }

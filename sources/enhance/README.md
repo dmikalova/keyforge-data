@@ -63,11 +63,10 @@ To make only some sheets again, run
 only those sheets and takes every other layer from run `<from>`. The sheet
 names are the file names in `runs/<from>/in/`.
 
-The ribbons of the house with the `master` role in `houses.tsv` are the
-model for the other houses. When `<from>` has the master ribbons, the
-ribbon sheet of another house recolors them, with the real cards of that
-house as the color reference. Make the master sheet first, then the others
-from that run.
+The ribbon sheets are one a place, for up to 6 houses: `ribbons-<place>`.
+Image 1 is a flat layout of each ribbon in the house color with the gem.
+Image 2 is the printed ribbon of each house on real cards: a print-and-play
+page, else the Master Vault image, else a scan.
 
 Each reference crop snaps to the gem, icon or badge layer of `<from>`
 before it goes to Gemini. Magenta in an input marks where the place above

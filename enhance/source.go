@@ -42,15 +42,11 @@ type Ref struct {
 // Source is the input of the pipeline: the committed tables and cuts, and
 // the dirs of the reference images.
 type Source struct {
-	Houses []House
-	Refs   []Ref
-	MV     map[string]string // card name to Master Vault image file
-	Gem    [Places + 1]Poly
-	Plate  [Places + 1]Poly
-	// Master is the house whose ribbons are the model of the others: the
-	// "master" role in houses.tsv.
-	Master string
-
+	Houses                  []House
+	Refs                    []Ref
+	MV                      map[string]string // card name to Master Vault image file
+	Gem                     [Places + 1]Poly
+	Plate                   [Places + 1]Poly
 	RefDir, MVDir, BadgeDir string
 }
 
@@ -80,9 +76,6 @@ func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 			return nil, fmt.Errorf("houses.tsv %s: %w", f[0], err)
 		}
 		s.Houses = append(s.Houses, House{Slug: f[0], Name: f[1], Color: c})
-		if len(f) > 3 && f[3] == "master" {
-			s.Master = f[0]
-		}
 	}
 	refs, err := readTSV(filepath.Join(dir, "refs.tsv"), 4)
 	if err != nil {

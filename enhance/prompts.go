@@ -40,18 +40,6 @@ The parts: each cell is one bonus icon on a scanned plate. Paint the icon only, 
 Cell 6 is empty: leave it green.
 The icons are flat-colored with soft shading, an even dark outline, and broad, soft highlights.` + briefAlt
 
-func briefRibbons(h House) string {
-	return briefCommon + fmt.Sprintf(`
-
-The parts: cell 1 to cell 5 are the %[1]s house ribbon at places 1 to 5 of the column, each with an Æmber gem on it. The ribbon color is %[2]s. Some cells are scans of real %[1]s cards; the others are a ribbon of another house recolored to %[1]s.
-
-Make the five ribbons one consistent set: the same %[1]s color, the same faint painted grain, the same soft bevel width and highlight, and the same engraved groove line inside the rim. Use the best cell as the model for the others. Keep the shape of each cell: cell 1 is a pointed plate with six sides; cells 2 to 5 are parallelograms whose top edge is hidden under the place above, so give them no top rim and no inner line near the top. Paint the ribbons with real detail, not as flat shapes. Keep the gem in each cell as it is; it is replaced later.`, h.Name, hexColor(h)) + briefAlt
-}
-
-func hexColor(h House) string {
-	return fmt.Sprintf("#%02X%02X%02X", h.Color.R, h.Color.G, h.Color.B)
-}
-
 // prompt is the brief of a sheet, with the line about image 2 only when it
 // has one.
 func (s *Sheet) prompt(hasAlt bool) string {
@@ -88,10 +76,24 @@ func briefLightningKind(kind string) string {
 The parts: cell 1 to cell 5 are the dark navy enhancement plates of places 1 to 5 of the column, each under the %[1]s. Paint the plate: the deep navy surface with the white-blue electric lightning lines of that cell. Each place has its own lightning pattern: keep it where it is in that cell. The plate has a dark rim and a soft inner bevel along its outline, and a raised, beveled edge that follows the outline of the icon on it, as in the scans: paint that edge crisp and even, close around the icon. Keep the icon in each cell as it is; it is replaced later. Cell 1 is a pointed plate with six sides. Cells 2 to 5 are parallelograms whose top part goes under the place above.`, iconNames[kind]) + briefAlt
 }
 
-func briefRecolor(h, master House) string {
-	return briefCommon + fmt.Sprintf(`
+// briefRibbons is the brief of the ribbon sheet of place k, after the one
+// that made the best ribbons: a flat layout to paint, and the look of real
+// cards to match.
+func briefRibbons(k int, houses []string) string {
+	return fmt.Sprintf(
+		`Image 1 is a 3 x 2 sprite sheet on flat pure green (#00FF00). Each filled cell is the printed Æmber bonus of a KeyForge card at place %[1]d of the bonus column, enlarged 4 times: a flat house-colored ribbon plate (the shape on the left, with a dark outline) and an orange Æmber gem on it. The houses, left to right and top to bottom: %[2]s.
 
-The parts: cell 1 to cell 5 are the %[1]s house ribbon at places 1 to 5 of the column, each with an Æmber gem on it. They are a finished, high-quality set of %[2]s ribbons, recolored by machine to %[1]s (%[3]s). The shapes, bevels, groove lines, highlights and detail are right. Only the color and the surface are a rough guess.
+Image 2 has the same grid: in each cell, the printed ribbon of the same house from real cards. This is the target look and color grading of each ribbon. Some show the ribbon of another place, where the shape differs: copy the look, not the shape.
 
-Paint each cell as a real %[1]s ribbon: the exact %[1]s ribbon color, shading and surface texture of real %[1]s cards, as in image 2 and in the context cell. Keep everything else of each cell exactly: the silhouette, the bevel, the groove line, the highlights, and the gem. Make the five ribbons one consistent set.`, h.Name, master.Name, hexColor(h)) + briefAlt
+Make one new image with the same grid and the same positions as image 1.
+- The ribbon plate: paint each plate like the same cell of image 2: its exact house color and color grading, a thin lighter inset line that follows the plate edges (a chevron ">" next to the gem), a subtle painted texture, a thin dark outline and a soft bevel on the edges. Keep each house's color as in image 2; do not shift the hue. No silver, chrome or metallic rims.
+- On a card the places overlap: the top of the plate lies under the place above it. Flat magenta (#FF00FF) marks that part. Paint the plate there as it continues under the place above, with no rim, bevel or highlight along that edge. Leave no magenta.
+- The gem: keep it exactly as it is in image 1. It is replaced later.
+- Keep the exact silhouette, position and size of every plate: the plates are cut out again with fixed paths.
+- Clean cutouts: crisp, smooth, straight edges; no stray pixels, no halo, no fringe of the background color on any edge.
+- Clean print style: no halftone dots, no scan noise, no blur.
+- Keep the background flat pure green #00FF00, with no shadow or glow on it. Add no text, labels, frames or grid lines.`,
+		k,
+		strings.Join(houses, ", "),
+	)
 }

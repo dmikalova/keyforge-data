@@ -1,4 +1,4 @@
-# slug	name	ribbon color (r g b, mean of the Master Vault ribbons)	roles
+# slug	name	ribbon color (r g b, mean of the Master Vault ribbons)
 brobnar	Brobnar	226 42 40
 dis	Dis	211 67 106
 ekwidon	Ekwidon	162 107 42
@@ -15,4 +15,4 @@ shadows	Shadows	68 58 100
 skyborn	Skyborn	13 75 121
 staralliance	Star Alliance	229 145 40
 unfathomable	Unfathomable	54 60 111
-untamed	Untamed	230 79 44	master
+untamed	Untamed	230 79 44
