@@ -13,7 +13,9 @@ const briefCommon = `Image 1 is a 3 x 2 sprite sheet on flat pure green (#00FF00
 
 Repaint every cell as clean, crisp, print-quality card art at full resolution: no halftone dots, no scan grain, no blur, no JPEG noise. Keep the exact silhouette, position, size and angle of each part. The parts are cut out again with fixed paths, so a shift, a new outline or a changed shape breaks them. Do not move, merge, add or remove cells. Treat every cell on its own: do not copy a shape, a pattern or a detail from one cell into another.
 
-Style of the card frame: painted surfaces with a faint, even grain; broad, soft bevels; highlights are soft gradients along the bevel, never thin, sharp white lines; the dark outline is even. Keep everything outside the parts flat #00FF00 with no shadow, glow, texture or border. No text, no labels, no numbers that are not in the art.`
+Style of the card frame: painted surfaces with a faint, even grain; broad, soft bevels; highlights are soft gradients along the bevel, never thin, sharp white lines; the dark outline is even. Keep everything outside the parts flat #00FF00 with no shadow, glow, texture or border. No text, no labels, no numbers that are not in the art.
+
+On a card the places overlap: each place goes under the bottom of the place above it. Flat magenta (#FF00FF) inside a part marks where the place above covers it. Paint the part there as it continues under the place above: the same surface, with no rim, edge, line or shadow along the magenta border. Leave no magenta.`
 
 const briefAlt = `
 
@@ -43,7 +45,7 @@ func briefRibbons(h House) string {
 
 The parts: cell 1 to cell 5 are the %[1]s house ribbon at places 1 to 5 of the column, each with an Æmber gem on it. The ribbon color is %[2]s. Some cells are scans of real %[1]s cards; the others are a ribbon of another house recolored to %[1]s.
 
-Make the five ribbons one consistent set: the same %[1]s color, the same faint painted grain, the same soft bevel width and highlight, and the same engraved groove line inside the rim. Use the best cell as the model for the others. Keep the shape of each cell: cell 1 is a pointed plate with six sides; cells 2 to 5 are parallelograms whose top edge is hidden under the place above, so give them no top rim and no inner line near the top. Paint the ribbons with real detail, not as flat shapes. Keep the gem in each cell as it is; it is replaced later. Cell 6 is empty: leave it green.`, h.Name, hexColor(h)) + briefAlt
+Make the five ribbons one consistent set: the same %[1]s color, the same faint painted grain, the same soft bevel width and highlight, and the same engraved groove line inside the rim. Use the best cell as the model for the others. Keep the shape of each cell: cell 1 is a pointed plate with six sides; cells 2 to 5 are parallelograms whose top edge is hidden under the place above, so give them no top rim and no inner line near the top. Paint the ribbons with real detail, not as flat shapes. Keep the gem in each cell as it is; it is replaced later.`, h.Name, hexColor(h)) + briefAlt
 }
 
 func hexColor(h House) string {
@@ -53,12 +55,43 @@ func hexColor(h House) string {
 // prompt is the brief of a sheet, with the line about image 2 only when it
 // has one.
 func (s *Sheet) prompt(hasAlt bool) string {
-	if hasAlt {
-		return s.Brief
+	b := s.Brief
+	if !hasAlt {
+		b = strings.TrimSuffix(b, briefAlt)
 	}
-	return strings.TrimSuffix(s.Brief, briefAlt)
+	if s.Context != nil {
+		b += briefContext
+	}
+	return b
 }
 
 var briefBadges = briefCommon + `
 
 The parts: each filled cell is the round badge of one house, the bonus house icon of KeyForge: a colored disc with the house emblem on it. Image 1 has the official badge, small and enlarged, so it is soft. Restore it crisp at full resolution: keep the exact circle, position and size, and keep the emblem design and colors exactly. Give the disc an even dark outline, as on the printed card, and soft shading like the other card icons. The badges are separate: do not mix emblems between cells.` + briefAlt
+
+const briefContext = `
+
+The cell after the last part shows the whole column of a real card, small, for context only: how the places stack top to bottom, each place under the one above it. Do not repaint it and do not copy it into the other cells.`
+
+var iconNames = map[string]string{
+	Amber:     "Æmber gem",
+	"capture": "capture icon (an Æmber gem crossed by a dark gray bar)",
+	"damage":  "damage icon (a red burst with many points)",
+	"draw":    "draw icon (a light-blue card with a white plus)",
+	"discard": "discard icon (a purple card with a white minus)",
+	"power":   "power icon (a red octagon badge with a white +1)",
+}
+
+func briefLightningKind(kind string) string {
+	return briefCommon + fmt.Sprintf(`
+
+The parts: cell 1 to cell 5 are the dark navy enhancement plates of places 1 to 5 of the column, each under the %[1]s. Paint the plate: the deep navy surface with the white-blue electric lightning lines of that cell. Each place has its own lightning pattern: keep it where it is in that cell. The plate has a dark rim and a soft inner bevel along its outline, and a raised, beveled edge that follows the outline of the icon on it, as in the scans: paint that edge crisp and even, close around the icon. Keep the icon in each cell as it is; it is replaced later. Cell 1 is a pointed plate with six sides. Cells 2 to 5 are parallelograms whose top part goes under the place above.`, iconNames[kind]) + briefAlt
+}
+
+func briefRecolor(h, master House) string {
+	return briefCommon + fmt.Sprintf(`
+
+The parts: cell 1 to cell 5 are the %[1]s house ribbon at places 1 to 5 of the column, each with an Æmber gem on it. They are a finished, high-quality set of %[2]s ribbons, recolored by machine to %[1]s (%[3]s). The shapes, bevels, groove lines, highlights and detail are right. Only the color and the surface are a rough guess.
+
+Paint each cell as a real %[1]s ribbon: the exact %[1]s ribbon color, shading and surface texture of real %[1]s cards, as in image 2 and in the context cell. Keep everything else of each cell exactly: the silhouette, the bevel, the groove line, the highlights, and the gem. Make the five ribbons one consistent set.`, h.Name, master.Name, hexColor(h)) + briefAlt
+}

@@ -34,6 +34,10 @@ type Sheet struct {
 	Name  string
 	Brief string
 	Cells []Cell
+	// Context is the whole column of a real card, in the spare cell after
+	// the cells, or nil.
+	Context     *image.NRGBA
+	ContextNote string
 }
 
 // cellAt is the top left of cell i in a sheet.
@@ -47,6 +51,16 @@ func cellAt(i int) image.Point {
 // Images returns the input sheet, and the sheet of other references or nil.
 func (s *Sheet) Images() (in, alt *image.NRGBA) {
 	in = filled(sheetW, sheetH, Key)
+	if s.Context != nil && len(s.Cells) < sheetCols*sheetRows {
+		p := cellAt(len(s.Cells))
+		draw.Draw(
+			in,
+			image.Rectangle{p, p.Add(image.Pt(cellW, cellH))},
+			s.Context,
+			image.Point{},
+			draw.Src,
+		)
+	}
 	for i, c := range s.Cells {
 		p := cellAt(i)
 		draw.Draw(

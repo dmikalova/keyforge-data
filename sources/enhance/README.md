@@ -58,10 +58,20 @@ The images are not in git. They are in `tmp/enhance`:
 Use a new tag for each pass. `generate` refuses a run that already has
 replies.
 
-To send only some sheets again, run
-`mage enhance:redo <tag> <from> <sheet,sheet>`. The new run copies the
-replies of run `<from>` for the other sheets. The sheet names are the file
-names in `runs/<from>/in/`.
+To make only some sheets again, run
+`mage enhance:redo <tag> <from> <houses> <sheet,sheet>`. The new run sends
+only those sheets and takes every other layer from run `<from>`. The sheet
+names are the file names in `runs/<from>/in/`.
+
+The ribbons of the house with the `master` role in `houses.tsv` are the
+model for the other houses. When `<from>` has the master ribbons, the
+ribbon sheet of another house recolors them, with the real cards of that
+house as the color reference. Make the master sheet first, then the others
+from that run.
+
+Each reference crop snaps to the gem, icon or badge layer of `<from>`
+before it goes to Gemini. Magenta in an input marks where the place above
+covers the part.
 
 ## Add a new house
 

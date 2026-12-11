@@ -31,7 +31,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	reuse := fs.String(
 		"reuse",
 		"",
-		"an earlier run tag: copy its replies for the sheets not in -sheets",
+		"an earlier run tag: make only -sheets and take the other layers from it",
 	)
 	sheets := fs.String("sheets", "", "with -reuse, the sheets to generate again, comma list")
 	houses := fs.String("houses", "", "ribbon houses, comma list (default all)")

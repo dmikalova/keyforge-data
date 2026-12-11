@@ -25,14 +25,29 @@ func (Enhance) Run(tag, houses string) error {
 	return generate("-run", tag, "-houses", houses)
 }
 
-// Redo runs a new pass that sends only some sheets to Gemini and copies the
-// replies of the earlier run from for the rest. sheets is a comma list of
-// sheet names, for example "ribbon-dis,lightning".
-func (Enhance) Redo(tag, from, sheets string) error {
+// Redo runs a new pass that sends only some sheets to Gemini and takes every
+// other layer from the earlier run from. houses is a comma list of the
+// houses to review, or "all"; sheets is a comma list of sheet names, for
+// example "ribbon-dis,lightning-damage".
+func (Enhance) Redo(tag, from, houses, sheets string) error {
 	if strings.TrimSpace(sheets) == "" {
 		return mg.Fatal(1, "enhance:redo needs the sheets to generate again")
 	}
-	return generate("-run", tag, "-reuse", from, "-sheets", sheets)
+	if houses == "all" {
+		houses = ""
+	}
+	return generate(
+		"-run",
+		tag,
+		"-reuse",
+		from,
+		"-houses",
+		houses,
+		"-sheets",
+		sheets,
+		"-prev",
+		from,
+	)
 }
 
 // generate runs every stage of a new run with the Gemini key from sops.

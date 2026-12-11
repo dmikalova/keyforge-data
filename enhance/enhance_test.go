@@ -93,7 +93,7 @@ func center(m *image.NRGBA) color.NRGBA { return m.NRGBAAt(cellW/2, cellH/2) }
 // TestPlanPlaces checks that every plate and gem cell is cut from the
 // window of its own place.
 func TestPlanPlaces(t *testing.T) {
-	sheets, err := Plan(testSource(t), []string{"keyraken", "dis"})
+	sheets, err := Plan(testSource(t), Options{Houses: []string{"keyraken", "dis"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,8 @@ func TestPlanPlaces(t *testing.T) {
 			n++
 		}
 	}
-	if n != 5+5+5+1 {
+	// gems, lightning, the six lightning kinds, ribbon-keyraken, ribbon-dis at 3.
+	if n != 5+5+6*5+5+1 {
 		t.Errorf("checked %d cells", n)
 	}
 }
@@ -227,5 +228,40 @@ func TestPolyMask(t *testing.T) {
 	c := CellOrigin(2)
 	if math.Abs(o.X-(c.X+cellPW/2.0)) > 1e-9 || math.Abs(o.Y-(c.Y+cellPH/2.0)) > 1e-9 {
 		t.Errorf("centroid %v", o)
+	}
+}
+
+// TestSnap checks that a reference crop moves onto the cut when its gem
+// sits off the cut on the page.
+func TestSnap(t *testing.T) {
+	const k, shift = 2, 2.0 // page px to the right
+	g := box(k)
+	c := g.Centroid()
+	page := filled(pageW, pageH, color.NRGBA{60, 60, 60, 255})
+	for y := int(c.Y - 6); y < int(c.Y+6); y++ {
+		for x := int(c.X - 6 + shift); x < int(c.X+6+shift); x++ {
+			page.SetNRGBA(x, y, color.NRGBA{250, 200, 40, 255})
+		}
+	}
+	// The clean gem layer on the cut: the same bright core in a dark ring.
+	layer := image.NewNRGBA(image.Rect(0, 0, cellW, cellH))
+	for j := range cellH {
+		for i := range cellW {
+			q := pagePoint(k, i, j)
+			if !g.Inside(q) {
+				continue
+			}
+			v := color.NRGBA{60, 60, 60, 255}
+			if q.X >= c.X-6 && q.X < c.X+6 && q.Y >= c.Y-6 && q.Y < c.Y+6 {
+				v = color.NRGBA{250, 200, 40, 255}
+			}
+			layer.SetNRGBA(i, j, v)
+		}
+	}
+	p := &planner{Prior: Layers{GemLayer(k): layer}}
+	r := Ref{At: []string{None, Printed, None, None, None}}
+	d := p.snap(page, r, k)
+	if math.Abs(d.X-shift*scale) > 1 || math.Abs(d.Y) > 1 {
+		t.Errorf("snap %v, want (%v, 0)", d, shift*scale)
 	}
 }

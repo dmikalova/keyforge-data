@@ -26,10 +26,69 @@ type Run struct {
 	Houses []string // the ribbon houses; empty: all
 	Log    *slog.Logger
 
-	// Reuse is an earlier run dir. Generate copies its replies for every
-	// sheet that is not in Only, and sends only the sheets in Only.
+	// Reuse is an earlier run dir. The run makes only the sheets in Only
+	// and takes every other layer from Reuse. Prepare saves them in run.json.
 	Reuse string
 	Only  []string
+}
+
+// settings is what run.json keeps of a run for its later stages.
+type settings struct {
+	Houses []string `json:",omitempty"`
+	Reuse  string   `json:",omitempty"`
+	Only   []string `json:",omitempty"`
+}
+
+// load fills the settings that the run was prepared with, unless given.
+func (r *Run) load() error {
+	b, err := os.ReadFile(r.path("run.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var s settings
+	if err := json.Unmarshal(b, &s); err != nil {
+		return fmt.Errorf("%s: %w", r.path("run.json"), err)
+	}
+	if len(r.Houses) == 0 {
+		r.Houses = s.Houses
+	}
+	if r.Reuse == "" {
+		r.Reuse = s.Reuse
+	}
+	if len(r.Only) == 0 {
+		r.Only = s.Only
+	}
+	return nil
+}
+
+// plan is the sheets that the run makes.
+func (r *Run) plan() ([]*Sheet, error) {
+	if err := r.load(); err != nil {
+		return nil, err
+	}
+	var prior Layers
+	if r.Reuse != "" {
+		var err error
+		if prior, err = (&Run{Dir: r.Reuse, Src: r.Src, Log: r.Log}).LoadLayers(); err != nil {
+			return nil, err
+		}
+	}
+	sheets, err := Plan(r.Src, Options{Houses: r.houses(), Prior: prior})
+	if err != nil || len(r.Only) == 0 {
+		return sheets, err
+	}
+	var out []*Sheet
+	for _, name := range r.Only {
+		i := slices.IndexFunc(sheets, func(s *Sheet) bool { return s.Name == name })
+		if i < 0 {
+			return nil, fmt.Errorf("unknown sheet %q", name)
+		}
+		out = append(out, sheets[i])
+	}
+	return out, nil
 }
 
 func (r *Run) path(parts ...string) string {
@@ -47,13 +106,18 @@ func (r *Run) houses() []string {
 	return hs
 }
 
-// Prepare writes the request sheets and briefs.
+// Prepare writes the request sheets and briefs, and run.json.
 func (r *Run) Prepare() error {
-	sheets, err := Plan(r.Src, r.houses())
+	sheets, err := r.plan()
 	if err != nil {
 		return err
 	}
 	if err := os.MkdirAll(r.path("in"), 0o755); err != nil {
+		return err
+	}
+	if err := writeJSON(r.path("run.json"), settings{
+		Houses: r.Houses, Reuse: r.Reuse, Only: r.Only,
+	}); err != nil {
 		return err
 	}
 	for _, s := range sheets {
@@ -128,14 +192,7 @@ func (r *Run) Generate(ctx context.Context, g *Gemini, batch bool) error {
 	if err != nil {
 		return err
 	}
-	rs, reused, err := r.reuse(rs)
-	if err != nil {
-		return err
-	}
-	res := reused
-	if len(rs) == 0 {
-		return r.saveResults(res)
-	}
+	var res []Result
 	if batch {
 		name, err := g.Submit(ctx, "enhance-"+filepath.Base(r.Dir), rs)
 		if err != nil {
@@ -145,11 +202,9 @@ func (r *Run) Generate(ctx context.Context, g *Gemini, batch bool) error {
 		if err := os.WriteFile(r.path("batch.txt"), []byte(name+"\n"), 0o644); err != nil {
 			return err
 		}
-		got, err := r.wait(ctx, g, name)
-		if err != nil {
+		if res, err = r.wait(ctx, g, name); err != nil {
 			return err
 		}
-		res = append(res, got...)
 	} else {
 		for _, q := range rs {
 			x, err := g.Generate(ctx, q)
@@ -163,61 +218,17 @@ func (r *Run) Generate(ctx context.Context, g *Gemini, batch bool) error {
 	return r.saveResults(res)
 }
 
-// reuse splits rs into the requests to send and the replies of r.Reuse for
-// the other sheets. With no r.Reuse it sends all of rs.
-func (r *Run) reuse(rs []Request) ([]Request, []Result, error) {
-	if r.Reuse == "" {
-		if len(r.Only) > 0 {
-			return nil, nil, errors.New("only sheets need a run to reuse")
-		}
-		return rs, nil, nil
-	}
-	if len(r.Only) == 0 {
-		return nil, nil, errors.New("reuse needs the sheets to generate again")
-	}
-	var send []Request
-	var got []Result
-	known := map[string]bool{}
-	for _, q := range rs {
-		known[q.Key] = true
-		if slices.Contains(r.Only, q.Key) {
-			send = append(send, q)
-			continue
-		}
-		b, err := os.ReadFile(filepath.Join(r.Reuse, "out", q.Key+".png"))
-		if err != nil {
-			return nil, nil, fmt.Errorf("reuse %s: %w", q.Key, err)
-		}
-		got = append(got, Result{Key: q.Key, Images: [][]byte{b}, Text: "reused from " + r.Reuse})
-	}
-	for _, s := range r.Only {
-		if !known[s] {
-			return nil, nil, fmt.Errorf("unknown sheet %q", s)
-		}
-	}
-	r.Log.Info("reuse", "from", r.Reuse, "send", len(send), "reused", len(got))
-	return send, got, nil
-}
-
 // Resume waits for the batch of the run (batch.txt) and saves the replies.
 func (r *Run) Resume(ctx context.Context, g *Gemini) error {
 	b, err := os.ReadFile(r.path("batch.txt"))
 	if err != nil {
 		return err
 	}
-	rs, err := r.requests()
+	res, err := r.wait(ctx, g, string(bytes.TrimSpace(b)))
 	if err != nil {
 		return err
 	}
-	_, res, err := r.reuse(rs)
-	if err != nil {
-		return err
-	}
-	got, err := r.wait(ctx, g, string(bytes.TrimSpace(b)))
-	if err != nil {
-		return err
-	}
-	return r.saveResults(append(res, got...))
+	return r.saveResults(res)
 }
 
 func (r *Run) wait(ctx context.Context, g *Gemini, name string) ([]Result, error) {
@@ -261,7 +272,7 @@ func (r *Run) saveResults(res []Result) error {
 
 // Cut registers each reply against its sheet and cuts the layers.
 func (r *Run) Cut() error {
-	sheets, err := Plan(r.Src, r.houses())
+	sheets, err := r.plan()
 	if err != nil {
 		return err
 	}
@@ -292,13 +303,22 @@ func (r *Run) Cut() error {
 	return writeJSON(r.path("layers", "fits.json"), fits)
 }
 
-// LoadLayers reads the cut layers of the run.
+// LoadLayers reads the cut layers of the run, with the layers of the run
+// it reuses where it has none of its own.
 func (r *Run) LoadLayers() (Layers, error) {
+	if err := r.load(); err != nil {
+		return nil, err
+	}
 	files, err := filepath.Glob(r.path("layers", "*.png"))
 	if err != nil {
 		return nil, err
 	}
 	l := Layers{}
+	if r.Reuse != "" {
+		if l, err = (&Run{Dir: r.Reuse, Src: r.Src, Log: r.Log}).LoadLayers(); err != nil {
+			return nil, err
+		}
+	}
 	for _, f := range files {
 		m, err := loadImage(f)
 		if err != nil {

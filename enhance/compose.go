@@ -48,21 +48,25 @@ func Recipe(it Item, k int) []string {
 	case Printed:
 		return []string{RibbonLayer(it.House, k), GemLayer(k)}
 	case Amber:
-		return []string{LightningLayer(k), GemLayer(k)}
+		return []string{LightningKindLayer(Amber, k), GemLayer(k)}
 	case Bonus:
 		return []string{LightningLayer(k), BadgeLayer(it.House)}
 	}
-	return []string{LightningLayer(k), IconLayer(it.Kind)}
+	return []string{LightningKindLayer(it.Kind, k), IconLayer(it.Kind)}
 }
 
 // Layers is the cut layers of a run, by name, each a cell image.
 type Layers map[string]*image.NRGBA
 
-// Sprite stacks the layers of it at place k.
+// Sprite stacks the layers of it at place k. The plate under an icon kind
+// falls back to the plain lightning plate of the place.
 func (l Layers) Sprite(it Item, k int) (*image.NRGBA, error) {
 	out := image.NewNRGBA(image.Rect(0, 0, cellW, cellH))
 	for _, name := range Recipe(it, k) {
 		m, ok := l[name]
+		if !ok && name == LightningKindLayer(it.Kind, k) {
+			m, ok = l[LightningLayer(k)]
+		}
 		if !ok {
 			return nil, fmt.Errorf("%s at place %d: no layer %s", it, k, name)
 		}

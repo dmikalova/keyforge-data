@@ -18,6 +18,9 @@ import (
 // icons are keyed from it.
 var Key = color.NRGBA{0, 255, 0, 255}
 
+// Hide marks the part of a reference that the place above covers on a card.
+var Hide = color.NRGBA{255, 0, 255, 255}
+
 func loadImage(path string) (*image.NRGBA, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -87,14 +90,17 @@ func clamp8(v float64) uint8 {
 
 // CropCell cuts the cell of place k out of a page image of any size, at
 // scale.
-func CropCell(page *image.NRGBA, k int) *image.NRGBA {
+func CropCell(page *image.NRGBA, k int) *image.NRGBA { return cropCellAt(page, k, 0, 0) }
+
+// cropCellAt is CropCell with the page shifted by (dx, dy) cell px.
+func cropCellAt(page *image.NRGBA, k int, dx, dy float64) *image.NRGBA {
 	sx := float64(page.Bounds().Dx()) / pageW
 	sy := float64(page.Bounds().Dy()) / pageH
 	out := image.NewNRGBA(image.Rect(0, 0, cellW, cellH))
 	for j := range cellH {
 		for i := range cellW {
 			q := pagePoint(k, i, j)
-			c := bilinear(page, q.X*sx, q.Y*sy)
+			c := bilinear(page, (q.X+dx/scale)*sx, (q.Y+dy/scale)*sy)
 			out.SetNRGBA(i, j, color.NRGBA{clamp8(c[0]), clamp8(c[1]), clamp8(c[2]), 255})
 		}
 	}
@@ -216,4 +222,31 @@ func minAlpha(a, b *image.Alpha) *image.Alpha {
 // cut into it.
 func greenish(c color.NRGBA) bool {
 	return int(c.G) > max(int(c.R), int(c.B))
+}
+
+// The page rectangle of the whole bonus-icon column, in page px.
+var columnRect = struct{ X0, Y0, X1, Y1 float64 }{22, 138, 156, 590}
+
+// columnCell scales the whole column of a page image into a cell, centered
+// on the key, as context for a sheet.
+func columnCell(page *image.NRGBA) *image.NRGBA {
+	sx := float64(page.Bounds().Dx()) / pageW
+	sy := float64(page.Bounds().Dy()) / pageH
+	r := image.Rect(
+		int(columnRect.X0*sx), int(columnRect.Y0*sy),
+		int(columnRect.X1*sx), int(columnRect.Y1*sy),
+	)
+	w, h := columnRect.X1-columnRect.X0, columnRect.Y1-columnRect.Y0
+	s := min(cellW/w, cellH/h)
+	dw, dh := int(w*s), int(h*s)
+	out := filled(cellW, cellH, Key)
+	x0, y0 := (cellW-dw)/2, (cellH-dh)/2
+	draw.Draw(
+		out,
+		image.Rect(x0, y0, x0+dw, y0+dh),
+		resize(page.SubImage(r), dw, dh),
+		image.Point{},
+		draw.Src,
+	)
+	return out
 }
