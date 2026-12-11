@@ -1,6 +1,7 @@
 # 0015: One query model for decks, pods and cards
 
-Status: proposed. The user reviews this ADR before the build starts.
+Status: proposed. The user reviews this ADR before the build starts. The
+prophecy form was decided on 2026-12-11.
 
 ## Context
 
@@ -130,24 +131,22 @@ schema (`cardquery`). A gallery query pasted into `card()` works.
 - A stat of a card filter is computed only for the decks that pass the rest
   of the query.
 
-## Open question
+### Prophecy pairs
 
-The `pair:` field needs a decision before this ADR is accepted.
-`card("forge ahead" pair:"stars aligned")` finds a prophecy card with Forge
-Ahead on one side and Stars Aligned on the other side. 49 decks match on the
-live site. Only the decks in the prophecy pairs list of the dataset match.
-In context it is clear. Alone, it is not clear what "pair" means or what it
-applies to. The options:
+A prophecy card has one prophecy on each side. `prophecy(...)` replaces the
+`pair:` field.
 
-| Option          | Example                                         |
-| --------------- | ----------------------------------------------- |
-| Keep `pair:`    | `card("forge ahead" pair:"stars aligned")`      |
-| `otherside:`    | `card("forge ahead" otherside:"stars aligned")` |
-| `flip:`         | `card("forge ahead" flip:"stars aligned")`      |
-| A prophecy form | `prophecy("forge ahead","stars aligned")`       |
-
-Also decide where it is allowed: only inside `card()`, or also at the deck
-level.
+- `prophecy("forge ahead" "stars aligned")` finds a deck with a prophecy
+  card that has Forge Ahead on one side and Stars Aligned on the other side.
+  The canonical form writes the explicit `and`:
+  `prophecy("forge ahead" and "stars aligned")`.
+- A comma is OR, as everywhere: `prophecy("forge ahead","stars aligned")`
+  finds a deck with a prophecy card that has either prophecy.
+- `prophecy()` is a deck-level group. It is also allowed inside `pod()`.
+- `card(x pair:y)` becomes an alias. It is rewritten to
+  `prophecy(x and y)`.
+- Only the decks in the prophecy pairs list of the dataset match, as today
+  (49 decks on 2026-12-11).
 
 ## Consequences
 
