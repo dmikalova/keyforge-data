@@ -451,9 +451,9 @@ func surePackets(ps []Packet, d PacketDeck) []int {
 
 // yields reports whether packet i gives way to a pod packet of the deck:
 // packet i has a House, and the deck has a pod packet with its home in
-// that house. Two packets do not share a house, and the pod brings cards
-// of its home house that look like the cards of packet i: the vault in Dis
-// brings Maleficorn and Hystricog, the cards of Dis Damage.
+// that house. The pod brings cards of its home house that look like the
+// cards of packet i: the vault in Dis brings Maleficorn and Hystricog, the
+// cards of Dis Damage. Other packets can share a house.
 func yields(ps []Packet, d PacketDeck, i int) bool {
 	if ps[i].House == "" {
 		return false

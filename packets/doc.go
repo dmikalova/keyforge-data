@@ -54,8 +54,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Sure: an anchor card that only this packet brings (no Menagerie printing, and no other packet
   has a row for it) makes the packet sure. A deck has 2 packets, so a deck with 2 sure packets
   gets only those 2. Hastatus Raptor and Rocket Boots are sure anchors.
-- Two packets do not share a house. A packet with a House gives way to a pod with its home in
-  that house: with the vault in Dis, Maleficorn and Hystricog are vault mutants, not Dis Damage.
+- Yields: a packet with a House gives way to a pod with its home in that house: with the vault
+  in Dis, Maleficorn and Hystricog are vault mutants, not Dis Damage. Only this pair of packet
+  kinds has a house rule. Other packets can share a house: 4 of the 95 confirmed decks with 2
+  packets have both in one house, all with Exchange Officer.
 - Max: the most times that a deck has the packet, once per house.
 - Group: a packet named "<group>: <member>" is in a group. Leader is a group: each leader is
   its own packet, such as "Leader: Lord Invidius", and a deck can have 2 different leaders. A

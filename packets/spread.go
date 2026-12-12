@@ -15,8 +15,8 @@ import (
 // It does not change the packets of the rules.
 //
 // A pod is the cards of one house of a deck. A packet puts its cards in one
-// house, and 2 packets do not share a house, so a deck has 2 pods with a
-// packet and 1 pod without. Spread assigns the packets to pods:
+// house, and 2 packets seldom share a house, so most decks have 2 pods with
+// a packet and 1 pod without. Spread assigns the packets to pods:
 //
 //  1. Seeds: the confirmed decks (with the packets that their houses
 //     prove), and the pods where a rule model has a score of

@@ -40,8 +40,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Sure: an anchor card that only this packet brings (no Menagerie printing, and no other packet
   has a row for it) makes the packet sure. A deck has 2 packets, so a deck with 2 sure packets
   gets only those 2. Hastatus Raptor and Rocket Boots are sure anchors.
-- Two packets do not share a house. A packet with a House gives way to a pod with its home in
-  that house: with the vault in Dis, Maleficorn and Hystricog are vault mutants, not Dis Damage.
+- Yields: a packet with a House gives way to a pod with its home in that house: with the vault
+  in Dis, Maleficorn and Hystricog are vault mutants, not Dis Damage. Only this pair of packet
+  kinds has a house rule. Other packets can share a house: 4 of the 95 confirmed decks with 2
+  packets have both in one house, all with Exchange Officer.
 - Max: the most times that a deck has the packet, once per house.
 - Group: a packet named "<group>: <member>" is in a group. Leader is a group: each leader is
   its own packet, such as "Leader: Lord Invidius", and a deck can have 2 different leaders. A
@@ -1161,13 +1163,13 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Timoti the Dammed | pool | yes | | |
 | Kamalani | pool | yes | | |
 | Giltspine School | pool | no | | |
-| Nightmare Inducer | member | yes | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 9.5% of the pods, against 1.6% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it |
-| Echo Pearl | member | yes | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 8.4% of the pods, against 1.3% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it |
-| Frigorific Rod | member | yes | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 12.4% of the pods, against 0.7% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it |
-| Sibyl Waimare | member | no | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 15.7% of the pods, against 2.5% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it |
-| The Chosen One | member | | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 15.0% of the pods, against 2.8% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it |
-| Deep Priest Glebe | member | no | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 13.1% of the pods, against 3.1% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it |
-| Sobogg’s Thingamabob | member | no | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 9.8% of the pods, against 2.8% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it |
+| Nightmare Inducer | member | yes | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 9.5% of the pods, against 1.6% of the Unfathomable pods with neither. Total Exhaustion gives way to the Tangaika pod, so Tangaika brings it |
+| Echo Pearl | member | yes | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 8.4% of the pods, against 1.3% of the Unfathomable pods with neither. Total Exhaustion gives way to the Tangaika pod, so Tangaika brings it |
+| Frigorific Rod | member | yes | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 12.4% of the pods, against 0.7% of the Unfathomable pods with neither. Total Exhaustion gives way to the Tangaika pod, so Tangaika brings it |
+| Sibyl Waimare | member | no | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 15.7% of the pods, against 2.5% of the Unfathomable pods with neither. Total Exhaustion gives way to the Tangaika pod, so Tangaika brings it |
+| The Chosen One | member | | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 15.0% of the pods, against 2.8% of the Unfathomable pods with neither. Total Exhaustion gives way to the Tangaika pod, so Tangaika brings it |
+| Deep Priest Glebe | member | no | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 13.1% of the pods, against 3.1% of the Unfathomable pods with neither. Total Exhaustion gives way to the Tangaika pod, so Tangaika brings it |
+| Sobogg’s Thingamabob | member | no | | review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 9.8% of the pods, against 2.8% of the Unfathomable pods with neither. Total Exhaustion gives way to the Tangaika pod, so Tangaika brings it |
 
 ## The Sins
 
@@ -1206,7 +1208,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - **Decks:** 216
 - **House:** unfathomable
 - **Pool minimum:** 1
-- **Note:** pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-09: Extrematode Infection is not in the pool. It is in 0% of the Total Exhaustion decks without Tangaika: it is a Tangaika card. Review 2026-12-12: house unfathomable, so the packet gives way to the Tangaika pod: two packets do not share a house, and Tangaika brings the same exhaust cards
+- **Note:** pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-09: Extrematode Infection is not in the pool. It is in 0% of the Total Exhaustion decks without Tangaika: it is a Tangaika card. Review 2026-12-12: house unfathomable, so the packet gives way to the Tangaika pod: Tangaika brings the same exhaust cards
 
 | Card | Role | Packet only | Legacy | Note |
 | ---- | ---- | ----------- | ------ | ---- |

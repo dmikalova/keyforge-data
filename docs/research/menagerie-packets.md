@@ -1032,8 +1032,16 @@ packet:
 | Sobogg’s Thingamabob |                            9.8% |    2.8% |                   24.2% |
 
 Nightmare Inducer, Echo Pearl and Frigorific Rod are always legacy copies, and only a packet
-brings a legacy copy. Two packets do not share a house, so Tangaika brings these cards. The
-rules gave 37 decks both packets, 33 of them in the same Unfathomable pod.
+brings a legacy copy. The pod packets bring cards of their home house, so Tangaika brings these
+cards. The rules gave 37 decks both packets, 33 of them in the same Unfathomable pod.
+
+The house rule is narrow. Only the 5 packets with a House give way, and only to the 2 pod
+packets (Dark Æmber Vault, Tangaika). Other packets can share a house:
+
+- Of the 95 confirmed decks with 2 packets and 1 house for each anchor, 4 have both packets in
+  one house. All 4 have Exchange Officer (with Antiquities Dealer, Revna Starsong and Total
+  Exhaustion twice).
+- The check of 2026-12-04 (above) found 6.7% of the rule decks with both anchors in one house.
 
 Changes:
 
