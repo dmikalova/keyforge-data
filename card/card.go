@@ -120,6 +120,11 @@ type Printing struct {
 	// text, which is the text of the newest printing. Master Vault changes
 	// the text of a reprint for errata and new wording.
 	Text string `json:"text,omitempty"`
+	// Wording is the card text of this printing when it differs from the
+	// card text only in wording that does not change the rules: "Fight:"
+	// for "After Fight:", or keyword reminder text. Text is then empty, so
+	// the printing does not count as changed.
+	Wording string `json:"wording,omitempty"`
 	// Flavor is the English flavor text.
 	Flavor string `json:"flavor,omitempty"`
 	// Artist is the artist as printed on the card. It comes from
@@ -152,6 +157,18 @@ type Localization struct {
 	// Image is the image path under the public bucket's images/cards/:
 	// <locale>/<set>/<number>.webp.
 	Image string `json:"image,omitempty"`
+}
+
+// PrintedText returns the English text of the printing p of the card: its
+// changed text, its own wording, or the card text.
+func (c *Card) PrintedText(p *Printing) string {
+	switch {
+	case p.Text != "":
+		return p.Text
+	case p.Wording != "":
+		return p.Wording
+	}
+	return c.Text
 }
 
 // Key returns the key of a printing in its card: the set and the number,

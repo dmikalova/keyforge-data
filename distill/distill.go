@@ -537,6 +537,9 @@ func (r *run) dataset(cards map[string]*card.Card) card.Dataset {
 	for i := range out {
 		for j := range out[i].Printings {
 			if p := &out[i].Printings[j]; sameText(p.Text, out[i].Text) {
+				if !sameSpacing(p.Text, out[i].Text) {
+					p.Wording = p.Text
+				}
 				p.Text = ""
 			}
 		}
@@ -1190,6 +1193,11 @@ func sameText(a, b string) bool {
 		return afterRe.ReplaceAllString(strings.Join(strings.Fields(s), " "), "$1")
 	}
 	return norm(a) == norm(b)
+}
+
+// sameSpacing reports whether two card texts differ only in white space.
+func sameSpacing(a, b string) bool {
+	return strings.Join(strings.Fields(a), " ") == strings.Join(strings.Fields(b), " ")
 }
 
 // afterRe finds "After" before a Reap or Fight trigger.
