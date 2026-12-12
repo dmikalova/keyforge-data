@@ -42,8 +42,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
   gets only those 2. Hastatus Raptor and Rocket Boots are sure anchors.
 - Yields: a packet with a House gives way to a pod with its home in that house: with the vault
   in Dis, Maleficorn and Hystricog are vault mutants, not Dis Damage. Only this pair of packet
-  kinds has a house rule. Other packets can share a house: 4 of the 95 confirmed decks with 2
-  packets have both in one house, all with Exchange Officer.
+  kinds has a house rule now. The data suggests that 2 packets never share a house: with
+  Exchange Officer in Star Alliance (it is always a maverick in another house), 0 of the 95
+  confirmed decks and 0 of the 141 decks with 2 sure anchors have 2 packets in one house.
 - Max: the most times that a deck has the packet, once per house.
 - Group: a packet named "<group>: <member>" is in a group. Leader is a group: each leader is
   its own packet, such as "Leader: Lord Invidius", and a deck can have 2 different leaders. A

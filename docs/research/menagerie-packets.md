@@ -1036,12 +1036,19 @@ brings a legacy copy. The pod packets bring cards of their home house, so Tangai
 cards. The rules gave 37 decks both packets, 33 of them in the same Unfathomable pod.
 
 The house rule is narrow. Only the 5 packets with a House give way, and only to the 2 pod
-packets (Dark Æmber Vault, Tangaika). Other packets can share a house:
+packets (Dark Æmber Vault, Tangaika). The data suggests a general rule, with Exchange Officer
+in Star Alliance (it is always a maverick in another house):
 
 - Of the 95 confirmed decks with 2 packets and 1 house for each anchor, 4 have both packets in
-  one house. All 4 have Exchange Officer (with Antiquities Dealer, Revna Starsong and Total
-  Exhaustion twice).
+  one house by the deck houses. All 4 have Exchange Officer (with Antiquities Dealer, Revna
+  Starsong and Total Exhaustion twice). With Exchange Officer in Star Alliance, 0 have.
+- Of the 141 decks with sure anchors of 2 packets, 0 have both in one house.
+- Packet-only cards with weight 0.5 or more put 2 packets in one house in 151 decks. Most are
+  cards that one packet brings into the house of another: Maleficorn and Hystricog with
+  Keyfrog in Untamed (Auto-Frog and Dis Damage, 74), and Poke, Infomorph and Chronus with Data
+  Forge in Logos (Data Forge with Precision Exploiters 28 and Logos Draw-ma 31).
 - The check of 2026-12-04 (above) found 6.7% of the rule decks with both anchors in one house.
+  Those anchors also come without the packet, so the check is weaker.
 
 Changes:
 
