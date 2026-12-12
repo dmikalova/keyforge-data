@@ -64,7 +64,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 265,
+      "decks": 266,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -142,7 +142,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 180,
+      "decks": 181,
       "minScore": 1,
       "fill": 0.75,
       "house": "untamed"
@@ -219,7 +219,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 155,
+      "decks": 156,
       "minScore": 1,
       "fill": 0.75
     },
@@ -253,9 +253,21 @@
         {
           "title": "Martian Revolution",
           "weight": 0.5
+        },
+        {
+          "anyOf": [
+            "Ironyx Banner",
+            "Nyyon Outpost",
+            "Ironyx Vatminder",
+            "Space Invaders",
+            "Clone Home"
+          ],
+          "min": 2,
+          "weight": 0.25,
+          "fillOnly": true
         }
       ],
-      "decks": 306,
+      "decks": 307,
       "minScore": 1,
       "fill": 0.75
     },
@@ -267,9 +279,18 @@
         {
           "title": "Bot Bookton",
           "weight": 0.75
+        },
+        {
+          "anyOf": [
+            "Helper Bot",
+            "Doc Bookton"
+          ],
+          "min": 2,
+          "weight": 0.25,
+          "fillOnly": true
         }
       ],
-      "decks": 342,
+      "decks": 366,
       "minScore": 1,
       "fill": 0.75
     },
@@ -327,7 +348,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 425,
+      "decks": 444,
       "minScore": 1,
       "fill": 0.75
     },
@@ -354,7 +375,7 @@
           "title": "Brikk Nastee"
         }
       ],
-      "decks": 251,
+      "decks": 253,
       "minScore": 1,
       "fill": 0.75
     },
@@ -448,7 +469,7 @@
           "title": "Trade Secrets"
         }
       ],
-      "decks": 316,
+      "decks": 320,
       "minScore": 1,
       "fill": 0.75
     },
@@ -470,7 +491,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 259,
+      "decks": 260,
       "minScore": 1,
       "fill": 0.75
     },
@@ -617,7 +638,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1176,
+      "decks": 1188,
       "minScore": 1,
       "fill": 0.75,
       "pod": true
@@ -632,6 +653,10 @@
           "weight": 1,
           "packetOnly": true,
           "sure": true
+        },
+        {
+          "title": "Hysteria",
+          "weight": 0.5
         },
         {
           "anyOf": [
@@ -656,7 +681,12 @@
             "Help from Future Self",
             "Timetraveller",
             "Library of Babble",
-            "Hapsis"
+            "Hapsis",
+            "Dino-Bot",
+            "Lyco-Bot",
+            "Infomorph",
+            "Dæmo-Bot",
+            "Umbra-Bot"
           ],
           "min": 2,
           "weight": 0.5
@@ -745,9 +775,14 @@
           "title": "Hapsis",
           "weight": 0.25,
           "packetOnly": true
+        },
+        {
+          "title": "Infomorph",
+          "weight": 0.25,
+          "packetOnly": true
         }
       ],
-      "decks": 170,
+      "decks": 180,
       "minScore": 1,
       "fill": 0.75
     },
@@ -765,7 +800,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 199,
+      "decks": 200,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -867,7 +902,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 238,
+      "decks": 242,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1129,7 +1164,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 214,
+      "decks": 215,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1147,7 +1182,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 360,
+      "decks": 365,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1161,6 +1196,9 @@
           "weight": 1,
           "packetOnly": true,
           "sure": true
+        },
+        {
+          "title": "Gizelhart’s Zealot"
         },
         {
           "anyOf": [
@@ -1188,7 +1226,7 @@
           "sure": true
         }
       ],
-      "decks": 165,
+      "decks": 166,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1237,7 +1275,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 236,
+      "decks": 237,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1297,7 +1335,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 230,
+      "decks": 231,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1379,47 +1417,120 @@
           "weight": 0.5
         }
       ],
-      "decks": 719,
+      "decks": 722,
       "minScore": 1,
       "fill": 0.75
     },
     {
-      "name": "Leader",
+      "name": "Leader: Captain Val Jericho",
       "description": "A fearless house leader makes an appearance!",
       "confidence": "high",
       "cards": [
         {
           "title": "Captain Val Jericho",
           "weight": 0.75
-        },
+        }
+      ],
+      "decks": 194,
+      "titular": true,
+      "minScore": 1,
+      "fill": 0.75
+    },
+    {
+      "name": "Leader: Eldest Bear",
+      "description": "A fearless house leader makes an appearance!",
+      "confidence": "high",
+      "cards": [
         {
           "title": "Eldest Bear",
           "weight": 0.75
-        },
+        }
+      ],
+      "decks": 142,
+      "titular": true,
+      "minScore": 1,
+      "fill": 0.75
+    },
+    {
+      "name": "Leader: Kaloch Stonefather",
+      "description": "A fearless house leader makes an appearance!",
+      "confidence": "high",
+      "cards": [
         {
           "title": "Kaloch Stonefather",
           "weight": 0.75
-        },
+        }
+      ],
+      "decks": 134,
+      "titular": true,
+      "minScore": 1,
+      "fill": 0.75
+    },
+    {
+      "name": "Leader: Lord Invidius",
+      "description": "A fearless house leader makes an appearance!",
+      "confidence": "high",
+      "cards": [
         {
           "title": "Lord Invidius",
           "weight": 0.75
-        },
-        {
-          "title": "Saurus Rex",
-          "weight": 0.75
-        },
-        {
-          "title": "The Shadow Council",
-          "weight": 0.75
-        },
-        {
-          "title": "Zenzizenzizenzic",
-          "weight": 0.75
-        },
+        }
+      ],
+      "decks": 132,
+      "titular": true,
+      "minScore": 1,
+      "fill": 0.75
+    },
+    {
+      "name": "Leader: Mad Prophet Gizelhart",
+      "description": "A fearless house leader makes an appearance!",
+      "confidence": "high",
+      "cards": [
         {
           "title": "Mad Prophet Gizelhart",
           "weight": 0.75
-        },
+        }
+      ],
+      "decks": 104,
+      "titular": true,
+      "minScore": 1,
+      "fill": 0.75
+    },
+    {
+      "name": "Leader: Saurus Rex",
+      "description": "A fearless house leader makes an appearance!",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Saurus Rex",
+          "weight": 0.75
+        }
+      ],
+      "decks": 96,
+      "titular": true,
+      "minScore": 1,
+      "fill": 0.75
+    },
+    {
+      "name": "Leader: The Shadow Council",
+      "description": "A fearless house leader makes an appearance!",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "The Shadow Council",
+          "weight": 0.75
+        }
+      ],
+      "decks": 254,
+      "titular": true,
+      "minScore": 1,
+      "fill": 0.75
+    },
+    {
+      "name": "Leader: Witch Queen",
+      "description": "A fearless house leader makes an appearance!",
+      "confidence": "high",
+      "cards": [
         {
           "title": "Witch Queen",
           "weight": 1,
@@ -1427,11 +1538,25 @@
           "sure": true
         }
       ],
-      "decks": 1242,
+      "decks": 142,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75,
-      "max": 2
+      "fill": 0.75
+    },
+    {
+      "name": "Leader: Zenzizenzizenzic",
+      "description": "A fearless house leader makes an appearance!",
+      "confidence": "high",
+      "cards": [
+        {
+          "title": "Zenzizenzizenzic",
+          "weight": 0.75
+        }
+      ],
+      "decks": 79,
+      "titular": true,
+      "minScore": 1,
+      "fill": 0.75
     },
     {
       "name": "Logos Draw-ma",
@@ -1458,7 +1583,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 78,
+      "decks": 77,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1487,7 +1612,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 164,
+      "decks": 165,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1519,9 +1644,20 @@
           "title": "Mass Abduction",
           "weight": 0.75,
           "packetOnly": true
+        },
+        {
+          "anyOf": [
+            "Curse of Disappearances",
+            "Scoop Up",
+            "Uxlyx the Zookeeper",
+            "Glimmerspore"
+          ],
+          "min": 2,
+          "weight": 0.25,
+          "fillOnly": true
         }
       ],
-      "decks": 354,
+      "decks": 357,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1539,7 +1675,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 202,
+      "decks": 203,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1613,7 +1749,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 325,
+      "decks": 326,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1627,7 +1763,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 135,
+      "decks": 136,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1653,7 +1789,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 213,
+      "decks": 215,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1669,9 +1805,12 @@
         {
           "title": "It’s Coming...",
           "weight": 0.5
+        },
+        {
+          "title": "Niffle Ape"
         }
       ],
-      "decks": 167,
+      "decks": 170,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1732,7 +1871,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 212,
+      "decks": 213,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1761,7 +1900,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 188,
+      "decks": 189,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1779,7 +1918,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 224,
+      "decks": 229,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1815,7 +1954,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 286,
+      "decks": 287,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1894,7 +2033,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 174,
+      "decks": 176,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1947,7 +2086,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 236,
+      "decks": 237,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1999,7 +2138,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 136,
+      "decks": 137,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2070,7 +2209,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 154,
+      "decks": 156,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2163,7 +2302,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 50,
+      "decks": 51,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2188,7 +2327,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 246,
+      "decks": 247,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2315,7 +2454,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 157,
+      "decks": 158,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2393,7 +2532,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 293,
+      "decks": 295,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2449,7 +2588,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 159,
+      "decks": 160,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2513,7 +2652,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 140,
+      "decks": 142,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -2532,7 +2671,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 238,
+      "decks": 239,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2563,7 +2702,7 @@
   "confirmed": {
     "0432741d-f06d-4e15-9ebc-57ebdddcb23b": [
       "Keyraken",
-      "Leader"
+      "Leader: Lord Invidius"
     ],
     "07c90995-3766-4eb1-b221-c0283c25364f": [
       "Keyraken",
@@ -2579,7 +2718,7 @@
     ],
     "0e19431f-91a2-496f-9b35-7bc44b527585": [
       "Dark Æmber Vault",
-      "Leader"
+      "Leader: Kaloch Stonefather"
     ],
     "11dbbd77-a5c4-4ab3-b4ef-e7cffa97c321": [
       "Lycanthropy",
@@ -2587,7 +2726,7 @@
     ],
     "15fc8032-af1f-443b-ace0-e70c2eb2b537": [
       "Epic Quest",
-      "Leader"
+      "Leader: Kaloch Stonefather"
     ],
     "161fc696-1216-46a8-87a0-280ae2ad5a1b": [
       "Shadys"
@@ -2618,7 +2757,7 @@
     ],
     "2da4d52f-c6c6-4c72-9b2b-4ce4b4b4e908": [
       "Auto-Frog",
-      "Leader"
+      "Leader: Lord Invidius"
     ],
     "2dc0e278-10a0-4bbf-ab3d-a48b7dfa6569": [
       "Nautilixian",
@@ -2657,7 +2796,7 @@
       "Treachery"
     ],
     "451d1d33-e793-4319-b1a9-d8031b37d2f0": [
-      "Leader",
+      "Leader: Zenzizenzizenzic",
       "Total Exhaustion"
     ],
     "47515ebc-3e49-4e49-9526-2772c9828c1b": [
@@ -2786,7 +2925,7 @@
       "Norbyn's Cavern"
     ],
     "80102ba0-b6c6-453d-b549-b4f73d95c0fa": [
-      "Leader",
+      "Leader: Lord Invidius",
       "Precision Exploiters"
     ],
     "8080327d-1703-436d-8bbc-53a926cb540a": [
@@ -2814,8 +2953,8 @@
       "Obsidian Forge"
     ],
     "90acaf96-5152-47a1-b89d-1a3889c49bc6": [
-      "Leader",
-      "Leader"
+      "Leader: Captain Val Jericho",
+      "Leader: Mad Prophet Gizelhart"
     ],
     "9351eae3-1d75-47d8-8ed0-ebe1fea6f55b": [
       "Miss Chievous"
@@ -2848,7 +2987,7 @@
       "Tangaika"
     ],
     "aa5668ff-b1bd-4851-9828-623c581e086c": [
-      "Leader",
+      "Leader: Lord Invidius",
       "Tangaika"
     ],
     "ad277475-05df-4bad-98c3-f9daba157ef6": [
@@ -2861,7 +3000,7 @@
     ],
     "ada39e03-024e-4eca-9302-be6269174178": [
       "Dark Æmber Vault",
-      "Leader"
+      "Leader: Saurus Rex"
     ],
     "ae95a75b-012a-49df-a1f6-938cdd9505f9": [
       "Clocks",
@@ -2880,7 +3019,7 @@
     ],
     "b2b6cff5-764a-4624-bba2-9acb14165e9e": [
       "Capture Chaos",
-      "Leader"
+      "Leader: The Shadow Council"
     ],
     "b3a06787-4182-45f4-b7b6-3a66b4520775": [
       "Cursed Relic",
@@ -2924,7 +3063,7 @@
     ],
     "bf4d81cf-71b0-4eb0-b96e-f86b303576ce": [
       "Dark Discovery",
-      "Leader"
+      "Leader: Kaloch Stonefather"
     ],
     "bfae6c6b-3d36-41c9-a34d-50284aac93f5": [
       "Mars Abduction",
@@ -2968,19 +3107,19 @@
     ],
     "ce9866d2-4461-4fe0-b5fa-733f279f5b32": [
       "Epic Quest",
-      "Leader"
+      "Leader: Lord Invidius"
     ],
     "d29396eb-554c-427c-92ad-83e9286478d9": [
       "Dark Æmber Vault",
       "Dino Piñata"
     ],
     "d31049c9-cbb6-477a-8ccc-cf5750a7f01f": [
-      "Leader",
+      "Leader: Witch Queen",
       "Mars Abduction"
     ],
     "d4272bee-5433-44e2-b42a-aca15b0ac581": [
       "Dark Æmber Vault",
-      "Leader"
+      "Leader: The Shadow Council"
     ],
     "d63f9163-1aa2-4248-86a5-7f10fc287ebf": [
       "Dark Æmber Vault",
@@ -2999,7 +3138,7 @@
       "Ultra Gravitron"
     ],
     "e45b5e87-62da-4c57-a8a1-ab89f3166ef5": [
-      "Leader",
+      "Leader: Kaloch Stonefather",
       "Tangaika"
     ],
     "e609019b-21ea-46e7-96d9-3893a4927ee9": [
@@ -3019,7 +3158,7 @@
       "Hastatus Raptor"
     ],
     "e822f37c-7254-4246-bccc-af954e6e1694": [
-      "Leader",
+      "Leader: Eldest Bear",
       "Super Charged Infurnace"
     ],
     "e8fc8daa-3419-4e24-bbe2-8711f0e24234": [
@@ -3031,7 +3170,7 @@
       "Sanctum Laws"
     ],
     "e9b7d4bd-6b99-4509-99f7-493752f90e98": [
-      "Leader",
+      "Leader: Lord Invidius",
       "Logos Draw-ma"
     ],
     "edeb9dc4-9f8a-4165-8042-4aa1d2ea68bf": [

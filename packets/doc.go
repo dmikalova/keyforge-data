@@ -56,8 +56,11 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
   gets only those 2. Hastatus Raptor and Rocket Boots are sure anchors.
 - Two packets do not share a house. A packet with a House gives way to a pod with its home in
   that house: with the vault in Dis, Maleficorn and Hystricog are vault mutants, not Dis Damage.
-- Max: the most times that a deck has the packet, once per house. Leader has 2: a deck can
-  have a leader packet in each of 2 houses.
+- Max: the most times that a deck has the packet, once per house.
+- Group: a packet named "<group>: <member>" is in a group. Leader is a group: each leader is
+  its own packet, such as "Leader: Lord Invidius", and a deck can have 2 different leaders. A
+  real deck says only "Leader", so a confirmation of the group gets the member whose anchor
+  the deck has.
 - The deck rules of the dataset ("Always with", "Always together") also put cards in a deck.
   If natural decks also get the cards of a deck rule, the rule cards count once: one card
   counts, and the cards that it brings are member rows (Shadys, Thing from the Deep,

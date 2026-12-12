@@ -80,15 +80,15 @@ command does not read it. The examples below show the tabs as spaces.
 
 ### Packet list (`packet-list.tsv`)
 
-| Column      | Value                                                                       |
-| ----------- | --------------------------------------------------------------------------- |
-| packet      | The packet name on the reference card.                                      |
-| description | The text of the reference card, or empty.                                   |
-| pool_min    | The number of pool cards that the packet adds. Empty is 0.                  |
-| titular     | `yes` for a titular packet: a leader, Antiquities Dealer, a gigantic.       |
-| house       | Optional. A card counts only if the deck has a copy in this house.          |
-| max         | Optional. The most times that a deck has the packet, once per house.        |
-| note        | Free text. `analysis` marks a row that the analysis filled.                 |
+| Column      | Value                                                                 |
+| ----------- | --------------------------------------------------------------------- |
+| packet      | The packet name on the reference card.                                |
+| description | The text of the reference card, or empty.                             |
+| pool_min    | The number of pool cards that the packet adds. Empty is 0.            |
+| titular     | `yes` for a titular packet: a leader, Antiquities Dealer, a gigantic. |
+| house       | Optional. A card counts only if the deck has a copy in this house.    |
+| max         | Optional. The most times that a deck has the packet, once per house.  |
+| note        | Free text.                                                            |
 
 Example:
 
@@ -99,13 +99,13 @@ Antiquities Dealer    Antiquities Dealer has appeared with his strange and uniqu
 
 ### Packet cards (`packet-cards.tsv`)
 
-| Column | Value                                                                    |
-| ------ | ------------------------------------------------------------------------ |
-| packet | The packet name of the packet list.                                      |
-| card   | The card title, exactly as on the card. For a trait row, the trait.      |
-| role   | `anchor`, `core`, `pool`, `trait`, `member` or `ignore`. See "Roles".    |
-| legacy | Empty, `yes`, `only` or `no`. See "Legacy column".                       |
-| note   | Free text. `analysis` marks a row that the analysis filled.              |
+| Column | Value                                                                 |
+| ------ | --------------------------------------------------------------------- |
+| packet | The packet name of the packet list.                                   |
+| card   | The card title, exactly as on the card. For a trait row, the trait.   |
+| role   | `anchor`, `core`, `pool`, `trait`, `member` or `ignore`. See "Roles". |
+| legacy | Empty, `yes`, `only` or `no`. See "Legacy column".                    |
+| note   | Free text.                                                            |
 
 Example:
 
@@ -121,12 +121,12 @@ Shadows Weapons    Miasma    ignore        Miasma is an action, not a weapon.
 
 One row per card, because a card can be in the rows of more than one packet.
 
-| Column | Value                                                                           |
-| ------ | ------------------------------------------------------------------------------- |
-| card   | The card title.                                                                 |
-| source | `packet`: only a packet brings the card. `pool`: the card also comes from the   |
-|        | normal deck generation. Empty: not known.                                       |
-| note   | The basis of the value. `analysis` marks a row that the analysis filled.        |
+| Column | Value                                                                         |
+| ------ | ----------------------------------------------------------------------------- |
+| card   | The card title.                                                               |
+| source | `packet`: only a packet brings the card. `pool`: the card also comes from the |
+|        | normal deck generation. Empty: not known.                                     |
+| note   | The basis of the value.                                                       |
 
 The analysis filled the file on 2026-12-05 for each card of the rules and each legacy card:
 
@@ -218,7 +218,7 @@ A model can also have:
 
 - `house`: a card counts only in this house (Auto-Frog: Untamed, Dis Damage: Dis, Epic Quest:
   Sanctum).
-- `max`: the most times that a deck has the packet, once per house (Leader: 2).
+- `max`: the most times that a deck has the packet, once per house.
 
 A fill-in packet does not count the cards of the packets that the deck has without a fill-in:
 a deck with all the Gizelhart's Legacy cards needs another leader for Leader.
@@ -985,3 +985,28 @@ its pods, and assigns the most certain free pods first, a batch at a time, until
 3. After the sites read the rule models (keyforge-data v1.101 or later), drop the naive Bayes
    fields from `card.Packet`.
 4. Add the answers to `confirmed.tsv`, and run `kfdata packets` again.
+
+## Enrichment pass and Leader group (2026-12-11)
+
+`kfdata packets -enrich` ran for each packet on the 2026-12-11 index (7,404 decks). The
+changes:
+
+- New weak rows: Bot Team (Helper Bot, which is Momo, and Doc Bookton), Mars Abduction (Curse
+  of Disappearances, Scoop Up, Uxlyx the Zookeeper, Glimmerspore), Blorb Hive (Ironyx
+  Banner, Nyyon Outpost, Ironyx Vatminder, Space Invaders, Clone Home).
+- Data Forge: Hysteria is a core card. Dino-Bot, Lyco-Bot, Infomorph, Dæmo-Bot and Umbra-Bot
+  are pool cards.
+- Member rows for the cards that a packet always brings: Niffle Ape (Niffle Kong) and
+  Gizelhart's Zealot (Gizelhart's Legacy).
+- Ignore rows for the cards of the other Unfathomable packet: Total Exhaustion and Tangaika are
+  often in the same decks, so each one's cards look enriched in the other.
+- Exchange Officer and Shards need no house: the Exchange Officer card, or 2 different shards
+  of any house, are the packet.
+- Leader is a group of 9 packets, one for each leader ("Leader: Lord Invidius"). A
+  confirmation that says "Leader" gets the leader that the deck has.
+- The `analysis` note marks are removed: all rows are reviewed.
+
+With these rules: precision 0.917, recall 0.942 (before: 0.924, 0.946). Two confirmed decks
+changed. 7a6c72d6 has Saurus Rex and Eldest Bear but only 1 Leader confirmation. 90acaf96 has 2
+Leader confirmations, but the rules give it Batariel the Grey instead of Leader: Mad Prophet
+Gizelhart.

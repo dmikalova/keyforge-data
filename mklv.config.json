@@ -19,6 +19,10 @@
   },
   "tools": {
     "misspell": {
+      "exclude": [
+        "docs/packets-review/**",
+        "docs/packets.md"
+      ],
       "ignore": [
         "controling",
         "generocity"

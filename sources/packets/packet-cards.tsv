@@ -1,375 +1,375 @@
 packet	card	role	legacy	note
-Antiquities Dealer	Antiquities Dealer	anchor		analysis
-Antiquities Dealer	Æmberheart	pool		analysis
-Antiquities Dealer	Gambling Den	pool		analysis
-Antiquities Dealer	Bracchanalia	pool		analysis
-Antiquities Dealer	Screaming Cave	pool		analysis
-Antiquities Dealer	Haedroth’s Wall	pool		analysis
-Antiquities Dealer	Brackish Shoreline	pool		analysis
-Antiquities Dealer	Cauldron	pool		analysis
-Antiquities Dealer	Widespread Corruption	pool		analysis
-Auto-Frog	Keyfrog	anchor		analysis
-Auto-Frog	Unsuspecting Prey	core		analysis
-Auto-Frog	The Common Cold	core		analysis
-Auto-Frog	Fangtooth Cavern	core		analysis
-Auto-Frog	Dino-Beast	core		analysis
-Auto-Frog	Unnatural Selection	pool		analysis
-Auto-Frog	Waste Not	pool		analysis
-Auto-Frog	Blernean Hydra	pool		analysis
-Auto-Frog	Cooperative Hunting	pool		analysis
+Antiquities Dealer	Antiquities Dealer	anchor		
+Antiquities Dealer	Æmberheart	pool		
+Antiquities Dealer	Gambling Den	pool		
+Antiquities Dealer	Bracchanalia	pool		
+Antiquities Dealer	Screaming Cave	pool		
+Antiquities Dealer	Haedroth’s Wall	pool		
+Antiquities Dealer	Brackish Shoreline	pool		
+Antiquities Dealer	Cauldron	pool		
+Antiquities Dealer	Widespread Corruption	pool		
+Auto-Frog	Keyfrog	anchor		
+Auto-Frog	Unsuspecting Prey	core		
+Auto-Frog	The Common Cold	core		
+Auto-Frog	Fangtooth Cavern	core		
+Auto-Frog	Dino-Beast	core		
+Auto-Frog	Unnatural Selection	pool		
+Auto-Frog	Waste Not	pool		
+Auto-Frog	Blernean Hydra	pool		
+Auto-Frog	Cooperative Hunting	pool		
 Auto-Frog	Maleficorn	pool		review 2026-12-05: in Untamed only in Auto-Frog decks (51 of 179)
 Auto-Frog	Hystricog	pool		review 2026-12-05: in Untamed only in Auto-Frog decks (31 of 179)
-Blorb Hive	Blorb Hive	anchor		analysis
-Blorb Hive	Blorb	anchor		analysis
-Blorb Hive	Mk.2 Generator	core		analysis
-Blorb Hive	Borka Rikk	core		analysis
-Blorb Hive	Grondal	core		analysis
-Blorb Hive	Martian Revolution	core		analysis
-Bot Team	Bot Bookton	anchor		analysis
-Brobnar Weapons	Might Club	anchor		analysis
-Brobnar Weapons	The Big One	pool		analysis
-Brobnar Weapons	Iron Obelisk	pool		analysis
-Brobnar Weapons	Irestaff	pool		analysis
-Brobnar Weapons	Screechbomb	pool		analysis
-Brobnar Weapons	Soul Bomb	pool		analysis
-Brobnar Weapons	Cannon	pool		analysis
-Brobnar Weapons	Autocannon	pool		analysis
-Brobnar Weapons	Flamethrower	pool		analysis
-Bräkken	Hallafest	anchor		analysis
+Blorb Hive	Blorb Hive	anchor		
+Blorb Hive	Blorb	anchor		
+Blorb Hive	Mk.2 Generator	core		
+Blorb Hive	Borka Rikk	core		
+Blorb Hive	Grondal	core		
+Blorb Hive	Martian Revolution	core		
+Bot Team	Bot Bookton	anchor		
+Brobnar Weapons	Might Club	anchor		
+Brobnar Weapons	The Big One	pool		
+Brobnar Weapons	Iron Obelisk	pool		
+Brobnar Weapons	Irestaff	pool		
+Brobnar Weapons	Screechbomb	pool		
+Brobnar Weapons	Soul Bomb	pool		
+Brobnar Weapons	Cannon	pool		
+Brobnar Weapons	Autocannon	pool		
+Brobnar Weapons	Flamethrower	pool		
+Bräkken	Hallafest	anchor		
 Bräkken	Harmal Atoon	member		deck rule: Hallafest brings it, so it counts once with it
 Bräkken	Vulka	member		deck rule: Hallafest brings it, so it counts once with it
 Bräkken	Ged Hammer	member		deck rule: Hallafest brings it, so it counts once with it
 Bräkken	Brikk Nastee	member		deck rule: Hallafest brings it, so it counts once with it
 Buggies	Shĭsnyasĭ Buggy	core		review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule)
 Buggies	Shĭgzisŏ Buggy	core		review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule)
-Buggies	Conductor Jărroyă	anchor		analysis
+Buggies	Conductor Jărroyă	anchor		
 Buggies	Shĭzyokŭ Buggy	core		review 2026-12-05: Conductor Jărroyă is the anchor and brings the buggies (deck rule)
-Clocks	Ancestral Timekeeper	anchor		analysis
+Clocks	Ancestral Timekeeper	anchor		
 Clocks	Synchronizer	core		review 2026-12-05: Ancestral Timekeeper is the anchor and brings Synchronizer (deck rule)
-Clocks	clock	trait		analysis: 3 or more card titles with the trait
-Cursed Relic	Cursed Relic	anchor		analysis
-Cursed Relic	Market Fluctuation	core		analysis
-Cursed Relic	Ravening Morphazoid	core		analysis
+Clocks	clock	trait		3 or more card titles with the trait
+Cursed Relic	Cursed Relic	anchor		
+Cursed Relic	Market Fluctuation	core		
+Cursed Relic	Ravening Morphazoid	core		
 Dark Discovery	Drawn Down	core		review 2026-12-05: Dark Discovery is the anchor; the 3 cards always come together (deck rule)
 Dark Discovery	Dive Deep	core		review 2026-12-05: Dark Discovery is the anchor; the 3 cards always come together (deck rule)
-Dark Discovery	Dark Discovery	anchor		analysis
-Dark Æmber Vault	Dark Æmber Vault	anchor		analysis
-Dark Æmber Vault	Boss Zarek	pool		analysis
-Dark Æmber Vault	Johnny Longfingers	pool		analysis
-Dark Æmber Vault	The Shadowsmith	pool		analysis
-Dark Æmber Vault	Gladiodontus	pool		analysis
-Dark Æmber Vault	Ensign El-Samra	pool		analysis
-Dark Æmber Vault	LCdr. Trigon	pool		analysis
-Dark Æmber Vault	Ambassador Liu	pool		analysis
-Dark Æmber Vault	Snarette	pool		analysis
-Dark Æmber Vault	Commander Dhrxgar	pool		analysis
-Dark Æmber Vault	Trimble	pool		analysis
-Dark Æmber Vault	Rad Penny	pool		analysis: a mutant; 100 of the 109 decks with Rad Penny and Dark Æmber Vault but no Bad Penny have no other Pennys card
-Data Forge	Data Forge	anchor		analysis
-Data Forge	Archon’s Callback	pool		analysis
-Data Forge	Babbling Bibliophile	pool		analysis
-Data Forge	Neuro Syphon	pool		analysis
-Data Forge	Spectral Tunneler	pool		analysis
-Data Forge	Academy Training	pool		analysis
-Data Forge	Final Analysis	pool		analysis
-Data Forge	Quixo the “Adventurer”	pool		analysis
-Data Forge	Poke	pool		analysis
-Data Forge	Brain Eater	pool		analysis
-Data Forge	Q-Mechs	pool		analysis
-Data Forge	Professor Terato	pool		analysis
-Data Forge	Sacro-Bot	pool		analysis
-Data Forge	Library Card	pool		analysis
-Data Forge	The Howling Pit	pool		analysis
-Data Forge	Velum	pool		analysis
-Data Forge	Hyde	pool		analysis
-Data Forge	Daughter	pool		analysis
-Data Forge	Tautau Vapors	pool		analysis
-Data Forge	Help from Future Self	pool		analysis
-Data Forge	Timetraveller	pool		analysis
-Data Forge	Library of Babble	pool		analysis
-Data Forge	Hapsis	pool		analysis
-Deusillus	Deusillus	anchor		analysis
-Deusillus	It’s Coming...	core		analysis: an anchor of 3 packets, so core
-Dino Piñata	Exile	anchor		analysis
-Dino Piñata	Saury About That	core		analysis
-Dino Piñata	Hedonistic Intent	pool		analysis
-Dino Piñata	Tertiate	pool		analysis
-Dino Piñata	Centurion Stenopius	pool		analysis
-Dino Piñata	Chant of Hubris	pool		analysis
-Dino Piñata	Epic Poem	pool		analysis
-Dino Piñata	Tribune Pompitus	pool		analysis
-Dino Piñata	Thero Centurion	pool		analysis
-Dino Piñata	City-State Interest	pool		analysis
-Dino Piñata	Crassosaurus	pool		analysis
-Dino Piñata	Decadence	pool		analysis
-Dino Piñata	Altruist’s Rostrum	pool		analysis
-Dino Piñata	City Gates	pool		analysis
-Dino Piñata	Aquilia, Lone Hero	pool		analysis
-Dino Piñata	Spoils of Battle	pool		analysis
-Dino Piñata	Cincinnatus Rex	pool		analysis
-Dino Piñata	Primus Unguis	pool		analysis
-Dis Damage	Maleficorn	core		analysis
-Dis Damage	Hystricog	core		analysis
-Dis Damage	Dark Minion	core		analysis
-Epic Quest	Epic Quest	anchor		analysis
-Epic Quest	Round Table	core		analysis
-Epic Quest	Sanctum Guardian	pool		analysis
-Epic Quest	Martyr of the Vault	pool		analysis
-Epic Quest	Aubade the Grim	pool		analysis
-Epic Quest	Urien the Circumspect	pool		analysis
-Epic Quest	Colonel Mariana	pool		analysis
-Epic Quest	Prince Derric, Unifier	pool		analysis
-Epic Quest	Lady Loreena	pool		analysis
-Epic Quest	Francus	pool		analysis
-Epic Quest	Lieutenant Gorvenal	pool		analysis
-Epic Quest	Hebe the Huge	pool		analysis
-Epic Quest	Almsmaster	pool		analysis
-Epic Quest	Maruck the Marked	pool		analysis
-Epic Quest	Rothais the Fierce	pool		analysis
-Epic Quest	Sergeant Zakiel	pool		analysis
-Epic Quest	Sariel the Steadfast	pool		analysis
-Epic Quest	Raiding Knight	pool		analysis
-Epic Quest	Berinon	pool		analysis
-Epic Quest	Baron Mengevin	pool		analysis
-Epic Quest	Commander Remiel	pool		analysis
-Epic Quest	Staunch Knight	pool		analysis
-Epic Quest	Protectrix	pool		analysis
-Epic Quest	Challe the Safeguard	pool		analysis
-Epic Quest	Brammo	pool		analysis
-Epic Quest	Lady Maxena	pool		analysis
-Epic Quest	Bulwark	pool		analysis
-Epic Quest	Opal Knight	pool		analysis
-Epic Quest	Pandulf the Provoker	pool		analysis
-Epic Quest	Champion Tabris	pool		analysis
-Epic Quest	Baldric the Bold	pool		analysis
-Epic Quest	Kassiel the Benevolent	pool		analysis
-Epic Quest	Onyx Knight	pool		analysis
-Epic Quest	The Vaultkeeper	pool		analysis
-Epic Quest	Lord Golgotha	pool		analysis
-Epic Quest	Sir Marrows	pool		analysis
-Epic Quest	Battlefield Evangelist	pool		analysis
+Dark Discovery	Dark Discovery	anchor		
+Dark Æmber Vault	Dark Æmber Vault	anchor		
+Dark Æmber Vault	Boss Zarek	pool		
+Dark Æmber Vault	Johnny Longfingers	pool		
+Dark Æmber Vault	The Shadowsmith	pool		
+Dark Æmber Vault	Gladiodontus	pool		
+Dark Æmber Vault	Ensign El-Samra	pool		
+Dark Æmber Vault	LCdr. Trigon	pool		
+Dark Æmber Vault	Ambassador Liu	pool		
+Dark Æmber Vault	Snarette	pool		
+Dark Æmber Vault	Commander Dhrxgar	pool		
+Dark Æmber Vault	Trimble	pool		
+Dark Æmber Vault	Rad Penny	pool		a mutant; 100 of the 109 decks with Rad Penny and Dark Æmber Vault but no Bad Penny have no other Pennys card
+Data Forge	Data Forge	anchor		
+Data Forge	Archon’s Callback	pool		
+Data Forge	Babbling Bibliophile	pool		
+Data Forge	Neuro Syphon	pool		
+Data Forge	Spectral Tunneler	pool		
+Data Forge	Academy Training	pool		
+Data Forge	Final Analysis	pool		
+Data Forge	Quixo the “Adventurer”	pool		
+Data Forge	Poke	pool		
+Data Forge	Brain Eater	pool		
+Data Forge	Q-Mechs	pool		
+Data Forge	Professor Terato	pool		
+Data Forge	Sacro-Bot	pool		
+Data Forge	Library Card	pool		
+Data Forge	The Howling Pit	pool		
+Data Forge	Velum	pool		
+Data Forge	Hyde	pool		
+Data Forge	Daughter	pool		
+Data Forge	Tautau Vapors	pool		
+Data Forge	Help from Future Self	pool		
+Data Forge	Timetraveller	pool		
+Data Forge	Library of Babble	pool		
+Data Forge	Hapsis	pool		
+Deusillus	Deusillus	anchor		
+Deusillus	It’s Coming...	core		an anchor of 3 packets, so core
+Dino Piñata	Exile	anchor		
+Dino Piñata	Saury About That	core		
+Dino Piñata	Hedonistic Intent	pool		
+Dino Piñata	Tertiate	pool		
+Dino Piñata	Centurion Stenopius	pool		
+Dino Piñata	Chant of Hubris	pool		
+Dino Piñata	Epic Poem	pool		
+Dino Piñata	Tribune Pompitus	pool		
+Dino Piñata	Thero Centurion	pool		
+Dino Piñata	City-State Interest	pool		
+Dino Piñata	Crassosaurus	pool		
+Dino Piñata	Decadence	pool		
+Dino Piñata	Altruist’s Rostrum	pool		
+Dino Piñata	City Gates	pool		
+Dino Piñata	Aquilia, Lone Hero	pool		
+Dino Piñata	Spoils of Battle	pool		
+Dino Piñata	Cincinnatus Rex	pool		
+Dino Piñata	Primus Unguis	pool		
+Dis Damage	Maleficorn	core		
+Dis Damage	Hystricog	core		
+Dis Damage	Dark Minion	core		
+Epic Quest	Epic Quest	anchor		
+Epic Quest	Round Table	core		
+Epic Quest	Sanctum Guardian	pool		
+Epic Quest	Martyr of the Vault	pool		
+Epic Quest	Aubade the Grim	pool		
+Epic Quest	Urien the Circumspect	pool		
+Epic Quest	Colonel Mariana	pool		
+Epic Quest	Prince Derric, Unifier	pool		
+Epic Quest	Lady Loreena	pool		
+Epic Quest	Francus	pool		
+Epic Quest	Lieutenant Gorvenal	pool		
+Epic Quest	Hebe the Huge	pool		
+Epic Quest	Almsmaster	pool		
+Epic Quest	Maruck the Marked	pool		
+Epic Quest	Rothais the Fierce	pool		
+Epic Quest	Sergeant Zakiel	pool		
+Epic Quest	Sariel the Steadfast	pool		
+Epic Quest	Raiding Knight	pool		
+Epic Quest	Berinon	pool		
+Epic Quest	Baron Mengevin	pool		
+Epic Quest	Commander Remiel	pool		
+Epic Quest	Staunch Knight	pool		
+Epic Quest	Protectrix	pool		
+Epic Quest	Challe the Safeguard	pool		
+Epic Quest	Brammo	pool		
+Epic Quest	Lady Maxena	pool		
+Epic Quest	Bulwark	pool		
+Epic Quest	Opal Knight	pool		
+Epic Quest	Pandulf the Provoker	pool		
+Epic Quest	Champion Tabris	pool		
+Epic Quest	Baldric the Bold	pool		
+Epic Quest	Kassiel the Benevolent	pool		
+Epic Quest	Onyx Knight	pool		
+Epic Quest	The Vaultkeeper	pool		
+Epic Quest	Lord Golgotha	pool		
+Epic Quest	Sir Marrows	pool		
+Epic Quest	Battlefield Evangelist	pool		
 Epic Quest	Siphonapterian	pool		review 2026-12-05: a legacy knight in 13 Epic Quest decks and no other Sanctum deck
 Epic Quest	The Terror	pool		review 2026-12-05: a legacy knight in 14 Epic Quest decks and no other Sanctum deck
-Exchange Officer	Exchange Officer	anchor		analysis
+Exchange Officer	Exchange Officer	anchor		
 GenKA	Key Abduction	core		review 2026-12-05: Key Abduction without Martian Generosity is as common in decks with 1 other packet (9.8%) as with 2 (10.3%), so it is a natural copy; GenKA needs both cards
 GenKA	Martian Generosity	core		review 2026-12-05: GenKA needs both cards
-Gizelhart's Legacy	Fangs of Gizelhart	anchor		analysis
+Gizelhart's Legacy	Fangs of Gizelhart	anchor		
 Gizelhart's Legacy	Gizelhart’s Wrath	pool		review 2026-12-05: the packet brings all 4 cards; 171 decks have all 4, and Fangs of Gizelhart is only in them
 Gizelhart's Legacy	Mad Prophet Gizelhart	pool		review 2026-12-05: the packet brings all 4 cards; a fill-in Leader does not count it in a deck with this packet
 Gizelhart's Legacy	Gizelhart’s Standard	pool		review 2026-12-05: the packet brings all 4 cards
-Hastatus Raptor	Hastatus Raptor	anchor		analysis
-Horseman	Horseman of Death	anchor		analysis
-Horseman	Horseman of War	anchor		analysis
-Horseman	Horseman of Pestilence	anchor		analysis
-Horseman	Horseman of Famine	anchor		analysis
-Horseman	horseman	trait		analysis: 3 or more card titles with the trait
-Kaspara	Precocious Fragment	anchor		analysis
-Kaspara	Kaspara	anchor		analysis
-Kelifi Dragon	Kelifi Dragon	anchor		analysis
-Kelifi Dragon	The Warchest	core		analysis
-Kelifi Dragon	The Flex	core		analysis
-Kelifi Dragon	Warsong	pool		analysis
-Kelifi Dragon	Headhunter	pool		analysis
-Kelifi Dragon	Foozle	pool		analysis
-Kelifi Dragon	Looter Goblin	pool		analysis
-Kelifi Dragon	Loot the Bodies	pool		analysis
-Keyraken	Legendary Keyraken	anchor		analysis
-Keyraken	Lashing Tentacle	core		analysis
-Keyraken	Slippery Tentacle	core		analysis
-Keyraken	Grappling Tentacle	core		analysis
-Keyraken	Tenacious Tentacle	core		analysis
-Keyraken	Crushing Tentacle	core		analysis
-Keyraken	Shield Tentacle	core		analysis
-Keyraken	Preternatural Will	core		analysis
-Keyraken	Crimson Churning	core		analysis
-Keyraken	Ascending Jet	core		analysis
-Keyraken	Emergence	core		analysis
-Keyraken	Defend the Keyraken!	core		analysis
-Keyraken	Race to the Surface	core		analysis
-Keyraken	Left in Its Wake	pool		analysis
-Keyraken	Tidal Trouble	pool		analysis
-Keyraken	The Evil in the Ranks	pool		analysis
-Keyraken	Primordial	pool		analysis
-Keyraken	Into the Abyss	pool		analysis
-Keyraken	Zealot’s Revelation	pool		analysis
-Keyraken	Behold Its Grandeur	pool		analysis
-Keyraken	Drag to Your Doom	pool		analysis
-Keyraken	Devour Whole	pool		analysis
-Keyraken	Whirpool Eddy	pool		analysis
-Keyraken	Titanic Maw	pool		analysis
-Keyraken	Beast of Dark Legend	pool		analysis
-Keyraken	Swift Current	pool		analysis
-Keyraken	Tide Down	pool		analysis
-Leader	Captain Val Jericho	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
-Leader	Eldest Bear	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
-Leader	Kaloch Stonefather	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
-Leader	Lord Invidius	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
-Leader	Saurus Rex	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
-Leader	The Shadow Council	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
-Leader	Zenzizenzizenzic	anchor		analysis: a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
-Leader	Mad Prophet Gizelhart	anchor		analysis: a leader card; 160 decks have it without the other Gizelhart's Legacy cards
-Leader	Witch Queen	anchor		analysis: a leader card, always a legacy copy (150 decks); the confirmed Leader deck d31049c9 has Witch Queen as its only leader
-Leader	Teliga	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Haunting Witch	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Witch of the Spore	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Deepwood Druid	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Duskwitch	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Witch of the Eye	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	The Feathered Shaman	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Witch of the Dawn	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Grovekeeper	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Jervi	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Witch of the Wilds	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Harmonia	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Sabira the Medium	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Leader	Dharna	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
-Logos Draw-ma	Fission Bloom	core		analysis
-Logos Draw-ma	Infomorph	core		analysis
-Logos Draw-ma	Chronus	core		analysis
-Logos Draw-ma	Wild Bounty	core		analysis
-Lycanthropy	Narl Gibbus	anchor		analysis
-Lycanthropy	Werewolf Curse	anchor		analysis
-Lycanthropy	Untamed Ambassador	pool		analysis
-Mars Abduction	Memrox the Red	anchor		analysis
-Mars Abduction	Collector Worm	core		analysis
-Mars Abduction	Sample Collection	core		analysis
-Mars Abduction	Suspended Animation	core		analysis
-Mars Abduction	Mass Abduction	core		analysis
-Miss Chievous	Miss Chievous	anchor		analysis
-Miss Chievous	Protective Playmate	anchor		analysis
-Molluscaller	Strange Shell	anchor		analysis
-Molluscaller	Molluscaller	anchor		analysis
-Molluscaller	Avid Collecting	pool		analysis
-Molluscaller	Hire On	pool		analysis
-Molluscaller	Exo-shell System	pool		analysis
-Molluscaller	The Visible Hand	pool		analysis
-Molluscaller	Gĕzdrutyŏ the Arcane	pool		analysis
-Molluscaller	Tourist Trap	pool		analysis
-Molluscaller	Ornate Talking Tray	pool		analysis
-Molluscaller	Token of Appreciation	pool		analysis
-Molluscaller	Staff Up	pool		analysis
-Moor Wolves	Moor Wolf	anchor		analysis
+Hastatus Raptor	Hastatus Raptor	anchor		
+Horseman	Horseman of Death	anchor		
+Horseman	Horseman of War	anchor		
+Horseman	Horseman of Pestilence	anchor		
+Horseman	Horseman of Famine	anchor		
+Horseman	horseman	trait		3 or more card titles with the trait
+Kaspara	Precocious Fragment	anchor		
+Kaspara	Kaspara	anchor		
+Kelifi Dragon	Kelifi Dragon	anchor		
+Kelifi Dragon	The Warchest	core		
+Kelifi Dragon	The Flex	core		
+Kelifi Dragon	Warsong	pool		
+Kelifi Dragon	Headhunter	pool		
+Kelifi Dragon	Foozle	pool		
+Kelifi Dragon	Looter Goblin	pool		
+Kelifi Dragon	Loot the Bodies	pool		
+Keyraken	Legendary Keyraken	anchor		
+Keyraken	Lashing Tentacle	core		
+Keyraken	Slippery Tentacle	core		
+Keyraken	Grappling Tentacle	core		
+Keyraken	Tenacious Tentacle	core		
+Keyraken	Crushing Tentacle	core		
+Keyraken	Shield Tentacle	core		
+Keyraken	Preternatural Will	core		
+Keyraken	Crimson Churning	core		
+Keyraken	Ascending Jet	core		
+Keyraken	Emergence	core		
+Keyraken	Defend the Keyraken!	core		
+Keyraken	Race to the Surface	core		
+Keyraken	Left in Its Wake	pool		
+Keyraken	Tidal Trouble	pool		
+Keyraken	The Evil in the Ranks	pool		
+Keyraken	Primordial	pool		
+Keyraken	Into the Abyss	pool		
+Keyraken	Zealot’s Revelation	pool		
+Keyraken	Behold Its Grandeur	pool		
+Keyraken	Drag to Your Doom	pool		
+Keyraken	Devour Whole	pool		
+Keyraken	Whirpool Eddy	pool		
+Keyraken	Titanic Maw	pool		
+Keyraken	Beast of Dark Legend	pool		
+Keyraken	Swift Current	pool		
+Keyraken	Tide Down	pool		
+Leader: Captain Val Jericho	Captain Val Jericho	anchor		a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader: Eldest Bear	Eldest Bear	anchor		a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader: Kaloch Stonefather	Kaloch Stonefather	anchor		a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader: Lord Invidius	Lord Invidius	anchor		a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader: Saurus Rex	Saurus Rex	anchor		a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader: The Shadow Council	The Shadow Council	anchor		a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader: Zenzizenzizenzic	Zenzizenzizenzic	anchor		a leader card (trait leader) in 170 to 360 decks; a normal rare is in 20 to 60
+Leader: Mad Prophet Gizelhart	Mad Prophet Gizelhart	anchor		a leader card; 160 decks have it without the other Gizelhart's Legacy cards
+Leader: Witch Queen	Witch Queen	anchor		a leader card, always a legacy copy (150 decks); the confirmed Leader deck d31049c9 has Witch Queen as its only leader
+Leader: Witch Queen	Teliga	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Haunting Witch	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Witch of the Spore	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Deepwood Druid	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Duskwitch	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Witch of the Eye	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	The Feathered Shaman	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Witch of the Dawn	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Grovekeeper	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Jervi	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Witch of the Wilds	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Harmonia	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Sabira the Medium	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Leader: Witch Queen	Dharna	ignore		review 2026-12-05: a witch that comes with Witch Queen; it is not evidence of the packet
+Logos Draw-ma	Fission Bloom	core		
+Logos Draw-ma	Infomorph	core		
+Logos Draw-ma	Chronus	core		
+Logos Draw-ma	Wild Bounty	core		
+Lycanthropy	Narl Gibbus	anchor		
+Lycanthropy	Werewolf Curse	anchor		
+Lycanthropy	Untamed Ambassador	pool		
+Mars Abduction	Memrox the Red	anchor		
+Mars Abduction	Collector Worm	core		
+Mars Abduction	Sample Collection	core		
+Mars Abduction	Suspended Animation	core		
+Mars Abduction	Mass Abduction	core		
+Miss Chievous	Miss Chievous	anchor		
+Miss Chievous	Protective Playmate	anchor		
+Molluscaller	Strange Shell	anchor		
+Molluscaller	Molluscaller	anchor		
+Molluscaller	Avid Collecting	pool		
+Molluscaller	Hire On	pool		
+Molluscaller	Exo-shell System	pool		
+Molluscaller	The Visible Hand	pool		
+Molluscaller	Gĕzdrutyŏ the Arcane	pool		
+Molluscaller	Tourist Trap	pool		
+Molluscaller	Ornate Talking Tray	pool		
+Molluscaller	Token of Appreciation	pool		
+Molluscaller	Staff Up	pool		
+Moor Wolves	Moor Wolf	anchor		
 Nautilixian	Red Aeronaut	member		deck rule: Nautilixian brings it, so it counts once with it
 Nautilixian	White Aeronaut	member		deck rule: Nautilixian brings it, so it counts once with it
 Nautilixian	Purple Aeronaut	member		deck rule: Nautilixian brings it, so it counts once with it
 Nautilixian	Green Aeronaut	member		deck rule: Nautilixian brings it, so it counts once with it
-Nautilixian	Nautilixian	anchor		analysis
-Niffle Kong	Niffle Kong	anchor		analysis
-Niffle Kong	It’s Coming...	core		analysis: an anchor of 3 packets, so core
-Norbyn's Cavern	Norbyn’s Cavern	anchor		analysis
-Norbyn's Cavern	Æmberling	anchor		analysis
-Norbyn's Cavern	Grunt Work	core		analysis
-Norbyn's Cavern	Scout Chief Korijir	pool		analysis
-Norbyn's Cavern	Uplink	pool		analysis
-Norbyn's Cavern	SV3 Lander	pool		analysis
-Norbyn's Cavern	Recruiting Station	pool		analysis
-Norbyn's Cavern	Mirror Shell	pool		analysis
-Obsidian Forge	Obsidian Forge	anchor		analysis
-Obsidian Forge	Soul Snatcher	core		analysis
-Obsidian Forge	Neffru	core		analysis
-Obsidian Forge	Truebaru	core		analysis
-Omnipus	Omnipus	anchor		analysis
-Omnipus	Tentaclid	anchor		analysis
-Pennys for Æmber	Bad Penny	anchor		analysis: always a legacy copy, and no other packet names it (226 decks)
-Pennys for Æmber	Rad Penny	core		analysis
-Pennys for Æmber	Throwing Stars	core		analysis
-Pennys for Æmber	Mack the Knife	core		analysis
-Pennys for Æmber	One Last Job	core		analysis
-Precision Exploiters	Anomaly Exploiter	anchor		analysis
-Precision Exploiters	Groupthink Tank	core		analysis
-Precision Exploiters	Mind Bullets	core		analysis
-Precision Exploiters	Poke	core		analysis
-Precision Exploiters	Mini Groupthink Tank	core		analysis
-Precision Exploiters	Dino-Bot	core		analysis
-Precision Exploiters	Twin Bolt Emission	pool		analysis
-Precision Exploiters	Static Charge	pool		analysis
-Precision Exploiters	Positron Bolt	pool		analysis
-Precision Exploiters	Entropic Swirl	pool		analysis
-Precision Exploiters	Thorium Plasmate	pool		analysis
-Precision Exploiters	Diametric Charge	pool		analysis
-Revna Starsong	Revna Starsong	anchor		analysis
-Revna Starsong	Berserker	anchor		analysis
-Revna Starsong	Endless Hordes	core		analysis
-Revna Starsong	Stratosmack	pool		analysis
-Revna Starsong	Nirbor Flamewing	pool		analysis
-Revna Starsong	Feats of Strength	pool		analysis
-Revna Starsong	Brawl In	pool		analysis
-Rocket Tezzy	Rocket Boots	anchor		analysis
-Sanctum Laws	Redhand Registry	anchor		analysis
-Sanctum Laws	Heavy Subsidies	pool		analysis
-Sanctum Laws	Proclamation 346E	pool		analysis
-Sanctum Laws	Book of Malefaction	pool		analysis
-Saurian Laws	Edict of Nerotaurus	anchor		analysis
-Saurian Laws	Election	core		analysis
-Saurian Philosophers	Eclectic Ambrosius	core		analysis
-Saurian Philosophers	Rhetor Gallim	core		analysis
-Saurian Philosophers	Platopelta	core		analysis
-Saurian Philosophers	Socraterosaurus	core		analysis
-Saurian Philosophers	Aristotlmimus	core		analysis
-Saurian Philosophers	Livia the Elder	core		analysis
-Saurian Philosophers	Philophosaurus	core		analysis
-Saurian Philosophers	Grammaticus Thrax	pool		analysis
-Shadows Weapons	Miasma Bomb	core		analysis
-Shadows Weapons	Longfused Mines	core		analysis
-Shadows Weapons	Spike Trap	core		analysis
+Nautilixian	Nautilixian	anchor		
+Niffle Kong	Niffle Kong	anchor		
+Niffle Kong	It’s Coming...	core		an anchor of 3 packets, so core
+Norbyn's Cavern	Norbyn’s Cavern	anchor		
+Norbyn's Cavern	Æmberling	anchor		
+Norbyn's Cavern	Grunt Work	core		
+Norbyn's Cavern	Scout Chief Korijir	pool		
+Norbyn's Cavern	Uplink	pool		
+Norbyn's Cavern	SV3 Lander	pool		
+Norbyn's Cavern	Recruiting Station	pool		
+Norbyn's Cavern	Mirror Shell	pool		
+Obsidian Forge	Obsidian Forge	anchor		
+Obsidian Forge	Soul Snatcher	core		
+Obsidian Forge	Neffru	core		
+Obsidian Forge	Truebaru	core		
+Omnipus	Omnipus	anchor		
+Omnipus	Tentaclid	anchor		
+Pennys for Æmber	Bad Penny	anchor		always a legacy copy, and no other packet names it (226 decks)
+Pennys for Æmber	Rad Penny	core		
+Pennys for Æmber	Throwing Stars	core		
+Pennys for Æmber	Mack the Knife	core		
+Pennys for Æmber	One Last Job	core		
+Precision Exploiters	Anomaly Exploiter	anchor		
+Precision Exploiters	Groupthink Tank	core		
+Precision Exploiters	Mind Bullets	core		
+Precision Exploiters	Poke	core		
+Precision Exploiters	Mini Groupthink Tank	core		
+Precision Exploiters	Dino-Bot	core		
+Precision Exploiters	Twin Bolt Emission	pool		
+Precision Exploiters	Static Charge	pool		
+Precision Exploiters	Positron Bolt	pool		
+Precision Exploiters	Entropic Swirl	pool		
+Precision Exploiters	Thorium Plasmate	pool		
+Precision Exploiters	Diametric Charge	pool		
+Revna Starsong	Revna Starsong	anchor		
+Revna Starsong	Berserker	anchor		
+Revna Starsong	Endless Hordes	core		
+Revna Starsong	Stratosmack	pool		
+Revna Starsong	Nirbor Flamewing	pool		
+Revna Starsong	Feats of Strength	pool		
+Revna Starsong	Brawl In	pool		
+Rocket Tezzy	Rocket Boots	anchor		
+Sanctum Laws	Redhand Registry	anchor		
+Sanctum Laws	Heavy Subsidies	pool		
+Sanctum Laws	Proclamation 346E	pool		
+Sanctum Laws	Book of Malefaction	pool		
+Saurian Laws	Edict of Nerotaurus	anchor		
+Saurian Laws	Election	core		
+Saurian Philosophers	Eclectic Ambrosius	core		
+Saurian Philosophers	Rhetor Gallim	core		
+Saurian Philosophers	Platopelta	core		
+Saurian Philosophers	Socraterosaurus	core		
+Saurian Philosophers	Aristotlmimus	core		
+Saurian Philosophers	Livia the Elder	core		
+Saurian Philosophers	Philophosaurus	core		
+Saurian Philosophers	Grammaticus Thrax	pool		
+Shadows Weapons	Miasma Bomb	core		
+Shadows Weapons	Longfused Mines	core		
+Shadows Weapons	Spike Trap	core		
 Shadows Weapons	Miasma	ignore		Miasma is an action, not a weapon. It comes with Miasma Bomb in every deck.
 Shadys	Purse-a-phone	member		deck rule: Shadys brings it, so it counts once with it
-Shadys	Shadys	anchor		analysis
-Star Alliance Laws	Peace Accord	anchor		analysis
-Star Alliance Laws	General Order 24	core		analysis
-Star Alliance Laws	Ceaseforge	core		analysis
-Super Charged Infurnace	Infurnace	anchor		analysis
-Super Charged Infurnace	Favor of Rex	core		analysis
-Super Charged Infurnace	Sci. Officer Morpheus	core		analysis
-Super Charged Infurnace	Kompsos Haruspex	core		analysis
-Super Charged Infurnace	Hysteria	core		analysis
-Tangaika	Tangaika	anchor		analysis
-Tangaika	Cultist	anchor		analysis
-Tangaika	Primordial Vault	anchor		analysis
-Tangaika	Watch Your Step	pool		analysis
-Tangaika	Extrematode Infection	pool		analysis
-Tangaika	Timoti the Dammed	pool		analysis
-Tangaika	Kamalani	pool		analysis
-Tangaika	Giltspine School	pool		analysis
-The Sins	Wrath	core		analysis
-The Sins	Greed	core		analysis
-The Sins	Pride	core		analysis
-The Sins	Desire	core		analysis
-The Sins	Envy	core		analysis
-The Sins	Gluttony	core		analysis
-The Sins	Sloth	core		analysis
+Shadys	Shadys	anchor		
+Star Alliance Laws	Peace Accord	anchor		
+Star Alliance Laws	General Order 24	core		
+Star Alliance Laws	Ceaseforge	core		
+Super Charged Infurnace	Infurnace	anchor		
+Super Charged Infurnace	Favor of Rex	core		
+Super Charged Infurnace	Sci. Officer Morpheus	core		
+Super Charged Infurnace	Kompsos Haruspex	core		
+Super Charged Infurnace	Hysteria	core		
+Tangaika	Tangaika	anchor		
+Tangaika	Cultist	anchor		
+Tangaika	Primordial Vault	anchor		
+Tangaika	Watch Your Step	pool		
+Tangaika	Extrematode Infection	pool		
+Tangaika	Timoti the Dammed	pool		
+Tangaika	Kamalani	pool		
+Tangaika	Giltspine School	pool		
+The Sins	Wrath	core		
+The Sins	Greed	core		
+The Sins	Pride	core		
+The Sins	Desire	core		
+The Sins	Envy	core		
+The Sins	Gluttony	core		
+The Sins	Sloth	core		
 Thing from the Deep	Open the Seal	member		deck rule: Thing from the Deep brings it, so it counts once with it
-Thing from the Deep	Thing from the Deep	anchor		analysis
-Total Exhaustion	Nightmare Inducer	core		analysis
-Total Exhaustion	Echo Pearl	core		analysis
-Total Exhaustion	Sparkfist	core		analysis
-Total Exhaustion	Flash Freeze	core		analysis
-Total Exhaustion	Unsettling Ancestry	core		analysis
-Total Exhaustion	Frigorific Rod	pool		analysis
-Total Exhaustion	Sobogg’s Thingamabob	pool		analysis
-Total Exhaustion	Deep Priest Glebe	pool		analysis
-Total Exhaustion	Sibyl Waimare	pool		analysis
-Training Costs	Training Costs	anchor		analysis
-Training Costs	Bellatoran Warrior	anchor		analysis
-Training Costs	Inspiring Oration	pool		analysis
-Training Costs	Arm the Plebeians	pool		analysis
-Training Costs	Aedile Tullia	pool		analysis
-Training Costs	Rampaging Brutodon	pool		analysis
-Training Costs	Phalanx Leader	pool		analysis
-Training Costs	Conscription	pool		analysis
-Treachery	Infiltrator	anchor		analysis
-Treachery	Curse of Confusion	core		analysis
-Treachery	Curse of Obstinacy	core		analysis
-Treachery	Curse of Fertility	core		analysis
-Treachery	Curse of Spontaneity	core		analysis
-Treachery	Curse of Cowardice	core		analysis
-Treachery	Curse of Forgetfulness	core		analysis
-Treachery	Curse of Disappearances	core		analysis
-Ultra Gravitron	Ultra Gravitron	anchor		analysis
-Ultra Gravitron	It’s Coming...	core		analysis: an anchor of 3 packets, so core
-Varad	Varad the Indulgent	anchor		analysis
-Varad	Tribute Collector	anchor		analysis
-Verokter's Theorem	Dr. Verokter	anchor		analysis
+Thing from the Deep	Thing from the Deep	anchor		
+Total Exhaustion	Nightmare Inducer	core		
+Total Exhaustion	Echo Pearl	core		
+Total Exhaustion	Sparkfist	core		
+Total Exhaustion	Flash Freeze	core		
+Total Exhaustion	Unsettling Ancestry	core		
+Total Exhaustion	Frigorific Rod	pool		
+Total Exhaustion	Sobogg’s Thingamabob	pool		
+Total Exhaustion	Deep Priest Glebe	pool		
+Total Exhaustion	Sibyl Waimare	pool		
+Training Costs	Training Costs	anchor		
+Training Costs	Bellatoran Warrior	anchor		
+Training Costs	Inspiring Oration	pool		
+Training Costs	Arm the Plebeians	pool		
+Training Costs	Aedile Tullia	pool		
+Training Costs	Rampaging Brutodon	pool		
+Training Costs	Phalanx Leader	pool		
+Training Costs	Conscription	pool		
+Treachery	Infiltrator	anchor		
+Treachery	Curse of Confusion	core		
+Treachery	Curse of Obstinacy	core		
+Treachery	Curse of Fertility	core		
+Treachery	Curse of Spontaneity	core		
+Treachery	Curse of Cowardice	core		
+Treachery	Curse of Forgetfulness	core		
+Treachery	Curse of Disappearances	core		
+Ultra Gravitron	Ultra Gravitron	anchor		
+Ultra Gravitron	It’s Coming...	core		an anchor of 3 packets, so core
+Varad	Varad the Indulgent	anchor		
+Varad	Tribute Collector	anchor		
+Verokter's Theorem	Dr. Verokter	anchor		
 Verokter's Theorem	Rooftop Laboratory	member		deck rule: Dr. Verokter brings it, so it counts once with it
 Verokter's Theorem	Reckless Experimentation	member		deck rule: Dr. Verokter brings it, so it counts once with it
 Verokter's Theorem	Groundbreaking Discovery	member		deck rule: Dr. Verokter brings it, so it counts once with it
@@ -422,3 +422,27 @@ Dark Æmber Vault	Xeno-Fiend	pool	no	review 2026-12-09: a Dis mutant that the va
 Total Exhaustion	Call of the Void	weak		review 2026-12-09: kfdata packets -enrich, dilution 0.79. 48% of the packet decks, 36% of the base (adj z 7.2, brought 27%); 5 of the 7 Unfathomable decks with 1 packet
 Total Exhaustion	Hukaru Icefin	weak		review 2026-12-09: kfdata packets -enrich, dilution 0.79. 23% of the packet decks, 15% of the base (adj z 6.0, brought 13%); 3 of the 7 Unfathomable decks with 1 packet
 Total Exhaustion	Giltspine Netcaster	weak		review 2026-12-09: kfdata packets -enrich, dilution 0.79. 42% of the packet decks, 38% of the base (adj z 4.4, brought 17%); 3 of the 7 Unfathomable decks with 1 packet
+Bot Team	Helper Bot	weak		review 2026-12-11: kfdata packets -enrich: Momo. 62% of the packet decks, 34% of the base (adj z 11.5)
+Bot Team	Doc Bookton	weak		review 2026-12-11: kfdata packets -enrich: 59% of the packet decks, 33% of the base (adj z 10.6)
+Mars Abduction	Curse of Disappearances	weak		review 2026-12-11: kfdata packets -enrich: 24% of the packet decks, 2% of the base (adj z 35.0). Treachery has it too
+Mars Abduction	Scoop Up	weak		review 2026-12-11: kfdata packets -enrich: 100% of the packet decks, 39% of the base (adj z 28.5)
+Mars Abduction	Uxlyx the Zookeeper	weak		review 2026-12-11: kfdata packets -enrich: 31% of the packet decks, 14% of the base (adj z 12.7)
+Mars Abduction	Glimmerspore	weak		review 2026-12-11: kfdata packets -enrich: 30% of the packet decks, 15% of the base (adj z 11.2)
+Blorb Hive	Ironyx Banner	weak		review 2026-12-11: kfdata packets -enrich: 39% of the packet decks, 12% of the base (adj z 19.5)
+Blorb Hive	Nyyon Outpost	weak		review 2026-12-11: kfdata packets -enrich: 41% of the packet decks, 14% of the base (adj z 17.4)
+Blorb Hive	Ironyx Vatminder	weak		review 2026-12-11: kfdata packets -enrich: 64% of the packet decks, 39% of the base (adj z 13.6)
+Blorb Hive	Space Invaders	weak		review 2026-12-11: kfdata packets -enrich: 35% of the packet decks, 16% of the base (adj z 12.5)
+Blorb Hive	Clone Home	weak		review 2026-12-11: kfdata packets -enrich: 54% of the packet decks, 33% of the base (adj z 12.3)
+Data Forge	Hysteria	core		review 2026-12-11: kfdata packets -enrich: 13% of the packet decks, 0% of the base (adj z 14.2). Super Charged Infurnace has it in another house
+Data Forge	Dino-Bot	pool		review 2026-12-11: kfdata packets -enrich: 18% of the packet decks, 8% of the base (adj z 6.8)
+Data Forge	Lyco-Bot	pool		review 2026-12-11: kfdata packets -enrich: 15% of the packet decks, 6% of the base (adj z 6.3)
+Data Forge	Infomorph	pool		review 2026-12-11: kfdata packets -enrich: 10% of the packet decks, 4% of the base (adj z 5.0)
+Data Forge	Dæmo-Bot	pool		review 2026-12-11: kfdata packets -enrich: 15% of the packet decks, 8% of the base (adj z 4.8)
+Data Forge	Umbra-Bot	pool		review 2026-12-11: kfdata packets -enrich: 12% of the packet decks, 6% of the base (adj z 4.5)
+Total Exhaustion	Primordial Vault	ignore		review 2026-12-11: kfdata packets -enrich: 27% of the packet decks, 13% of the base (adj z 8.9). It comes with the Tangaika packet, which is often in the same Unfathomable decks
+Total Exhaustion	Tangaika	ignore		review 2026-12-11: kfdata packets -enrich: 27% of the packet decks, 13% of the base (adj z 8.9). It comes with the Tangaika packet, which is often in the same Unfathomable decks
+Tangaika	Nightmare Inducer	ignore		review 2026-12-11: kfdata packets -enrich: 11% of the packet decks, 3% of the base (adj z 7.8). A Total Exhaustion card: the two packets are often in the same Unfathomable decks
+Tangaika	Sibyl Waimare	ignore		review 2026-12-11: kfdata packets -enrich: 12% of the packet decks, 4% of the base (adj z 7.4). A Total Exhaustion card: the two packets are often in the same Unfathomable decks
+Tangaika	Deep Priest Glebe	ignore		review 2026-12-11: kfdata packets -enrich: 13% of the packet decks, 6% of the base (adj z 6.8). A Total Exhaustion card: the two packets are often in the same Unfathomable decks
+Niffle Kong	Niffle Ape	member		review 2026-12-11: kfdata packets -enrich: in 100% of the packet decks; Niffle Kong brings it
+Gizelhart's Legacy	Gizelhart’s Zealot	member		review 2026-12-11: kfdata packets -enrich: in 100% of the packet decks; the packet brings it

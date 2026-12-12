@@ -95,6 +95,16 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		return err
 	}
 	checkTitles(log, decks, pr)
+	seeds, unresolved := packets.ResolveGroups(seeds, decks, pr)
+	for _, s := range unresolved {
+		log.Warn(
+			"a group confirmation fits no single member packet",
+			"packet",
+			s.Packet,
+			"deck",
+			s.Deck,
+		)
+	}
 	det := packets.Detect(decks, pr)
 	if *spread {
 		return det.CompareSpread(seeds, packets.DefaultSpread, spreadFolds).Write(stdout, det)
