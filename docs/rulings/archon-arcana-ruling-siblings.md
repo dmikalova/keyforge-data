@@ -2386,8 +2386,8 @@ Found by a script over every RuleData block in the two Archon Arcana files. Line
 The typos are described, not quoted, because the spell checker of this repository rewrites them.
 
 - Archon Arcana Card Commentary.txt:264, the Terrordactyl bullet: "reap ability" has no second "i" in "ability". The keyforge-data copy has the fix.
-- Unofficial Rulings sheet, Turnkey row: "play ability" has no second "i" in "ability".
-- Unofficial Rulings sheet, Animator row: "initially" has no second "i" ("init-" is written "int-").
+- Unofficial Rulings sheet, Turnkey row: "play ability" has no second "i" in "ability". The keyforge-data copy has the fix.
+- Unofficial Rulings sheet, Animator row: "initially" has no second "i" ("init-" is written "int-"). The keyforge-data copy has the fix.
 
 ### Cargo queries (11, all in Card Commentary)
 

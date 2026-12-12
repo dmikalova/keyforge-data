@@ -136,6 +136,7 @@ The rulings and the FAQs, for a later card-data field. Nothing reads them yet.
 | --- | --- | --- |
 | `sources/rulings/archon-arcana-faqs.wiki` | The Archon Arcana FAQ page: one `{{RuleData}}` block for each FAQ entry | The rulings for each card |
 | `sources/rulings/archon-arcana-card-commentary.wiki` | The Archon Arcana card commentary page, in the same format | The same |
+| `sources/rulings/unofficial-rulings.tsv` | The sheet of unofficial rulings, with the review status of each ruling | The same |
 | `sources/rulings/mbr-errata-and-faq.md` | The errata and the FAQ of the master rulebook | The same |
 | `docs/rulings/keyteki-corner-cases.md` | The card interactions that the keyteki tests and the card code show, sorted by confidence | New FAQ entries |
 | `docs/rulings/archon-arcana-ruling-siblings.md` | The Archon Arcana rulings that also apply to other cards, and the wiki cleanup items | Edits to the wiki |
