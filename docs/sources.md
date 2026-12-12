@@ -138,8 +138,9 @@ The rulings and the FAQs, for a later card-data field. Nothing reads them yet.
 | `sources/rulings/archon-arcana-card-commentary.wiki` | The Archon Arcana card commentary page, in the same format | The same |
 | `sources/rulings/unofficial-rulings.tsv` | The sheet of unofficial rulings, with the review status of each ruling | The same |
 | `sources/rulings/mbr-errata-and-faq.md` | The errata and the FAQ of the master rulebook | The same |
-| `docs/rulings/keyteki-corner-cases.md` | The card interactions that the keyteki tests and the card code show, sorted by confidence | New FAQ entries |
-| `docs/rulings/archon-arcana-ruling-siblings.md` | The Archon Arcana rulings that also apply to other cards, and the wiki cleanup items | Edits to the wiki |
+| `sources/rulings/bad-penny-press-ask-a-judge.md` | The Ask a Judge answers of Bad Penny Press | The same |
+| `sources/rulings/keyteki-corner-cases.md` | The card interactions that the keyteki tests and the card code show, sorted by confidence | New FAQ entries |
+| `sources/rulings/archon-arcana-ruling-siblings.md` | The Archon Arcana rulings that also apply to other cards, and the wiki cleanup items | Edits to the wiki |
 
 ## Deck registration counts
 
