@@ -425,7 +425,7 @@ Total Exhaustion	Giltspine Netcaster	weak		review 2026-12-09: kfdata packets -en
 Bot Team	Helper Bot	weak		review 2026-12-11: kfdata packets -enrich: Momo. 62% of the packet decks, 34% of the base (adj z 11.5)
 Bot Team	Doc Bookton	weak		review 2026-12-11: kfdata packets -enrich: 59% of the packet decks, 33% of the base (adj z 10.6)
 Mars Abduction	Curse of Disappearances	weak		review 2026-12-11: kfdata packets -enrich: 24% of the packet decks, 2% of the base (adj z 35.0). Treachery has it too
-Mars Abduction	Scoop Up	weak		review 2026-12-11: kfdata packets -enrich: 100% of the packet decks, 39% of the base (adj z 28.5)
+Mars Abduction	Scoop Up	member		review 2026-12-12: the dataset deck rule "Memrox the Red: Always with Scoop Up" brings it. It is in 100% of the Mars pods with Memrox, also the 259 without another Mars Abduction card
 Mars Abduction	Uxlyx the Zookeeper	weak		review 2026-12-11: kfdata packets -enrich: 31% of the packet decks, 14% of the base (adj z 12.7)
 Mars Abduction	Glimmerspore	weak		review 2026-12-11: kfdata packets -enrich: 30% of the packet decks, 15% of the base (adj z 11.2)
 Blorb Hive	Ironyx Banner	weak		review 2026-12-11: kfdata packets -enrich: 39% of the packet decks, 12% of the base (adj z 19.5)
@@ -439,10 +439,12 @@ Data Forge	Lyco-Bot	pool		review 2026-12-11: kfdata packets -enrich: 15% of the 
 Data Forge	Infomorph	pool		review 2026-12-11: kfdata packets -enrich: 10% of the packet decks, 4% of the base (adj z 5.0)
 Data Forge	Dæmo-Bot	pool		review 2026-12-11: kfdata packets -enrich: 15% of the packet decks, 8% of the base (adj z 4.8)
 Data Forge	Umbra-Bot	pool		review 2026-12-11: kfdata packets -enrich: 12% of the packet decks, 6% of the base (adj z 4.5)
-Total Exhaustion	Primordial Vault	ignore		review 2026-12-11: kfdata packets -enrich: 27% of the packet decks, 13% of the base (adj z 8.9). It comes with the Tangaika packet, which is often in the same Unfathomable decks
-Total Exhaustion	Tangaika	ignore		review 2026-12-11: kfdata packets -enrich: 27% of the packet decks, 13% of the base (adj z 8.9). It comes with the Tangaika packet, which is often in the same Unfathomable decks
-Tangaika	Nightmare Inducer	ignore		review 2026-12-11: kfdata packets -enrich: 11% of the packet decks, 3% of the base (adj z 7.8). A Total Exhaustion card: the two packets are often in the same Unfathomable decks
-Tangaika	Sibyl Waimare	ignore		review 2026-12-11: kfdata packets -enrich: 12% of the packet decks, 4% of the base (adj z 7.4). A Total Exhaustion card: the two packets are often in the same Unfathomable decks
-Tangaika	Deep Priest Glebe	ignore		review 2026-12-11: kfdata packets -enrich: 13% of the packet decks, 6% of the base (adj z 6.8). A Total Exhaustion card: the two packets are often in the same Unfathomable decks
 Niffle Kong	Niffle Ape	member		review 2026-12-11: kfdata packets -enrich: in 100% of the packet decks; Niffle Kong brings it
 Gizelhart's Legacy	Gizelhart’s Zealot	member		review 2026-12-11: kfdata packets -enrich: in 100% of the packet decks; the packet brings it
+Tangaika	Nightmare Inducer	member		review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 9.5% of the pods, against 1.6% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it
+Tangaika	Echo Pearl	member		review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 8.4% of the pods, against 1.3% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it
+Tangaika	Frigorific Rod	member		review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 12.4% of the pods, against 0.7% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it
+Tangaika	Sibyl Waimare	member		review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 15.7% of the pods, against 2.5% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it
+Tangaika	The Chosen One	member		review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 15.0% of the pods, against 2.8% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it
+Tangaika	Deep Priest Glebe	member		review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 13.1% of the pods, against 3.1% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it
+Tangaika	Sobogg’s Thingamabob	member		review 2026-12-12: in Tangaika pods with no Total Exhaustion core card it is in 9.8% of the pods, against 2.8% of the Unfathomable pods with neither. Two packets do not share a house, so Tangaika brings it

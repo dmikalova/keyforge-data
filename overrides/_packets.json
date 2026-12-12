@@ -64,7 +64,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 266,
+      "decks": 272,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -348,7 +348,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 444,
+      "decks": 445,
       "minScore": 1,
       "fill": 0.75
     },
@@ -415,7 +415,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 75,
+      "decks": 81,
       "minScore": 1,
       "fill": 0.75,
       "last": true
@@ -638,7 +638,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1188,
+      "decks": 1191,
       "minScore": 1,
       "fill": 0.75,
       "pod": true
@@ -1164,7 +1164,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 215,
+      "decks": 218,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1431,7 +1431,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 194,
+      "decks": 199,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1446,7 +1446,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 142,
+      "decks": 144,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1461,7 +1461,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 134,
+      "decks": 138,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1506,7 +1506,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 96,
+      "decks": 97,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1553,7 +1553,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 79,
+      "decks": 80,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1646,9 +1646,11 @@
           "packetOnly": true
         },
         {
+          "title": "Scoop Up"
+        },
+        {
           "anyOf": [
             "Curse of Disappearances",
-            "Scoop Up",
             "Uxlyx the Zookeeper",
             "Glimmerspore"
           ],
@@ -1657,7 +1659,7 @@
           "fillOnly": true
         }
       ],
-      "decks": 357,
+      "decks": 358,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1810,7 +1812,7 @@
           "title": "Niffle Ape"
         }
       ],
-      "decks": 170,
+      "decks": 171,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -2157,7 +2159,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 137,
+      "decks": 138,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2265,7 +2267,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 127,
+      "decks": 128,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2385,6 +2387,30 @@
           "weight": 0.75
         },
         {
+          "title": "Nightmare Inducer",
+          "packetOnly": true
+        },
+        {
+          "title": "Echo Pearl",
+          "packetOnly": true
+        },
+        {
+          "title": "Frigorific Rod",
+          "packetOnly": true
+        },
+        {
+          "title": "Sibyl Waimare"
+        },
+        {
+          "title": "The Chosen One"
+        },
+        {
+          "title": "Deep Priest Glebe"
+        },
+        {
+          "title": "Sobogg’s Thingamabob"
+        },
+        {
           "anyOf": [
             "Watch Your Step",
             "Extrematode Infection",
@@ -2418,7 +2444,8 @@
       ],
       "decks": 283,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "pod": true
     },
     {
       "name": "The Sins",
@@ -2532,9 +2559,10 @@
           "packetOnly": true
         }
       ],
-      "decks": 295,
+      "decks": 216,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "house": "unfathomable"
     },
     {
       "name": "Training Costs",

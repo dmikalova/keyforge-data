@@ -1010,3 +1010,40 @@ With these rules: precision 0.917, recall 0.942 (before: 0.924, 0.946). Two conf
 changed. 7a6c72d6 has Saurus Rex and Eldest Bear but only 1 Leader confirmation. 90acaf96 has 2
 Leader confirmations, but the rules give it Batariel the Grey instead of Leader: Mad Prophet
 Gizelhart.
+
+## Total Exhaustion and Tangaika split (2026-12-12)
+
+A reader asked why Primordial Vault showed with Total Exhaustion, and if Scoop Up belongs to
+Mars Abduction or to Memrox the Red.
+
+Tangaika, Cultist and Primordial Vault are always together: each is in the same 283
+Unfathomable pods. In the Tangaika pods without a Total Exhaustion core card, the Total
+Exhaustion cards are 3 to 18 times as frequent as in the Unfathomable pods with neither
+packet:
+
+| Card                 | Tangaika pods, no other TE core | Neither | TE pods (2+ other core) |
+| -------------------- | ------------------------------: | ------: | ----------------------: |
+| Nightmare Inducer    |                            9.5% |    1.6% |                   21.8% |
+| Echo Pearl           |                            8.4% |    1.3% |                   16.4% |
+| Frigorific Rod       |                           12.4% |    0.7% |                   26.3% |
+| Sibyl Waimare        |                           15.7% |    2.5% |                   20.0% |
+| The Chosen One       |                           15.0% |    2.8% |                   21.1% |
+| Deep Priest Glebe    |                           13.1% |    3.1% |                   20.0% |
+| Sobogg’s Thingamabob |                            9.8% |    2.8% |                   24.2% |
+
+Nightmare Inducer, Echo Pearl and Frigorific Rod are always legacy copies, and only a packet
+brings a legacy copy. Two packets do not share a house, so Tangaika brings these cards. The
+rules gave 37 decks both packets, 33 of them in the same Unfathomable pod.
+
+Changes:
+
+- Total Exhaustion has the house unfathomable, and Tangaika is a pod. Total Exhaustion gives
+  way to the Tangaika pod (`yields`).
+- The 7 cards above are Tangaika member rows. The ignore rows go.
+- Scoop Up is a Mars Abduction member row, not a weak row. The dataset deck rule "Memrox the
+  Red: Always with Scoop Up" brings it: it is in 100% of the Mars pods with Memrox, also in
+  the 259 pods without another Mars Abduction card.
+
+Result: precision 0.917 to 0.928, recall 0.942 to 0.950. Decks with Total Exhaustion and
+Tangaika go from 37 to 0, decks with 3 packets from 207 to 166, decks with 4 packets from 9
+to 8, and 54 decks change. The member rows change no packet of a deck.
