@@ -142,7 +142,8 @@ A prophecy card has one prophecy on each side. `prophecy(...)` replaces the
   `prophecy("forge ahead" and "stars aligned")`.
 - A comma is OR, as everywhere: `prophecy("forge ahead","stars aligned")`
   finds a deck with a prophecy card that has either prophecy.
-- `prophecy()` is a deck-level group. It is also allowed inside `pod()`.
+- `prophecy()` is a deck-level group only. A prophecy card belongs to the
+  deck, not to a pod, so `prophecy()` is not allowed inside `pod()`.
 - `card(x pair:y)` becomes an alias. It is rewritten to
   `prophecy(x and y)`.
 - Only the decks in the prophecy pairs list of the dataset match, as today
