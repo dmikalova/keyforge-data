@@ -369,7 +369,7 @@ Use the SVG files. The PNG files stay for the sites that draw raster icons, for 
 
 Our own icons for the card ability triggers (`derive.Abilities`). For each trigger, Gemini drew 4
 ideas from an explanation of the trigger and a sheet of our current icons. The user picked one, and
-asked for a second round for omni and scrap. The tracer is the scratch gotrace program described at
+asked for more rounds for reap, omni and scrap. The tracer is the scratch gotrace program described at
 the top of this file. "After Fight" and "After Reap" use the fight and reap icons.
 
 | File | Source | Method | Notes |
@@ -383,3 +383,4 @@ the top of this file. "After Fight" and "After Reap" use the fight and reap icon
 | `ability/leavesplay.svg` | Gemini (gemini-nano-banana-3) sheet `leavesplay`, candidate 4 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
 | `ability/scrap.svg` | Gemini (gemini-nano-banana-3) sheet `scrap (second round)`, candidate 1 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. The user asked to fill the circle on the card and to mirror it left to right: the raster was mirrored, the ring was painted black, and the result was traced with gotrace into one even-odd path in `currentColor`. |
 | `ability/fate.svg` | Gemini (gemini-nano-banana-3) sheet `fate`, candidate 4 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `ability/reap.svg` | Gemini (gemini-nano-banana-3) sheet `reap` (third round), candidate 4 of 4, made 2026-12-13 with the capture, steal and exalt icons and the second-round reap idea as the reference | Traced | The user asked for the rays of the second round around the plain amber diamond of the capture and steal icons, and picked one of 4. Traced with gotrace into one even-odd path in `currentColor`. |
