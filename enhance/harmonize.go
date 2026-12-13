@@ -1,47 +1,92 @@
 package enhance
 
-import "image"
+import (
+	"image"
+	"math"
+)
 
-// maxGain caps the color correction of one ribbon layer, per channel.
-const maxGain = 0.15
+// maxGain caps the change of the mean of one ribbon layer, per channel, and
+// maxSpread the change of its contrast.
+const (
+	maxGain   = 0.15
+	maxSpread = 0.25
+)
 
-// harmonize evens the color of the ribbon layers of each house across the
-// places: each place is its own sheet, and Gemini drifts in hue between them.
-// Every layer is scaled per channel to the house color: the mean of the median colors of
-// the flat plate face, away from the outline and the socket.
+// harmonize evens the ribbon layers of each house across the places. Every
+// layer is mapped per channel to the house mean and contrast: the average of
+// the means and of the spreads of the flat plate faces, away from the
+// outline and the socket. A dull place gets its contrast back.
 func harmonize(layers map[string]*image.NRGBA, src *Source, houses []string) {
 	for _, h := range houses {
-		means := map[int][3]float64{}
-		var target [3]float64
+		st := map[int]stats{}
+		var target stats
 		for k := 1; k <= Places; k++ {
 			m, ok := layers[RibbonLayer(h, k)]
 			if !ok {
 				continue
 			}
-			if med, n := plateMedian(m, flatPart(src, k)); n > 0 {
-				means[k] = med
+			if s := plateStats(m, flatPart(src, k)); s.n > 0 {
+				st[k] = s
 				for c := range 3 {
-					target[c] += means[k][c]
+					target.mean[c] += s.mean[c]
+					target.sd[c] += s.sd[c]
 				}
 			}
 		}
-		if len(means) < 2 {
+		if len(st) < 2 {
 			continue
 		}
-		for k, mean := range means {
-			var gain [3]float64
+		for c := range 3 {
+			target.mean[c] /= float64(len(st))
+			target.sd[c] /= float64(len(st))
+		}
+		for k, s := range st {
+			var mean, spread [3]float64
 			for c := range 3 {
-				g := target[c] / float64(len(means)) / max(mean[c], 1)
-				gain[c] = min(max(g, 1-maxGain), 1+maxGain)
+				mean[c] = min(max(target.mean[c], s.mean[c]*(1-maxGain)), s.mean[c]*(1+maxGain))
+				spread[c] = min(max(target.sd[c]/max(s.sd[c], 1), 1-maxSpread), 1+maxSpread)
 			}
 			m := layers[RibbonLayer(h, k)]
 			for i := 0; i < len(m.Pix); i += 4 {
 				for c := range 3 {
-					m.Pix[i+c] = clamp8(float64(m.Pix[i+c]) * gain[c])
+					v := float64(m.Pix[i+c])
+					m.Pix[i+c] = clamp8((v-s.mean[c])*spread[c] + mean[c])
 				}
 			}
 		}
 	}
+}
+
+// stats are the per-channel mean and standard deviation of n pixels.
+type stats struct {
+	mean, sd [3]float64
+	n        int
+}
+
+// plateStats are the stats of the opaque pixels in the part.
+func plateStats(m *image.NRGBA, part *image.Alpha) stats {
+	var s stats
+	var sum, sq [3]float64
+	for i := range part.Pix {
+		if part.Pix[i] < 200 || m.Pix[4*i+3] < 200 {
+			continue
+		}
+		for c := range 3 {
+			v := float64(m.Pix[4*i+c])
+			sum[c] += v
+			sq[c] += v * v
+		}
+		s.n++
+	}
+	if s.n == 0 {
+		return s
+	}
+	n := float64(s.n)
+	for c := range 3 {
+		s.mean[c] = sum[c] / n
+		s.sd[c] = math.Sqrt(max(0, sq[c]/n-s.mean[c]*s.mean[c]))
+	}
+	return s
 }
 
 // flatPart is the flat face of the plate of place k: inside the outline and
@@ -50,32 +95,6 @@ func flatPart(src *Source, k int) *image.Alpha {
 	plate := src.Plate[k].Mask(k)
 	edge := dilate(minus(filledAlpha(plate.Rect), plate), 2*outlineW)
 	return minus(minus(plate, edge), dilate(src.Gem[k].Mask(k), 2*socketW))
-}
-
-// plateMedian is the median color of the opaque pixels in the part, and
-// their count.
-func plateMedian(m *image.NRGBA, part *image.Alpha) ([3]float64, int) {
-	var hist [3][256]int
-	n := 0
-	for i := range part.Pix {
-		if part.Pix[i] < 200 || m.Pix[4*i+3] < 200 {
-			continue
-		}
-		for c := range 3 {
-			hist[c][m.Pix[4*i+c]]++
-		}
-		n++
-	}
-	var med [3]float64
-	for c := range 3 {
-		for v, seen := 0, 0; v < 256; v++ {
-			if seen += hist[c][v]; 2*seen >= n {
-				med[c] = float64(v)
-				break
-			}
-		}
-	}
-	return med, n
 }
 
 // filledAlpha is a fully opaque mask.

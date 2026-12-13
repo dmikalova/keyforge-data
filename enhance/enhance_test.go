@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -266,17 +267,19 @@ func TestSnap(t *testing.T) {
 	}
 }
 
-func TestGrow(t *testing.T) {
-	m := image.NewNRGBA(image.Rect(0, 0, 9, 9))
-	m.SetNRGBA(4, 4, color.NRGBA{10, 20, 30, 255})
-	g := grow(m, 2)
-	for _, p := range []image.Point{{4, 4}, {6, 4}, {4, 2}, {5, 5}} {
-		if c := g.NRGBAAt(p.X, p.Y); c != (color.NRGBA{10, 20, 30, 255}) {
-			t.Errorf("%v: got %v, want the grown color", p, c)
+func TestStretch(t *testing.T) {
+	m := image.NewNRGBA(image.Rect(0, 0, 16, 16))
+	for y := 6; y < 10; y++ {
+		for x := 6; x < 10; x++ {
+			m.SetNRGBA(x, y, color.NRGBA{10, 20, 30, 255})
 		}
 	}
-	if a := g.NRGBAAt(7, 4).A; a != 0 {
-		t.Errorf("(7,4): alpha %d, want 0 past the grow", a)
+	s := stretch(m, 1, 2, 2, 1)
+	if got, want := opaqueBox(s), image.Rect(5, 4, 12, 11); got != want {
+		t.Errorf("box %v, want %v", got, want)
+	}
+	if c := s.NRGBAAt(8, 8); c != (color.NRGBA{10, 20, 30, 255}) {
+		t.Errorf("center %v, want the layer color", c)
 	}
 }
 
@@ -301,5 +304,28 @@ func TestHarmonize(t *testing.T) {
 	b := layers[RibbonLayer("dis", 2)].NRGBAAt(0, 0)
 	if a != b || a.R != 110 || a.B != 110 {
 		t.Errorf("got %v and %v, want both at the mean 110,40,110", a, b)
+	}
+}
+
+func TestPlanSockets(t *testing.T) {
+	prior := Layers{IconLayer("power"): filled(cellW, cellH, color.NRGBA{200, 40, 30, 255})}
+	for k := 1; k <= Places; k++ {
+		prior[LightningLayer(k)] = filled(cellW, cellH, color.NRGBA{20, 30, 60, 255})
+		prior[GemLayer(k)] = filled(cellW, cellH, color.NRGBA{240, 160, 20, 255})
+	}
+	sheets, err := Plan(testSource(t), Options{Houses: []string{"dis"}, Prior: prior})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range SocketKinds {
+		i := slices.IndexFunc(sheets, func(s *Sheet) bool { return s.Name == "lightning-"+kind })
+		if i < 0 {
+			t.Fatalf("no lightning-%s sheet", kind)
+		}
+		for k, c := range sheets[i].Cells {
+			if c.Layer != LightningKindLayer(kind, k+1) {
+				t.Errorf("cell %d: layer %s", k+1, c.Layer)
+			}
+		}
 	}
 }

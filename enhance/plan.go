@@ -212,6 +212,15 @@ func Plan(src *Source, o Options) ([]*Sheet, error) {
 		}
 		sheets = append(sheets, s)
 	}
+	if len(o.Prior) > 0 {
+		for _, kind := range SocketKinds {
+			s, err := p.lightningSocket(kind)
+			if err != nil {
+				return nil, err
+			}
+			sheets = append(sheets, s)
+		}
+	}
 	houses := o.Houses
 	if len(houses) == 0 {
 		for _, h := range src.Houses {
@@ -446,29 +455,20 @@ func (p *planner) gemLayout(k int) (*image.NRGBA, error) {
 	return withAlpha(c, p.src.Gem[k].Mask(k)), nil
 }
 
-// ribbonRef is a crop of the printed ribbon of house slug in the cell of
-// place k: from a reference with a printed Æmber of the house at k, else at
-// the nearest other place. A Master Vault image serves where there is one,
-// else the reference page.
+// ribbonRef is a crop of the printed ribbon of house slug at place k, from a
+// reference with a printed Æmber of the house at k, or nil. A ribbon of
+// another place would show its socket in the wrong spot, and Gemini copies
+// it. A Master Vault image serves where there is one, else the reference page.
 func (p *planner) ribbonRef(slug string, k int) (*image.NRGBA, string, error) {
-	for d := range Places {
-		for _, at := range []int{k - d, k + d} {
-			if at < 1 || at > Places || (d == 0 && at != k) {
-				continue
-			}
-			for _, r := range p.src.RefsAt(at, Printed) {
-				if r.House != slug {
-					continue
-				}
-				m, note, err := p.lookPage(r, at)
-				if err != nil {
-					return nil, "", err
-				}
-				// Shift the ribbon of place at into the cell of place k.
-				dy := float64(Offs[at]-Offs[k]) * scale
-				return cropCellAt(m, k, 0, dy), fmt.Sprintf("%s at %d (%s)", r.Card, at, note), nil
-			}
+	for _, r := range p.src.RefsAt(k, Printed) {
+		if r.House != slug {
+			continue
 		}
+		m, note, err := p.lookPage(r, k)
+		if err != nil {
+			return nil, "", err
+		}
+		return CropCell(m, k), fmt.Sprintf("%s at %d (%s)", r.Card, k, note), nil
 	}
 	return nil, "", nil
 }
@@ -576,4 +576,80 @@ func (p *planner) coverIcons(cells []Cell, kind string) {
 		}
 		cells[i].Note += "; clean " + kind + " icon on top"
 	}
+}
+
+// lightningSocket: the lightning plate under an icon kind, from a layout.
+// The layout is the plain lightning plate of the place with a dark band
+// drawn around the icon, and the icon on top: Gemini paints the band as the
+// raised rim. A scan alone gave no rim where the icon covers the plate.
+func (p *planner) lightningSocket(kind string) (*Sheet, error) {
+	s := &Sheet{Name: "lightning-" + kind, Brief: briefLightningSocket(kind)}
+	for k := 1; k <= Places; k++ {
+		base, ok := p.Prior[LightningLayer(k)]
+		if !ok {
+			return nil, fmt.Errorf(
+				"%s: needs the layer %s from an earlier run",
+				s.Name,
+				LightningLayer(k),
+			)
+		}
+		icon, mask, err := p.socketIcon(kind, k)
+		if err != nil {
+			return nil, err
+		}
+		plate := p.src.Plate[k].Mask(k)
+		in := filled(cellW, cellH, Key)
+		over(in, base)
+		over(
+			in,
+			withAlpha(
+				filled(cellW, cellH, rimColor),
+				minus(intersect(dilate(mask, rimW), plate), mask),
+			),
+		)
+		over(in, icon)
+		cell := Cell{
+			Layer: LightningKindLayer(kind, k), Place: k, Mask: plate, Keyed: true,
+			Input: p.markHidden(in, union(plate, mask), k),
+			Note:  LightningLayer(k) + " with a rim layout",
+		}
+		for _, r := range p.src.Refs {
+			if r.At[k-1] == kind {
+				c, err := p.crop(r, k)
+				if err != nil {
+					return nil, err
+				}
+				cell.Alt, cell.Note = p.part(
+					c,
+					union(plate, mask),
+					k,
+				), cell.Note+"; look of "+r.Card
+				break
+			}
+		}
+		s.Cells = append(s.Cells, cell)
+	}
+	var err error
+	s.Context, s.ContextNote, err = p.context(func(r Ref) int { return count(r.At, kind) })
+	return s, err
+}
+
+// socketIcon is the clean icon of the kind at place k, and its mask.
+func (p *planner) socketIcon(kind string, k int) (*image.NRGBA, *image.Alpha, error) {
+	name := IconLayer(kind)
+	if kind == Amber {
+		name = GemLayer(k)
+	}
+	m, ok := p.Prior[name]
+	if !ok {
+		return nil, nil, fmt.Errorf(
+			"lightning-%s: needs the layer %s from an earlier run",
+			kind,
+			name,
+		)
+	}
+	if kind == Amber {
+		return m, p.src.Gem[k].Mask(k), nil
+	}
+	return m, alphaOf(m), nil
 }

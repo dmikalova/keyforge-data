@@ -3,35 +3,45 @@ package enhance
 import (
 	"image"
 	"image/color"
+	"math"
 )
 
-// edgeGrow is how far a sprite reaches past its cut, in cell px: one page
+// edgeGrow is how far each layer reaches past its cut, in cell px: one page
 // px, so the sprite covers the border of the printed part under it.
 const edgeGrow = scale
 
-// upRightGrow is how much more a sprite reaches up and to the right, in cell
+// upRightGrow is how much more a layer reaches up and to the right, in cell
 // px: the printed parts sit about one page px up and right of the cuts.
 const upRightGrow = scale
 
-// upRight are the neighbor offsets that move an edge up and to the right.
-var upRight = []image.Point{{-1, 0}, {0, 1}}
-
-// dilate grows a mask by r px with a round brush.
+// dilate grows a mask by r px with a round brush. Only the edge pixels stamp
+// the brush: an inner pixel adds nothing that its edge does not.
 func dilate(m *image.Alpha, r int) *image.Alpha {
 	b := m.Bounds()
 	out := image.NewAlpha(b)
+	copy(out.Pix, m.Pix)
+	at := func(x, y int) uint8 {
+		if !image.Pt(x, y).In(b) {
+			return 0
+		}
+		return m.Pix[m.PixOffset(x, y)]
+	}
 	for y := b.Min.Y; y < b.Max.Y; y++ {
 		for x := b.Min.X; x < b.Max.X; x++ {
-			var a uint8
-			for dy := -r; dy <= r && a < 255; dy++ {
+			a := at(x, y)
+			if a == 0 ||
+				(at(x-1, y) >= a && at(x+1, y) >= a && at(x, y-1) >= a && at(x, y+1) >= a) {
+				continue
+			}
+			for dy := -r; dy <= r; dy++ {
 				for dx := -r; dx <= r; dx++ {
 					p := image.Pt(x+dx, y+dy)
 					if dx*dx+dy*dy <= r*r && p.In(b) {
-						a = max(a, m.AlphaAt(p.X, p.Y).A)
+						i := out.PixOffset(p.X, p.Y)
+						out.Pix[i] = max(out.Pix[i], a)
 					}
 				}
 			}
-			out.SetAlpha(x, y, color.Alpha{a})
 		}
 	}
 	return out
@@ -55,33 +65,68 @@ func intersect(a, b *image.Alpha) *image.Alpha {
 	return out
 }
 
-// grow moves the soft edge of a sprite out by r px. With from, a pixel looks only at
-// those neighbor offsets, so the edge moves the other way. Each pass gives a pixel
-// the alpha and the color of its most opaque neighbor, so the edge keeps
-// its ramp and the outline color.
-func grow(m *image.NRGBA, r int, from ...image.Point) *image.NRGBA {
-	if len(from) == 0 {
-		from = []image.Point{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+// stretch scales a layer so that its box reaches the given px further on
+// each side. The layer keeps its own soft edge and colors.
+func stretch(m *image.NRGBA, left, top, right, bottom int) *image.NRGBA {
+	box := opaqueBox(m)
+	if box.Empty() {
+		return m
 	}
+	to := image.Rect(box.Min.X-left, box.Min.Y-top, box.Max.X+right, box.Max.Y+bottom)
+	sx := float64(box.Dx()) / float64(to.Dx())
+	sy := float64(box.Dy()) / float64(to.Dy())
+	out := image.NewNRGBA(m.Bounds())
+	for y := max(to.Min.Y, 0); y < min(to.Max.Y, m.Rect.Max.Y); y++ {
+		for x := max(to.Min.X, 0); x < min(to.Max.X, m.Rect.Max.X); x++ {
+			u := float64(box.Min.X) + (float64(x-to.Min.X)+0.5)*sx - 0.5
+			v := float64(box.Min.Y) + (float64(y-to.Min.Y)+0.5)*sy - 0.5
+			out.SetNRGBA(x, y, premulBilinear(m, u, v))
+		}
+	}
+	return out
+}
+
+// opaqueBox is the box of the pixels with any alpha.
+func opaqueBox(m *image.NRGBA) image.Rectangle {
+	var r image.Rectangle
 	b := m.Bounds()
-	cur := m
-	for range r {
-		next := image.NewNRGBA(b)
-		for y := b.Min.Y; y < b.Max.Y; y++ {
-			for x := b.Min.X; x < b.Max.X; x++ {
-				best := cur.NRGBAAt(x, y)
-				for _, d := range from {
-					p := image.Pt(x+d.X, y+d.Y)
-					if c := cur.NRGBAAt(p.X, p.Y); p.In(b) && c.A > best.A {
-						best = c
-					}
-				}
-				next.SetNRGBA(x, y, best)
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			if m.NRGBAAt(x, y).A > 0 {
+				r = r.Union(image.Rect(x, y, x+1, y+1))
 			}
 		}
-		cur = next
 	}
-	return cur
+	return r
+}
+
+// premulBilinear samples with premultiplied alpha, so the clear pixels
+// around a part do not darken its edge.
+func premulBilinear(m *image.NRGBA, u, v float64) color.NRGBA {
+	x0, y0 := int(math.Floor(u)), int(math.Floor(v))
+	fx, fy := u-float64(x0), v-float64(y0)
+	var sum [4]float64
+	for _, s := range [4]struct {
+		dx, dy int
+		w      float64
+	}{{0, 0, (1 - fx) * (1 - fy)}, {1, 0, fx * (1 - fy)}, {0, 1, (1 - fx) * fy}, {1, 1, fx * fy}} {
+		p := image.Pt(x0+s.dx, y0+s.dy)
+		if !p.In(m.Rect) {
+			continue
+		}
+		c := m.NRGBAAt(p.X, p.Y)
+		a := float64(c.A) * s.w
+		sum[0] += float64(c.R) * a
+		sum[1] += float64(c.G) * a
+		sum[2] += float64(c.B) * a
+		sum[3] += a
+	}
+	if sum[3] == 0 {
+		return color.NRGBA{}
+	}
+	return color.NRGBA{
+		clamp8(sum[0] / sum[3]), clamp8(sum[1] / sum[3]), clamp8(sum[2] / sum[3]), clamp8(sum[3]),
+	}
 }
 
 // keep puts back the read color inside the keep mask, unkeyed: a badge
@@ -103,7 +148,7 @@ func keep(cell, read *image.NRGBA, k *image.Alpha) {
 // The gem sits in a recessed socket on the ribbon. The layout draws it, so
 // that every place gets the same socket around its own gem shape.
 const (
-	socketW     = 3 * scale
+	socketW     = 4 * scale
 	socketShade = 0.6
 )
 
@@ -130,3 +175,8 @@ func keyedPure(m *image.NRGBA) *image.NRGBA {
 	}
 	return out
 }
+
+// The raised rim of a lightning plate around its icon, drawn in the layout.
+var rimColor = color.NRGBA{20, 26, 44, 255}
+
+const rimW = 3 * scale

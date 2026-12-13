@@ -70,9 +70,9 @@ func (l Layers) Sprite(it Item, k int) (*image.NRGBA, error) {
 		if !ok {
 			return nil, fmt.Errorf("%s at place %d: no layer %s", it, k, name)
 		}
-		over(out, m)
+		over(out, stretch(m, edgeGrow, edgeGrow+upRightGrow, edgeGrow+upRightGrow, edgeGrow))
 	}
-	return grow(grow(out, edgeGrow), upRightGrow, upRight...), nil
+	return out, nil
 }
 
 // badgeCell scales the opaque box of the badge image b onto the bonus disc

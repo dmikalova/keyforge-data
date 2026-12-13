@@ -17,8 +17,12 @@ var IconKinds = []string{"capture", "damage", "draw", "discard", "power"}
 
 // RimKinds are the icon kinds with their own lightning plate, with a rim
 // around the icon. The others use the plain plate: their own plates came out
-// worse.
+// worse; SocketKinds build theirs from a layout.
 var RimKinds = []string{"capture", "damage", "draw", "discard"}
+
+// SocketKinds get their lightning plate from a layout with the rim drawn in,
+// which needs the plain plates and the icons of an earlier run.
+var SocketKinds = []string{Amber, "power"}
 
 // What a place of a reference card holds: printed (a printed Æmber on the
 // house ribbon), amber or an icon kind (on the lightning plate),
