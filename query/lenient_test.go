@@ -50,7 +50,7 @@ func TestSpaceAroundTheOperator(t *testing.T) {
 		{"(x:) troll", "text: and troll"},
 		{"x:", "text:"},
 		// A bare word that is not a field name stays a bare word.
-		{"troll >= 3", "troll and >= and 3"},
+		{"troll >= 3", "troll >= 3"},
 	})
 }
 

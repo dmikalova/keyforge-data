@@ -169,7 +169,7 @@ func (*Word) node() {}
 
 // String formats the query in canonical form: full field names, the
 // canonical enum values (FieldInfo.Canon), lowercase operators, an explicit
-// "and" between the terms of an AND, and parentheses only where precedence
+// "and" between the terms of an AND (a space between two bare words), and parentheses only where precedence
 // needs them. The directives follow the filter, with a space. Parse of the
 // result gives the same AST.
 func (q *Query) String() string {
@@ -209,7 +209,7 @@ func format(n Node, outer int) string {
 		}
 		return s
 	case *And:
-		s := joinNodes(n.Children, " and ", precAnd)
+		s := joinAnd(n.Children)
 		if outer > precAnd {
 			return "(" + s + ")"
 		}
@@ -228,6 +228,25 @@ func format(n Node, outer int) string {
 	default:
 		panic(fmt.Sprintf("query: unknown node %T", n))
 	}
+}
+
+// joinAnd writes an explicit "and" between the terms, but a plain space
+// between two bare words: a run of words reads as one name search.
+func joinAnd(nodes []Node) string {
+	var b strings.Builder
+	for i, c := range nodes {
+		if i > 0 {
+			_, prevWord := nodes[i-1].(*Word)
+			_, word := c.(*Word)
+			if prevWord && word {
+				b.WriteString(" ")
+			} else {
+				b.WriteString(" and ")
+			}
+		}
+		b.WriteString(format(c, precAnd+1))
+	}
+	return b.String()
 }
 
 func joinNodes(nodes []Node, sep string, prec int) string {
