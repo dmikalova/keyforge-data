@@ -28,7 +28,8 @@ output. The code then registers each cell, cuts it, and stacks the layers.
 - `houses.tsv`: the houses with a ribbon, and the ribbon color. Elders uses
   the Mars ribbon and badge.
 - `refs.tsv`: the page-aligned card scans and what each place holds. The
-  roles column marks the `gem` card and the ribbon `shape` card.
+  roles column marks the `gem` card, the ribbon `shape` card, and a
+  `misprint` card whose scan prints a wrong ribbon (Sandwyrm).
 - `mv.tsv`: the Master Vault image of each card, for the composites.
 - `cuts/`: the gem and plate cut paths, in page px (738 x 1048) at their
   place.
@@ -84,7 +85,8 @@ covers the part.
 Publish only a run that the user approved on the review page.
 
 1. Run `mage enhance:publish <tag>`. It writes the layers of the run with
-   their fit and the Master Vault tone, then uploads them to
+   their fit, the gem position and size of each place, and the Master Vault
+   tone, then uploads them to
    `images/enhance/v3/` in the public card bucket.
 2. The deck site (`enhance.js`) reads `images/enhance/v3/layout.json`. The
    build in the layout makes the browsers load the new layers.

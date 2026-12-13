@@ -26,9 +26,6 @@ enhanced card, with perfect crops.
   still to scan, plus the retail-only products. See
   [adventures-cards.md](adventures-cards.md).
 - **Open items:**
-  - A service worker route `/enhanced/<card>/<icons>.png` that draws the
-    image in the browser. Then open in a new tab, reload, bookmarks and
-    shared links work. Today the image is a `blob:` URL.
   - A maverick card keeps the house badge of its original house. The Master
     Vault image shows that badge, and the composer does not change it.
 
@@ -953,11 +950,17 @@ The steps to make, review and publish the layers are in
   offset. A place counts only if its luma correlation with the layer is
   0.6 or more, so a Master Vault image without the printed Æmber does not
   count. The other layers use v' = 16 + 0.857v for each channel.
+- **Gem position:** the publish step also fits the position and the size
+  of the gem of each place to the printed gems of the Master Vault images.
+  The print-and-play gems sit up to 0.8 px left and low below place 1, and
+  2 to 4 % too large.
 - **Publish:** `images/enhance/v3/layout.json` gives the cell boxes, the
   badge disc and the list of layers. The layers are WebP files at 2 x the
   Master Vault size. The build id in the layout changes the layer URLs.
 - **Compose:** `enhance.js` draws the cells from the last place up to
-  place 1, so each cell covers the top of the cell below.
+  place 1, so each cell covers the top of the cell below. Printed Æmber
+  that no house icon moved stays as the base image shows it: `enhance.js`
+  draws the base image again inside the printed parts.
 - **Moved Æmber:** a house bonus moves the printed Æmber down 1 place.
   `enhance.js` hides the old printed Æmber first. The mask is the old
   printed layers minus the new layers, grown by 2 card px. A push-pull fill
@@ -966,8 +969,13 @@ The steps to make, review and publish the layers are in
   (card, house, printed Æmber, icons, gigantic) as base64 JSON.
   `enhance-view.js` finds these images, also in the peek of a deck preview,
   and replaces each one with the composed image. On a page with enhanced
-  copies, it loads all the layers at low priority while the browser is
-  idle.
+  copies, it draws the image of each card view template while the browser
+  is idle, so a hover shows it at once.
+- **Links:** the service worker `/sw.js` answers `/enhanced/<spec>.png`
+  with the drawn image, so the image opens in a new tab, reloads and works
+  as a bookmark. Without the worker, the server sends a page that draws
+  the image and installs the worker, or a redirect to the plain card image
+  for a link preview.
 - **Review:** `kfdata enhance review` writes a local page that draws the
   stacks of a run with the same `enhance.js`, next to the scans. The page
   shows private pixels, so it stays local.

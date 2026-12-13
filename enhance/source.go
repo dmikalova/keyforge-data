@@ -33,6 +33,9 @@ const (
 	None    = "none"
 )
 
+// RoleMisprint marks a reference card whose scan prints a wrong ribbon.
+const RoleMisprint = "misprint"
+
 // House is one house that has a ribbon.
 type House struct {
 	Slug, Name string
@@ -45,7 +48,7 @@ type Ref struct {
 	Card  string
 	House string // a slug of a house that has a ribbon
 	At    []string
-	Roles []string // gem: the gem source; shape: the ribbon shape source
+	Roles []string // gem: the gem source; shape: the ribbon shape source; RoleMisprint
 }
 
 // Source is the input of the pipeline: the committed tables and cuts, and

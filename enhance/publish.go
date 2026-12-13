@@ -97,6 +97,16 @@ func (r *Run) Publish(dir string) (Layout, error) {
 		}
 	}
 	slices.Sort(out.Layers)
+	shifts, err := r.fitGemShift(l)
+	if err != nil {
+		return Layout{}, err
+	}
+	r.Log.Info("gem shift", "shifts", shifts)
+	for k, s := range shifts {
+		if g, ok := l[GemLayer(k+1)]; ok {
+			l[GemLayer(k+1)] = shiftLayer(g, s)
+		}
+	}
 	t, err := r.fitTone(l)
 	if err != nil {
 		return Layout{}, err

@@ -3,6 +3,7 @@ package enhance
 import (
 	"fmt"
 	"image"
+	"slices"
 )
 
 // Real ribbons are scarce past place 2: few cards print 3 or more Æmber.
@@ -24,6 +25,11 @@ func (p *planner) ribbonRef(slug string, k int, truth *stats) (*image.NRGBA, str
 		m, src, err := p.lookPage(r, k)
 		if err != nil {
 			return nil, "", err
+		}
+		// The scan of a misprint shows a wrong ribbon: Sandwyrm prints its
+		// Æmber on a dark plate.
+		if src == "scan" && slices.Contains(r.Roles, RoleMisprint) {
+			continue
 		}
 		c := CropCell(m, k)
 		note := fmt.Sprintf("%s at %d (%s)", r.Card, k, src)
