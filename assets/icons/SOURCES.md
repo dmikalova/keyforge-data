@@ -364,3 +364,22 @@ Use the SVG files. The PNG files stay for the sites that draw raster icons, for 
 | `site/netherforgelions.png` | <https://netherforgelions.nl/favicon.ico>, the lion logo of the site (an 850 x 958 px PNG), on 2026-12-10. | Scaled to 210 px high, in the middle of a #141414 256 x 256 px square. The lion face is white, so the logo needs a dark background. | The NetherForge Lions logo: a lion face in red, blue and orange flames. 256 x 256 px. The landing page of keyforge.cards links to NetherForge Lions with it. |
 | `site/sloppylabwork.png` | The user gave the file on 2026-12-11 (an 800 x 800 px PNG with a clear background). | Put on white, cropped to the 580 x 660 px box of the logo, and scaled to 216 px high, in the middle of a white 256 x 256 px square. | The Sloppy Labwork logo: a purple flask in a purple downward arrow, with black and white outlines. 256 x 256 px. The landing page of keyforge.cards links to Sloppy Labwork with it. |
 | `site/thecrucible.png` | <https://thecrucible.online/apple-touch-icon.png>, the touch icon of The Crucible Online, on 2026-12-09. | Scaled to 256 x 256 px on white, with a 4 % margin, then inverted. The source is black on a clear background. | The "TCO" key logo, the same as the favicon, in white on black. The landing page of keyforge.cards links to The Crucible Online with it. |
+
+## Abilities
+
+Our own icons for the card ability triggers (`derive.Abilities`). For each trigger, Gemini drew 4
+ideas from an explanation of the trigger and a sheet of our current icons. The user picked one, and
+asked for a second round for omni and scrap. The tracer is the scratch gotrace program described at
+the top of this file. "After Fight" and "After Reap" use the fight and reap icons.
+
+| File | Source | Method | Notes |
+| --- | --- | --- | --- |
+| `ability/play.svg` | Gemini (gemini-nano-banana-3) sheet `play`, candidate 4 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `ability/fight.svg` | Gemini (gemini-nano-banana-3) sheet `fight`, candidate 2 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `ability/beforefight.svg` | Gemini (gemini-nano-banana-3) sheet `beforefight`, candidate 1 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `ability/action.svg` | Gemini (gemini-nano-banana-3) sheet `action`, candidate 2 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `ability/omni.svg` | Gemini (gemini-nano-banana-3) sheet `omni (second round, three directions)`, candidate 2 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `ability/destroyed.svg` | Gemini (gemini-nano-banana-3) sheet `destroyed`, candidate 2 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `ability/leavesplay.svg` | Gemini (gemini-nano-banana-3) sheet `leavesplay`, candidate 4 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `ability/scrap.svg` | Gemini (gemini-nano-banana-3) sheet `scrap (second round)`, candidate 1 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. The user asked to fill the circle on the card and to mirror it left to right: the raster was mirrored, the ring was painted black, and the result was traced with gotrace into one even-odd path in `currentColor`. |
+| `ability/fate.svg` | Gemini (gemini-nano-banana-3) sheet `fate`, candidate 4 of 4, made 2026-12-13 with our type and keyword icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |

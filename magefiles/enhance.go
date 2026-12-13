@@ -52,7 +52,9 @@ func (Enhance) Redo(tag, from, houses, sheets string) error {
 }
 
 // generate runs every stage of a new run with the Gemini key from sops.
-// ENHANCE_THINKING sets the Gemini thinking level, for example HIGH.
+// ENHANCE_THINKING sets the Gemini thinking level, for example HIGH;
+// ENHANCE_SIZE the image size, for example 4K; ENHANCE_TRANSPARENT=1 asks
+// for a transparent background.
 func generate(flags ...string) error {
 	key, err := sh.Output("sops", "-d", "--extract", `["GEMINI_API_KEY"]`, geminiSecrets)
 	if err != nil {
@@ -61,6 +63,12 @@ func generate(flags ...string) error {
 	args := append([]string{"run", "./cmd/kfdata", "enhance"}, flags...)
 	if level := os.Getenv("ENHANCE_THINKING"); level != "" {
 		args = append(args, "-thinking", level)
+	}
+	if size := os.Getenv("ENHANCE_SIZE"); size != "" {
+		args = append(args, "-size", size)
+	}
+	if os.Getenv("ENHANCE_TRANSPARENT") != "" {
+		args = append(args, "-transparent")
 	}
 	args = append(args, "prepare", "generate", "cut", "compose", "review")
 	return sh.RunWithV(map[string]string{"GEMINI_API_KEY": key}, "go", args...)

@@ -71,8 +71,12 @@ func (l Layers) Sprite(it Item, k int) (*image.NRGBA, error) {
 			return nil, fmt.Errorf("%s at place %d: no layer %s", it, k, name)
 		}
 		// Stretch only the printed parts: they cover the same parts on the image.
-		if strings.HasPrefix(name, "ribbon-") || strings.HasPrefix(name, "gem-") {
+		switch {
+		case strings.HasPrefix(name, "ribbon-") || strings.HasPrefix(name, "gem-"):
 			m = stretch(m, edgeGrow, edgeGrow+upRightGrow, edgeGrow+upRightGrow, edgeGrow)
+		case name == IconLayer("power"):
+			// Shrink the power counter: stacked counters overlap at full size.
+			m = stretch(m, -scale, -scale, -scale, -scale)
 		}
 		over(out, m)
 	}

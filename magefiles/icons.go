@@ -27,6 +27,7 @@ func (Icons) Publish() error {
 	}
 	defer func() { _ = os.RemoveAll(dir) }()
 	groups := []string{
+		"ability",
 		"bonus",
 		"house",
 		"house-circle",

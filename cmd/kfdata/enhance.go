@@ -39,6 +39,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	size := fs.String("size", "2K", "the image size: 1K, 2K or 4K")
 	thinking := fs.String("thinking", "", "the thinking level, or empty for the default")
 	direct := fs.Bool("direct", false, "one call a sheet instead of one batch")
+	transparent := fs.Bool("transparent", false, "ask for a transparent background")
 	addr := fs.String("addr", "127.0.0.1:8765", "the serve address")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -80,17 +81,19 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	if *sheets != "" {
 		r.Only = strings.Split(*sheets, ",")
 	}
+	r.Transparent = *transparent
 	gemini := func() (*enhance.Gemini, error) {
 		key := os.Getenv("GEMINI_API_KEY")
 		if key == "" {
 			return nil, errors.New("enhance: GEMINI_API_KEY is not set")
 		}
 		return &enhance.Gemini{
-			Key:      key,
-			Model:    *model,
-			Size:     *size,
-			Thinking: *thinking,
-			HTTP:     &http.Client{Timeout: 10 * time.Minute},
+			Key:        key,
+			Model:      *model,
+			Size:       *size,
+			Thinking:   *thinking,
+			Background: geminiBackground(*transparent),
+			HTTP:       &http.Client{Timeout: 10 * time.Minute},
 		}, nil
 	}
 	for _, st := range stages {
@@ -126,4 +129,12 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 		}
 	}
 	return nil
+}
+
+// geminiBackground is the Gemini background setting for the -transparent flag.
+func geminiBackground(transparent bool) string {
+	if transparent {
+		return "TRANSPARENT"
+	}
+	return ""
 }

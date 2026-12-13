@@ -30,13 +30,17 @@ type Run struct {
 	// and takes every other layer from Reuse. Prepare saves them in run.json.
 	Reuse string
 	Only  []string
+
+	// Transparent asks Gemini for a transparent background, saved in run.json.
+	Transparent bool
 }
 
 // settings is what run.json keeps of a run for its later stages.
 type settings struct {
-	Houses []string `json:",omitempty"`
-	Reuse  string   `json:",omitempty"`
-	Only   []string `json:",omitempty"`
+	Houses      []string `json:",omitempty"`
+	Reuse       string   `json:",omitempty"`
+	Only        []string `json:",omitempty"`
+	Transparent bool     `json:",omitempty"`
 }
 
 // load fills the settings that the run was prepared with, unless given.
@@ -61,6 +65,7 @@ func (r *Run) load() error {
 	if len(r.Only) == 0 {
 		r.Only = s.Only
 	}
+	r.Transparent = r.Transparent || s.Transparent
 	return nil
 }
 
@@ -116,7 +121,7 @@ func (r *Run) Prepare() error {
 		return err
 	}
 	if err := writeJSON(r.path("run.json"), settings{
-		Houses: r.Houses, Reuse: r.Reuse, Only: r.Only,
+		Houses: r.Houses, Reuse: r.Reuse, Only: r.Only, Transparent: r.Transparent,
 	}); err != nil {
 		return err
 	}
@@ -132,7 +137,7 @@ func (r *Run) Prepare() error {
 		}
 		if err := os.WriteFile(
 			r.path("in", s.Name+".txt"),
-			[]byte(s.prompt(alt != nil)+"\n"),
+			[]byte(s.prompt(alt != nil)+r.briefBackground()+"\n"),
 			0o644,
 		); err != nil {
 			return err
@@ -301,7 +306,7 @@ func (r *Run) Cut() error {
 	}
 	harmonize(layers, r.Src, r.houses())
 	if m, ok := layers[IconLayer("power")]; ok {
-		whiteOutline(m)
+		clearOutline(m)
 	}
 	for name, m := range layers {
 		if err := savePNG(r.path("layers", name+".png"), m); err != nil {
@@ -516,4 +521,13 @@ func writeJSON(path string, v any) error {
 		return err
 	}
 	return os.WriteFile(path, b, 0o644)
+}
+
+// briefBackground is the line that asks for a transparent background, when
+// the run asks for one. The inputs stay on the key color.
+func (r *Run) briefBackground() string {
+	if !r.Transparent {
+		return ""
+	}
+	return briefTransparent
 }

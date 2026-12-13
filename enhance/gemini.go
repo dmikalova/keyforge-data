@@ -18,12 +18,13 @@ const geminiAPI = "https://generativelanguage.googleapis.com"
 
 // Gemini is a client of the Gemini image API.
 type Gemini struct {
-	Key      string
-	Model    string // for example gemini-nano-banana-3
-	Size     string // 1K, 2K or 4K
-	Thinking string // a thinking level, or "" for the default
-	HTTP     *http.Client
-	Base     string // the API root; "" is geminiAPI
+	Key        string
+	Model      string // for example gemini-nano-banana-3
+	Size       string // 1K, 2K or 4K
+	Thinking   string // a thinking level, or "" for the default
+	Background string // TRANSPARENT for a transparent background, or "" for the default
+	HTTP       *http.Client
+	Base       string // the API root; "" is geminiAPI
 }
 
 // Request is one stateless image request: a brief and its images.
@@ -174,9 +175,13 @@ func (g *Gemini) body(ctx context.Context, r Request, byURI bool) (map[string]an
 		}
 		parts = append(parts, gPart{FileData: &gFile{MimeType: "image/png", FileURI: uri}})
 	}
+	imageConfig := map[string]string{"aspectRatio": sheetAspect, "imageSize": g.Size}
+	if g.Background != "" {
+		imageConfig["background"] = g.Background
+	}
 	gen := map[string]any{
 		"responseModalities": []string{"IMAGE"},
-		"imageConfig":        map[string]string{"aspectRatio": sheetAspect, "imageSize": g.Size},
+		"imageConfig":        imageConfig,
 	}
 	if g.Thinking != "" {
 		gen["thinkingConfig"] = map[string]string{"thinkingLevel": g.Thinking}

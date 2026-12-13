@@ -15,8 +15,8 @@ import (
 // house's own ribbon at k, else another house's ribbon at k recolored to
 // the house. A scan or a borrowed ribbon is recolored to truth, if any.
 func (p *planner) ribbonRef(slug string, k int, truth *stats) (*image.NRGBA, string, error) {
-	var other *image.NRGBA
-	var otherNote string
+	var other, otherScan *image.NRGBA
+	var otherNote, otherScanNote string
 	for _, r := range p.src.RefsAt(k, Printed) {
 		if r.House != slug && other != nil {
 			continue
@@ -34,9 +34,17 @@ func (p *planner) ribbonRef(slug string, k int, truth *stats) (*image.NRGBA, str
 			}
 			return c, note, nil
 		}
-		if src != "scan" {
+		switch {
+		case src != "scan":
 			other, otherNote = c, note
+		case otherScan == nil:
+			otherScan, otherScanNote = c, note
 		}
+	}
+	// A scan gives the shape where no print shows the place, as Primordial
+	// Vault does for place 5.
+	if other == nil {
+		other, otherNote = otherScan, otherScanNote
 	}
 	if other == nil {
 		return nil, "", nil
@@ -94,6 +102,11 @@ func (p *planner) recolor(c *image.NRGBA, k int, to stats) {
 	if from.n == 0 {
 		return
 	}
+	// Never raise the contrast: it would brighten the inset line and socket.
+	var spread [3]float64
+	for ch := range 3 {
+		spread[ch] = min(to.sd[ch]/max(from.sd[ch], 1), 1)
+	}
 	region := minus(p.src.Plate[k].Mask(k), p.src.Gem[k].Mask(k))
 	for i, a := range region.Pix {
 		if a < 128 {
@@ -101,7 +114,7 @@ func (p *planner) recolor(c *image.NRGBA, k int, to stats) {
 		}
 		for ch := range 3 {
 			v := float64(c.Pix[4*i+ch])
-			c.Pix[4*i+ch] = clamp8((v-from.mean[ch])*to.sd[ch]/max(from.sd[ch], 1) + to.mean[ch])
+			c.Pix[4*i+ch] = clamp8((v-from.mean[ch])*spread[ch] + to.mean[ch])
 		}
 	}
 }

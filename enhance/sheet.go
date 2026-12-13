@@ -105,12 +105,23 @@ type Fit struct {
 // image (cellW x cellH, alpha from the cut or the key) and its fit.
 func (s *Sheet) Read(out *image.NRGBA) ([]*image.NRGBA, []Fit) {
 	sized := resize(out, sheetW, sheetH)
+	// A transparent reply is registered on the key color, as the inputs are.
+	clearReply := hasClear(sized)
+	reg := sized
+	if clearReply {
+		reg = filled(sheetW, sheetH, Key)
+		over(reg, sized)
+	}
 	cells := make([]*image.NRGBA, len(s.Cells))
 	fits := make([]Fit, len(s.Cells))
 	for i, c := range s.Cells {
 		p := cellAt(i)
-		f := register(sized, c.Input, float64(p.X), float64(p.Y))
+		f := register(reg, c.Input, float64(p.X), float64(p.Y))
 		fits[i] = f
+		if clearReply {
+			cells[i] = readClear(sized, f, c.Mask)
+			continue
+		}
 		m := image.NewNRGBA(image.Rect(0, 0, cellW, cellH))
 		for v := range cellH {
 			for u := range cellW {
@@ -202,3 +213,31 @@ func register(out, ref *image.NRGBA, x0, y0 float64) Fit {
 }
 
 func lum(r, g, b float64) float64 { return 0.299*r + 0.587*g + 0.114*b }
+
+// hasClear tells if a reply has a transparent background.
+func hasClear(m *image.NRGBA) bool {
+	n := 0
+	for i := 3; i < len(m.Pix); i += 4 {
+		if m.Pix[i] < 128 {
+			n++
+		}
+	}
+	return n > len(m.Pix)/4/10
+}
+
+// readClear cuts a cell from a transparent reply: its own alpha, within the
+// mask if there is one. No key color to take away, so no despill.
+func readClear(sized *image.NRGBA, f Fit, mask *image.Alpha) *image.NRGBA {
+	m := image.NewNRGBA(image.Rect(0, 0, cellW, cellH))
+	for v := range cellH {
+		for u := range cellW {
+			x := f.X + f.S*(float64(u)+0.5) - 0.5
+			y := f.Y + f.S*(float64(v)+0.5) - 0.5
+			m.SetNRGBA(u, v, premulBilinear(sized, x, y))
+		}
+	}
+	if mask == nil {
+		return m
+	}
+	return withAlpha(m, minAlpha(mask, alphaOf(m)))
+}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"image/draw"
 	"math"
 	"math/rand/v2"
 	"path/filepath"
@@ -330,7 +331,7 @@ func TestPlanSockets(t *testing.T) {
 	}
 }
 
-func TestWhiteOutline(t *testing.T) {
+func TestClearOutline(t *testing.T) {
 	m := image.NewNRGBA(image.Rect(0, 0, 9, 9))
 	for y := 2; y < 7; y++ {
 		for x := 2; x < 7; x++ {
@@ -343,11 +344,29 @@ func TestWhiteOutline(t *testing.T) {
 		}
 	}
 	m.SetNRGBA(4, 4, color.NRGBA{90, 10, 10, 255})
-	whiteOutline(m)
-	if c := m.NRGBAAt(2, 2); c != (color.NRGBA{255, 255, 255, 255}) {
-		t.Errorf("outline %v, want white", c)
+	clearOutline(m)
+	if c := m.NRGBAAt(2, 2); c.A != 0 {
+		t.Errorf("outline %v, want clear", c)
 	}
 	if c := m.NRGBAAt(4, 4); c != (color.NRGBA{90, 10, 10, 255}) {
 		t.Errorf("inner dark %v, want kept", c)
+	}
+}
+
+func TestReadClear(t *testing.T) {
+	in := filled(cellW, cellH, Key)
+	red := color.NRGBA{200, 30, 30, 255}
+	sq := image.Rect(cellW/4, cellH/4, 3*cellW/4, 3*cellH/4)
+	draw.Draw(in, sq, &image.Uniform{red}, image.Point{}, draw.Src)
+	s := &Sheet{Name: "t", Cells: []Cell{{Layer: "t-1", Place: 1, Input: in}}}
+	reply := image.NewNRGBA(image.Rect(0, 0, sheetW, sheetH))
+	p := cellAt(0)
+	draw.Draw(reply, sq.Add(p), &image.Uniform{red}, image.Point{}, draw.Src)
+	cells, _ := s.Read(reply)
+	if c := cells[0].NRGBAAt(cellW/2, cellH/2); c != red {
+		t.Errorf("center %v, want %v", c, red)
+	}
+	if a := cells[0].NRGBAAt(4, 4).A; a != 0 {
+		t.Errorf("corner alpha %d, want 0", a)
 	}
 }
