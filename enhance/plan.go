@@ -205,7 +205,7 @@ func Plan(src *Source, o Options) ([]*Sheet, error) {
 		}
 		sheets = append(sheets, s)
 	}
-	for _, kind := range append([]string{Amber}, IconKinds...) {
+	for _, kind := range RimKinds {
 		s, err := p.lightningKind(kind)
 		if err != nil {
 			return nil, err
@@ -228,19 +228,12 @@ func Plan(src *Source, o Options) ([]*Sheet, error) {
 		}
 		sheets = append(sheets, s)
 	}
-	per := sheetCols * sheetRows
-	for k := 1; k <= Places; k++ {
-		for i := 0; i < len(houses); i += per {
-			n := 0
-			if len(houses) > per {
-				n = i/per + 1
-			}
-			s, err := p.ribbons(houses[i:min(len(houses), i+per)], k, n)
-			if err != nil {
-				return nil, err
-			}
-			sheets = append(sheets, s)
+	for _, slug := range houses {
+		s, err := p.ribbons(slug)
+		if err != nil {
+			return nil, err
 		}
+		sheets = append(sheets, s)
 	}
 	return sheets, nil
 }
@@ -389,35 +382,31 @@ func (p *planner) icons() (*Sheet, error) {
 	return s, nil
 }
 
-// ribbons: one sheet a place, the ribbon of each house at that place. The
-// input is a layout: the plate in the flat house color with a dark outline,
+// ribbons: one sheet a house, its ribbon at places 1 to 5, so that the color
+// and the texture match between the places. The input is a layout: the plate in the flat house color with a dark outline,
 // and the gem. The other reference is the printed ribbon of the house on a
 // real card, at that place if there is one, else at another place.
-func (p *planner) ribbons(houses []string, k, n int) (*Sheet, error) {
-	plate, gem := p.src.Plate[k].Mask(k), p.src.Gem[k].Mask(k)
-	socket := minus(intersect(dilate(gem, socketW), plate), gem)
-	gl, err := p.gemLayout(k)
-	if err != nil {
-		return nil, err
+func (p *planner) ribbons(slug string) (*Sheet, error) {
+	h, ok := p.src.House(slug)
+	if !ok {
+		return nil, fmt.Errorf("house %q is not in houses.tsv", slug)
 	}
-	var names []string
-	s := &Sheet{Name: fmt.Sprintf("ribbons-%d", k)}
-	if n > 0 {
-		s.Name += fmt.Sprintf("-%d", n)
-	}
-	for _, slug := range houses {
-		h, ok := p.src.House(slug)
-		if !ok {
-			return nil, fmt.Errorf("house %q is not in houses.tsv", slug)
+	s := &Sheet{Name: "ribbons-" + slug, Brief: briefRibbons(h.Name)}
+	for k := 1; k <= Places; k++ {
+		plate, gem := p.src.Plate[k].Mask(k), p.src.Gem[k].Mask(k)
+		gl, err := p.gemLayout(k)
+		if err != nil {
+			return nil, err
 		}
-		names = append(names, h.Name)
+		socket := minus(intersect(dilate(gem, socketW), plate), gem)
 		in := filled(cellW, cellH, Key)
 		over(in, withAlpha(filled(cellW, cellH, h.Color), plate))
 		over(in, withAlpha(filled(cellW, cellH, shade(h.Color, socketShade)), socket))
 		outline(in, plate, color.NRGBA{25, 18, 18, 255})
 		over(in, gl)
 		cell := Cell{
-			Layer: RibbonLayer(slug, k), Place: k, Mask: plate, Keyed: !greenish(h.Color),
+			Layer: RibbonLayer(slug, k), Place: k, Mask: plate, Keyed: true,
+			Green: greenish(h.Color),
 			Input: p.markHidden(in, union(plate, gem), k),
 			Note:  h.Name + " layout",
 		}
@@ -430,8 +419,14 @@ func (p *planner) ribbons(houses []string, k, n int) (*Sheet, error) {
 		}
 		s.Cells = append(s.Cells, cell)
 	}
-	s.Brief = briefRibbons(k, names)
-	return s, nil
+	var err error
+	s.Context, s.ContextNote, err = p.context(func(r Ref) int {
+		if r.House != slug {
+			return 0
+		}
+		return count(r.At, Printed)
+	})
+	return s, err
 }
 
 // gemLayout is the gem of place k for a layout: the prior gem layer, else

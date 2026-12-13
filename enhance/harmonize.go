@@ -7,14 +7,19 @@ const maxGain = 0.15
 
 // harmonize evens the color of the ribbon layers of each house across the
 // places: each place is its own sheet, and Gemini drifts in hue between them.
-// Every layer is scaled per channel to the mean color of the house.
+// Every layer is scaled per channel to the house color: the mean of the median colors of
+// the flat plate face, away from the outline and the socket.
 func harmonize(layers map[string]*image.NRGBA, src *Source, houses []string) {
 	for _, h := range houses {
 		means := map[int][3]float64{}
 		var target [3]float64
 		for k := 1; k <= Places; k++ {
-			if m, ok := layers[RibbonLayer(h, k)]; ok {
-				means[k] = plateMean(m, src.Gem[k].Mask(k))
+			m, ok := layers[RibbonLayer(h, k)]
+			if !ok {
+				continue
+			}
+			if med, n := plateMedian(m, flatPart(src, k)); n > 0 {
+				means[k] = med
 				for c := range 3 {
 					target[c] += means[k][c]
 				}
@@ -39,21 +44,45 @@ func harmonize(layers map[string]*image.NRGBA, src *Source, houses []string) {
 	}
 }
 
-// plateMean is the mean color of the opaque plate, outside the gem.
-func plateMean(m *image.NRGBA, gem *image.Alpha) [3]float64 {
-	var sum [3]float64
-	n := 0.0
-	for i := range gem.Pix {
-		if m.Pix[4*i+3] < 200 || gem.Pix[i] > 127 {
+// flatPart is the flat face of the plate of place k: inside the outline and
+// away from the gem socket.
+func flatPart(src *Source, k int) *image.Alpha {
+	plate := src.Plate[k].Mask(k)
+	edge := dilate(minus(filledAlpha(plate.Rect), plate), 2*outlineW)
+	return minus(minus(plate, edge), dilate(src.Gem[k].Mask(k), 2*socketW))
+}
+
+// plateMedian is the median color of the opaque pixels in the part, and
+// their count.
+func plateMedian(m *image.NRGBA, part *image.Alpha) ([3]float64, int) {
+	var hist [3][256]int
+	n := 0
+	for i := range part.Pix {
+		if part.Pix[i] < 200 || m.Pix[4*i+3] < 200 {
 			continue
 		}
 		for c := range 3 {
-			sum[c] += float64(m.Pix[4*i+c])
+			hist[c][m.Pix[4*i+c]]++
 		}
 		n++
 	}
+	var med [3]float64
 	for c := range 3 {
-		sum[c] /= max(n, 1)
+		for v, seen := 0, 0; v < 256; v++ {
+			if seen += hist[c][v]; 2*seen >= n {
+				med[c] = float64(v)
+				break
+			}
+		}
 	}
-	return sum
+	return med, n
+}
+
+// filledAlpha is a fully opaque mask.
+func filledAlpha(r image.Rectangle) *image.Alpha {
+	m := image.NewAlpha(r)
+	for i := range m.Pix {
+		m.Pix[i] = 255
+	}
+	return m
 }

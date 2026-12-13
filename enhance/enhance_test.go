@@ -126,8 +126,8 @@ func TestPlanPlaces(t *testing.T) {
 			n++
 		}
 	}
-	// gems, lightning, the six lightning kinds, ribbon-keyraken, ribbon-dis at 3.
-	if n != 5+5+6*5+5+1 {
+	// gems, lightning, the four rim kinds, ribbon-keyraken, ribbon-dis at 3.
+	if n != 5+5+4*5+5+1 {
 		t.Errorf("checked %d cells", n)
 	}
 }
@@ -282,6 +282,16 @@ func TestGrow(t *testing.T) {
 
 func TestHarmonize(t *testing.T) {
 	src := testSource(t)
+	for k := 1; k <= Places; k++ {
+		o := CellOrigin(k)
+		src.Plate[k] = Poly{
+			{o.X, o.Y},
+			{o.X + cellPW, o.Y},
+			{o.X + cellPW, o.Y + cellPH},
+			{o.X, o.Y + cellPH},
+		}
+		src.Gem[k] = Poly{{o.X, o.Y}, {o.X + 2, o.Y}, {o.X + 2, o.Y + 2}}
+	}
 	layers := map[string]*image.NRGBA{
 		RibbonLayer("dis", 1): filled(cellW, cellH, color.NRGBA{100, 40, 120, 255}),
 		RibbonLayer("dis", 2): filled(cellW, cellH, color.NRGBA{120, 40, 100, 255}),

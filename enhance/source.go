@@ -15,6 +15,11 @@ import (
 // Æmber is the gem of the place.
 var IconKinds = []string{"capture", "damage", "draw", "discard", "power"}
 
+// RimKinds are the icon kinds with their own lightning plate, with a rim
+// around the icon. The others use the plain plate: their own plates came out
+// worse.
+var RimKinds = []string{"capture", "damage", "draw", "discard"}
+
 // What a place of a reference card holds: printed (a printed Æmber on the
 // house ribbon), amber or an icon kind (on the lightning plate),
 // house:<slug> (a bonus house icon), or none.
