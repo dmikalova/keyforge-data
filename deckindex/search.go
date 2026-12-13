@@ -316,6 +316,8 @@ type Copy struct {
 	Legacy   bool
 	// Bonus are the bonus icons of the copy, one entry per icon.
 	Bonus []string
+	// Slot is the place of the copy in its deck, for CardMatches.
+	Slot int
 }
 
 // View is one deck with its cards.
@@ -351,6 +353,7 @@ func (x *Index) Deck(id string) (*View, bool) {
 			Printing: it.Printing,
 			Print:    pr,
 			Legacy:   x.s.Legacy.Contains(slot),
+			Slot:     int(i),
 		}
 		c.Bonus = x.slotBonus(slot)
 		v.Cards = append(v.Cards, c)
