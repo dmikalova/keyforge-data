@@ -46,6 +46,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	direct := fs.Bool("direct", false, "one call a sheet instead of one batch")
 	transparent := fs.Bool("transparent", false, "ask for a transparent background")
 	logos := fs.Bool("logos", false, "with publish, also publish the house logo layers")
+	plates := fs.String("plates", "", "with publish and -logos, the run whose plates to recolor")
 	dest := fs.String("dest", "", "with publish, the gs:// prefix to upload the layers to")
 	addr := fs.String("addr", "127.0.0.1:8765", "the serve address")
 	if err := fs.Parse(args); err != nil {
@@ -54,7 +55,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	stages := fs.Args()
 	if len(stages) == 0 {
 		return errors.New(
-			"usage: kfdata enhance -run tag stage... (prepare generate resume cut compose review publish serve)",
+			"usage: kfdata enhance -run tag stage... (prepare generate resume cut compose review publish serve plates plates-resume plates-cut)",
 		)
 	}
 	if len(stages) == 1 && stages[0] == "serve" {
@@ -90,6 +91,15 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	}
 	r.Transparent = *transparent
 	r.Logos = *logos
+	if *plates != "" {
+		r.Plates = filepath.Join(*work, "runs", *plates, "plates")
+	}
+	pr := &enhance.PlateRun{
+		Dir:  filepath.Join(*work, "runs", *run, "plates"),
+		Work: *work,
+		Src:  s,
+		Log:  log,
+	}
 	gemini := func() (*enhance.Gemini, error) {
 		key := os.Getenv("GEMINI_API_KEY")
 		if key == "" {
@@ -119,6 +129,8 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 			} else {
 				err = r.Generate(ctx, g, !*direct)
 			}
+		case "plates", "plates-resume", "plates-cut":
+			err = plateStage(ctx, st, pr, gemini)
 		case "cut":
 			err = r.Cut()
 		case "compose":
@@ -165,4 +177,29 @@ func publishEnhance(ctx context.Context, log *slog.Logger, r *enhance.Run, dir, 
 	}
 	log.Info("uploaded", "dest", dest)
 	return nil
+}
+
+// plateStage runs one stage of the plate run: a new Gemini batch, a wait for
+// the saved batch, or the cut.
+func plateStage(
+	ctx context.Context,
+	st string,
+	pr *enhance.PlateRun,
+	gemini func() (*enhance.Gemini, error),
+) error {
+	if st == "plates-cut" {
+		return pr.Cut()
+	}
+	g, err := gemini()
+	if err != nil {
+		return err
+	}
+	g.Background = geminiBackground(true)
+	if err := pr.Prepare(); err != nil {
+		return err
+	}
+	if st == "plates" {
+		return pr.Generate(ctx, g)
+	}
+	return pr.Resume(ctx, g)
 }

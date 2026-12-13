@@ -23,7 +23,7 @@ func (Enhance) Run(tag, houses string) error {
 	if houses == "all" {
 		houses = ""
 	}
-	return generate("-run", tag, "-houses", houses)
+	return generate(runStages, "-run", tag, "-houses", houses)
 }
 
 // Redo runs a new pass that sends only some sheets to Gemini and takes every
@@ -38,6 +38,7 @@ func (Enhance) Redo(tag, from, houses, sheets string) error {
 		houses = ""
 	}
 	return generate(
+		runStages,
 		"-run",
 		tag,
 		"-reuse",
@@ -51,11 +52,14 @@ func (Enhance) Redo(tag, from, houses, sheets string) error {
 	)
 }
 
+// runStages are the stages of a new run.
+var runStages = []string{"prepare", "generate", "cut", "compose", "publish", "review"}
+
 // generate runs every stage of a new run with the Gemini key from sops.
 // ENHANCE_THINKING sets the Gemini thinking level, for example HIGH;
 // ENHANCE_SIZE the image size, for example 4K; ENHANCE_TRANSPARENT=1 asks
 // for a transparent background.
-func generate(flags ...string) error {
+func generate(stages []string, flags ...string) error {
 	key, err := sh.Output("sops", "-d", "--extract", `["GEMINI_API_KEY"]`, geminiSecrets)
 	if err != nil {
 		return err
@@ -70,7 +74,7 @@ func generate(flags ...string) error {
 	if os.Getenv("ENHANCE_TRANSPARENT") != "" {
 		args = append(args, "-transparent")
 	}
-	args = append(args, "prepare", "generate", "cut", "compose", "publish", "review")
+	args = append(args, stages...)
 	return sh.RunWithV(map[string]string{"GEMINI_API_KEY": key}, "go", args...)
 }
 
@@ -97,4 +101,16 @@ func (Enhance) Publish(tag string) error {
 		"gs://mklv-keyforge-cards-public/images/enhance/v3",
 		"publish",
 	)
+}
+
+// Plates asks Gemini for the grey corner plates of a run (one batch) and
+// lays them on their houseless corners. ENHANCE_THINKING and ENHANCE_SIZE
+// apply.
+func (Enhance) Plates(tag string) error {
+	return generate([]string{"plates", "plates-cut"}, "-run", tag)
+}
+
+// PlatesCut lays the saved plate replies of a run on their corners again.
+func (Enhance) PlatesCut(tag string) error {
+	return kfdata("enhance", "-run", tag, "plates-cut")
 }

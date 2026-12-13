@@ -5,8 +5,6 @@ import (
 	"image/color"
 	"image/draw"
 	"math"
-	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -67,23 +65,5 @@ func TestDrawLogo(t *testing.T) {
 	}
 	if a := m.NRGBAAt(50*logoScale+1, 52*logoScale+1).A; a != 0 {
 		t.Errorf("past the end alpha %d", a)
-	}
-}
-
-func TestReadRegions(t *testing.T) {
-	r, err := ReadRegions("../sources/enhance/cuts/logo-artifact.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(r) != 4 || r[0].Name != "title" || r[3].Name != "border" ||
-		r[3].Poly[1] != [2]float64{80, 0} {
-		t.Errorf("regions %+v", r)
-	}
-	p := filepath.Join(t.TempDir(), "bad.txt")
-	if err := os.WriteFile(p, []byte("1 2\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ReadRegions(p); err == nil {
-		t.Error("a vertex before a name reads")
 	}
 }

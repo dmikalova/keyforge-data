@@ -963,11 +963,21 @@ The steps to make, review and publish the layers are in
   that house by luma correlation (0.8 or more), with a tone fit. It writes
   the icon as layer `logo-<house>` in the `logo` box. `enhance.js` covers
   the printed logo with a push-pull fill and draws the deck house logo.
-  The fill keeps to regions: the card border, the plate outline, the
-  plate, a title bar and the art. Each uncovered pixel fills only from its
-  own region, so the plate stays in the house color with sharp edges. The
-  regions differ by card type (`cuts/logo-<type>.txt`), and the spec
-  carries the card type.
+  Then the corner plate of the card house covers the old logo, and the new
+  logo goes on it. The art fill shows only where the plate does not reach.
+  On an artifact or an upgrade the plate stops right of the new logo, so
+  the printed title banner shows there. The spec carries the card type.
+- **Corner plates:** houseless cards show the corner plate in grey with its
+  dark outline: Clone Home (Martian Civil War) for creatures and actions,
+  Dark Æmber Vault (More Mutation) for artifacts and upgrades
+  (`sources/enhance/plates.tsv`). `mage enhance:plates <tag>` asks Gemini
+  (one batch, transparent) to redraw each grey plate at a higher resolution,
+  with print-and-play corners for the detail. The cut lays each reply on its
+  houseless corner by luma correlation. Publish (`-logos -plates <tag>`)
+  recolors the grey plate for each house with a table from grey luma to the
+  house color. The table is the median print color of each luma bin, from
+  the plate pixels of the reference cards that the logo does not cover.
+  `plates.json` gives the held-out error of each house.
   The house color band behind the logo stays. Ironyx Rebels has 1
   reference card that does not fit, and Elders has no icon.
 - **Publish:** `images/enhance/v3/layout.json` gives the cell boxes, the

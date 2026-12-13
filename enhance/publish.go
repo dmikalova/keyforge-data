@@ -31,16 +31,9 @@ type Layout struct {
 	Sprite Size     `json:"sprite"`
 	Cell   CellBox  `json:"cell"`
 	Badge  BadgeBox `json:"badge"`
-	// Logo is the box of the logo-<house> layers, or nil if the run has none.
-	Logo   *LogoLayout `json:"logo,omitempty"`
-	Layers []string    `json:"layers"`
-}
-
-// LogoLayout is the box of the logo layers and the regions of the logo
-// corner of each card type.
-type LogoLayout struct {
-	Box
-	Regions map[string][]Region `json:"regions,omitempty"`
+	// Logo is the box of the logo and plate layers, or nil if the run has none.
+	Logo   *Box     `json:"logo,omitempty"`
+	Layers []string `json:"layers"`
 }
 
 // Box is a box in Master Vault px.
@@ -145,19 +138,14 @@ func (r *Run) Publish(dir string) (Layout, error) {
 			return Layout{}, err
 		}
 	}
-	var logos map[string]*image.NRGBA
-	if r.Logos {
-		if logos, err = r.logoLayers(); err != nil {
-			return Layout{}, err
-		}
+	logos, err := r.logoAndPlateLayers(dir)
+	if err != nil {
+		return Layout{}, err
 	}
 	if len(logos) > 0 {
-		out.Logo = &LogoLayout{
-			Box: Box{
-				float64(LogoBox.Min.X), float64(LogoBox.Min.Y),
-				float64(LogoBox.Dx()), float64(LogoBox.Dy()),
-			},
-			Regions: r.Src.LogoRegions,
+		out.Logo = &Box{
+			float64(LogoBox.Min.X), float64(LogoBox.Min.Y),
+			float64(LogoBox.Dx()), float64(LogoBox.Dy()),
 		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(logos)) {
@@ -168,6 +156,28 @@ func (r *Run) Publish(dir string) (Layout, error) {
 	}
 	out.Build = hex.EncodeToString(sum.Sum(nil))[:12]
 	return out, writeJSON(filepath.Join(dir, "layout.json"), out)
+}
+
+// logoAndPlateLayers are the logo layers, with Logos, and the plate layers
+// of each house, with Plates. It writes the plate report to dir/plates.json.
+func (r *Run) logoAndPlateLayers(dir string) (map[string]*image.NRGBA, error) {
+	if !r.Logos {
+		return nil, nil
+	}
+	logos, err := r.logoLayers()
+	if err != nil || len(logos) == 0 || r.Plates == "" {
+		return logos, err
+	}
+	greys, err := PlateGreys(r.Plates)
+	if err != nil {
+		return nil, err
+	}
+	plates, report, err := r.plateLayers(greys, logos)
+	if err != nil {
+		return nil, err
+	}
+	maps.Copy(logos, plates)
+	return logos, writeJSON(filepath.Join(dir, "plates.json"), report)
 }
 
 // writeLayer writes the layer as dir/layers/name.webp and adds it to sum.

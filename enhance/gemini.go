@@ -32,6 +32,7 @@ type Request struct {
 	Key    string // a name for the batch
 	Prompt string
 	Images [][]byte // PNG
+	Aspect string   // the aspect ratio of the reply; "" is the sheet aspect
 }
 
 // Result is the reply to one request.
@@ -175,7 +176,11 @@ func (g *Gemini) body(ctx context.Context, r Request, byURI bool) (map[string]an
 		}
 		parts = append(parts, gPart{FileData: &gFile{MimeType: "image/png", FileURI: uri}})
 	}
-	imageConfig := map[string]string{"aspectRatio": sheetAspect, "imageSize": g.Size}
+	aspect := r.Aspect
+	if aspect == "" {
+		aspect = sheetAspect
+	}
+	imageConfig := map[string]string{"aspectRatio": aspect, "imageSize": g.Size}
 	if g.Background != "" {
 		imageConfig["background"] = g.Background
 	}
