@@ -300,6 +300,9 @@ func (r *Run) Cut() error {
 		}
 	}
 	harmonize(layers, r.Src, r.houses())
+	if m, ok := layers[IconLayer("power")]; ok {
+		whiteOutline(m)
+	}
 	for name, m := range layers {
 		if err := savePNG(r.path("layers", name+".png"), m); err != nil {
 			return err

@@ -401,6 +401,10 @@ func (p *planner) ribbons(slug string) (*Sheet, error) {
 		return nil, fmt.Errorf("house %q is not in houses.tsv", slug)
 	}
 	s := &Sheet{Name: "ribbons-" + slug, Brief: briefRibbons(h.Name)}
+	truth, err := p.houseLook(slug)
+	if err != nil {
+		return nil, err
+	}
 	for k := 1; k <= Places; k++ {
 		plate, gem := p.src.Plate[k].Mask(k), p.src.Gem[k].Mask(k)
 		gl, err := p.gemLayout(k)
@@ -419,7 +423,7 @@ func (p *planner) ribbons(slug string) (*Sheet, error) {
 			Input: p.markHidden(in, union(plate, gem), k),
 			Note:  h.Name + " layout",
 		}
-		a, note, err := p.ribbonRef(slug, k)
+		a, note, err := p.ribbonRef(slug, k, truth)
 		if err != nil {
 			return nil, err
 		}
@@ -428,7 +432,6 @@ func (p *planner) ribbons(slug string) (*Sheet, error) {
 		}
 		s.Cells = append(s.Cells, cell)
 	}
-	var err error
 	s.Context, s.ContextNote, err = p.context(func(r Ref) int {
 		if r.House != slug {
 			return 0
@@ -453,24 +456,6 @@ func (p *planner) gemLayout(k int) (*image.NRGBA, error) {
 		return nil, err
 	}
 	return withAlpha(c, p.src.Gem[k].Mask(k)), nil
-}
-
-// ribbonRef is a crop of the printed ribbon of house slug at place k, from a
-// reference with a printed Æmber of the house at k, or nil. A ribbon of
-// another place would show its socket in the wrong spot, and Gemini copies
-// it. A Master Vault image serves where there is one, else the reference page.
-func (p *planner) ribbonRef(slug string, k int) (*image.NRGBA, string, error) {
-	for _, r := range p.src.RefsAt(k, Printed) {
-		if r.House != slug {
-			continue
-		}
-		m, note, err := p.lookPage(r, k)
-		if err != nil {
-			return nil, "", err
-		}
-		return CropCell(m, k), fmt.Sprintf("%s at %d (%s)", r.Card, k, note), nil
-	}
-	return nil, "", nil
 }
 
 // lookPage is the page image that shows the look of a reference best: the
@@ -600,13 +585,10 @@ func (p *planner) lightningSocket(kind string) (*Sheet, error) {
 		plate := p.src.Plate[k].Mask(k)
 		in := filled(cellW, cellH, Key)
 		over(in, base)
-		over(
-			in,
-			withAlpha(
-				filled(cellW, cellH, rimColor),
-				minus(intersect(dilate(mask, rimW), plate), mask),
-			),
-		)
+		lit := minus(intersect(dilate(mask, rimW), plate), mask)
+		dark := minus(intersect(dilate(mask, rimW-rimLightW), plate), mask)
+		over(in, withAlpha(filled(cellW, cellH, rimLight), lit))
+		over(in, withAlpha(filled(cellW, cellH, rimColor), dark))
 		over(in, icon)
 		cell := Cell{
 			Layer: LightningKindLayer(kind, k), Place: k, Mask: plate, Keyed: true,

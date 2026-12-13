@@ -179,4 +179,44 @@ func keyedPure(m *image.NRGBA) *image.NRGBA {
 // The raised rim of a lightning plate around its icon, drawn in the layout.
 var rimColor = color.NRGBA{20, 26, 44, 255}
 
-const rimW = 3 * scale
+const rimW = 5 * scale
+
+// rimLight is the lit outer edge of the rim, drawn so the rim reads as raised.
+var rimLight = color.NRGBA{70, 92, 130, 255}
+
+const rimLightW = scale
+
+// whiteOutline turns the dark outline of a counter white: the dark pixels
+// that touch the clear outside, and the dark pixels joined to those. The
+// printed power counter has a white edge, with no dark ring around it.
+func whiteOutline(m *image.NRGBA) {
+	const clearA, dark = 32, 150
+	b := m.Bounds()
+	seen := make([]bool, b.Dx()*b.Dy())
+	var queue []image.Point
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			if m.NRGBAAt(x, y).A < clearA {
+				seen[(y-b.Min.Y)*b.Dx()+x-b.Min.X] = true
+				queue = append(queue, image.Pt(x, y))
+			}
+		}
+	}
+	for len(queue) > 0 {
+		p := queue[0]
+		queue = queue[1:]
+		for _, d := range [4]image.Point{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			q := p.Add(d)
+			if !q.In(b) || seen[(q.Y-b.Min.Y)*b.Dx()+q.X-b.Min.X] {
+				continue
+			}
+			c := m.NRGBAAt(q.X, q.Y)
+			if max(c.R, c.G, c.B) >= dark {
+				continue
+			}
+			seen[(q.Y-b.Min.Y)*b.Dx()+q.X-b.Min.X] = true
+			m.SetNRGBA(q.X, q.Y, color.NRGBA{255, 255, 255, c.A})
+			queue = append(queue, q)
+		}
+	}
+}

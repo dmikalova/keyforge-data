@@ -3,6 +3,7 @@
 package main
 
 import (
+	"os"
 	"strings"
 
 	"github.com/magefile/mage/mg"
@@ -51,12 +52,16 @@ func (Enhance) Redo(tag, from, houses, sheets string) error {
 }
 
 // generate runs every stage of a new run with the Gemini key from sops.
+// ENHANCE_THINKING sets the Gemini thinking level, for example HIGH.
 func generate(flags ...string) error {
 	key, err := sh.Output("sops", "-d", "--extract", `["GEMINI_API_KEY"]`, geminiSecrets)
 	if err != nil {
 		return err
 	}
 	args := append([]string{"run", "./cmd/kfdata", "enhance"}, flags...)
+	if level := os.Getenv("ENHANCE_THINKING"); level != "" {
+		args = append(args, "-thinking", level)
+	}
 	args = append(args, "prepare", "generate", "cut", "compose", "review")
 	return sh.RunWithV(map[string]string{"GEMINI_API_KEY": key}, "go", args...)
 }

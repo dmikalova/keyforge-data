@@ -329,3 +329,25 @@ func TestPlanSockets(t *testing.T) {
 		}
 	}
 }
+
+func TestWhiteOutline(t *testing.T) {
+	m := image.NewNRGBA(image.Rect(0, 0, 9, 9))
+	for y := 2; y < 7; y++ {
+		for x := 2; x < 7; x++ {
+			m.SetNRGBA(x, y, color.NRGBA{100, 20, 20, 255})
+		}
+	}
+	for y := 3; y < 6; y++ {
+		for x := 3; x < 6; x++ {
+			m.SetNRGBA(x, y, color.NRGBA{220, 60, 30, 255})
+		}
+	}
+	m.SetNRGBA(4, 4, color.NRGBA{90, 10, 10, 255})
+	whiteOutline(m)
+	if c := m.NRGBAAt(2, 2); c != (color.NRGBA{255, 255, 255, 255}) {
+		t.Errorf("outline %v, want white", c)
+	}
+	if c := m.NRGBAAt(4, 4); c != (color.NRGBA{90, 10, 10, 255}) {
+		t.Errorf("inner dark %v, want kept", c)
+	}
+}

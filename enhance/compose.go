@@ -70,7 +70,11 @@ func (l Layers) Sprite(it Item, k int) (*image.NRGBA, error) {
 		if !ok {
 			return nil, fmt.Errorf("%s at place %d: no layer %s", it, k, name)
 		}
-		over(out, stretch(m, edgeGrow, edgeGrow+upRightGrow, edgeGrow+upRightGrow, edgeGrow))
+		// Stretch only the printed parts: they cover the same parts on the image.
+		if strings.HasPrefix(name, "ribbon-") || strings.HasPrefix(name, "gem-") {
+			m = stretch(m, edgeGrow, edgeGrow+upRightGrow, edgeGrow+upRightGrow, edgeGrow)
+		}
+		over(out, m)
 	}
 	return out, nil
 }
