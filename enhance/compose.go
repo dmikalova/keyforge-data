@@ -70,17 +70,22 @@ func (l Layers) Sprite(it Item, k int) (*image.NRGBA, error) {
 		if !ok {
 			return nil, fmt.Errorf("%s at place %d: no layer %s", it, k, name)
 		}
-		// Stretch only the printed parts: they cover the same parts on the image.
-		switch {
-		case strings.HasPrefix(name, "ribbon-") || strings.HasPrefix(name, "gem-"):
-			m = stretch(m, edgeGrow, edgeGrow+upRightGrow, edgeGrow+upRightGrow, edgeGrow)
-		case name == IconLayer("power"):
-			// Shrink the power counter: stacked counters overlap at full size.
-			m = stretch(m, -scale, -scale, -scale, -scale)
-		}
-		over(out, m)
+		over(out, bake(name, m))
 	}
 	return out, nil
+}
+
+// bake applies the fit of the layer called name to its cut image m.
+func bake(name string, m *image.NRGBA) *image.NRGBA {
+	switch {
+	// Stretch only the printed parts: they cover the same parts on the image.
+	case strings.HasPrefix(name, "ribbon-") || strings.HasPrefix(name, "gem-"):
+		return stretch(m, edgeGrow, edgeGrow+upRightGrow, edgeGrow+upRightGrow, edgeGrow)
+	case name == IconLayer("power"):
+		// Shrink the power counter: stacked counters overlap at full size.
+		return stretch(m, -scale, -scale, -scale, -scale)
+	}
+	return m
 }
 
 // badgeCell scales the opaque box of the badge image b onto the bonus disc

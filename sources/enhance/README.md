@@ -39,7 +39,10 @@ The images are not in git. They are in `tmp/enhance`:
 - `mv/`: the Master Vault images that `mv.tsv` names.
 - `runs/<tag>/`: one pass: `in/` (the sheets and briefs), `out/` (the
   Gemini replies), `layers/`, `stacks/`.
+- `publish/<tag>/`: the published layers of a run: `layers/*.webp` and
+  `layout.json`, as the deck site reads them.
 - `review.html`: the review page of the last run.
+- `enhance.js`: the copy of the deck site code that the review page runs.
 - `pnp/`: the page renders of the four Mass Mutation print-and-play decks,
   from `deck1` to `deck4` in the KeyForge PnP download. `strips.png` shows
   their icon strips side by side.
@@ -49,8 +52,10 @@ The images are not in git. They are in `tmp/enhance`:
 ## Run a pass
 
 1. Run `mage enhance:run <tag> all`. It decrypts the Gemini key, then
-   prepares, generates (one batch), cuts, composes, and writes the review
-   page.
+   prepares, generates (one batch), cuts, composes, publishes to
+   `publish/<tag>/`, and writes the review page. The review page draws the
+   card stacks with `enhance.js` of the deck site. It copies the file from
+   the `keyforge-decks` checkout next to this repo.
 2. Run `mage enhance:serve` and open <http://127.0.0.1:8765/review.html>.
 3. After a change to the cuts or the code, run `mage enhance:rebuild <tag>`.
    It makes no Gemini call.
@@ -71,6 +76,16 @@ page, else the Master Vault image, else a scan.
 Each reference crop snaps to the gem, icon or badge layer of `<from>`
 before it goes to Gemini. Magenta in an input marks where the place above
 covers the part.
+
+## Publish a run
+
+Publish only a run that the user approved on the review page.
+
+1. Run `mage enhance:publish <tag>`. It writes the layers of the run with
+   their fit and the Master Vault tone, then uploads them to
+   `images/enhance/v3/` in the public card bucket.
+2. The deck site (`enhance.js`) reads `images/enhance/v3/layout.json`. The
+   build in the layout makes the browsers load the new layers.
 
 ## Add a new house
 

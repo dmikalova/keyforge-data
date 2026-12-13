@@ -17,7 +17,7 @@ type Enhance mg.Namespace
 const geminiSecrets = "../infrastructure/secrets/gcp.sops.json"
 
 // Run runs a new pass end to end: prepare, generate (one Gemini batch),
-// cut, compose and review. tag names the new run dir; houses is a comma
+// cut, compose, publish (local) and review. tag names the new run dir; houses is a comma
 // list of ribbon houses, or "all".
 func (Enhance) Run(tag, houses string) error {
 	if houses == "all" {
@@ -70,17 +70,31 @@ func generate(flags ...string) error {
 	if os.Getenv("ENHANCE_TRANSPARENT") != "" {
 		args = append(args, "-transparent")
 	}
-	args = append(args, "prepare", "generate", "cut", "compose", "review")
+	args = append(args, "prepare", "generate", "cut", "compose", "publish", "review")
 	return sh.RunWithV(map[string]string{"GEMINI_API_KEY": key}, "go", args...)
 }
 
-// Rebuild cuts, composes and reviews a run again from its saved replies,
+// Rebuild cuts, composes, publishes (local) and reviews a run again from its saved replies,
 // with no Gemini call. Use it after a change to the cuts or the code.
 func (Enhance) Rebuild(tag string) error {
-	return kfdata("enhance", "-run", tag, "cut", "compose", "review")
+	return kfdata("enhance", "-run", tag, "cut", "compose", "publish", "review")
 }
 
 // Serve serves the review pages of tmp/enhance on 127.0.0.1:8765.
 func (Enhance) Serve() error {
 	return kfdata("enhance", "serve")
+}
+
+// Publish writes the layers of an approved run and uploads them to
+// images/enhance/v3 in the public card bucket, where the deck site reads
+// them.
+func (Enhance) Publish(tag string) error {
+	return kfdata(
+		"enhance",
+		"-run",
+		tag,
+		"-dest",
+		"gs://mklv-keyforge-cards-public/images/enhance/v3",
+		"publish",
+	)
 }

@@ -2,9 +2,11 @@ package enhance
 
 import (
 	"encoding/json/v2"
+	"fmt"
 	"html/template"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // ReviewSheet is one request on the review page.
@@ -24,14 +26,67 @@ type ReviewLayer struct {
 type reviewPage struct {
 	Run, Prev string
 	Houses    []string
-	Stacks    []Stack
+	Stacks    []jsStack
 	Sheets    []ReviewSheet
+	// Sprites and PrevSprites are the published layers of the run and of
+	// prev, for enhance.js; PrevSprites is "" if prev has none.
+	Sprites, PrevSprites string
+	// Strip is the part of the card that a stack shows, in Master Vault px:
+	// x, y, w, h.
+	Strip [4]int
+}
+
+// jsStack is a stack that the review page draws with enhance.js, the code
+// of the deck site.
+type jsStack struct {
+	Name  string   `json:"name"`
+	Group string   `json:"group"`
+	Card  string   `json:"card"`
+	MV    string   `json:"mv"`
+	House string   `json:"house"`
+	Amber int      `json:"amber"`
+	Icons []string `json:"icons"`
+	Scan  string   `json:"scan"`
+}
+
+// jsStacks are the stacks of the run for enhance.js: the printed Æmber of a
+// column is its amber, and the other items are its icons.
+func (r *Run) jsStacks(rel func(string) string) []jsStack {
+	var out []jsStack
+	for _, s := range r.Stacks() {
+		group, _, _ := strings.Cut(s.Name, "-")
+		j := jsStack{
+			Name:  s.Name,
+			Group: group,
+			Card:  s.Card,
+			MV:    "./" + rel(filepath.Join(r.Src.MVDir, s.MV)),
+			House: s.House,
+			Icons: []string{},
+		}
+		for _, it := range s.Items {
+			switch it.Kind {
+			case "":
+			case Printed:
+				j.Amber++
+			case Bonus:
+				j.Icons = append(j.Icons, it.House)
+			default:
+				j.Icons = append(j.Icons, it.Kind)
+			}
+		}
+		if s.Scan != "" {
+			j.Scan = rel(r.path("stacks", s.Name+"-scan.png"))
+		}
+		out = append(out, j)
+	}
+	return out
 }
 
 // Review writes the one review page of the run to file, with links
 // relative to it. prev is the dir of an earlier run for the click-to-flip
-// compare, or "".
-func (r *Run) Review(file, prev string) error {
+// compare, or "". js is the enhance.js of the deck site: the page draws the
+// stacks with it, from the published layers (Publish) of the run.
+func (r *Run) Review(file, prev, js string) error {
 	rel := func(dir string) string {
 		p, err := filepath.Rel(filepath.Dir(file), dir)
 		if err != nil {
@@ -39,9 +94,28 @@ func (r *Run) Review(file, prev string) error {
 		}
 		return filepath.ToSlash(p)
 	}
-	page := reviewPage{Run: rel(r.Dir), Houses: r.houses(), Stacks: r.Stacks()}
+	work := filepath.Dir(file)
+	if err := copyFile(js, filepath.Join(work, "enhance.js")); err != nil {
+		return fmt.Errorf("copy the enhance.js of the deck site: %w", err)
+	}
+	page := reviewPage{
+		Run:     rel(r.Dir),
+		Houses:  r.houses(),
+		Stacks:  r.jsStacks(rel),
+		Sprites: rel(filepath.Join(work, "publish", filepath.Base(r.Dir))) + "/",
+		Strip: [4]int{
+			Strip.Min.X / canvasScale,
+			Strip.Min.Y / canvasScale,
+			Strip.Dx() / canvasScale,
+			Strip.Dy() / canvasScale,
+		},
+	}
 	if prev != "" {
 		page.Prev = rel(prev)
+		p := filepath.Join(work, "publish", filepath.Base(prev))
+		if _, err := os.Stat(filepath.Join(p, "layout.json")); err == nil {
+			page.PrevSprites = rel(p) + "/"
+		}
 	}
 	var fits map[string]Fit
 	if b, err := os.ReadFile(r.path("layers", "fits.json")); err == nil {
@@ -102,18 +176,15 @@ pre{white-space:pre-wrap;background:#26262c;padding:8px;max-width:1100px;font-si
 </style></head><body>
 <h1>Enhance review: run {{.Run}}{{if .Prev}}, click a stack to flip to {{.Prev}}{{end}}</h1>
 
-<h2>Stacks: house ribbons and bonus columns, on a card of the house</h2>
-<div class="row">{{range .Stacks}}{{if or (eq (slice .Name 0 4) "prin") (eq (slice .Name 0 4) "bonu")}}
-<figure class="stack"><img src="{{$.Run}}/stacks/{{.Name}}.png" data-prev="{{if $.Prev}}{{$.Prev}}/stacks/{{.Name}}.png{{end}}"><figcaption>{{.Name}}<br>{{.Card}}</figcaption></figure>{{end}}{{end}}</div>
+<h2>Stacks: house ribbons, pushed-down Æmber and bonus columns, on a card of the house</h2>
+<div class="row" id="houses"></div>
 
 <h2>Stacks: lightning icons at places 1 to 5</h2>
-<div class="row">{{range .Stacks}}{{if eq (slice .Name 0 4) "ligh"}}
-<figure class="stack"><img src="{{$.Run}}/stacks/{{.Name}}.png" data-prev="{{if $.Prev}}{{$.Prev}}/stacks/{{.Name}}.png{{end}}"><figcaption>{{.Name}}<br>{{.Card}}</figcaption></figure>{{end}}{{end}}</div>
+<div class="row" id="lightning"></div>
 
 <h2>Real cards: scan, then ours</h2>
-<div class="row">{{range .Stacks}}{{if eq (slice .Name 0 4) "card"}}
-<figure class="stack"><img src="{{$.Run}}/stacks/{{.Name}}-scan.png"><figcaption>scan</figcaption></figure>
-<figure class="stack"><img src="{{$.Run}}/stacks/{{.Name}}.png" data-prev="{{if $.Prev}}{{$.Prev}}/stacks/{{.Name}}.png{{end}}"><figcaption>{{.Card}}<br>{{range .Items}}{{.}} {{end}}</figcaption></figure>{{end}}{{end}}</div>
+<div class="row" id="cards"></div>
+<p id="status">Drawing the stacks with enhance.js…</p>
 
 <h2>Sheets: input, other scans, Gemini output, cut layers</h2>
 {{range .Sheets}}<h3>{{.Name}}</h3>
@@ -126,16 +197,78 @@ pre{white-space:pre-wrap;background:#26262c;padding:8px;max-width:1100px;font-si
 <p>{{range .Cells}}{{index . "layer"}}: {{index . "ref"}}<br>{{end}}</p>
 <pre>{{.Prompt}}</pre>
 {{end}}
+<script src="enhance.js" data-sprites="{{.Sprites}}"></script>
 <script>
-for (const img of document.querySelectorAll('img[data-prev]')) {
-  if (!img.dataset.prev) continue;
-  img.addEventListener('click', () => {
-    const now = img.dataset.now || img.src;
-    img.dataset.now = now;
-    const flipped = img.classList.toggle('flip');
-    img.src = flipped ? img.dataset.prev : now;
-  });
+const stacks = {{.Stacks}};
+const prevSprites = {{.PrevSprites}};
+const [sx, sy, sw, sh] = {{.Strip}};
+const groups = {printed: 'houses', moved: 'houses', bonus: 'houses', lightning: 'lightning', card: 'cards'};
+const S = 5;
+const NL = String.fromCharCode(10);
+
+// draw composes a stack and returns the strip of the column as a PNG URL.
+async function draw(s) {
+  const c = await KFEnhance.compose({card: s.mv, house: s.house, amber: s.amber, icons: s.icons, scale: S});
+  const out = document.createElement('canvas');
+  out.width = sw * S;
+  out.height = sh * S;
+  out.getContext('2d').drawImage(c, sx * S, sy * S, sw * S, sh * S, 0, 0, sw * S, sh * S);
+  return out.toDataURL('image/png');
 }
+
+function figure(src, caption) {
+  const f = document.createElement('figure');
+  f.className = 'stack';
+  const img = document.createElement('img');
+  img.src = src;
+  const cap = document.createElement('figcaption');
+  cap.innerText = caption;
+  f.append(img, cap);
+  return [f, img];
+}
+
+async function main() {
+  const status = document.getElementById('status');
+  const imgs = [];
+  for (const s of stacks) {
+    const row = document.getElementById(groups[s.group]);
+    if (s.scan) row.append(figure(s.scan, 'scan')[0]);
+    try {
+      const [f, img] = figure(await draw(s), s.name + NL + s.card + (s.group === 'card' ? NL + s.icons.join(' ') + (s.amber ? ' +' + s.amber + ' Æ' : '') : ''));
+      row.append(f);
+      imgs.push([s, img]);
+    } catch (err) {
+      row.append(figure('', s.name + ': ' + err)[0]);
+    }
+  }
+  if (prevSprites) {
+    status.innerText = 'Drawing the stacks of ' + {{.Prev}} + '…';
+    KFEnhance.configure({sprites: prevSprites});
+    for (const [s, img] of imgs) {
+      try {
+        img.dataset.prev = await draw(s);
+      } catch (err) {
+        continue;
+      }
+      img.addEventListener('click', () => {
+        const now = img.dataset.now || img.src;
+        img.dataset.now = now;
+        const flipped = img.classList.toggle('flip');
+        img.src = flipped ? img.dataset.prev : now;
+      });
+    }
+  }
+  status.innerText = 'Done.';
+}
+main();
 </script>
 </body></html>
 `))
+
+func copyFile(from, to string) error {
+	b, err := os.ReadFile(from)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(to, b, 0o644)
+}

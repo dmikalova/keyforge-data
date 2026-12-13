@@ -19,7 +19,7 @@ import (
 //
 //	kfdata enhance -run tag [-houses a,b] stage...
 //
-// The stages are prepare, generate, resume, cut, compose, review and serve.
+// The stages are prepare, generate, resume, cut, compose, review, publish and serve.
 // generate reads the Gemini key from GEMINI_API_KEY.
 func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	fs := flag.NewFlagSet("enhance", flag.ContinueOnError)
@@ -27,6 +27,11 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	work := fs.String("work", "tmp/enhance", "the work dir: refs/, mv/, runs/<tag>/, review.html")
 	badges := fs.String("badges", "assets/icons/house-circle", "the house badges, <slug>.png")
 	run := fs.String("run", "", "the run tag: runs/<tag>")
+	js := fs.String(
+		"js",
+		"../keyforge-decks/internal/web/static/js/enhance.js",
+		"the enhance.js of the deck site, for the review page",
+	)
 	prev := fs.String("prev", "", "an earlier run tag to flip to on the review page")
 	reuse := fs.String(
 		"reuse",
@@ -40,6 +45,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	thinking := fs.String("thinking", "", "the thinking level, or empty for the default")
 	direct := fs.Bool("direct", false, "one call a sheet instead of one batch")
 	transparent := fs.Bool("transparent", false, "ask for a transparent background")
+	dest := fs.String("dest", "", "with publish, the gs:// prefix to upload the layers to")
 	addr := fs.String("addr", "127.0.0.1:8765", "the serve address")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -47,7 +53,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	stages := fs.Args()
 	if len(stages) == 0 {
 		return errors.New(
-			"usage: kfdata enhance -run tag stage... (prepare generate resume cut compose review serve)",
+			"usage: kfdata enhance -run tag stage... (prepare generate resume cut compose review publish serve)",
 		)
 	}
 	if len(stages) == 1 && stages[0] == "serve" {
@@ -115,12 +121,14 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 			err = r.Cut()
 		case "compose":
 			err = r.Compose()
+		case "publish":
+			err = publishEnhance(ctx, log, r, filepath.Join(*work, "publish", *run), *dest)
 		case "review":
 			p := ""
 			if *prev != "" {
 				p = filepath.Join(*work, "runs", *prev)
 			}
-			err = r.Review(filepath.Join(*work, "review.html"), p)
+			err = r.Review(filepath.Join(*work, "review.html"), p, *js)
 		default:
 			return fmt.Errorf("enhance: unknown stage %q", st)
 		}
@@ -137,4 +145,22 @@ func geminiBackground(transparent bool) string {
 		return "TRANSPARENT"
 	}
 	return ""
+}
+
+// publishEnhance writes the published layers of a run to dir, and uploads them to
+// dest if it is set.
+func publishEnhance(ctx context.Context, log *slog.Logger, r *enhance.Run, dir, dest string) error {
+	l, err := r.Publish(dir)
+	if err != nil {
+		return err
+	}
+	log.Info("published", "dir", dir, "build", l.Build, "layers", len(l.Layers))
+	if dest == "" {
+		return nil
+	}
+	if err := uploadDir(ctx, dest, dir, func(string) bool { return true }); err != nil {
+		return err
+	}
+	log.Info("uploaded", "dest", dest)
+	return nil
 }

@@ -347,28 +347,36 @@ func (r *Run) LoadLayers() (Layers, error) {
 type Stack struct {
 	Name  string
 	Card  string
+	House string // the house of the card, or ""
 	MV    string
 	Items []Item
 	Scan  string // a reference page, or ""
 }
 
 // Stacks lists the composites: for each house the five printed Æmber and
-// a bonus column on a card of that house, each lightning kind at all five
-// places, and each reference card with its own column.
+// a bonus column on a card of that house, and its own printed Æmber pushed
+// down by a house icon; each lightning kind at all five places; and each
+// reference card with its own column.
 func (r *Run) Stacks() []Stack {
 	var out []Stack
 	five := func(it Item) []Item { return []Item{it, it, it, it, it} }
 	for _, h := range r.houses() {
-		c := r.houseCard(h)
+		c, n := r.houseCard(h)
+		moved := []Item{{Kind: Bonus, House: h}}
+		for range min(n, Places-1) {
+			moved = append(moved, Item{Kind: Printed, House: h})
+		}
 		out = append(
 			out,
 			Stack{
 				Name:  "printed-" + h,
 				Card:  c,
+				House: h,
 				MV:    r.Src.MV[c],
 				Items: five(Item{Kind: Printed, House: h}),
 			},
-			Stack{Name: "bonus-" + h, Card: c, MV: r.Src.MV[c], Items: []Item{
+			Stack{Name: "moved-" + h, Card: c, House: h, MV: r.Src.MV[c], Items: moved},
+			Stack{Name: "bonus-" + h, Card: c, House: h, MV: r.Src.MV[c], Items: []Item{
 				{
 					Kind:  Bonus,
 					House: h,
@@ -409,14 +417,25 @@ func (r *Run) Stacks() []Stack {
 			continue
 		}
 		name := "card-" + slug(ref.Page)
-		out = append(out, Stack{Name: name, Card: ref.Card, MV: mv, Items: items, Scan: ref.Page})
+		out = append(
+			out,
+			Stack{
+				Name:  name,
+				Card:  ref.Card,
+				House: ref.House,
+				MV:    mv,
+				Items: items,
+				Scan:  ref.Page,
+			},
+		)
 	}
 	return out
 }
 
 // houseCard is a reference card of house h with a Master Vault image, the
-// one with the most printed Æmber; else the shape card.
-func (r *Run) houseCard(h string) string {
+// one with the most printed Æmber, and its printed Æmber; else the shape
+// card.
+func (r *Run) houseCard(h string) (string, int) {
 	best, n := "", -1
 	for _, ref := range r.Src.Refs {
 		if ref.House != h || r.Src.MV[ref.Card] == "" || slices.Contains(ref.Roles, "shape") {
@@ -428,9 +447,9 @@ func (r *Run) houseCard(h string) string {
 	}
 	if best == "" {
 		s, _ := r.Src.RefWithRole("shape")
-		best = s.Card
+		return s.Card, count(s.At, Printed)
 	}
-	return best
+	return best, n
 }
 
 // lightningCard is the reference card with the most lightning icons.
