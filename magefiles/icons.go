@@ -30,6 +30,7 @@ func (Icons) Publish() error {
 		"bonus",
 		"house",
 		"house-circle",
+		"keyword",
 		"mark",
 		"rarity",
 		"set",

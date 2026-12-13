@@ -196,6 +196,34 @@ The Master Vault calls them `card_rarity` too.
 | `stat/power-badge.svg` | `bonus/power.svg` and the power badge on printed cards, for example General Xalvador (CC 157) (visual reference only) | Drawn | The power badge in full color: the outer and inner outlines of `bonus/power.svg`, a dark red rim, and a lighter red face with a gradient. A badge shows the number on top of it. Redrawn on 2026-12-12 to match the +1 power bonus shape. It was the sharp outline of keyforge-gallery `internal/web/static/img/power.svg` at commit 9c2cd6b. |
 | `stat/armor-badge.svg` | The armor badge on printed cards, for example Bulwark (CotA 238) (visual reference only) | Drawn | The armor shield of the card frame in full color: the `stat/armor.svg` outline, a dark grey rim, and a silver face with a gradient. Redrawn on 2026-12-04. It was the flat-top shield of keyforge-gallery `internal/web/static/img/armor.svg` at commit 9c2cd6b. |
 
+## Keywords
+
+Our own icons for the card keywords. For each keyword, Gemini drew 4 ideas from a 3-sentence
+explanation of the keyword and a sheet of our current icons. The user picked one. The tracer is
+the scratch gotrace program described at the top of this file.
+
+| File | Source | Method | Notes |
+| --- | --- | --- | --- |
+| `keyword/alpha.svg` | Gemini (gemini-nano-banana-3) sheet `alpha`, candidate 1 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/assault.svg` | Gemini (gemini-nano-banana-3) sheet `assault`, candidate 2 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/capture.svg` | Gemini (gemini-nano-banana-3) sheet `capture`, candidate 2 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/deploy.svg` | Gemini (gemini-nano-banana-3) sheet `deploy`, candidate 3 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/elusive.svg` | Gemini (gemini-nano-banana-3) sheet `elusive`, candidate 1 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/exalt.svg` | Gemini (gemini-nano-banana-3) sheet `exalt`, candidate 2 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/graft.svg` | Gemini (gemini-nano-banana-3) sheet `graft`, candidate 1 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/haunted.svg` | Gemini (gemini-nano-banana-3) sheet `haunted`, candidate 1 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/hazardous.svg` | Gemini (gemini-nano-banana-3) sheet `hazardous`, candidate 3 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/heal.svg` | Gemini (gemini-nano-banana-3) sheet `heal`, candidate 3 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/invulnerable.svg` | Gemini (gemini-nano-banana-3) sheet `invulnerable`, candidate 2 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/omega.svg` | Gemini (gemini-nano-banana-3) sheet `omega`, candidate 1 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/poison.svg` | Gemini (gemini-nano-banana-3) sheet `poison`, candidate 3 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/skirmish.svg` | Gemini (gemini-nano-banana-3) sheet `skirmish`, candidate 1 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/splash-attack.svg` | Gemini (gemini-nano-banana-3) sheet `splash-attack`, candidate 3 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/steal.svg` | Gemini (gemini-nano-banana-3) sheet `steal`, candidate 4 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/taunt.svg` | Gemini (gemini-nano-banana-3) sheet `taunt`, candidate 4 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/treachery.svg` | Gemini (gemini-nano-banana-3) sheet `treachery`, candidate 1 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+| `keyword/versatile.svg` | Gemini (gemini-nano-banana-3) sheet `versatile`, candidate 2 of 4, made 2026-12-12 with our type, rarity and mark icons as the style reference | Traced | One of 4 ideas, picked by the user. Traced with gotrace into one even-odd path in `currentColor`. |
+
 ## Tokens
 
 ### Punchboard tokens
