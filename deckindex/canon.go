@@ -236,13 +236,13 @@ func flagCount(flag string, op query.Op, v query.Value, pos query.Span) query.No
 		Value: query.Value{Text: flag},
 		Pos:   pos,
 	}
-	count := func(op query.Op, n int) *query.Sub {
-		return &query.Sub{Field: FieldCard, Child: plain, Op: op, Count: n, Pos: pos}
-	}
 	switch {
 	case v.Range:
+		bound := func(op query.Op, n int) query.Node {
+			return flagCount(flag, op, query.Value{Text: strconv.Itoa(n), Num: n}, pos)
+		}
 		return &query.And{
-			Children: []query.Node{count(query.OpGe, v.Num), count(query.OpLe, v.Hi)},
+			Children: []query.Node{bound(query.OpGe, v.Num), bound(query.OpLe, v.Hi)},
 			Pos:      pos,
 		}
 	case atLeastOne(op, v.Num):
@@ -250,7 +250,7 @@ func flagCount(flag string, op query.Op, v query.Value, pos query.Span) query.No
 	case none(op, v.Num):
 		return &query.Not{Child: plain, Pos: pos}
 	}
-	return count(op, v.Num)
+	return &query.Sub{Field: FieldCard, Child: plain, Op: op, Count: v.Num, Pos: pos}
 }
 
 // accoladeCount returns the canonical term of an old accolades count.
