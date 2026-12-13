@@ -134,6 +134,9 @@ type Query struct {
 	Directives []Directive
 	// Source is the query string.
 	Source string
+	// Aliases are the old spellings that a schema rewrite replaced, such
+	// as "has" or "is:mine", once for each use. A site counts them.
+	Aliases []string
 }
 
 // Directive returns the value of the last directive with the name.

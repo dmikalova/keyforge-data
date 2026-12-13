@@ -44,6 +44,13 @@ type FieldInfo struct {
 	Canon map[string]string
 	// Bare is true for a text field that a bare word searches.
 	Bare bool
+	// Counted is true for a list field that also compares a count: a text
+	// field takes "accolade>=2", and a flag field takes "is:maverick>=2".
+	// A counted flag term has the flag in Key and the count in Value.
+	Counted bool
+	// Hidden is true for an old field that the parser still reads, but
+	// that the canonical form rewrites. Completions and guides skip it.
+	Hidden bool
 	// Sub is the schema of the query inside the parentheses of a KindSub
 	// field.
 	Sub Schema

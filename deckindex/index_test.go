@@ -945,7 +945,7 @@ func TestCanonicalQuery(t *testing.T) {
 	cases := []struct{ in, want string }{
 		{"set:cota h:dis", "set:callofthearchons and house:dis"},
 		{"s: cota n:alpha of", `set:callofthearchons and name:"alpha of"`},
-		{"has:anom", "has:anomaly"},
+		{"has:anom", "is:anomaly"},
 		{"cards(n:troll is:maverick,", "card(name:troll and is:maverick)"},
 	}
 	for _, c := range cases {

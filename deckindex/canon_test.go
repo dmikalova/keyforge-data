@@ -1,0 +1,140 @@
+package deckindex
+
+import (
+	"context"
+	"slices"
+	"testing"
+
+	"github.com/dmikalova/keyforge-data/query"
+)
+
+// rawMatch returns the decks of a query without the canonical rewrite: the
+// old code path of each old form.
+func rawMatch(t *testing.T, x *Index, src string) []uint32 {
+	t.Helper()
+	q, err := query.Parse(src, x.schema)
+	if err != nil {
+		t.Fatalf("query.Parse(%q): %v", src, err)
+	}
+	return x.match(newStop(context.Background()), q.Root).ToArray()
+}
+
+// canonMatch returns the decks of a query with the canonical rewrite.
+func canonMatch(t *testing.T, x *Index, src string) []uint32 {
+	t.Helper()
+	q, err := x.Parse(src)
+	if err != nil {
+		t.Fatalf("Parse(%q): %v", src, err)
+	}
+	return x.match(newStop(context.Background()), q.Root).ToArray()
+}
+
+// TestCanonRewrites checks ADR 0015: each old form gives its canonical
+// form, notes its alias, and matches the same decks as before.
+func TestCanonRewrites(t *testing.T) {
+	x := fixture(t)
+	cases := []struct {
+		in, want string
+		aliases  []string
+	}{
+		{"has:anomaly", "is:anomaly", []string{"has"}},
+		{"has:maverick", "is:maverick", []string{"has"}},
+		{"card(is:anomaly)", "is:anomaly", nil},
+		{"card(is:maverick)>=2", "is:maverick>=2", nil},
+		{"card(is:maverick)>=1", "is:maverick", nil},
+		{"anomalies>0", "is:anomaly", []string{"anomalies"}},
+		{"mavericks>=2", "is:maverick>=2", []string{"mavericks"}},
+		{"mav=0", "-is:maverick", []string{"mavericks"}},
+		{"legacies<3", "is:legacy<3", []string{"legacies"}},
+		{"is:accoladed", "accolade:", []string{"is:accoladed"}},
+		{"accolades>0", "accolade:", []string{"accolades"}},
+		{"accolades>=2", "accolade>=2", []string{"accolades"}},
+		{"card(type:creature)>=12", "type:creature>=12", nil},
+		{"card(type:creature)", "type:creature", nil},
+		{"card(t:action)<5", "type:action<5", nil},
+		{"aember>=10", "amber>=10", []string{"aember"}},
+		{"a>=10", "amber>=10", nil},
+		{"icons>=3", "bonus>=3", []string{"icons"}},
+		{"card(is:maverick name:troll)", "card(is:maverick and name:troll)", nil},
+		{"card(power>=5)", "card(power>=5)", nil},
+	}
+	for _, c := range cases {
+		q, err := x.Parse(c.in)
+		if err != nil {
+			t.Errorf("Parse(%q): %v", c.in, err)
+			continue
+		}
+		if got := q.String(); got != c.want {
+			t.Errorf("Parse(%q).String() = %q, want %q", c.in, got, c.want)
+		}
+		if !slices.Equal(q.Aliases, c.aliases) {
+			t.Errorf("Parse(%q).Aliases = %q, want %q", c.in, q.Aliases, c.aliases)
+		}
+		if old, now := rawMatch(t, x, c.in), canonMatch(t, x, c.in); !slices.Equal(old, now) {
+			t.Errorf("%q matches %v before the rewrite and %v after", c.in, old, now)
+		}
+		if again := canonMatch(t, x, c.want); !slices.Equal(again, canonMatch(t, x, c.in)) {
+			t.Errorf("%q and its canonical form %q match other decks", c.in, c.want)
+		}
+	}
+}
+
+// TestCanonUserTerms checks the renamed user fields: the old fields and the
+// my. fields ask the same user terms, and is:mine is user:me.
+func TestCanonUserTerms(t *testing.T) {
+	x := fixture(t)
+	cases := []struct {
+		in, want string
+		term     UserTerm
+	}{
+		{"tag:box", "my.tag:box", UserTerm{Field: FieldTag, Value: "box"}},
+		{"my.tag:box", "my.tag:box", UserTerm{Field: FieldTag, Value: "box"}},
+		{"note:fun", "my.note:fun", UserTerm{Field: FieldNote, Value: "fun"}},
+		{"is:mine", "user:me", UserTerm{Field: query.FlagField, Value: FlagMine}},
+		{"user:Me", "user:me", UserTerm{Field: query.FlagField, Value: FlagMine}},
+		{"user:alice", "user:alice", UserTerm{Field: FieldUser, Value: "alice"}},
+	}
+	for _, c := range cases {
+		q, err := x.Parse(c.in)
+		if err != nil {
+			t.Errorf("Parse(%q): %v", c.in, err)
+			continue
+		}
+		if got := q.String(); got != c.want {
+			t.Errorf("Parse(%q).String() = %q, want %q", c.in, got, c.want)
+		}
+		if got := UserTerms(q); !slices.Equal(got, []UserTerm{c.term}) {
+			t.Errorf("UserTerms(%q) = %v, want %v", c.in, got, c.term)
+		}
+	}
+}
+
+// TestCanonErrors checks the counts that a flag does not take.
+func TestCanonErrors(t *testing.T) {
+	x := fixture(t)
+	for _, src := range []string{"is:mine>=2", "is:token>1", "is:maverick=x"} {
+		if _, err := x.Parse(src); err == nil {
+			t.Errorf("Parse(%q): no error", src)
+		}
+	}
+}
+
+// TestHiddenFields checks that the old fields are hidden from completions
+// and that the canonical fields are not.
+func TestHiddenFields(t *testing.T) {
+	x := fixture(t)
+	hidden := map[string]bool{}
+	for _, f := range x.Schema().Fields() {
+		hidden[f.Name] = f.Hidden
+	}
+	for _, name := range []string{"has", "tag", "note", "mavericks", "accolades", "aember", "icons"} {
+		if !hidden[name] {
+			t.Errorf("%s is not hidden", name)
+		}
+	}
+	for _, name := range []string{"amber", FieldMyTag, FieldMyNote, FieldAccolade, query.FlagField} {
+		if hidden[name] {
+			t.Errorf("%s is hidden", name)
+		}
+	}
+}

@@ -185,7 +185,8 @@ func (p *parser) word(t token) (Node, error) {
 		return p.term(t, NumberField, 1)
 	}
 	end := 0
-	for end < len(t.text) && isNameByte(t.text[end]) && !t.quoted[end] {
+	for end < len(t.text) && !t.quoted[end] &&
+		(isNameByte(t.text[end]) || end > 0 && t.text[end] == '.') {
 		end++
 	}
 	if end == 0 || end == len(t.text) || t.quoted[end] || !isOpByte(t.text[end]) {
@@ -231,6 +232,11 @@ func (p *parser) term(t token, name string, at int) (Node, error) {
 // value parses one value of a term.
 func value(t token, f FieldInfo, op Op, text string, quoted bool) (*Term, error) {
 	term := &Term{Field: f.Name, Op: op, Pos: t.pos}
+	if f.Counted {
+		if ok, err := countValue(t, f, op, text, term); ok || err != nil {
+			return term, err
+		}
+	}
 	switch f.Kind {
 	case KindText, KindName:
 		if op != OpHas && op != OpEq && op != OpNe {
@@ -261,6 +267,38 @@ func value(t token, f FieldInfo, op Op, text string, quoted bool) (*Term, error)
 		}
 	}
 	return term, nil
+}
+
+// countValue parses the count of a Counted field: "accolade>=2", or
+// "is:maverick>=2" with the flag in Key. It returns false for a term that
+// is not a count.
+func countValue(t token, f FieldInfo, op Op, text string, term *Term) (bool, error) {
+	switch f.Kind {
+	case KindText, KindName:
+		if op != OpLt && op != OpLe && op != OpGt && op != OpGe {
+			return false, nil
+		}
+		v, err := numberValue(t, f, op, text)
+		term.Value = v
+		return true, err
+	case KindFlag:
+		end := strings.IndexFunc(text, func(r rune) bool { return r < 0x80 && isOpByte(byte(r)) })
+		if op != OpHas || end <= 0 {
+			return false, nil
+		}
+		flag, err := enumValue(t, f, text[:end])
+		if err != nil {
+			return true, err
+		}
+		op2, n := readOp(text[end:])
+		if n == 0 {
+			return true, &Error{Pos: t.pos, Msg: "expected an operator after " + flag}
+		}
+		v, err := numberValue(t, f, op2, text[end+n:])
+		term.Key, term.Op, term.Value = flag, op2, v
+		return true, err
+	}
+	return false, nil
 }
 
 // listable reports whether a term of the field can have a comma list of
@@ -315,6 +353,9 @@ func list(t token, f FieldInfo, op Op, parts []listPart) (Node, error) {
 		}
 		if f.Kind == KindKeyed && (term.Op != op || term.Value.Text != "") {
 			return nil, &Error{Pos: t.pos, Msg: "a list of " + f.Name + " values takes only keys"}
+		}
+		if f.Kind == KindFlag && term.Key != "" {
+			return nil, &Error{Pos: t.pos, Msg: "a list of " + f.Name + " values takes no count"}
 		}
 		or.Children = append(or.Children, term)
 	}

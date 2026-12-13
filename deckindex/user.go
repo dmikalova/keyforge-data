@@ -71,7 +71,14 @@ func UserTerms(q *query.Query) []UserTerm {
 // userTerm returns the user term of a query term.
 func userTerm(t *query.Term) (UserTerm, bool) {
 	switch t.Field {
-	case FieldTag, FieldNote, FieldUser:
+	case FieldMyTag, FieldTag:
+		return UserTerm{Field: FieldTag, Value: t.Value.Text}, true
+	case FieldMyNote, FieldNote:
+		return UserTerm{Field: FieldNote, Value: t.Value.Text}, true
+	case FieldUser:
+		if t.Value.Text == userMe {
+			return UserTerm{Field: query.FlagField, Value: FlagMine}, true
+		}
 		return UserTerm{Field: t.Field, Value: t.Value.Text}, true
 	case query.FlagField:
 		if query.Normalize(t.Value.Text) == FlagMine {

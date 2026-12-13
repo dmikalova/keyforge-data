@@ -1,0 +1,306 @@
+package deckindex
+
+import (
+	"strconv"
+
+	"github.com/dmikalova/keyforge-data/query"
+)
+
+// The canonical deck fields of ADR 0015 that replace old fields.
+const (
+	// FieldAmber is the æmber total of the deck. "aember" is its old name.
+	FieldAmber = "amber"
+	// FieldMyTag and FieldMyNote are the tags and the notes of the reader.
+	FieldMyTag  = "my.tag"
+	FieldMyNote = "my.note"
+	// userMe is the value of user: for the reader: user:me.
+	userMe = "me"
+)
+
+// countFlags are the deck flags that also take a count, with their stats:
+// is:maverick>=2.
+var countFlags = map[string]string{
+	FlagMaverick: statMavericks,
+	FlagLegacy:   statLegacies,
+	FlagAnomaly:  statAnomalies,
+	FlagEnhanced: statEnhanced,
+}
+
+// flagCounts are the old count fields of the deck flags: mavericks>=2 is
+// is:maverick>=2.
+var flagCounts = map[string]string{
+	"mavericks": FlagMaverick,
+	"legacies":  FlagLegacy,
+	"anomalies": FlagAnomaly,
+	"enhanced":  FlagEnhanced,
+}
+
+// renamed are the old field names that the canonical form renames.
+var renamed = map[string]string{
+	"aember": FieldAmber,
+	"tag":    FieldMyTag,
+	"note":   FieldMyNote,
+}
+
+// liftFields are the card fields that a lone card() term lifts to: the deck
+// field of the same name counts the copies that have the value.
+var liftFields = map[string]bool{
+	FieldType:    true,
+	FieldRarity:  true,
+	FieldKeyword: true,
+	FieldTrait:   true,
+}
+
+// canonizer rewrites a deck query to its canonical form (ADR 0015) and
+// notes the old spellings that it rewrote.
+type canonizer struct {
+	schema  *deckSchema
+	aliases []string
+}
+
+// canon rewrites q to its canonical form. It sets q.Aliases to the old
+// spellings that the rewrite replaced.
+func (s *deckSchema) canon(q *query.Query) error {
+	if q.Root == nil {
+		return nil
+	}
+	c := &canonizer{schema: s}
+	root, err := c.node(q.Root)
+	if err != nil {
+		return err
+	}
+	q.Root, q.Aliases = root, c.aliases
+	return nil
+}
+
+func (c *canonizer) note(alias string) { c.aliases = append(c.aliases, alias) }
+
+func (c *canonizer) node(n query.Node) (query.Node, error) {
+	var err error
+	switch n := n.(type) {
+	case *query.And:
+		err = c.children(n.Children)
+	case *query.Or:
+		err = c.children(n.Children)
+	case *query.Not:
+		n.Child, err = c.node(n.Child)
+	case *query.Term:
+		return c.term(n)
+	case *query.Sub:
+		return c.sub(n)
+	}
+	return n, err
+}
+
+func (c *canonizer) children(nodes []query.Node) error {
+	for i, ch := range nodes {
+		n, err := c.node(ch)
+		if err != nil {
+			return err
+		}
+		nodes[i] = n
+	}
+	return nil
+}
+
+func (c *canonizer) term(t *query.Term) (query.Node, error) {
+	if to, ok := renamed[t.Field]; ok {
+		c.note(t.Field)
+		t.Field = to
+	}
+	if flag, ok := flagCounts[t.Field]; ok {
+		c.note(t.Field)
+		return flagCount(flag, t.Op, t.Value, t.Pos), nil
+	}
+	switch t.Field {
+	case FieldHas:
+		c.note(FieldHas)
+		sub := hasSub(t.Value.Text)
+		sub.Pos = t.Pos
+		return negated(t.Op, c.lift(sub), t.Pos), nil
+	case "accolades":
+		c.note(t.Field)
+		return accoladeCount(t.Op, t.Value, t.Pos), nil
+	case FieldIcons:
+		c.note(t.Field)
+		t.Field = FieldBonus
+	case FieldUser:
+		if query.Normalize(t.Value.Text) == userMe {
+			t.Value = query.Value{Text: userMe}
+		}
+	case query.FlagField:
+		return c.flag(t)
+	}
+	return t, nil
+}
+
+// flag rewrites a term of is:.
+func (c *canonizer) flag(t *query.Term) (query.Node, error) {
+	if t.Key != "" {
+		if _, ok := countFlags[t.Key]; !ok {
+			return nil, &query.Error{Pos: t.Pos, Msg: "is:" + t.Key + " takes no count"}
+		}
+		if t.Value.X {
+			return nil, &query.Error{Pos: t.Pos, Msg: "is:" + t.Key + " takes a number"}
+		}
+		return flagCount(t.Key, t.Op, t.Value, t.Pos), nil
+	}
+	switch query.Normalize(t.Value.Text) {
+	case FlagAccoladed:
+		c.note("is:" + FlagAccoladed)
+		has := &query.Term{Field: FieldAccolade, Op: query.OpHas, Pos: t.Pos}
+		return negated(t.Op, has, t.Pos), nil
+	case FlagMine:
+		c.note("is:" + FlagMine)
+		me := &query.Term{
+			Field: FieldUser,
+			Op:    query.OpHas,
+			Value: query.Value{Text: userMe},
+			Pos:   t.Pos,
+		}
+		return negated(t.Op, me, t.Pos), nil
+	}
+	return t, nil
+}
+
+// sub rewrites the child of a subquery, then lifts a lone card condition
+// out of card().
+func (c *canonizer) sub(n *query.Sub) (query.Node, error) {
+	if n.Field == FieldCard {
+		return c.lift(n), nil
+	}
+	return n, nil
+}
+
+// lift returns the deck term of a card() with one condition, or n. Only a
+// condition whose deck field counts the same copies lifts.
+func (c *canonizer) lift(n *query.Sub) query.Node {
+	t, ok := n.Child.(*query.Term)
+	if !ok || t.Op != query.OpHas {
+		return n
+	}
+	count := query.Value{Text: strconv.Itoa(n.Count), Num: n.Count}
+	if n.Op == "" {
+		count = query.Value{}
+	}
+	switch {
+	case t.Field == query.FlagField && t.Key == "":
+		flag := query.Normalize(t.Value.Text)
+		if _, ok := countFlags[flag]; !ok {
+			return n
+		}
+		if n.Op == "" {
+			return &query.Term{
+				Field: query.FlagField,
+				Op:    query.OpHas,
+				Value: query.Value{Text: flag},
+				Pos:   n.Pos,
+			}
+		}
+		return flagCount(flag, n.Op, count, n.Pos)
+	case liftFields[t.Field]:
+		key := t.Key
+		if t.Key == "" {
+			key = t.Value.Text
+		} else if t.Value.Text != "" {
+			// keyword:assault>=2 inside card() tests the card, not a count.
+			return n
+		}
+		f, ok := c.schema.Field(t.Field)
+		if !ok || len(f.Values) > 0 && !hasValue(f.Values, key) {
+			return n
+		}
+		out := &query.Term{Field: t.Field, Key: key, Op: query.OpHas, Pos: n.Pos}
+		if n.Op != "" && !atLeastOne(n.Op, n.Count) {
+			out.Op, out.Value = n.Op, count
+		}
+		return out
+	}
+	return n
+}
+
+// flagCount returns the canonical term of a count of a flag: is:flag for 1
+// or more, -is:flag for none, else is:flag with the count.
+func flagCount(flag string, op query.Op, v query.Value, pos query.Span) query.Node {
+	plain := &query.Term{
+		Field: query.FlagField,
+		Op:    query.OpHas,
+		Value: query.Value{Text: flag},
+		Pos:   pos,
+	}
+	switch {
+	case v.Range || v.X:
+	case atLeastOne(op, v.Num):
+		return plain
+	case none(op, v.Num):
+		return &query.Not{Child: plain, Pos: pos}
+	}
+	return &query.Term{Field: query.FlagField, Key: flag, Op: op, Value: v, Pos: pos}
+}
+
+// accoladeCount returns the canonical term of an old accolades count.
+func accoladeCount(op query.Op, v query.Value, pos query.Span) query.Node {
+	anyAcc := &query.Term{Field: FieldAccolade, Op: query.OpHas, Pos: pos}
+	cmp := func(op query.Op, n int) *query.Term {
+		return &query.Term{
+			Field: FieldAccolade,
+			Op:    op,
+			Value: query.Value{Text: strconv.Itoa(n), Num: n},
+			Pos:   pos,
+		}
+	}
+	switch {
+	case v.Range:
+		return &query.And{
+			Children: []query.Node{cmp(query.OpGe, v.Num), cmp(query.OpLe, v.Hi)},
+			Pos:      pos,
+		}
+	case atLeastOne(op, v.Num):
+		return anyAcc
+	case none(op, v.Num):
+		return &query.Not{Child: anyAcc, Pos: pos}
+	case op == query.OpHas || op == query.OpEq:
+		return &query.And{
+			Children: []query.Node{cmp(query.OpGe, v.Num), cmp(query.OpLe, v.Num)},
+			Pos:      pos,
+		}
+	case op == query.OpNe:
+		return &query.Not{
+			Child: &query.And{
+				Children: []query.Node{cmp(query.OpGe, v.Num), cmp(query.OpLe, v.Num)},
+				Pos:      pos,
+			},
+			Pos: pos,
+		}
+	}
+	return cmp(op, v.Num)
+}
+
+// atLeastOne reports whether a count test means "1 or more".
+func atLeastOne(op query.Op, n int) bool {
+	return op == query.OpGe && n == 1 || op == query.OpGt && n == 0
+}
+
+// none reports whether a count test means "0".
+func none(op query.Op, n int) bool {
+	return (op == query.OpHas || op == query.OpEq) && n == 0 ||
+		op == query.OpLt && n == 1 || op == query.OpLe && n == 0
+}
+
+// negated wraps n in a Not for a "!=" term.
+func negated(op query.Op, n query.Node, pos query.Span) query.Node {
+	if op == query.OpNe {
+		return &query.Not{Child: n, Pos: pos}
+	}
+	return n
+}
+
+func hasValue(values []string, v string) bool {
+	want := query.Normalize(v)
+	for _, s := range values {
+		if query.Normalize(s) == want {
+			return true
+		}
+	}
+	return false
+}

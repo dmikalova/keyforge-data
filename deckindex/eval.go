@@ -98,8 +98,11 @@ func (x *Index) deckTerm(st *stop, t *query.Term) *roaring.Bitmap {
 	case FieldHouse:
 		return x.negate(t, x.houseDecks(t.Value.Text))
 	case FieldAccolade:
-		return x.accoladeDecks(t)
+		return x.accoladeDecks(st, t)
 	case query.FlagField:
+		if t.Key != "" {
+			return x.statDecks(st, countFlags[t.Key], keyedPred(t))
+		}
 		return x.negate(t, x.flagDecks(st, query.Normalize(t.Value.Text)))
 	case FieldHas:
 		return x.negate(t, x.sub(st, hasSub(t.Value.Text)))
@@ -181,7 +184,11 @@ func (x *Index) houseDecks(v string) *roaring.Bitmap {
 	return roaring.New()
 }
 
-func (x *Index) accoladeDecks(t *query.Term) *roaring.Bitmap {
+func (x *Index) accoladeDecks(st *stop, t *query.Term) *roaring.Bitmap {
+	switch t.Op {
+	case query.OpLt, query.OpLe, query.OpGt, query.OpGe:
+		return x.statDecks(st, statAccolades, numberPred(t))
+	}
 	want := query.Fold(t.Value.Text)
 	out := roaring.New()
 	for i, a := range x.s.Accolades {

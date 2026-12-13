@@ -54,18 +54,22 @@ const (
 )
 
 // numberFields are the deck number fields and their stat keys.
+// A hidden field is an old name that the canonical form rewrites (canon):
+// it still parses and sorts.
 var numberFields = []struct {
 	name, alias, stat string
+	hidden            bool
 }{
-	{"mavericks", "mav", statMavericks},
-	{"legacies", "leg", statLegacies},
-	{"anomalies", "", statAnomalies},
-	{"enhanced", "enh", statEnhanced},
-	{"accolades", "", statAccolades},
-	{"aember", "a", statAember},
-	{"power", "p", statPower},
-	{"armor", "ar", statArmor},
-	{"icons", "", statBonus},
+	{"mavericks", "mav", statMavericks, true},
+	{"legacies", "leg", statLegacies, true},
+	{"anomalies", "", statAnomalies, true},
+	{"enhanced", "enh", statEnhanced, true},
+	{"accolades", "", statAccolades, true},
+	{FieldAmber, "a", statAember, false},
+	{"aember", "", statAember, true},
+	{"power", "p", statPower, false},
+	{"armor", "ar", statArmor, false},
+	{"icons", "", statBonus, true},
 }
 
 // SortKeys are the values of the sort directive: the deck columns, each
@@ -152,7 +156,7 @@ func newDeckSchema(x *Index) *deckSchema {
 			Canon: cardquery.SetCanon(x.setValues(), x.setNames),
 		},
 		{Name: FieldHouse, Alias: "h", Kind: query.KindEnum, Values: houses},
-		{Name: FieldAccolade, Alias: "acc", Kind: query.KindText},
+		{Name: FieldAccolade, Alias: "acc", Kind: query.KindText, Counted: true},
 		{Name: FieldCard, Alias: "cards", Kind: query.KindSub, Sub: sub},
 		{Name: FieldPod, Kind: query.KindSub, Sub: sub},
 		{Name: FieldPodBonus, Alias: "pb", Kind: query.KindKeyed, Values: icons},
@@ -162,15 +166,17 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: FieldKeyword, Alias: "k", Kind: query.KindKeyed, Values: derive.KeywordNames()},
 		{Name: FieldTrait, Alias: "tr", Kind: query.KindKeyed},
 		{
-			Name: query.FlagField, Kind: query.KindFlag,
+			Name: query.FlagField, Kind: query.KindFlag, Counted: true,
 			Values: []string{
 				FlagMaverick, FlagLegacy, FlagAnomaly, FlagEnhanced, FlagAccoladed, FlagToken,
 				FlagMVError, FlagMine,
 			},
 		},
-		{Name: FieldHas, Kind: query.KindFlag, Values: sub.is.Values},
-		{Name: FieldTag, Kind: query.KindText},
-		{Name: FieldNote, Kind: query.KindText},
+		{Name: FieldHas, Kind: query.KindFlag, Values: sub.is.Values, Hidden: true},
+		{Name: FieldMyTag, Kind: query.KindText},
+		{Name: FieldMyNote, Kind: query.KindText},
+		{Name: FieldTag, Kind: query.KindText, Hidden: true},
+		{Name: FieldNote, Kind: query.KindText, Hidden: true},
 		{Name: FieldUser, Kind: query.KindText},
 		{Name: DirSort, Kind: query.KindDirective, Values: x.SortKeys()},
 		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}},
@@ -179,7 +185,7 @@ func newDeckSchema(x *Index) *deckSchema {
 	for _, f := range numberFields {
 		fields = append(
 			fields,
-			query.FieldInfo{Name: f.name, Alias: f.alias, Kind: query.KindNumber},
+			query.FieldInfo{Name: f.name, Alias: f.alias, Kind: query.KindNumber, Hidden: f.hidden},
 		)
 	}
 	return &deckSchema{fields: fields}
@@ -250,11 +256,19 @@ func slotTerm(t *query.Term) bool {
 		t.Field == query.FlagField && query.Normalize(t.Value.Text) == FlagLegacy
 }
 
-// Parse parses a deck query.
+// Parse parses a deck query and rewrites it to the canonical form (ADR
+// 0015). Query.Aliases names the old spellings that it rewrote.
 func (x *Index) Parse(src string) (*query.Query, error) {
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	return query.Parse(src, x.schema)
+	q, err := query.Parse(src, x.schema)
+	if err != nil {
+		return nil, err
+	}
+	if err := x.schema.canon(q); err != nil {
+		return nil, err
+	}
+	return q, nil
 }
 
 // Schema returns the deck query language, for completions.
