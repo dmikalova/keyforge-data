@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"hash"
+	"image"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -28,7 +31,17 @@ type Layout struct {
 	Sprite Size     `json:"sprite"`
 	Cell   CellBox  `json:"cell"`
 	Badge  BadgeBox `json:"badge"`
+	// Logo is the box of the logo-<house> layers, or nil if the run has none.
+	Logo   *Box     `json:"logo,omitempty"`
 	Layers []string `json:"layers"`
+}
+
+// Box is a box in Master Vault px.
+type Box struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+	W float64 `json:"w"`
+	H float64 `json:"h"`
 }
 
 // Size is a width and a height in px.
@@ -115,20 +128,36 @@ func (r *Run) Publish(dir string) (Layout, error) {
 	sum := sha256.New()
 	for _, name := range out.Layers {
 		m := t.toneLayer(name, resize(bake(name, l[name]), out.Sprite.W, out.Sprite.H))
-		var buf bytes.Buffer
-		err := webp.Encode(&buf, m, webp.Options{Quality: 90, Method: 6, Exact: true})
-		if err != nil {
-			return Layout{}, err
-		}
-		sum.Write(buf.Bytes())
-		if err := os.WriteFile(
-			filepath.Join(dir, "layers", name+".webp"),
-			buf.Bytes(),
-			0o644,
-		); err != nil {
+		if err := writeLayer(dir, name, m, sum); err != nil {
 			return Layout{}, err
 		}
 	}
+	logos, err := r.logoLayers()
+	if err != nil {
+		return Layout{}, err
+	}
+	if len(logos) > 0 {
+		out.Logo = &Box{
+			float64(LogoBox.Min.X), float64(LogoBox.Min.Y),
+			float64(LogoBox.Dx()), float64(LogoBox.Dy()),
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(logos)) {
+		if err := writeLayer(dir, name, logos[name], sum); err != nil {
+			return Layout{}, err
+		}
+		out.Layers = append(out.Layers, name)
+	}
 	out.Build = hex.EncodeToString(sum.Sum(nil))[:12]
 	return out, writeJSON(filepath.Join(dir, "layout.json"), out)
+}
+
+// writeLayer writes the layer as dir/layers/name.webp and adds it to sum.
+func writeLayer(dir, name string, m *image.NRGBA, sum hash.Hash) error {
+	var buf bytes.Buffer
+	if err := webp.Encode(&buf, m, webp.Options{Quality: 90, Method: 6, Exact: true}); err != nil {
+		return err
+	}
+	sum.Write(buf.Bytes())
+	return os.WriteFile(filepath.Join(dir, "layers", name+".webp"), buf.Bytes(), 0o644)
 }

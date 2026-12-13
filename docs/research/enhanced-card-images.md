@@ -954,6 +954,14 @@ The steps to make, review and publish the layers are in
   of the gem of each place to the printed gems of the Master Vault images.
   The print-and-play gems sit up to 0.8 px left and low below place 1, and
   2 to 4 % too large.
+- **House logo:** a maverick card shows the logo of its own house, and a
+  houseless printing shows no logo. The publish step fits each house icon
+  of `assets/icons/house` to the top left logo of the reference cards of
+  that house by luma correlation (0.8 or more), with a tone fit. It writes
+  the icon as layer `logo-<house>` in the `logo` box. `enhance.js` covers
+  the printed logo with a push-pull fill and draws the deck house logo.
+  The house color band behind the logo stays. Ironyx Rebels has 1
+  reference card that does not fit, and Elders has no icon.
 - **Publish:** `images/enhance/v3/layout.json` gives the cell boxes, the
   badge disc and the list of layers. The layers are WebP files at 2 x the
   Master Vault size. The build id in the layout changes the layer URLs.
@@ -966,7 +974,7 @@ The steps to make, review and publish the layers are in
   printed layers minus the new layers, grown by 2 card px. A push-pull fill
   from the art around the mask covers it.
 - **Deck site:** the image ID of an enhanced card view carries the spec
-  (card, house, printed Æmber, icons, gigantic) as base64 JSON.
+  (card, house, printed Æmber, icons, gigantic, logo) as base64 JSON.
   `enhance-view.js` finds these images, also in the peek of a deck preview,
   and replaces each one with the composed image. On a page with enhanced
   copies, it draws the image of each card view template while the browser

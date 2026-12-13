@@ -60,6 +60,9 @@ type Source struct {
 	Gem                     [Places + 1]Poly
 	Plate                   [Places + 1]Poly
 	RefDir, MVDir, BadgeDir string
+	// LogoDir holds the house icons, <slug>.png: the folder house next to
+	// BadgeDir, or "".
+	LogoDir string
 }
 
 // ribbonOf maps the houses whose cards use the ribbon of another house.
@@ -78,6 +81,7 @@ func HouseSlug(name string) string {
 // LoadSource reads the tables and cuts in dir (sources/enhance).
 func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 	s := &Source{MV: map[string]string{}, RefDir: refDir, MVDir: mvDir, BadgeDir: badgeDir}
+	s.LogoDir = logoDirOf(badgeDir)
 	houses, err := readTSV(filepath.Join(dir, "houses.tsv"), 3)
 	if err != nil {
 		return nil, err
