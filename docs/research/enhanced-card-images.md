@@ -954,12 +954,20 @@ The steps to make, review and publish the layers are in
   of the gem of each place to the printed gems of the Master Vault images.
   The print-and-play gems sit up to 0.8 px left and low below place 1, and
   2 to 4 % too large.
+  The ribbon and lightning plates under a gem hold gem art in the socket.
+  The publish step paints that art with the socket rim color, so the moved
+  gem shows no old gem edge. Each place has its own gem tone offsets.
 - **House logo:** a maverick card shows the logo of its own house, and a
   houseless printing shows no logo. The publish step fits each house icon
   of `assets/icons/house` to the top left logo of the reference cards of
   that house by luma correlation (0.8 or more), with a tone fit. It writes
   the icon as layer `logo-<house>` in the `logo` box. `enhance.js` covers
   the printed logo with a push-pull fill and draws the deck house logo.
+  The fill keeps to regions: the card border, the plate outline, the
+  plate, a title bar and the art. Each uncovered pixel fills only from its
+  own region, so the plate stays in the house color with sharp edges. The
+  regions differ by card type (`cuts/logo-<type>.txt`), and the spec
+  carries the card type.
   The house color band behind the logo stays. Ironyx Rebels has 1
   reference card that does not fit, and Elders has no icon.
 - **Publish:** `images/enhance/v3/layout.json` gives the cell boxes, the

@@ -4,6 +4,7 @@ import (
 	"image"
 	"math"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -19,10 +20,17 @@ type toneFit [3]affine
 type mvTone struct {
 	gem, ribbon toneFit
 	house       map[string]toneFit
+	// gemAt keeps the gem slopes with the offsets of one place. The gems of
+	// each place differ in tint.
+	gemAt map[int]toneFit
 }
 
 // minSamples is the least number of Master Vault pixels for a fit.
 const minSamples = 500
+
+// minGemSamples is the least number of gem pixels for the fit of one place:
+// only Fertility Chant prints a gem at place 4.
+const minGemSamples = 150
 
 // fitSums are the least-squares sums of one channel.
 type fitSums struct{ n, x, y, xx, xy float64 }
@@ -68,6 +76,7 @@ func (c channelSums) fit() toneFit {
 // pixel that the part covers whole.
 func (r *Run) fitTone(l Layers) (mvTone, error) {
 	var gem, ribbon channelSums
+	var gemAt [Places + 1]channelSums
 	house := map[string]*channelSums{}
 	for _, ref := range r.Src.Refs {
 		f, ok := r.Src.MV[ref.Card]
@@ -87,6 +96,7 @@ func (r *Run) fitTone(l Layers) (mvTone, error) {
 				for i := range 3 {
 					if s.gem {
 						gem[i].add(s.ours[i], s.mv[i])
+						gemAt[k][i].add(s.ours[i], s.mv[i])
 						continue
 					}
 					ribbon[i].add(s.ours[i], s.mv[i])
@@ -95,7 +105,17 @@ func (r *Run) fitTone(l Layers) (mvTone, error) {
 			}
 		}
 	}
-	t := mvTone{gem: gem.fit(), ribbon: ribbon.fit(), house: map[string]toneFit{}}
+	t := mvTone{
+		gem:    gem.fit(),
+		ribbon: ribbon.fit(),
+		house:  map[string]toneFit{},
+		gemAt:  map[int]toneFit{},
+	}
+	for k, s := range gemAt {
+		if s[0].n >= minGemSamples {
+			t.gemAt[k] = s.offsets(t.gem)
+		}
+	}
 	for h, s := range house {
 		if s[0].n >= minSamples {
 			t.house[h] = s.offsets(t.ribbon)
@@ -226,6 +246,10 @@ func (t toneFit) apply(m *image.NRGBA) *image.NRGBA {
 func (t mvTone) toneLayer(name string, m *image.NRGBA) *image.NRGBA {
 	switch {
 	case strings.HasPrefix(name, "gem-"):
+		k, _ := strconv.Atoi(strings.TrimPrefix(name, "gem-"))
+		if f, ok := t.gemAt[k]; ok {
+			return f.apply(m)
+		}
 		return t.gem.apply(m)
 	case strings.HasPrefix(name, "ribbon-"):
 		h := strings.TrimPrefix(name[:strings.LastIndex(name, "-")], "ribbon-")

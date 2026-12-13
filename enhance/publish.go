@@ -32,8 +32,15 @@ type Layout struct {
 	Cell   CellBox  `json:"cell"`
 	Badge  BadgeBox `json:"badge"`
 	// Logo is the box of the logo-<house> layers, or nil if the run has none.
-	Logo   *Box     `json:"logo,omitempty"`
-	Layers []string `json:"layers"`
+	Logo   *LogoLayout `json:"logo,omitempty"`
+	Layers []string    `json:"layers"`
+}
+
+// LogoLayout is the box of the logo layers and the regions of the logo
+// corner of each card type.
+type LogoLayout struct {
+	Box
+	Regions map[string][]Region `json:"regions,omitempty"`
 }
 
 // Box is a box in Master Vault px.
@@ -117,6 +124,12 @@ func (r *Run) Publish(dir string) (Layout, error) {
 	r.Log.Info("gem shift", "shifts", shifts)
 	for k, s := range shifts {
 		if g, ok := l[GemLayer(k+1)]; ok {
+			socket := socketMask(g)
+			for name, p := range l {
+				if socketLayer(name, k+1) {
+					l[name] = fillSocket(p, socket)
+				}
+			}
 			l[GemLayer(k+1)] = shiftLayer(g, s)
 		}
 	}
@@ -124,7 +137,7 @@ func (r *Run) Publish(dir string) (Layout, error) {
 	if err != nil {
 		return Layout{}, err
 	}
-	r.Log.Info("tone", "gem", t.gem, "ribbon", t.ribbon, "houses", len(t.house))
+	r.Log.Info("tone", "gem", t.gem, "gemAt", t.gemAt, "ribbon", t.ribbon, "houses", len(t.house))
 	sum := sha256.New()
 	for _, name := range out.Layers {
 		m := t.toneLayer(name, resize(bake(name, l[name]), out.Sprite.W, out.Sprite.H))
@@ -137,9 +150,12 @@ func (r *Run) Publish(dir string) (Layout, error) {
 		return Layout{}, err
 	}
 	if len(logos) > 0 {
-		out.Logo = &Box{
-			float64(LogoBox.Min.X), float64(LogoBox.Min.Y),
-			float64(LogoBox.Dx()), float64(LogoBox.Dy()),
+		out.Logo = &LogoLayout{
+			Box: Box{
+				float64(LogoBox.Min.X), float64(LogoBox.Min.Y),
+				float64(LogoBox.Dx()), float64(LogoBox.Dy()),
+			},
+			Regions: r.Src.LogoRegions,
 		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(logos)) {

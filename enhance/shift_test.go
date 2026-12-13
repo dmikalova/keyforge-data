@@ -53,3 +53,32 @@ func TestShiftLayer(t *testing.T) {
 		t.Errorf("scaled center %v,%v width %v", cx, cy, w)
 	}
 }
+
+func TestFillSocket(t *testing.T) {
+	rim := color.NRGBA{40, 60, 90, 255}
+	gemArt := color.NRGBA{250, 140, 20, 255}
+	plate := image.NewNRGBA(image.Rect(0, 0, 40, 40))
+	gem := image.NewNRGBA(plate.Bounds())
+	for y := range 40 {
+		for x := range 40 {
+			plate.SetNRGBA(x, y, rim)
+			if math.Hypot(float64(x)-19.5, float64(y)-19.5) < 10 {
+				plate.SetNRGBA(x, y, gemArt)
+				gem.SetNRGBA(x, y, gemArt)
+			}
+		}
+	}
+	out := fillSocket(plate, socketMask(gem))
+	for _, p := range []image.Point{{20, 20}, {11, 20}, {20, 28}} {
+		if c := out.NRGBAAt(p.X, p.Y); c != rim {
+			t.Errorf("%v = %v, want the rim %v", p, c, rim)
+		}
+	}
+	if c := out.NRGBAAt(2, 2); c != rim {
+		t.Errorf("rim changed: %v", c)
+	}
+	if !socketLayer("ribbon-dis-3", 3) || !socketLayer("lightning-amber-3", 3) ||
+		socketLayer("lightning-capture-3", 3) || socketLayer("ribbon-dis-3", 2) {
+		t.Error("socketLayer")
+	}
+}

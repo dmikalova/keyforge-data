@@ -32,7 +32,8 @@ output. The code then registers each cell, cuts it, and stacks the layers.
   `misprint` card whose scan prints a wrong ribbon (Sandwyrm).
 - `mv.tsv`: the Master Vault image of each card, for the composites.
 - `cuts/`: the gem and plate cut paths, in page px (738 x 1048) at their
-  place.
+  place. `logo-<type>.txt` holds the regions of the logo corner of a card
+  type, in Master Vault px in the logo box.
 
 The images are not in git. They are in `tmp/enhance`:
 

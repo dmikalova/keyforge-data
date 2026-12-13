@@ -1,0 +1,27 @@
+# Logo corner regions of an action card, in Master Vault px in the logo box (80 x 80).
+# A pixel takes the first region that has it; a pixel in none is art.
+# A region is its name on one line, then one vertex a line.
+plate
+22 23.5
+24.5 20.5
+80 20.5
+80 21.5
+36 60.5
+36 80
+22 80
+frame
+20.5 22.5
+23.5 19
+80 19
+80 23.5
+37.5 62
+37.5 80
+20.5 80
+border
+0 0
+80 0
+80 19
+23.5 19
+20.5 22.5
+20.5 80
+0 80

@@ -63,6 +63,9 @@ type Source struct {
 	// LogoDir holds the house icons, <slug>.png: the folder house next to
 	// BadgeDir, or "".
 	LogoDir string
+	// LogoRegions are the regions of the logo corner of each card type, from
+	// cuts/logo-<type>.txt.
+	LogoRegions map[string][]Region
 }
 
 // ribbonOf maps the houses whose cards use the ribbon of another house.
@@ -123,6 +126,17 @@ func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 		if s.Plate[k], err = ReadPoly(
 			filepath.Join(dir, "cuts", fmt.Sprintf("plate%d.txt", k)),
 		); err != nil {
+			return nil, err
+		}
+	}
+	files, err := filepath.Glob(filepath.Join(dir, "cuts", "logo-*.txt"))
+	if err != nil {
+		return nil, err
+	}
+	s.LogoRegions = map[string][]Region{}
+	for _, f := range files {
+		typ := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "logo-"), ".txt")
+		if s.LogoRegions[typ], err = ReadRegions(f); err != nil {
 			return nil, err
 		}
 	}

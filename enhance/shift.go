@@ -1,11 +1,13 @@
 package enhance
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"math"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 // The gems of the print-and-play pages sit a little off the Master Vault
@@ -229,4 +231,106 @@ func samplePremul(m *image.NRGBA, u, v float64) color.NRGBA {
 		clamp8(acc[2] / acc[3]),
 		clamp8(acc[3]),
 	}
+}
+
+// socketGrow is how far past the gem outline the gem art of a plate reaches,
+// in cell px.
+const socketGrow = 3
+
+// socketMask is the gem art of the plates under gem: the opaque gem grown by
+// socketGrow.
+func socketMask(gem *image.NRGBA) *image.Alpha {
+	b := gem.Bounds()
+	out := image.NewAlpha(b)
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			if gem.NRGBAAt(x, y).A <= 16 {
+				continue
+			}
+			for dy := -socketGrow; dy <= socketGrow; dy++ {
+				for dx := -socketGrow; dx <= socketGrow; dx++ {
+					out.SetAlpha(x+dx, y+dy, color.Alpha{255})
+				}
+			}
+		}
+	}
+	return out
+}
+
+// fillSocket paints the gem art that the plate p holds in its socket with
+// the colors of the socket rim around it. The gem moved off the gem art of
+// the plate, and that art showed at the edge of the moved gem.
+func fillSocket(p *image.NRGBA, socket *image.Alpha) *image.NRGBA {
+	b := p.Bounds()
+	in := func(x, y int) bool { return socket.AlphaAt(x, y).A > 0 }
+	out := image.NewNRGBA(b)
+	copy(out.Pix, p.Pix)
+	var todo []image.Point
+	known := make([]bool, b.Dx()*b.Dy())
+	at := func(x, y int) int { return (y-b.Min.Y)*b.Dx() + x - b.Min.X }
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			switch {
+			case p.NRGBAAt(x, y).A == 0:
+			case in(x, y):
+				todo = append(todo, image.Pt(x, y))
+			default:
+				known[at(x, y)] = true
+			}
+		}
+	}
+	// Grow the rim inward one ring at a time: each pixel takes the mean of
+	// its known neighbors.
+	for len(todo) > 0 {
+		var next []image.Point
+		var done []image.Point
+		var colors []color.NRGBA
+		for _, q := range todo {
+			var acc [3]float64
+			n := 0
+			for dy := -1; dy <= 1; dy++ {
+				for dx := -1; dx <= 1; dx++ {
+					r := q.Add(image.Pt(dx, dy))
+					if r.In(b) && known[at(r.X, r.Y)] {
+						c := out.NRGBAAt(r.X, r.Y)
+						acc[0] += float64(c.R)
+						acc[1] += float64(c.G)
+						acc[2] += float64(c.B)
+						n++
+					}
+				}
+			}
+			if n == 0 {
+				next = append(next, q)
+				continue
+			}
+			a := out.NRGBAAt(q.X, q.Y).A
+			done = append(done, q)
+			colors = append(colors, color.NRGBA{
+				clamp8(
+					acc[0] / float64(n),
+				),
+				clamp8(acc[1] / float64(n)),
+				clamp8(acc[2] / float64(n)),
+				a,
+			})
+		}
+		if len(done) == 0 {
+			break
+		}
+		for i, q := range done {
+			out.SetNRGBA(q.X, q.Y, colors[i])
+			known[at(q.X, q.Y)] = true
+		}
+		todo = next
+	}
+	return out
+}
+
+// socketLayer reports whether the layer is a plate of place k that holds a
+// gem in its socket.
+func socketLayer(name string, k int) bool {
+	suffix := fmt.Sprintf("-%d", k)
+	return strings.HasSuffix(name, suffix) &&
+		(strings.HasPrefix(name, "ribbon-") || name == LightningKindLayer("amber", k))
 }
