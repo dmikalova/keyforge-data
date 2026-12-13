@@ -1,7 +1,7 @@
 # 0015: One query model for decks, pods and cards
 
-Status: proposed. The user reviews this ADR before the build starts. The
-prophecy form was decided on 2026-12-11.
+Status: accepted on 2026-12-13. The prophecy form was decided on
+2026-12-11: the canonical form writes the explicit `and`.
 
 ## Context
 
@@ -33,9 +33,10 @@ entry.
 - Each concept has one code path. An alias is a parse-time rewrite, not a
   second evaluator.
 - The syntax guide shows only the canonical forms.
-- The admin page counts the use of each alias. Remove an alias when its use
-  is zero for a few weeks. Keep `podbonus` longer: links with it are posted
-  in public.
+- Each site keeps a daily count of the use of each alias. The counts are
+  data for the maintainer, not a page. Check them about one month after the
+  build, and remove an alias when its use is zero. Keep `podbonus` longer:
+  links with it are posted in public.
 - Shortcuts stay: a space is AND, a comma is OR, short field names (`n:`,
   `s:`, `h:`).
 - No regular expressions.
@@ -111,9 +112,12 @@ Few keys, many values. No `do:` namespace. No toggles.
 | ---------------- | -------------------------------------------- | --------- |
 | `sort:`          | a sort key; a minus reverses (`sort:-power`) | `order:`  |
 | `sort:random(N)` | a seed; any integer or a short word (hashed) | `seed:`   |
-| `limit:`         | a number of results, on every site           |           |
+| `limit:`         | a number of results, on every site; no limit |           |
 | `print:`         | `match` (default), `newest`, `oldest`, `all` | `unique:` |
 
+- `limit:` is for a reader who wants fewer results, such as the top 10 of a
+  sort. It is not a guard on the server: it has no maximum. The pages and
+  the page size stay as they are.
 - `sort:-relevance` gives the default order.
 - `sort:random` is rewritten to `sort:random(N)` with a new N from 0 to 99,
   so the URL keeps the order.
