@@ -65,6 +65,7 @@ commands:
   import-dump -db file -crawl id [-ids file]
                                         write the decks of a deck dump as records
   cover -crawl id <set...|all>          write the cover decks of each set
+  deck-ids [-index url] -out file       write the deck IDs of the index as gzip JSON
   status [-crawl id]                    print the state of the crawls
   plan-order [-crawl id]                print the next order plan of each set
   report [-out file] [crawl...]         write the raw data report
@@ -194,6 +195,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return queryIndex(ctx, log, rest)
 	case "diff-index":
 		return diffIndex(rest)
+	case "deck-ids":
+		return deckIDsCmd(ctx, log, rest)
 	case "cover":
 		return cover(log, store, rest)
 	case "status":
