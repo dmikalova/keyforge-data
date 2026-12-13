@@ -134,28 +134,6 @@ func TestPlanPlaces(t *testing.T) {
 	}
 }
 
-// TestRecipePlaces checks that every sprite at place k stacks the plate and
-// gem layers of place k, and that icon layers carry no place.
-func TestRecipePlaces(t *testing.T) {
-	items := []Item{{Kind: Printed, House: "dis"}, {Kind: Amber}, {Kind: Bonus, House: "logos"}}
-	for _, kind := range IconKinds {
-		items = append(items, Item{Kind: kind})
-	}
-	for k := 1; k <= Places; k++ {
-		for _, it := range items {
-			layers := Recipe(it, k)
-			if !strings.HasSuffix(layers[0], fmt.Sprintf("-%d", k)) {
-				t.Errorf("%s at %d: plate %s", it, k, layers[0])
-			}
-			for _, l := range layers[1:] {
-				if strings.HasPrefix(l, "gem-") && l != GemLayer(k) {
-					t.Errorf("%s at %d: gem %s", it, k, l)
-				}
-			}
-		}
-	}
-}
-
 func TestParseItem(t *testing.T) {
 	for _, tc := range []struct {
 		at, house string

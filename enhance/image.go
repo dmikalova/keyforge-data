@@ -261,8 +261,11 @@ func outline(m *image.NRGBA, mask *image.Alpha, c color.NRGBA) {
 	}
 }
 
-// mvW is the width of a Master Vault card image.
-const mvW = 300
+// mvW and mvH are the size of a Master Vault card image.
+const (
+	mvW = 300
+	mvH = 420
+)
 
 // mvOnPage draws a Master Vault image on the page frame: page point (x, y)
 // is Master Vault point ((x+6)*0.4, y*0.4) at mvW.

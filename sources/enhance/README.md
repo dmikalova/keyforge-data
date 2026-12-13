@@ -38,7 +38,9 @@ The images are not in git. They are in `tmp/enhance`:
 - `refs/`: the page-aligned scans that `refs.tsv` names.
 - `mv/`: the Master Vault images that `mv.tsv` names.
 - `runs/<tag>/`: one pass: `in/` (the sheets and briefs), `out/` (the
-  Gemini replies), `layers/`, `stacks/`.
+  Gemini replies), `layers/`, and `stacks/` (the scan crops for the review).
+- `runs/v3/`: all the layers of the published set, in one run with no
+  earlier run. Start a new pass from it: `mage enhance:redo <tag> v3 ...`.
 - `publish/<tag>/`: the published layers of a run: `layers/*.webp` and
   `layout.json`, as the deck site reads them.
 - `review.html`: the review page of the last run.
@@ -52,7 +54,7 @@ The images are not in git. They are in `tmp/enhance`:
 ## Run a pass
 
 1. Run `mage enhance:run <tag> all`. It decrypts the Gemini key, then
-   prepares, generates (one batch), cuts, composes, publishes to
+   prepares, generates (one batch), cuts, crops the scans, publishes to
    `publish/<tag>/`, and writes the review page. The review page draws the
    card stacks with `enhance.js` of the deck site. It copies the file from
    the `keyforge-decks` checkout next to this repo.
@@ -68,9 +70,9 @@ To make only some sheets again, run
 only those sheets and takes every other layer from run `<from>`. The sheet
 names are the file names in `runs/<from>/in/`.
 
-The ribbon sheets are one a place, for up to 6 houses: `ribbons-<place>`.
+The ribbon sheets are one a house: `ribbons-<house>`, with its 5 places.
 Image 1 is a flat layout of each ribbon in the house color with the gem.
-Image 2 is the printed ribbon of each house on real cards: a print-and-play
+Image 2 is the printed ribbon of the house on real cards: a print-and-play
 page, else the Master Vault image, else a scan.
 
 Each reference crop snaps to the gem, icon or badge layer of `<from>`

@@ -6,35 +6,31 @@ enhanced card, with perfect crops.
 
 ## Summary
 
-- **Verdict: feasible.** All printed bonus icons sit in one column at the
-  top left. The column has a fixed position and a fixed step on every card
-  type and every set that we measured.
-- **Recommended approach:** compose the image in Go on the server, with one
-  sprite sheet and one layout table. Cache the result by card image and icon
-  signature. See [Approach](#approach).
-- **Scans: done.** 14 beds, 136 cards: 80 card fronts of your decks, 34
-  card backs, 10 Certain Darkness cards and 12 check cards. The pipeline
-  identified all cards that Master Vault has. See [Scan list](#scan-list) and
-  [Results of beds 1 to 14](#results-of-beds-1-to-14).
-- **Composer v1:** a lab page draws enhanced cards in the browser from
-  generated parts. See [Composer v1](#composer-v1). Superseded.
-- **Composer v3 (current plan, 2026-12-07):** a layer composer. Each place
-  is a cell with its own fill, bevel and icon. The parts come from the
-  Mass Mutation print-and-play decks, with cleaned scans for the parts that
-  the print-and-play decks do not have. See [Composer v3](#composer-v3).
+- **Status: shipped on 2026-12-13.** The deck site draws enhanced cards
+  in the browser. `enhance.js` stacks the published layers of
+  `images/enhance/v3` on the Master Vault image. See
+  [Composer v3](#composer-v3).
+- **Where it shows:** the card view of an enhanced copy on the deck page,
+  the card view in the peek of a deck preview on the search page, and the
+  bonus icons in the "This copy" stats.
+- **Feasible:** all printed bonus icons sit in one column at the top left.
+  The column has a fixed position and a fixed step on every card type and
+  every set that we measured.
+- **Scans: done.** 16 beds. Beds 1 to 14 have 136 cards: 80 card fronts of
+  your decks, 34 card backs, 10 Certain Darkness cards and 12 check cards.
+  See [Scan list](#scan-list) and [Scan results](#scan-results).
 - **Crops:** the card cut is not exact. Crop relative to the printed frame,
   not the card edge. See [Crop normalization](#crop-normalization-required).
 - **KeyForge Adventures:** the print-and-play PDFs give us most of Rise of
   the Keyraken and a part of Abyssal Conspiracy, at 300 dpi. 19 cards are
   still to scan, plus the retail-only products. See
   [adventures-cards.md](adventures-cards.md).
-- **Two findings in our code:**
-  - The deck index keeps the bonus icons as one bitmap per kind. It loses the
-    Master Vault order of the icons of a copy. The deck page shows them in
-    the alphabetical order of the Master Vault values.
-  - The deck page shows `?` for the `power` bonus icon. `bonusLabels` in
-    keyforge-decks `internal/web/icons.go` has no `power` entry, but
-    `assets/icons/bonus/power.svg` exists.
+- **Open items:**
+  - A service worker route `/enhanced/<card>/<icons>.png` that draws the
+    image in the browser. Then open in a new tab, reload, bookmarks and
+    shared links work. Today the image is a `blob:` URL.
+  - A maverick card keeps the house badge of its original house. The Master
+    Vault image shows that badge, and the composer does not change it.
 
 ## Keyteki
 
@@ -176,55 +172,10 @@ or Keyraken. No copy has more than one house bonus icon.
 
 ## Approach
 
-### What to build
-
-- A **sprite sheet**, cut from the scans:
-  - 1 pip for each kind: Æmber, capture, damage, draw, discard, power.
-  - 1 house bonus icon for each house.
-  - The enhancement plate in 3 parts: top cap, 1 repeat segment, bottom cap.
-    Then one sprite set draws any stack length.
-  - The printed Æmber pip, without background.
-  - The house ribbon in 3 parts for each house: top, 1 segment, chevron end.
-    The base card images give these parts at 300 x 420 for every house. The
-    scans give them at a higher resolution.
-  - An alpha mask for each part, so the edges are clean.
-- A **layout table**: the column x, the first y, the step, the plate offsets,
-  and the gigantic-card rule. Our measurements show one table for all types
-  and eras. Keep a per-type override in case a scan shows a difference.
-
-### How to compose
-
-- **No house bonus:** keep the base image as it is. Draw the plate and the
-  pips under the printed Æmber, at `y = 80 + 32 * (printed + i)`.
-- **House bonus:** draw the full new column over the old one: the house icon,
-  then a new ribbon with the printed Æmber pips, then the plate. The new
-  column starts at the same top and is always longer than the old ribbon.
-  So it covers the old ribbon fully. We do not need to cut the printed Æmber
-  out of the base image, and we do not need to restore art under it.
-- So: redraw the printed Æmber from a sprite. Do not crop it from each card.
-
-### Browser or server
-
-| | Browser (canvas) | Server (Go, cached) |
-| --- | --- | --- |
-| Code | New JavaScript in `decks.js`. The sites use Go, templ and Datastar, with little JavaScript. | Go package, next to the decklist image code in keyforge-ui |
-| Reuse | Hover only | Hover, `decklist.png`, gallery, Discord bot, social previews |
-| Cost | No server cost | One render per new signature, then a cache hit |
-| Cache key | Not needed | Card image + icon signature, for example `dm/037?h=unfathomable&p=1&e=draw,power`. Many decks share a signature. |
-| Image format | The browser handles it | PNG is about 240 KB. JPEG at quality 90 is about 40 KB. A pure-Go WebP encoder is lossless only. |
-| Risk | A canvas readback of a bucket image needs CORS. Drawing alone does not. | A render bug needs a cache purge. Add a layout version to the key. |
-
-**Recommendation: server-side Go.** One implementation serves every place
-that shows a card. The decklist image already renders in Go. The hover then
-only changes `data-img` to the composed image URL. Keep the sprite sheet and
-the layout table as data (PNG + JSON in `assets/`), so a browser version can
-use the same data later.
-
-### Data that the composer needs
-
-- The icons of each copy: the deck index has them, by kind.
-- The order: if the scans show that the print uses the Master Vault order
-  for the non-house pips, the index must keep that order. Today it does not.
+The first plan (2026-12-04) was a server composer in Go with one sprite
+sheet cut from the scans. The [Decisions](#decisions) moved the composer to
+the browser, and [Composer v3](#composer-v3) replaced the sprite sheet with
+layers. Only the crop rule of the first plan stays.
 
 ### Crop normalization (required)
 
@@ -794,7 +745,7 @@ shows the bed and the slot of each card.
 - **Certain Darkness:** the cards have a new Darkness house badge (a black
   shape with a white star). The printed Æmber sits on a blue lightning
   plate, as an enhancement does.
-- **Plate measures for the composer:** see [Composer v1](#composer-v1).
+- **Plate measures for the composer:** see [Print anatomy](#print-anatomy).
 
 ### Scan quality
 
@@ -881,115 +832,15 @@ Bed 16 (`enhanced-bed-16.png`):
   7166 enhanced copies) and the deck notes. 5 copies have 5 icons in their
   column, and 30 copies have 4.
 
-### Composer v1
-
-Superseded by [Composer v3](#composer-v3).
-
-The lab page `https://decks.keyforge.cards/lab/enhance` draws enhanced
-cards in the browser. It has a noindex, and robots.txt disallows `/lab/`.
-
-- The page draws the Master Vault card image. Then it draws a generated
-  plate, our bonus icon SVGs (`assets/icons/bonus`) and the Master Vault
-  house badges (`assets/icons/house-circle`). It uses no scan pixels.
-- `kfdata scan-sprites` writes the layout to
-  `gs://mklv-keyforge-cards-public/images/enhance/v2/layout.json`. Only the
-  layout and the house circles of the backs (`circle/`) are public. The
-  scan cut-outs stay in `tmp/scans/sprites` as reference.
-- Measures:
-
-| Measure | Value | Source |
-| --- | --- | --- |
-| Place 1 center | x 39, y 81.5 | Master Vault images, cards with 1 to 4 printed Æmber |
-| Step between places | 31.2 | Same |
-| Plate left edge | x 14.2 | Print-and-play cards (scans: x 15) |
-| Plate fill, outline, lightning | `#243b67`, `#07070b`, `#fafdfb` | Print-and-play cards (scans: `#424059`, `#111422`, `#e1f2f0`) |
-| Bonus icon size | 27 | Scans |
-| House circle radius | 13.5 | Scans |
-| Ribbon color | Read from the base card at place 1 | Master Vault image of the card |
-
-- The print-and-play decks (Mass Mutation) are raster images, not vector
-  art. We used them for the plate colors and the shapes only. They stay
-  private.
-- The scans make the colors grayer than the print-and-play images, so the
-  composer uses the print-and-play colors.
-- Measures that the sources do not give:
-  - The plate under an Ouboros, Elders, Keyraken or Ironyx Rebels house
-    bonus icon. No scan has one. The page uses the same plate as the
-    other houses.
-  - The exact shape of the plate ends and of the lightning. The page
-    draws an approximate shape.
-
-## Raster parts
-
-Superseded by [Composer v3](#composer-v3). The proofs of this section did not
-look like the print. The causes are in [Why the proofs failed](#why-the-proofs-failed).
-
-The drawn plate of Composer v1 looks dull. The next composer uses raster parts. A raster part is
-a PNG master at 4 x the card size (1200 x 1680). The first proof has 2 parts: the plate of 3
-bonus icons without printed Æmber (`plate-0-3`) and the ribbon of 1 printed Æmber (`ribbon-1`).
-
-1. Run `kfdata raster-parts`. The command cuts the box of each part from the clean scan crops
-   and scales it to 4 x.
-   - Plate: the median of all scans of the combination (0 printed Æmber and 3 bonus icons).
-     The alpha is where the scan differs from the Master Vault image. The command fills the
-     icon discs with the plate color, because the composer draws the icons over them.
-   - Ribbon: the command turns each scan into gray shades of its own house color (the
-     inverse of overlay). The median of the shades is the gray master. The mask is the part
-     where the shades of the scans agree.
-2. The command writes a Gemini pack for each part in `tmp/gemini/<part>/`: the outline mask
-   (`mask.png`), the master, 3 scan crops, the print-and-play crops, the clean icon assets
-   and `prompt.md`.
-3. Paste the prompt into Gemini with the files. Gemini paints the part on magenta (#FF00FF).
-4. Run `kfdata raster-import -part <part> -in <result.png>`. The command checks the size,
-   keys out the magenta, applies the mask and writes `tmp/raster/painted/<part>.png`. Use
-   `-fit` if the result has another size with the same aspect ratio.
-5. The command also writes a proof: `tmp/raster/proof/sheet.png` and `index.html`. The proof
-   shows the masters and the composed cards at 1 x and 2 x next to the scans.
-6. Run `kfdata raster-parts -painted tmp/raster/painted` to compose the painted masters in
-   the proof. A row shows the plate on each scanned plate card next to its scan.
-
-- The composer tints the gray ribbon with overlay. It reads the house color from the Master
-  Vault image. This fails if the Master Vault image has a gray ribbon, for example Digging Up
-  the Monster (Mars, DM).
-- `assets/icons/stat/aember.png` has the same art as the scanned bonus Æmber. Its gem is about
-  30 reference pixels wide.
-- The scans, the print-and-play crops, the packs and the proofs stay in `tmp/` and in the
-  private bucket. Keyteki is AGPL-3.0: the proof can show its plate from a local copy, but
-  the repo does not keep it.
-
-### Composed proof
-
-`kfdata raster-compose` composes each scanned enhanced card on its Master Vault image and
-writes comparison sheets next to the scans. It is a proof, not the composer.
-
-- The plate outline comes from the scans. A plate has 3 windows: the top cap above the
-  first place, a middle window between 2 places, and the bottom cap below the last place.
-  The command takes the median of each window over all scanned plates. A pixel is plate
-  where the scan differs from the Master Vault image after a color match. The house badge
-  and the ribbon are the same on both, so the top cap angles in under them, as on the
-  print.
-- There are 2 top caps: under the house badge (0 printed Æmber) and under the ribbon (1 or
-  more printed Æmber).
-- The fill is the painted plate (`tmp/raster/painted/plate-0-3-surface.png`, the Gemini
-  paint without the dark rim). The command adds the dark rim and a bevel: light on the
-  edges that face the top left, dark on the edges that face the bottom right.
-- The icons are the clean assets. The bonus Æmber uses the gem art of
-  `assets/icons/stat/aember.png`. The capture icon is that gem under the gray bar of
-  `assets/icons/bonus/capture.png`. The command fits each icon on the scanned icon.
-- Proof A draws the full plate, then the scan-built ribbon end and the printed Æmber art
-  over it. The printed Æmber art has a dark outline and covers the printed pip of the
-  Master Vault images (the median silhouette at the Master Vault places).
-- Proof B draws only the visible part of the plate and keeps the ribbon and the pip of the
-  Master Vault image.
-
 ## Composer v3
 
-Plan of 2026-12-07. It replaces Composer v1 and the raster parts.
+Plan of 2026-12-07. Shipped on 2026-12-13.
 
-### Why the proofs failed
+### Why the first proofs failed
 
-We compared the proofs with the scans and with the Mass Mutation
-print-and-play decks.
+Composer v1 drew a vector plate in the browser. The raster-parts proofs
+used plates that Gemini painted from one median scan. We compared both with
+the scans and with the Mass Mutation print-and-play decks.
 
 1. **Plate shape.** The proofs draw a straight bar with a dark disc behind
    each icon. The print has no bar and no disc. It is a stack of cells.
@@ -1060,11 +911,17 @@ The units are pixels of a 300 x 420 card image.
 
 #### Variants
 
-1. Gigantic: the icons are on half 1 of 2. The plate turns 90 degrees and
-    runs along the top edge from the house badge. Scans: Bawretchadontius
-    (draw) and Zomok (Geistoid).
-2. Maverick, anomaly, legacy and Evil Twin cards: the scans of beds 15 and
-    16 show them.
+1. Gigantic: the icons are on half 1 of 2. The Master Vault image of a
+    gigantic card shows half 1 turned to read, as a smaller card frame in
+    the top part of the image. The column of that frame is the normal
+    column at 0.69 of the size, moved by (−0.9, +3.5) px. We fit these
+    values to the scan of Monster Zero. Scans: Bawretchadontius (draw),
+    Zomok (Geistoid) and Monster Zero.
+2. Maverick: the ribbon takes the color of the deck house, as for any
+    card. The house badge stays the badge of the original house (open
+    item).
+3. Anomaly, legacy and Evil Twin cards: the column is the same as on a
+    normal card. Beds 15 and 16 show them.
 
 ### Sources
 
@@ -1079,88 +936,41 @@ The units are pixels of a 300 x 420 card image.
 - Do not use the scan colors for the parts. Fit the scan parts to the
   print-and-play colors.
 
-### Layer model
+### Implementation
 
-- A sprite is one flat image for each place and kind: the cell outline,
-  the fill, the bevel of the icon, and the icon.
-- The composer builds each sprite from layers:
-  1. The cell outline (one vector shape for all cells).
-  2. The fill: the ribbon of the house, or the lightning of the place.
-  3. The inner bevel in the shape of the icon.
-  4. The bevel and emboss of the cell.
-  5. The icon. The Æmber gem has 5 arts, one for each place.
-- The ribbon of each house comes from the Master Vault images.
-- The composer draws the cells from the last place to place 1. Then it
-  draws the house badge again from the base image with a mask for each
-  house.
-- The masters have the print-and-play size (about 2.5 x). `enhance.js`
-  composes at 2 x, so no part needs an upscale.
+The steps to make, review and publish the layers are in
+[sources/enhance/README.md](../../sources/enhance/README.md).
 
-### Pipeline
-
-- **Go layer composer** in keyforge-data. Anti-aliased vector outlines
-  and bevel shapes, traced at 4 x. A coded bevel and emboss, tuned to the
-  print-and-play cells. Fills and icons cut from the print-and-play pages.
-- **Cleanup on den** for the parts that only the scans give: places 4 and
-  5, power, discard and the house circles. ComfyUI runs as a GPU quadlet
-  in the den repo, as ollama does. The Mac calls its API.
-  - Real-ESRGAN removes the halftone.
-  - SDXL with ControlNet Tile, FLUX.1 schnell and FLUX.1 dev make a light
-    repaint with a mask and a fixed seed. Compare the 3 results. The
-    products are not commercial, so the FLUX.1 dev license is acceptable.
-- Use Gemini or Antigravity only as a fallback for a part that den cannot
-  match.
-
-#### Cutting the print-and-play sprites
-
-Found on 2026-12-07. The prototype tools are in `tmp/raster/_proto/`.
-
+- **Layers:** Gemini restores each group of layers from the scans and the
+  print-and-play pages, on one sheet a group, in one batch. The code cuts
+  each cell on fixed paths. One layer is one part at one place: the ribbon
+  of a house, the gem, the lightning plate of a kind, an icon or a badge.
 - **Alignment:** a print-and-play page pixel (x, y) is the Master Vault
   pixel (u, v) at x = 2.505u − 6 and y = 2.5v.
-- **Color:** the Master Vault images are flatter than the print-and-play
-  pages. The tone map is v' = 16 + 0.857v for each channel. The user chose
-  this Master Vault tone for the composed cards.
-- **The cells are opaque.** Triangulation matting with the twin pages (the
-  same card without the cell) gives alpha 1 inside the gem. A low alpha
-  inside a cell is noise between samples, not translucency.
-- **Box:** x 4 to 64 ref, y from the place center −30 to +34 ref. Cell 1
-  has a top point and a bottom point that a smaller box cuts off.
-- **Steps for each (place, kind):**
-  1. Take the per-pixel median of 3 or more samples with different art.
-  2. Keep the pixels where the samples agree. With 3 or more samples, one
-     odd sample does not count.
-  3. Remove the plain card frame. Remove the content of the cell above:
-     any layer of place k − 1 covers it.
-  4. Close the mask, keep the largest part and fill its holes.
-  5. Get the alpha of the outline band by matting. The foreground is the
-     nearest inner pixel. The background is the plain frame where the frame
-     pages agree, else the nearest outside pixel of each sample.
-- **Ribbons:** cut one ribbon for each house from the printed Æmber cells,
-  and clip it to the plate cells of the same place. This removes the house
-  badge and the frame bar. The print-and-play pages give place 1 only, for
-  the 7 Mass Mutation houses.
-- **Draw order:** the bonus cells from the last place up, then the printed
-  Æmber ribbons from the last printed place up to place 1. Each upper cell
-  covers the one below.
-
-### Review
-
-- A static HTML page in `tmp/raster/review/`. Open it with `open`. The page
-  shows each sprite at 1 x, 2 x and 4 x, and each composed card next to its
-  scan and its print-and-play crop.
-- The page shows private pixels, so it stays local. Publish only the final
-  sprites to `images/enhance/v3`.
-
-### Milestones
-
-1. The layer composer and the print-and-play layers for places 1 to 3.
-   Review.
-2. The den cleanup for places 4 and 5, power, discard and the house
-   circles, from the scans of beds 1 to 16. Review.
-3. The gigantic, maverick, anomaly, legacy and Evil Twin variants. Review.
-4. Publish `images/enhance/v3`. Switch `enhance.js` to it. Show enhanced
-   images in the deck card view. Add the service worker route for
-   `/enhanced/...`. Do this step only after the user approves the reviews.
+- **Tone:** the publish step fits the gem and ribbon layers to the Master
+  Vault images by least squares. It uses the places of the reference cards
+  that print Æmber. Each house ribbon keeps the common slope with its own
+  offset. A place counts only if its luma correlation with the layer is
+  0.6 or more, so a Master Vault image without the printed Æmber does not
+  count. The other layers use v' = 16 + 0.857v for each channel.
+- **Publish:** `images/enhance/v3/layout.json` gives the cell boxes, the
+  badge disc and the list of layers. The layers are WebP files at 2 x the
+  Master Vault size. The build id in the layout changes the layer URLs.
+- **Compose:** `enhance.js` draws the cells from the last place up to
+  place 1, so each cell covers the top of the cell below.
+- **Moved Æmber:** a house bonus moves the printed Æmber down 1 place.
+  `enhance.js` hides the old printed Æmber first. The mask is the old
+  printed layers minus the new layers, grown by 2 card px. A push-pull fill
+  from the art around the mask covers it.
+- **Deck site:** the image ID of an enhanced card view carries the spec
+  (card, house, printed Æmber, icons, gigantic) as base64 JSON.
+  `enhance-view.js` finds these images, also in the peek of a deck preview,
+  and replaces each one with the composed image. On a page with enhanced
+  copies, it loads all the layers at low priority while the browser is
+  idle.
+- **Review:** `kfdata enhance review` writes a local page that draws the
+  stacks of a run with the same `enhance.js`, next to the scans. The page
+  shows private pixels, so it stays local.
 
 ## Decisions
 
@@ -1218,7 +1028,7 @@ Decided on 2026-12-07:
    scans only for the parts that the print-and-play decks do not have, and
    clean them to the print-and-play look. Drop Gemini as the main source.
 2. **Layer composer:** one generic composer for each layer. It makes one
-    flat sprite for each place and kind. See [Layer model](#layer-model).
+    flat sprite for each place and kind. See [Implementation](#implementation).
 3. **Cleanup:** the Go composer and the den GPU, both. Compare SDXL,
     FLUX.1 schnell and FLUX.1 dev on den.
 4. **Discard:** make it from the print-and-play draw icon, with our SVG as
@@ -1227,6 +1037,18 @@ Decided on 2026-12-07:
 6. **Scope:** all variants, including gigantic and Evil Twin cards.
 7. **Review:** a local static page, opened in the browser.
 8. **Scans:** beds 15 and 16. See [Beds 15 and 16](#beds-15-and-16).
+
+Changed after 2026-12-07:
+
+1. **Parts source:** Gemini restores the layers from the scans and the
+   print-and-play pages, in batch mode. The den cleanup was not needed.
+   Each request gets only reference images, never an earlier output.
+2. **Moved Æmber:** hide the old printed Æmber in the browser, only for a
+   house bonus.
+3. **Tone:** fit the gem and ribbon layers to the Master Vault images, not
+   to the scans.
+4. **Views:** show the enhanced image in the card view of the deck page and
+   of the search page peek. Show the bonus icons in the "This copy" stats.
 
 ## Second pass: card fonts and new card text
 

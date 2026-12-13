@@ -472,28 +472,13 @@ func (r *Run) lightningCard() string {
 	return best
 }
 
-// Compose writes the composites of the run.
+// Compose writes the scan of each stack that has one, cut to the strip, for
+// the review page. enhance.js draws the stacks themselves.
 func (r *Run) Compose() error {
-	l, err := r.LoadLayers()
-	if err != nil {
-		return err
-	}
 	if err := os.MkdirAll(r.path("stacks"), 0o755); err != nil {
 		return err
 	}
 	for _, s := range r.Stacks() {
-		mv, err := loadImage(filepath.Join(r.Src.MVDir, s.MV))
-		if err != nil {
-			return err
-		}
-		c, err := l.Compose(mv, s.Items)
-		if err != nil {
-			r.Log.Warn("compose", "stack", s.Name, "err", err)
-			continue
-		}
-		if err := savePNG(r.path("stacks", s.Name+".png"), c.SubImage(Strip)); err != nil {
-			return err
-		}
 		if s.Scan == "" {
 			continue
 		}
@@ -501,7 +486,7 @@ func (r *Run) Compose() error {
 		if err != nil {
 			return err
 		}
-		scan := PageOnCanvas(pg, c.Bounds().Dx(), c.Bounds().Dy())
+		scan := PageOnCanvas(pg, mvW*canvasScale, mvH*canvasScale)
 		if err := savePNG(r.path("stacks", s.Name+"-scan.png"), scan.SubImage(Strip)); err != nil {
 			return err
 		}

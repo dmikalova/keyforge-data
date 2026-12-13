@@ -81,15 +81,9 @@ commands:
   scan-sprites [-manifest f] [-upload gs://bucket/prefix]
                                         cut the enhancement sprites and the layout from the scans
   enhance -run tag [-houses a,b] stage...
-                                        make the enhancement sprites: prepare generate resume cut compose review serve
+                                        make the enhancement layers: prepare generate resume cut compose review publish serve
   icon-draft [-out dir] [-compare g/n,...] [name brief]
                                         draw 4 ideas for a new icon in our style, and the review page
-  raster-parts [-pnp-plate f,...] [-pnp-ribbon f,...] [-keyteki dir]
-                                        build the raster part masters, the Gemini packs and the proof
-  raster-import -part name -in file [-fit]
-                                        import a Gemini result as a raster part master
-  raster-compose [-texture f] [-out dir]
-                                        compose the enhanced scanned cards from the parts, next to the scans
   threads <todo|add|rules> ...           list and edit the curated threads of related cards
   overrides lint [-dataset f] [-art d]
                                         check the override files against the dataset and the art
@@ -220,12 +214,6 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return enhanceCmd(ctx, log, rest)
 	case "icon-draft":
 		return iconDraftCmd(ctx, log, rest)
-	case "raster-parts":
-		return rasterParts(log, rest, stdout)
-	case "raster-compose":
-		return rasterCompose(log, rest, stdout)
-	case "raster-import":
-		return rasterImport(rest, stdout)
 	case "threads":
 		return threadsCmd(rest, stdout)
 	case "overrides":

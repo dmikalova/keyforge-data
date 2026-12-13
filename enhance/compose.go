@@ -1,7 +1,6 @@
 package enhance
 
 import (
-	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
@@ -41,39 +40,8 @@ func (it Item) String() string {
 // BadgeLayer is the round badge of a house, the bonus house icon.
 func BadgeLayer(h string) string { return "badge-" + h }
 
-// Recipe is the layers of the sprite of it at place k, bottom first. The
-// plate and gem layers are the ones of place k.
-func Recipe(it Item, k int) []string {
-	switch it.Kind {
-	case Printed:
-		return []string{RibbonLayer(it.House, k), GemLayer(k)}
-	case Amber:
-		return []string{LightningKindLayer(Amber, k), GemLayer(k)}
-	case Bonus:
-		return []string{LightningLayer(k), BadgeLayer(it.House)}
-	}
-	return []string{LightningKindLayer(it.Kind, k), IconLayer(it.Kind)}
-}
-
 // Layers is the cut layers of a run, by name, each a cell image.
 type Layers map[string]*image.NRGBA
-
-// Sprite stacks the layers of it at place k. The plate under an icon kind
-// falls back to the plain lightning plate of the place.
-func (l Layers) Sprite(it Item, k int) (*image.NRGBA, error) {
-	out := image.NewNRGBA(image.Rect(0, 0, cellW, cellH))
-	for _, name := range Recipe(it, k) {
-		m, ok := l[name]
-		if !ok && name == LightningKindLayer(it.Kind, k) {
-			m, ok = l[LightningLayer(k)]
-		}
-		if !ok {
-			return nil, fmt.Errorf("%s at place %d: no layer %s", it, k, name)
-		}
-		over(out, bake(name, m))
-	}
-	return out, nil
-}
 
 // bake applies the fit of the layer called name to its cut image m.
 func bake(name string, m *image.NRGBA) *image.NRGBA {
@@ -114,8 +82,7 @@ func badgeCell(b *image.NRGBA) *image.NRGBA {
 	return out
 }
 
-// The canvas of a composite: the Master Vault image (300 x 420) at
-// canvasScale. Page point (x, y) is canvas ((x+6)*pageToCanvas, y*pageToCanvas).
+// The canvas of a stack: the Master Vault image (300 x 420) at canvasScale. Page point (x, y) is canvas ((x+6)*pageToCanvas, y*pageToCanvas).
 const (
 	canvasScale  = 5
 	pageToCanvas = 2
@@ -125,35 +92,7 @@ const (
 // Strip is the part of the canvas that the column covers.
 var Strip = image.Rect(0, 200, 440, 1250)
 
-// Compose draws the items at places 1 to n on a Master Vault image and
-// returns the canvas. Lower places go first, so each place covers the top
-// of the place below, as on a printed card.
-func (l Layers) Compose(mv *image.NRGBA, items []Item) (*image.NRGBA, error) {
-	canvas := resize(mv, mv.Bounds().Dx()*canvasScale, mv.Bounds().Dy()*canvasScale)
-	cw, ch := cellW*pageToCanvas/scale, cellH*pageToCanvas/scale
-	for k := len(items); k >= 1; k-- {
-		it := items[k-1]
-		if it.Kind == "" {
-			continue
-		}
-		s, err := l.Sprite(it, k)
-		if err != nil {
-			return nil, err
-		}
-		o := CellOrigin(k)
-		x, y := int((o.X+pageShiftX)*pageToCanvas), int(o.Y*pageToCanvas)
-		draw.Draw(
-			canvas,
-			image.Rect(x, y, x+cw, y+ch),
-			tone(resize(s, cw, ch)),
-			image.Point{},
-			draw.Over,
-		)
-	}
-	return canvas, nil
-}
-
-// PageOnCanvas draws a page-aligned scan where Compose puts the page.
+// PageOnCanvas draws a page-aligned scan on the canvas of a stack.
 func PageOnCanvas(page *image.NRGBA, w, h int) *image.NRGBA {
 	canvas := filled(w, h, color.NRGBA{40, 40, 40, 255})
 	sw, sh := pageW*pageToCanvas, pageH*pageToCanvas
