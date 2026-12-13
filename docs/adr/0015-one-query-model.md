@@ -91,7 +91,7 @@ an alias.
   autocomplete), `accolade:` (has any), `accolade>=2` (count). `accolades`
   becomes an alias. Tags, cards and the other list fields use the same
   pattern.
-- An empty value means "has any": `accolade:`, `tag:`, `note:`.
+- An empty value means "has any": `accolade:`, `my.tag:`, `my.note:`.
 - A bare word is a name and text search. If a bare word is a field name and
   finds nothing, the page shows "Did you mean accolade:?".
 - Inside `card()`, `bonus:` and `icons:` merge into one icon field. It counts
@@ -103,6 +103,21 @@ an alias.
   words match as "contains", quotes match a phrase.
 - Before the build, check the gallery fields `first:` and `group:` for
   duplicates of other fields.
+
+### The private fields: my
+
+The private data of the reader is in one namespace, `my.`, so its names
+cannot collide with the deck fields.
+
+- `my.tag:"x"` and `my.note:"x"` find the tags and the notes of the reader.
+  `tag:` and `note:` become aliases.
+- A custom deck field is `my.<name>`: `my.location:"box 3"` for a text
+  field, `my.wins>=3` for a number field, and `my.location:` for "has a
+  value".
+- A custom field cannot have the name of a built-in `my.` field: `tag`,
+  `tags`, `note` or `notes`.
+- A `my.` term needs a signed-in reader. Without one, the page shows "Sign
+  in to search your own data".
 
 ### Directives
 
