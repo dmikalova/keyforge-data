@@ -18,7 +18,7 @@ const (
 )
 
 // countFlags are the deck flags that also take a count, with their stats:
-// is:maverick>=2.
+// card(is:maverick)>=2.
 var countFlags = map[string]string{
 	FlagMaverick: statMavericks,
 	FlagLegacy:   statLegacies,
@@ -27,7 +27,7 @@ var countFlags = map[string]string{
 }
 
 // flagCounts are the old count fields of the deck flags: mavericks>=2 is
-// is:maverick>=2.
+// card(is:maverick)>=2.
 var flagCounts = map[string]string{
 	"mavericks": FlagMaverick,
 	"legacies":  FlagLegacy,
@@ -226,8 +226,9 @@ func (c *canonizer) lift(n *query.Sub) query.Node {
 	return n
 }
 
-// flagCount returns the canonical term of a count of a flag: is:flag for 1
-// or more, -is:flag for none, else is:flag with the count.
+// flagCount returns the canonical form of a count of a flag: is:flag for 1
+// or more, -is:flag for none, else card(is:flag) with the count. The count
+// stays in card(), so a reader can add more card conditions to it.
 func flagCount(flag string, op query.Op, v query.Value, pos query.Span) query.Node {
 	plain := &query.Term{
 		Field: query.FlagField,
@@ -235,14 +236,21 @@ func flagCount(flag string, op query.Op, v query.Value, pos query.Span) query.No
 		Value: query.Value{Text: flag},
 		Pos:   pos,
 	}
+	count := func(op query.Op, n int) *query.Sub {
+		return &query.Sub{Field: FieldCard, Child: plain, Op: op, Count: n, Pos: pos}
+	}
 	switch {
-	case v.Range || v.X:
+	case v.Range:
+		return &query.And{
+			Children: []query.Node{count(query.OpGe, v.Num), count(query.OpLe, v.Hi)},
+			Pos:      pos,
+		}
 	case atLeastOne(op, v.Num):
 		return plain
 	case none(op, v.Num):
 		return &query.Not{Child: plain, Pos: pos}
 	}
-	return &query.Term{Field: query.FlagField, Key: flag, Op: op, Value: v, Pos: pos}
+	return count(op, v.Num)
 }
 
 // accoladeCount returns the canonical term of an old accolades count.

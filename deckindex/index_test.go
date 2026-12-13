@@ -164,6 +164,13 @@ func TestSearch(t *testing.T) {
 		{`is:legacy`, []string{deckB}},
 		{`is:enhanced`, []string{deckA}},
 		{`is:accoladed`, []string{deckB}},
+		// A flag count is card(is:flag) with the count, read from the stat.
+		{`card(is:maverick)>=1`, []string{deckB}},
+		{`card(is:maverick)<=0`, []string{deckA}},
+		{`card(is:maverick)>=50`, nil},
+		{`is:maverick>=50`, nil},
+		{`card(is:enhanced)>=1`, []string{deckA}},
+		{`card(is:enhanced)>1`, nil},
 		// has:flag is card(is:flag).
 		{`has:maverick`, []string{deckB}},
 		{`has:legacy`, []string{deckB}},

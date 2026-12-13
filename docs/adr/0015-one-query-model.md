@@ -75,12 +75,17 @@ A pod is the copies of one house in a deck. It is like a small deck.
 A single card condition comes out of `card()`. Use `card(...)` only for two
 or more conditions on one card.
 
-| Old forms                                        | Canonical           |
-| ------------------------------------------------ | ------------------- |
-| `card(type:creature)>=12`                        | `type:creature>=12` |
-| `card(is:anomaly)`, `has:anomaly`, `anomalies>0` | `is:anomaly`        |
-| `card(is:maverick)>=2`, `mavericks>=2`           | `is:maverick>=2`    |
-| `is:accoladed`, `accolades>0`                    | `accolade:`         |
+| Old forms                                        | Canonical              |
+| ------------------------------------------------ | ---------------------- |
+| `card(type:creature)>=12`                        | `type:creature>=12`    |
+| `card(is:anomaly)`, `has:anomaly`, `anomalies>0` | `is:anomaly`           |
+| `is:maverick>=2`, `mavericks>=2`                 | `card(is:maverick)>=2` |
+| `is:accoladed`, `accolades>0`                    | `accolade:`            |
+
+A count of a flag stays in `card()`. Then a reader can add a condition to
+the same card, such as `card(is:maverick house:mars)>=2`, without a rewrite.
+On 2026-12-13 the owner changed the canonical form from `is:maverick>=2` to
+`card(is:maverick)>=2` for this reason. `is:maverick>=2` is an alias.
 
 The same applies to legacies, anomalies and enhanced cards. `has:` becomes
 an alias.

@@ -393,6 +393,9 @@ func (x *Index) slotDecks(st *stop, slots *roaring.Bitmap) *roaring.Bitmap {
 
 // sub matches a card subquery.
 func (x *Index) sub(st *stop, n *query.Sub) *roaring.Bitmap {
+	if key, ok := flagStat(n); ok {
+		return x.statDecks(st, key, n.Matches)
+	}
 	slots := x.slots(st, n.Child)
 	if n.Op == "" {
 		return x.slotDecks(st, slots)
@@ -400,6 +403,18 @@ func (x *Index) sub(st *stop, n *query.Sub) *roaring.Bitmap {
 	counts := make([]uint16, len(x.s.DeckIDs))
 	addSlots(st, counts, slots, 1)
 	return counted(st, counts, n.Matches)
+}
+
+// flagStat returns the deck stat of a count of one flag, such as
+// card(is:maverick)>=2. The stat counts the same copies as the subquery,
+// and reads one column in place of every card.
+func flagStat(n *query.Sub) (string, bool) {
+	t, ok := n.Child.(*query.Term)
+	if n.Op == "" || !ok || t.Field != query.FlagField || t.Key != "" || t.Op != query.OpHas {
+		return "", false
+	}
+	key, ok := countFlags[query.Normalize(t.Value.Text)]
+	return key, ok
 }
 
 // slots returns the slot bitmap of a card subquery node. The caller must
