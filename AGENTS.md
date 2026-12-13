@@ -35,6 +35,7 @@ Conventions for this repository. The vocabulary is in
 | `scan`              | The card scan pipeline: find, align, clean, read the icons  |
 | `sources/scans`     | The scan manifest; the scans are in the private bucket      |
 | `enhance`           | The enhancement sprites: Gemini sheets, cuts, composites    |
+| `icondraft`         | New icon drafts in our style: Gemini ideas, trace, review   |
 | `sources/enhance`   | The enhancement inputs: houses, references, cuts            |
 | `packets`           | The Menagerie packets: rules, models, test, suggestions     |
 | `sources/packets`   | The packet rules, the card sources, and the confirmed decks |

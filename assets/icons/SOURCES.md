@@ -6,7 +6,30 @@ This file lists the source of each icon file.
 - "Traced" means our tool traced the reference into a single-color SVG. The SVG uses `fill="currentColor"`.
 - "Drawn" means we drew the SVG by hand. The SVG uses `currentColor`.
 - The `_refs/` folder holds the reference images. The user decides later if the repo keeps them.
-- The tracer is a scratch Go program. It uses github.com/dennwc/gotrace (a Go port of potrace). It is not in this repo.
+- The tracer is `icondraft.Trace`. It uses github.com/dennwc/gotrace (a Go port of potrace). The
+  icons before 2026-12-13 came from a scratch copy of the same steps.
+
+## Make a new icon
+
+Our own icons (keywords, abilities, conditions) share one style: flat, solid black shapes, bold and
+chunky, with a few cut-out details, no outlines and no text. They must read at 16 px. Make each new
+icon in the same way, so that the style stays the same.
+
+1. Write a brief: what the term means in the game, and 2 or 3 ideas for a shape.
+2. Get the Gemini key at run time. Do not print it:
+   `export GEMINI_API_KEY=$(sops -d --extract '["GEMINI_API_KEY"]' ../infrastructure/secrets/gcp.sops.json)`.
+3. Run `go run ./cmd/kfdata icon-draft -compare keyword/taunt,keyword/elusive <name> "<brief>"`.
+   Gemini (gemini-nano-banana-3) draws 4 ideas on one sheet, with `sources/icons/style-ref.png` as
+   the style reference. The tool traces each idea into `tmp/icons/<name>-1.svg` to `-4.svg`.
+4. Open `tmp/icons/review.html`. It shows each idea at 64, 32 and 16 px, on light and dark, beside
+   the `-compare` icons.
+5. Let the user pick. Do not pick for the user. If the user asks for changes, write a new brief and
+   draw a new round.
+6. Copy the pick to `assets/icons/<group>/<name>.svg`, add a row to this file, and run
+   `mage icons:publish`.
+
+Make `sources/icons/style-ref.png` again when the style set changes: a sheet of our current icons,
+black on white.
 
 ## Houses
 

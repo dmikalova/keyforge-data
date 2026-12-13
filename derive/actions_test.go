@@ -18,6 +18,10 @@ func TestKeywordActions(t *testing.T) {
 		{"Play: Exalt a friendly creature.", []string{"exalt"}},
 		{"Play: Graft an action card from your hand onto Infomancer.", []string{"graft"}},
 		{"Play: If you are haunted, draw a card.", []string{"haunted"}},
+		{
+			"After Fight: If you are overwhelmed, destroy an enemy creature.",
+			[]string{"overwhelmed"},
+		},
 		// A reminder in parentheses is not ability text.
 		{"Elusive. (Move 1 Æmber from your opponent’s pool to your pool.)", nil},
 		{"Elusive.\u000bReap: Gain 1 Æmber.", nil},
@@ -30,7 +34,7 @@ func TestKeywordActions(t *testing.T) {
 		}
 	}
 	names := KeywordNames()
-	for _, k := range []string{"alpha", "capture", "exalt", "graft", "haunted", "heal", "steal", "versatile"} {
+	for _, k := range []string{"alpha", "capture", "exalt", "graft", "haunted", "heal", "steal", "versatile", "entrench", "overwhelmed"} {
 		if !slices.Contains(names, k) {
 			t.Errorf("KeywordNames() = %v has no %q", names, k)
 		}

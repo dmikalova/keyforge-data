@@ -28,6 +28,7 @@ func TestCardKeywords(t *testing.T) {
 		},
 		{"Alpha. Play: Steal 1 Æmber. Taunt.", map[string]int{"alpha": 0}},
 		{"Assault X.", map[string]int{}},
+		{"Entrench.\u000bReap: Gain 1 Æmber.", map[string]int{"entrench": 0}},
 	}
 	for _, c := range cases {
 		if got := CardKeywords(c.text); !maps.Equal(got, c.want) {

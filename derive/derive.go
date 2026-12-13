@@ -16,8 +16,8 @@ import (
 //   - A keyword sentence starts the card text: "Elusive.", "Assault 3."
 //     Some take a number. CardKeywords reads them.
 //   - A keyword action is a verb in the ability text: "Capture 2 Æmber",
-//     "Exalt a friendly creature". Haunted is a condition: "If you are
-//     haunted". KeywordActions reads them. They have no number, because
+//     "Exalt a friendly creature". Haunted and overwhelmed are conditions:
+//     "If you are haunted". KeywordActions reads them. They have no number, because
 //     one card can capture different amounts in different abilities.
 type Keyword struct {
 	Name string
@@ -37,6 +37,8 @@ var Keywords = []Keyword{
 	{Name: "capture", Action: `captures?`},
 	{Name: "deploy"},
 	{Name: "elusive"},
+	// Draconian Measures: "Entrench." starts the card text.
+	{Name: "entrench"},
 	{Name: "exalt", Action: `exalts?`},
 	// "Graft an action card onto …" and "the card grafted onto …".
 	{Name: "graft", Action: `graft(?:s|ed)?`},
@@ -47,6 +49,8 @@ var Keywords = []Keyword{
 	{Name: "heal", Action: `heal(?:s|ed)?`},
 	{Name: "invulnerable"},
 	{Name: "omega"},
+	// A condition of Draconian Measures: "If you are overwhelmed".
+	{Name: "overwhelmed", Action: `overwhelmed`},
 	{Name: "poison"},
 	{Name: "skirmish"},
 	{Name: "splash-attack", Valued: true},

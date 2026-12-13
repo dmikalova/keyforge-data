@@ -39,6 +39,8 @@ github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XL
 github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2 h1:aBangftG7EVZoUb69Os8IaYg++6uMOdKK83QtkkvJik=
 github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2/go.mod h1:qwXFYgsP6T7XnJtbKlf1HP8AjxZZyzxMmc+Lq5GjlU4=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
+github.com/dennwc/gotrace v1.0.3 h1:QWx5DiSGI8V69mzih6A+AG8bYWNNWklWVN1mj2x2rKA=
+github.com/dennwc/gotrace v1.0.3/go.mod h1:1YPW1YlUOHmaRKV/g3ahcaQSXQCzIhEY2FYyzk0CA3A=
 github.com/dmikalova/project-standards v1.37.0 h1:ChCBRmjVGigh+XEhnrBfmyXOWgdih2ifdxxnvptxC2Q=
 github.com/dmikalova/project-standards v1.37.0/go.mod h1:vMyQZMZJDOLqw0CEPeE9aixdLzWmxB+GxGxPmtr/70s=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
