@@ -45,6 +45,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	thinking := fs.String("thinking", "", "the thinking level, or empty for the default")
 	direct := fs.Bool("direct", false, "one call a sheet instead of one batch")
 	transparent := fs.Bool("transparent", false, "ask for a transparent background")
+	logos := fs.Bool("logos", false, "with publish, also publish the house logo layers")
 	dest := fs.String("dest", "", "with publish, the gs:// prefix to upload the layers to")
 	addr := fs.String("addr", "127.0.0.1:8765", "the serve address")
 	if err := fs.Parse(args); err != nil {
@@ -88,6 +89,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 		r.Only = strings.Split(*sheets, ",")
 	}
 	r.Transparent = *transparent
+	r.Logos = *logos
 	gemini := func() (*enhance.Gemini, error) {
 		key := os.Getenv("GEMINI_API_KEY")
 		if key == "" {

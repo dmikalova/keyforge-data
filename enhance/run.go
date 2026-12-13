@@ -33,6 +33,8 @@ type Run struct {
 
 	// Transparent asks Gemini for a transparent background, saved in run.json.
 	Transparent bool
+	// Logos publishes the logo layers and the logo corner regions.
+	Logos bool
 }
 
 // settings is what run.json keeps of a run for its later stages.

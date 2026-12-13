@@ -145,9 +145,11 @@ func (r *Run) Publish(dir string) (Layout, error) {
 			return Layout{}, err
 		}
 	}
-	logos, err := r.logoLayers()
-	if err != nil {
-		return Layout{}, err
+	var logos map[string]*image.NRGBA
+	if r.Logos {
+		if logos, err = r.logoLayers(); err != nil {
+			return Layout{}, err
+		}
 	}
 	if len(logos) > 0 {
 		out.Logo = &LogoLayout{
