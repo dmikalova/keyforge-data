@@ -2,6 +2,7 @@ package deckindex
 
 import (
 	"context"
+	"slices"
 	"strconv"
 
 	"github.com/RoaringBitmap/roaring/v2"
@@ -42,8 +43,13 @@ func (x *Index) CardMatches(
 	}()
 
 	sets := make([]*roaring.Bitmap, len(conds))
+	var paired []*roaring.Bitmap
+
 	for i, c := range conds {
 		sets[i] = x.slots(st, c)
+		if hasPair(c) {
+			paired = append(paired, sets[i])
+		}
 	}
 
 	out := map[string][]int{}
@@ -59,23 +65,70 @@ func (x *Index) CardMatches(
 			continue
 		}
 
+		marked := x.pairPartners(d, paired)
+
 		for i := range uint32(Stride) {
 			slot := d*Stride + i
 			if x.s.SlotPrint[slot] == 0 {
 				continue
 			}
 
-			for _, s := range sets {
-				if s.Contains(slot) {
-					out[id] = append(out[id], int(i))
-
-					break
-				}
+			if marked[i] ||
+				slices.ContainsFunc(
+					sets,
+					func(s *roaring.Bitmap) bool { return s.Contains(slot) },
+				) {
+				out[id] = append(out[id], int(i))
 			}
 		}
 	}
 
 	return out, nil
+}
+
+// pairPartners marks the other side of each prophecy pair of deck d whose
+// one side a pair: condition in paired matches, so both sides show.
+func (x *Index) pairPartners(d uint32, paired []*roaring.Bitmap) map[uint32]bool {
+	if len(paired) == 0 || !x.s.ProphecyPairs.Contains(d) {
+		return nil
+	}
+
+	var sides []uint32
+
+	for i := range uint32(Stride) {
+		p := x.s.SlotPrint[d*Stride+i]
+		if p > 0 && int(x.s.Prints[p-1].Card) < len(x.s.Cards) &&
+			x.s.Cards[x.s.Prints[p-1].Card].Group == groupProphecy {
+			sides = append(sides, i)
+		}
+	}
+
+	marked := map[uint32]bool{}
+
+	for k := 0; k+1 < len(sides); k += 2 {
+		a, b := sides[k], sides[k+1]
+		for _, s := range paired {
+			if s.Contains(d*Stride+a) || s.Contains(d*Stride+b) {
+				marked[a], marked[b] = true, true
+			}
+		}
+	}
+
+	return marked
+}
+
+// hasPair reports whether a card condition has a pair: term outside a NOT.
+func hasPair(n query.Node) bool {
+	switch n := n.(type) {
+	case *query.And:
+		return slices.ContainsFunc(n.Children, hasPair)
+	case *query.Or:
+		return slices.ContainsFunc(n.Children, hasPair)
+	case *query.Term:
+		return n.Field == FieldPair
+	}
+
+	return false
 }
 
 // cardConds adds the card conditions of n to out: the child of each card()

@@ -2,6 +2,7 @@ package deckindex
 
 import (
 	"bytes"
+	"context"
 	"encoding/json/jsontext"
 	"fmt"
 	"slices"
@@ -307,6 +308,41 @@ func TestProphecyPairSnapshot(t *testing.T) {
 		}
 		if got := ids(t, y, q); !slices.Equal(got, want) {
 			t.Errorf("format %d: %s = %v, want %v", version, q, got, want)
+		}
+	}
+}
+
+// TestCardMatchesPair checks that a pair: condition marks both sides of
+// the prophecy pair, and only that pair.
+func TestCardMatchesPair(t *testing.T) {
+	t.Parallel()
+
+	x, _ := pairIndex(t)
+	v, ok := x.Deck(deckA)
+	if !ok {
+		t.Fatal("no deck A")
+	}
+	for _, c := range []struct {
+		q    string
+		want []string
+	}{
+		{`card("worse" pair:"stars aligned")`, []string{"It Only Gets Worse", "Stars Aligned"}},
+		{`card(pair:"heads")`, []string{"Heads, I Win", "Trust Your Feelings"}},
+		{`card("worse")`, []string{"It Only Gets Worse"}},
+	} {
+		got, err := x.CardMatches(context.Background(), c.q, []string{deckA})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var titles []string
+		for _, cp := range v.Cards {
+			if slices.Contains(got[deckA], cp.Slot) {
+				titles = append(titles, cp.Card.Title)
+			}
+		}
+		slices.Sort(titles)
+		if !slices.Equal(titles, c.want) {
+			t.Errorf("%s marks %v, want %v", c.q, titles, c.want)
 		}
 	}
 }
