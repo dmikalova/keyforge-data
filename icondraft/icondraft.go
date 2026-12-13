@@ -41,17 +41,32 @@ Draw a 2 by 2 grid with four different design ideas for this one icon, one in ea
 	`white only. No letters, no words, no labels, no frames, no borders between quarters. ` +
 	`Keep each shape simple: it must still read at 16 pixels.`
 
+// redraw is the part of the prompt for a redraw of a current icon.
+const redraw = `
+
+The second image is the current icon for this term. Keep its idea and its ` +
+	`main shape unless the brief asks for a change. Make each of the four ideas a ` +
+	`refined version of it: simpler, bolder, and clearer at 16 pixels.`
+
 // Prompt returns the Gemini prompt of a sheet for a brief: what the icon
 // means and some ideas for its shape.
 func Prompt(brief string) string { return fmt.Sprintf(prompt, strings.TrimSpace(brief)) }
 
 // Sheet asks Gemini for one sheet of 4 ideas. ref is the style reference
-// (sources/icons/style-ref.png).
-func Sheet(ctx context.Context, g *enhance.Gemini, name, brief string, ref []byte) ([]byte, error) {
-	res, err := g.Generate(
-		ctx,
-		enhance.Request{Key: name, Prompt: Prompt(brief), Images: [][]byte{ref}},
-	)
+// (sources/icons/style-ref.png). current is a PNG of the current icon for a
+// redraw, or nil for a new icon.
+func Sheet(
+	ctx context.Context,
+	g *enhance.Gemini,
+	name, brief string,
+	ref, current []byte,
+) ([]byte, error) {
+	req := enhance.Request{Key: name, Prompt: Prompt(brief), Images: [][]byte{ref}}
+	if current != nil {
+		req.Prompt += redraw
+		req.Images = append(req.Images, current)
+	}
+	res, err := g.Generate(ctx, req)
 	if err != nil {
 		return nil, err
 	}
@@ -148,6 +163,8 @@ func inkBox(img *image.Gray) (image.Rectangle, bool) {
 type Draft struct {
 	Name string
 	SVGs []string
+	// Current is the SVG of the icon that the draft redraws, or "".
+	Current string
 }
 
 // Review returns an HTML page that shows the ideas of each draft at 64, 32
@@ -165,7 +182,14 @@ func Review(drafts []Draft, refs []Draft) string {
 		`.sizes svg{display:block}.dark{background:#222;color:#eee;padding:6px;border-radius:6px}` +
 		`</style></head><body><h1>Icon drafts</h1>`)
 	for _, d := range drafts {
-		section(&b, d.Name, d.SVGs, true)
+		fmt.Fprintf(&b, `<section><h2>%s</h2><div class="row">`, html.EscapeString(d.Name))
+		if d.Current != "" {
+			figure(&b, "now", d.Current)
+		}
+		for i, s := range d.SVGs {
+			figure(&b, strconv.Itoa(i+1), s)
+		}
+		b.WriteString(`</div></section>`)
 	}
 	if len(refs) > 0 {
 		b.WriteString(`<section><h2>Current icons</h2><div class="row">`)
@@ -176,18 +200,6 @@ func Review(drafts []Draft, refs []Draft) string {
 	}
 	b.WriteString(`</body></html>`)
 	return b.String()
-}
-
-func section(b *strings.Builder, name string, svgs []string, numbered bool) {
-	fmt.Fprintf(b, `<section><h2>%s</h2><div class="row">`, html.EscapeString(name))
-	for i, s := range svgs {
-		label := name
-		if numbered {
-			label = strconv.Itoa(i + 1)
-		}
-		figure(b, label, s)
-	}
-	b.WriteString(`</div></section>`)
 }
 
 func figure(b *strings.Builder, label, svg string) {

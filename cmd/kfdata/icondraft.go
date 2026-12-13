@@ -40,6 +40,7 @@ func iconDraftCmd(ctx context.Context, log *slog.Logger, args []string) error {
 		"current icons for the review page, such as keyword/taunt, comma list",
 	)
 	model := fs.String("model", "gemini-nano-banana-3", "the Gemini image model")
+	current := fs.String("current", "", "a PNG of the current icon, for a redraw")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -49,7 +50,8 @@ func iconDraftCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	switch fs.NArg() {
 	case 0:
 	case 2:
-		if err := drawIdeas(ctx, *out, *ref, *model, fs.Arg(0), fs.Arg(1)); err != nil {
+		err := drawIdeas(ctx, *out, *ref, *current, *model, fs.Arg(0), fs.Arg(1))
+		if err != nil {
 			return err
 		}
 	default:
@@ -68,7 +70,7 @@ func iconDraftCmd(ctx context.Context, log *slog.Logger, args []string) error {
 }
 
 // drawIdeas asks Gemini for one sheet and cuts it into 4 SVG ideas.
-func drawIdeas(ctx context.Context, out, refPath, model, name, brief string) error {
+func drawIdeas(ctx context.Context, out, refPath, currentPath, model, name, brief string) error {
 	key := os.Getenv("GEMINI_API_KEY")
 	if key == "" {
 		return errors.New("icon-draft: GEMINI_API_KEY is not set")
@@ -77,13 +79,19 @@ func drawIdeas(ctx context.Context, out, refPath, model, name, brief string) err
 	if err != nil {
 		return err
 	}
+	var current []byte
+	if currentPath != "" {
+		if current, err = os.ReadFile(currentPath); err != nil {
+			return err
+		}
+	}
 	g := &enhance.Gemini{
 		Key:   key,
 		Model: model,
 		Size:  "1K",
 		HTTP:  &http.Client{Timeout: 5 * time.Minute},
 	}
-	sheet, err := icondraft.Sheet(ctx, g, name, brief, ref)
+	sheet, err := icondraft.Sheet(ctx, g, name, brief, ref, current)
 	if err != nil {
 		return err
 	}
@@ -124,6 +132,7 @@ func reviewPage(out, icons, compare string) (string, error) {
 			}
 			d.SVGs = append(d.SVGs, string(b))
 		}
+		d.Current = currentIcon(icons, name)
 		drafts = append(drafts, d)
 	}
 	var refs []icondraft.Draft
@@ -138,4 +147,15 @@ func reviewPage(out, icons, compare string) (string, error) {
 		refs = append(refs, icondraft.Draft{Name: c, SVGs: []string{string(b)}})
 	}
 	return icondraft.Review(drafts, refs), nil
+}
+
+// currentIcon returns the SVG of the shared icon with the name of a draft,
+// or "" for a new icon.
+func currentIcon(icons, name string) string {
+	for _, g := range []string{"keyword", "ability", "condition"} {
+		if b, err := os.ReadFile(filepath.Join(icons, g, name+".svg")); err == nil {
+			return string(b)
+		}
+	}
+	return ""
 }

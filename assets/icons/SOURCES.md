@@ -21,6 +21,8 @@ icon in the same way, so that the style stays the same.
 3. Run `go run ./cmd/kfdata icon-draft -compare keyword/taunt,keyword/elusive <name> "<brief>"`.
    Gemini (gemini-nano-banana-3) draws 4 ideas on one sheet, with `sources/icons/style-ref.png` as
    the style reference. The tool traces each idea into `tmp/icons/<name>-1.svg` to `-4.svg`.
+   To redraw a current icon, add `-current <png>`: a PNG of the current icon, black on white. Gemini
+   then keeps its idea. The review page shows the current icon as "now" beside the ideas.
 4. Open `tmp/icons/review.html`. It shows each idea at 64, 32 and 16 px, on light and dark, beside
    the `-compare` icons.
 5. Let the user pick. Do not pick for the user. If the user asks for changes, write a new brief and
