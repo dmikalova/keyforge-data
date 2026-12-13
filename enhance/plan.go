@@ -335,6 +335,7 @@ func (p *planner) lightningKind(kind string) (*Sheet, error) {
 	if err != nil {
 		return nil, err
 	}
+	p.coverIcons(cells, kind)
 	s := &Sheet{Name: "lightning-" + kind, Brief: briefLightningKind(kind), Cells: cells}
 	s.Context, s.ContextNote, err = p.context(func(r Ref) int { return count(r.At, kind) })
 	return s, err
@@ -394,6 +395,7 @@ func (p *planner) icons() (*Sheet, error) {
 // real card, at that place if there is one, else at another place.
 func (p *planner) ribbons(houses []string, k, n int) (*Sheet, error) {
 	plate, gem := p.src.Plate[k].Mask(k), p.src.Gem[k].Mask(k)
+	socket := minus(intersect(dilate(gem, socketW), plate), gem)
 	gl, err := p.gemLayout(k)
 	if err != nil {
 		return nil, err
@@ -411,6 +413,7 @@ func (p *planner) ribbons(houses []string, k, n int) (*Sheet, error) {
 		names = append(names, h.Name)
 		in := filled(cellW, cellH, Key)
 		over(in, withAlpha(filled(cellW, cellH, h.Color), plate))
+		over(in, withAlpha(filled(cellW, cellH, shade(h.Color, socketShade)), socket))
 		outline(in, plate, color.NRGBA{25, 18, 18, 255})
 		over(in, gl)
 		cell := Cell{
@@ -516,6 +519,8 @@ func union(a, b *image.Alpha) *image.Alpha {
 func (p *planner) badges(houses []string, n int) (*Sheet, error) {
 	s := &Sheet{Name: fmt.Sprintf("badges-%d", n), Brief: briefBadges}
 	disc := Disc(bonusCenter, bonusR+1)
+	// Key only the rim: the despill turns green art, such as the Mars alien, magenta.
+	inner := Disc(bonusCenter, bonusR-2)
 	for _, slug := range houses {
 		b, err := loadImage(filepath.Join(p.src.BadgeDir, slug+".png"))
 		if err != nil {
@@ -526,10 +531,10 @@ func (p *planner) badges(houses []string, n int) (*Sheet, error) {
 		// A green disc would key away: cut it by the disc alone, at the badge edge.
 		cell := Cell{
 			Layer: BadgeLayer(slug), Place: 1, Input: in, Mask: disc, Note: slug + ".png",
-			Keyed: true,
+			Keyed: true, Keep: inner,
 		}
 		if greenish(meanColor(b)) {
-			cell.Mask, cell.Keyed = Disc(bonusCenter, bonusR), false
+			cell.Mask, cell.Keyed, cell.Keep = Disc(bonusCenter, bonusR), false, nil
 		}
 		for k := 1; k <= Places && cell.Alt == nil; k++ {
 			for _, r := range p.src.Refs {
@@ -548,4 +553,32 @@ func (p *planner) badges(houses []string, n int) (*Sheet, error) {
 		s.Cells = append(s.Cells, cell)
 	}
 	return s, nil
+}
+
+// coverIcons puts the clean icon of the kind over the cells whose reference
+// shows another icon, so that Gemini paints the rim around the right shape.
+func (p *planner) coverIcons(cells []Cell, kind string) {
+	icon := func(k int) (*image.NRGBA, bool) {
+		if kind == Amber {
+			m, ok := p.Prior[GemLayer(k)]
+			return m, ok
+		}
+		m, ok := p.Prior[IconLayer(kind)]
+		return m, ok
+	}
+	for i := range cells {
+		k := cells[i].Place
+		if slices.ContainsFunc(p.src.Refs, func(r Ref) bool { return r.At[k-1] == kind }) {
+			continue
+		}
+		m, ok := icon(k)
+		if !ok {
+			continue
+		}
+		over(cells[i].Input, m)
+		if cells[i].Alt != nil {
+			over(cells[i].Alt, m)
+		}
+		cells[i].Note += "; clean " + kind + " icon on top"
+	}
 }

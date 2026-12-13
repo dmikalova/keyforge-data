@@ -81,12 +81,12 @@ The parts: cell 1 to cell 5 are the dark navy enhancement plates of places 1 to 
 // cards to match.
 func briefRibbons(k int, houses []string) string {
 	return fmt.Sprintf(
-		`Image 1 is a 3 x 2 sprite sheet on flat pure green (#00FF00). Each filled cell is the printed Æmber bonus of a KeyForge card at place %[1]d of the bonus column, enlarged 4 times: a flat house-colored ribbon plate (the shape on the left, with a dark outline) and an orange Æmber gem on it. The houses, left to right and top to bottom: %[2]s.
+		`Image 1 is a 3 x 2 sprite sheet on flat pure green (#00FF00). Each filled cell is the printed Æmber bonus of a KeyForge card at place %[1]d of the bonus column, enlarged 4 times: a flat house-colored ribbon plate (the shape on the left, with a dark outline), a darker band around the gem (the socket the gem sits in) and an orange Æmber gem on it. The houses, left to right and top to bottom: %[2]s.
 
 Image 2 has the same grid: in each cell, the printed ribbon of the same house from real cards. This is the target look and color grading of each ribbon. Some show the ribbon of another place, where the shape differs: copy the look, not the shape.
 
 Make one new image with the same grid and the same positions as image 1.
-- The ribbon plate: paint each plate like the same cell of image 2: its exact house color and color grading, a thin lighter inset line that follows the plate edges (a chevron ">" next to the gem), a subtle painted texture, a thin dark outline and a soft bevel on the edges. Keep each house's color as in image 2; do not shift the hue. No silver, chrome or metallic rims.
+- The ribbon plate: paint each plate like the same cell of image 2: its exact house color and color grading, a thin lighter inset line that follows the plate edges and then the outer edge of the socket, close around the gem; the socket as a recessed, darker band of even width around the gem, as drawn in image 1; a subtle painted texture, a thin dark outline and a soft bevel on the edges. Keep each house's color as in image 2; do not shift the hue. No silver, chrome or metallic rims.
 - On a card the places overlap: the top of the plate lies under the place above it. Flat magenta (#FF00FF) marks that part. Paint the plate there as it continues under the place above, with no rim, bevel or highlight along that edge. Leave no magenta.
 - The gem: keep it exactly as it is in image 1. It is replaced later.
 - Keep the exact silhouette, position and size of every plate: the plates are cut out again with fixed paths.

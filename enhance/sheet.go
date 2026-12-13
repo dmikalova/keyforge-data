@@ -26,6 +26,7 @@ type Cell struct {
 	Alt   *image.NRGBA // another reference of the same part, or nil
 	Mask  *image.Alpha // the cut of the layer; nil: key the color
 	Keyed bool         // with a Mask: key the color too, for layers with no green
+	Keep  *image.Alpha // with Keyed: the part that is never keyed, or nil
 	Note  string       // where the reference comes from
 }
 
@@ -120,6 +121,9 @@ func (s *Sheet) Read(out *image.NRGBA) ([]*image.NRGBA, []Fit) {
 		case c.Mask != nil && c.Keyed:
 			k := keyed(m)
 			cells[i] = withAlpha(k, minAlpha(c.Mask, alphaOf(k)))
+			if c.Keep != nil {
+				keep(cells[i], m, c.Keep)
+			}
 		case c.Mask != nil:
 			cells[i] = withAlpha(m, c.Mask)
 		default:

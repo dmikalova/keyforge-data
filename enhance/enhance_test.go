@@ -265,3 +265,31 @@ func TestSnap(t *testing.T) {
 		t.Errorf("snap %v, want (%v, 0)", d, shift*scale)
 	}
 }
+
+func TestGrow(t *testing.T) {
+	m := image.NewNRGBA(image.Rect(0, 0, 9, 9))
+	m.SetNRGBA(4, 4, color.NRGBA{10, 20, 30, 255})
+	g := grow(m, 2)
+	for _, p := range []image.Point{{4, 4}, {6, 4}, {4, 2}, {5, 5}} {
+		if c := g.NRGBAAt(p.X, p.Y); c != (color.NRGBA{10, 20, 30, 255}) {
+			t.Errorf("%v: got %v, want the grown color", p, c)
+		}
+	}
+	if a := g.NRGBAAt(7, 4).A; a != 0 {
+		t.Errorf("(7,4): alpha %d, want 0 past the grow", a)
+	}
+}
+
+func TestHarmonize(t *testing.T) {
+	src := testSource(t)
+	layers := map[string]*image.NRGBA{
+		RibbonLayer("dis", 1): filled(cellW, cellH, color.NRGBA{100, 40, 120, 255}),
+		RibbonLayer("dis", 2): filled(cellW, cellH, color.NRGBA{120, 40, 100, 255}),
+	}
+	harmonize(layers, src, []string{"dis"})
+	a := layers[RibbonLayer("dis", 1)].NRGBAAt(0, 0)
+	b := layers[RibbonLayer("dis", 2)].NRGBAAt(0, 0)
+	if a != b || a.R != 110 || a.B != 110 {
+		t.Errorf("got %v and %v, want both at the mean 110,40,110", a, b)
+	}
+}

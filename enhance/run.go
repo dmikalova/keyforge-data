@@ -280,6 +280,7 @@ func (r *Run) Cut() error {
 		return err
 	}
 	fits := map[string]Fit{}
+	layers := map[string]*image.NRGBA{}
 	for _, s := range sheets {
 		out, err := loadImage(r.path("out", s.Name+".png"))
 		if errors.Is(err, os.ErrNotExist) {
@@ -295,9 +296,13 @@ func (r *Run) Cut() error {
 			if fs[i].Score < 0.5 {
 				r.Log.Warn("weak fit", "layer", c.Layer, "score", fs[i].Score)
 			}
-			if err := savePNG(r.path("layers", c.Layer+".png"), cells[i]); err != nil {
-				return err
-			}
+			layers[c.Layer] = cells[i]
+		}
+	}
+	harmonize(layers, r.Src, r.houses())
+	for name, m := range layers {
+		if err := savePNG(r.path("layers", name+".png"), m); err != nil {
+			return err
 		}
 	}
 	return writeJSON(r.path("layers", "fits.json"), fits)
