@@ -97,9 +97,14 @@ func (r *Run) Publish(dir string) (Layout, error) {
 		}
 	}
 	slices.Sort(out.Layers)
+	t, err := r.fitTone(l)
+	if err != nil {
+		return Layout{}, err
+	}
+	r.Log.Info("tone", "gem", t.gem, "ribbon", t.ribbon, "houses", len(t.house))
 	sum := sha256.New()
 	for _, name := range out.Layers {
-		m := tone(resize(bake(name, l[name]), out.Sprite.W, out.Sprite.H))
+		m := t.toneLayer(name, resize(bake(name, l[name]), out.Sprite.W, out.Sprite.H))
 		var buf bytes.Buffer
 		err := webp.Encode(&buf, m, webp.Options{Quality: 90, Method: 6, Exact: true})
 		if err != nil {

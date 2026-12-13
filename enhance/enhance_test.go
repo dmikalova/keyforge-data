@@ -370,3 +370,37 @@ func TestReadClear(t *testing.T) {
 		t.Errorf("corner alpha %d, want 0", a)
 	}
 }
+
+func TestFitSums(t *testing.T) {
+	var s fitSums
+	for _, x := range []float64{10, 50, 100, 200} {
+		s.add(x, 0.8*x+20)
+	}
+	if f := s.fit(); math.Abs(f.A-0.8) > 1e-9 || math.Abs(f.B-20) > 1e-9 {
+		t.Errorf("fit = %+v, want 0.8 and 20", f)
+	}
+	// The slope stays in 0.6 to 1.4.
+	var steep fitSums
+	steep.add(10, 0)
+	steep.add(20, 100)
+	if f := steep.fit(); math.Abs(f.A-1.4) > 1e-9 {
+		t.Errorf("steep fit = %+v, want slope 1.4", f)
+	}
+	if f := (fitSums{}).fit(); math.Abs(f.A-1) > 1e-9 || math.Abs(f.B) > 1e-9 {
+		t.Errorf("empty fit = %+v, want identity", f)
+	}
+}
+
+func TestToneOffsets(t *testing.T) {
+	var c channelSums
+	for i := range 3 {
+		c[i].add(100, 90)
+		c[i].add(200, 170)
+	}
+	all := toneFit{{A: 0.5}, {A: 0.5}, {A: 0.5}}
+	got := c.offsets(all)
+	// The mean of ours is 150 and of the print 130: 0.5*150 + 55 = 130.
+	if math.Abs(got[0].A-0.5) > 1e-9 || math.Abs(got[0].B-55) > 1e-9 {
+		t.Errorf("offsets = %+v, want slope 0.5 and offset 55", got[0])
+	}
+}
