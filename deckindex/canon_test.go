@@ -57,6 +57,9 @@ func TestCanonRewrites(t *testing.T) {
 		{"icons>=3", "bonus>=3", []string{"icons"}},
 		{"card(is:maverick name:troll)", "card(is:maverick and name:troll)", nil},
 		{"card(power>=5)", "card(power>=5)", nil},
+		{"c(power>=5)", "card(power>=5)", nil},
+		{"c(is:maverick)>=2", "is:maverick>=2", nil},
+		{"cards(power>=5)", "card(power>=5)", []string{"cards"}},
 	}
 	for _, c := range cases {
 		q, err := x.Parse(c.in)

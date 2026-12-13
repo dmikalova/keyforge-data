@@ -35,6 +35,9 @@ var flagCounts = map[string]string{
 	"enhanced":  FlagEnhanced,
 }
 
+// fieldCards is the old long alias of card(): cards(...).
+const fieldCards = "cards"
+
 // renamed are the old field names that the canonical form renames.
 var renamed = map[string]string{
 	"aember": FieldAmber,
@@ -166,6 +169,10 @@ func (c *canonizer) flag(t *query.Term) (query.Node, error) {
 // sub rewrites the child of a subquery, then lifts a lone card condition
 // out of card().
 func (c *canonizer) sub(n *query.Sub) (query.Node, error) {
+	if n.Field == fieldCards {
+		c.note(fieldCards)
+		n.Field = FieldCard
+	}
 	if n.Field == FieldCard {
 		return c.lift(n), nil
 	}
