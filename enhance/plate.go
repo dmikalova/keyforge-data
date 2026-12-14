@@ -579,7 +579,6 @@ func (r *Run) plateLayers(
 		report[h] = rep
 		r.Log.Info("plate", "house", h, "fit", rep)
 	}
-	upgradeLayers(out, r.Src.LogoHouses())
 	return out, report, nil
 }
 

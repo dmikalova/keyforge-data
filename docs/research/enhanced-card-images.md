@@ -971,12 +971,8 @@ The steps to make, review and publish the layers are in
      art, so the fill stops there. A mean offset matches the border of
      each card.
   3. It draws the empty plate of the card house. A creature or an action
-     takes the creature plate. An artifact takes the artifact plate. An
-     upgrade takes the upgrade plate: the artifact plate with the left strip
-     of the creature plate run straight down to the box bottom, up to x = 40
-     Master Vault px, from under the banner. Inside the clip an upgrade
-     takes the creature plate with that strip. The artifact and the upgrade
-     plates have these changes:
+     takes the creature plate. An artifact or an upgrade takes the artifact
+     plate. The artifact and the upgrade plates have these changes:
      - Inside the banner clip of the new logo, the creature plate shows.
        Where the creature plate does not reach, the printed banner is
        deleted, and the art fills it (step 5).
@@ -995,16 +991,29 @@ The steps to make, review and publish the layers are in
        soft as the print.
      - When place 1 holds printed Æmber, the plate is clear under the
        place 1 parts, so the printed Æmber of the card stays.
+     - An upgrade prints a left strip of frame below the banner. The plate
+       is clear outside the polygon `plate-upgrade`, so the strip stays
+       print. A dark rim of 1.5 card px marks the cut edge.
   4. It draws the new logo.
   5. Deleted pixels that the border, the plate and the logo do not cover
-     take a smudge from the art to the north-west: each pixel takes the
-     first art pixel along 3 rays to the south-east, weighted by distance.
-     The printed banner is no art: the rays pass it.
+     get a fill. The polygon `art-<type>` (artifact, upgrade) marks the art
+     window. A creature or an action has no window: all is art.
+     - Outside the window, a frame fill copies the frame. For each pixel it
+       looks along 7 axes for the first frame pixel on both sides. It takes
+       the axis with the closest pair of colors (a difference below 60),
+       blended by distance. Else it takes the nearest single frame pixel.
+     - Inside the window, each pixel takes a smudge from the art to the
+       north-west: the first art pixel along 3 rays to the south-east,
+       weighted by distance. The rays skip the printed banner and the art
+       pixels within 1 card px of the hole, which hold the old logo shadow.
   A maverick card keeps its printed Æmber; only a bonus icon redraws the
   column. The logo box is
   96 x 96 Master Vault px, so that it holds the plate tips.
-  The local page `banner-edit.html` edits a banner clip on the swaps and
-  gives the text of the clip file. The spec carries the card type.
+  The polygons are in Master Vault px of the logo box, in
+  `sources/enhance/cuts/`. Publish puts `art-*` and `plate-*` in
+  `layout.json` (`cuts`). The local page `banner-edit.html` edits a
+  banner clip, an art window or the upgrade plate area on the swaps, and
+  gives the text of the file. The spec carries the card type.
 - **Corner plates:** houseless cards show the corner plate in grey with its
   dark outline: Clone Home (Martian Civil War) for creatures and actions,
   Dark Æmber Vault (More Mutation) for artifacts and upgrades

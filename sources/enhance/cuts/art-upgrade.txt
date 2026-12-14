@@ -1,0 +1,14 @@
+# Art window of an upgrade (its text box) in Master Vault px of the logo box (96 x 96). Deleted
+# logo pixels inside it fill from the text box; outside it they fill from the plate, the banner,
+# the strip and the border.
+100 50
+92 50
+80 53
+72 54
+64 56
+56 58
+52 59
+48 60
+41 59.5
+41 100
+100 100

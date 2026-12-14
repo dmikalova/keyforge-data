@@ -71,6 +71,10 @@ type Source struct {
 	// Banners are the banner clips of the logo houses, from
 	// cuts/banner-<house>.txt.
 	Banners map[string]Poly
+	// Cuts are the logo swap cuts of each card type, from cuts/art-<type>.txt
+	// (the art window) and cuts/plate-<type>.txt (the plate area), keyed by
+	// file name.
+	Cuts map[string]Poly
 }
 
 // ribbonOf maps the houses whose cards use the ribbon of another house.
@@ -145,7 +149,10 @@ func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 	if err != nil {
 		return nil, err
 	}
-	if s.Banners, err = readBanners(filepath.Join(dir, "cuts")); err != nil {
+	if s.Banners, err = readPolys(filepath.Join(dir, "cuts"), "banner-"); err != nil {
+		return nil, err
+	}
+	if s.Cuts, err = readPolys(filepath.Join(dir, "cuts"), "art-", "plate-"); err != nil {
 		return nil, err
 	}
 	s.PlateRefs = map[string]map[string][]string{}
@@ -226,19 +233,27 @@ func parseColor(s string) (color.NRGBA, error) {
 	return color.NRGBA{c[0], c[1], c[2], 255}, nil
 }
 
-// readBanners reads the banner clip of each house: cuts/banner-<house>.txt.
-func readBanners(dir string) (map[string]Poly, error) {
-	files, err := filepath.Glob(filepath.Join(dir, "banner-*.txt"))
-	if err != nil {
-		return nil, err
-	}
+// readPolys reads the polygons of dir whose file names start with one of
+// the prefixes. A single prefix is dropped from the keys; with more than
+// one, the key keeps it.
+func readPolys(dir string, prefixes ...string) (map[string]Poly, error) {
 	out := map[string]Poly{}
-	for _, f := range files {
-		p, err := ReadPoly(f)
+	for _, pre := range prefixes {
+		files, err := filepath.Glob(filepath.Join(dir, pre+"*.txt"))
 		if err != nil {
 			return nil, err
 		}
-		out[strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "banner-"), ".txt")] = p
+		for _, f := range files {
+			p, err := ReadPoly(f)
+			if err != nil {
+				return nil, err
+			}
+			key := strings.TrimSuffix(filepath.Base(f), ".txt")
+			if len(prefixes) == 1 {
+				key = strings.TrimPrefix(key, pre)
+			}
+			out[key] = p
+		}
 	}
 	return out, nil
 }

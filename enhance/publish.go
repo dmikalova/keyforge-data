@@ -36,7 +36,10 @@ type Layout struct {
 	// Banners are the banner clips of the logo houses: on an artifact or an
 	// upgrade the plain plate shows inside, in Master Vault px of the logo box.
 	Banners map[string]Poly `json:"banners,omitempty"`
-	Layers  []string        `json:"layers"`
+	// Cuts are the logo swap cuts of each card type: art-<type> is the art
+	// window, plate-<type> the plate area, in Master Vault px of the logo box.
+	Cuts   map[string]Poly `json:"cuts,omitempty"`
+	Layers []string        `json:"layers"`
 }
 
 // Box is a box in Master Vault px.
@@ -151,6 +154,7 @@ func (r *Run) Publish(dir string) (Layout, error) {
 			float64(LogoBox.Dx()), float64(LogoBox.Dy()),
 		}
 		out.Banners = r.Src.Banners
+		out.Cuts = r.Src.Cuts
 	}
 	for _, name := range slices.Sorted(maps.Keys(logos)) {
 		if err := writeLayer(dir, name, logos[name], sum); err != nil {

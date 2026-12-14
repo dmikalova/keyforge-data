@@ -1,0 +1,14 @@
+# Plate area of an upgrade in Master Vault px of the logo box (96 x 96): the plate shows inside
+# it. Below it the printed strip of the card shows; the plate takes an outline along the cut.
+-1 -1
+100 -1
+100 100
+41 100
+41 59
+40 58.5
+36 57.5
+32 56.5
+28 54.5
+24 47.5
+20 45
+-1 45
