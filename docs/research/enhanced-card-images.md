@@ -993,7 +993,7 @@ The steps to make, review and publish the layers are in
        place 1 parts, so the printed Æmber of the card stays.
      - An upgrade prints a left strip of frame below the banner. The plate
        is clear outside the polygon `plate-upgrade`, so the strip stays
-       print. A dark rim of 1.5 card px marks the cut edge.
+       print. The cut follows the bottom of the printed banner.
   4. It draws the new logo.
   5. Deleted pixels that the border, the plate and the logo do not cover
      get a fill. The polygon `art-<type>` (artifact, upgrade) marks the art

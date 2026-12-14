@@ -2,10 +2,10 @@
 # inside it fill from the art; outside it they fill from the plate, the banner and the border.
 100 50.5
 80 52.5
-64 55.5
-52 58
-44 60
-38 62.5
+58.75 60.25
+45.25 62.5
+43.25 60.75
+41.75 54.5
 34 68
 30 75
 26 82
