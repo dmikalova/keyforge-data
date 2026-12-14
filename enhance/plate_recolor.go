@@ -404,8 +404,13 @@ const (
 // outer edge: the plate runs on past it.
 func outlined(m *image.NRGBA) *image.NRGBA {
 	b := m.Bounds()
+	return outlinedInk(m, outlineColor(m, edgeDist(m, b.Dx(), b.Dy())))
+}
+
+// outlinedInk is outlined with the outline color ink.
+func outlinedInk(m *image.NRGBA, ink [3]float64) *image.NRGBA {
+	b := m.Bounds()
 	w, h := b.Dx(), b.Dy()
-	ink := outlineColor(m, edgeDist(m, w, h))
 	out := image.NewNRGBA(b)
 	copy(out.Pix, m.Pix)
 	for y := range h {

@@ -118,18 +118,19 @@ func platePrompt(variant string) string {
 }
 
 // upgradePrompt asks for the grey plate of an upgrade: the shape of a
-// card with a house and no Æmber, in the grey of a houseless card.
+// card with a house and no Æmber, in the grey of a houseless card. An
+// upgrade has no corner plate: its strip turns into the banner.
 const upgradePrompt = "Image 1 is the top-left corner of a KeyForge upgrade card, enlarged from " +
 	"a small scan. It shows the textured grey-brown card border along the top and the left, " +
-	"the house logo, the title banner, the corner plate under the logo, and the plain strip " +
-	"that runs down the left side of the text box. Image 2 is a card with no house: its " +
-	"plates and banner are grey.\n\n" +
-	"Make a clean, sharp, high-resolution redraw of only the title banner, the corner plate " +
-	"and the left strip of image 1, with their dark outlines, as they would look on a card " +
-	"with no house: in the grey color, shading and texture of image 2, with no logo. Keep " +
-	"the exact shape, size and position from image 1, in the same square framing, so the " +
-	"redraw lies exactly on image 1. Where the logo hides the plates, continue their edges " +
-	"as they run in image 1: the inner edge of the strip runs straight up to the banner. " +
+	"the house logo, the title banner, and the plain strip that runs down the left side of " +
+	"the text box. Image 2 is a card with no house: its plates and banner are grey.\n\n" +
+	"Make a clean, sharp, high-resolution redraw of only the title banner and the left " +
+	"strip of image 1, with their dark outlines, as they would look on a card with no " +
+	"house: in the grey color, shading and texture of image 2, with no logo. Keep the exact " +
+	"shape, size and position from image 1, in the same square framing, so the redraw lies " +
+	"exactly on image 1. There is no corner plate: under the logo the strip runs on straight " +
+	"up the left side, then turns right with a rounded outer corner and runs over into the " +
+	"banner, as one piece. Keep the width of the strip around the turn. " +
 	"The banner runs off the right edge and the strip off the bottom edge: keep them to " +
 	"those edges. The strip is plain all the way down: no Æmber, no gem, no gem holder. " +
 	"Everything else must be transparent: remove the card border, the logo, the text box " +

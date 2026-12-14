@@ -973,9 +973,9 @@ The steps to make, review and publish the layers are in
      each card.
   3. It draws the empty plate of the card house. A creature or an action
      takes the creature plate. An artifact takes the artifact plate. An
-     upgrade takes the upgrade plate: the banner, the strip down the left
-     side, and the corner where they meet. The artifact and the upgrade
-     plates have these changes:
+     upgrade takes the upgrade plate: the strip down the left side, which
+     turns right into the banner. An upgrade has no corner plate. The
+     artifact and the upgrade plates have these changes:
      - Inside the banner clip of the new logo, the creature plate shows.
        Where the creature plate does not reach, the printed banner is
        deleted, and the art fills it (step 5).
@@ -994,7 +994,7 @@ The steps to make, review and publish the layers are in
        soft as the print.
      - When place 1 holds printed Æmber, the plate is clear under the
        place 1 parts, so the printed Æmber of the card stays.
-     - Inside the clip, an upgrade keeps its corner and strip.
+     - Inside the clip, an upgrade keeps its strip and shows no plain plate.
      - The upgrade plate ends above the Æmber holder at the bottom of the
        strip (polygon `plate-upgrade`). Below it the printed strip shows,
        with the holder only where the card prints Æmber.
@@ -1024,7 +1024,8 @@ The steps to make, review and publish the layers are in
   Ghostform (Worlds Collide) is an old frame with an Æmber holder and an
   artifact corner. So Gemini draws the upgrade plate in the shape of
   Efficient Æmber Burner (Æmber Skies, no Æmber) and in the grey of
-  Ghostform (the look column), with a plain strip. The cut fits it to
+  Ghostform (the look column), with a plain strip that turns into the
+  banner and no corner plate. The cut fits it to
   Efficient Æmber Burner and keeps its tone. The upgrade border layer comes
   from Dark Æmber Vault, outside both plates. The Gemini recolor misses the
   strip color of some houses, so publish colors each upgrade plate from the
@@ -1034,7 +1035,10 @@ The steps to make, review and publish the layers are in
   The upgrade grey first takes the mean banner luma of the artifact grey.
   The banner is the part of the artifact plate whose chromaticity is closer
   to the banner color than to the creature plate color. A pixel under luma
-  35 has no sure hue: it is banner where it is outside the creature plate. `mage enhance:plates <tag>` asks Gemini
+  35 has no sure hue: it is banner where it is outside the creature plate.
+  A grey pixel under luma 60 blends toward the outline color of the artifact
+  plate, and the plate edge takes that outline: the lines leave the outline
+  out and would paint it pale. `mage enhance:plates <tag>` asks Gemini
   (one batch, transparent) to redraw each grey plate at a higher resolution,
   with print-and-play corners for the detail. The cut lays each reply on its
   houseless corner by luma correlation and gives it the mean luma of the

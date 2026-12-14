@@ -78,21 +78,26 @@ func derivedPlate(g, sg, c, src, csrc *image.NRGBA) *image.NRGBA {
 	}
 	fits := [2]lumaLine{fitLine(parts[0]), fitLine(parts[1])}
 	off := bannerLuma(sg, banner, near) - bannerLuma(g, banner, near)
+	// The lines leave the outline out, so a dark grey line takes the src
+	// outline color: the lines would give it a pale plate color.
+	ink := outlineColor(src, d)
 	out := image.NewNRGBA(b)
 	for i := range w * h {
 		p := g.Pix[i*4 : i*4+4]
-		col := fits[part(banner[i])].at(luma(float64(p[0]), float64(p[1]), float64(p[2])) + off)
-		out.Pix[i*4], out.Pix[i*4+1], out.Pix[i*4+2] = clamp8(
-			col[0],
-		), clamp8(
-			col[1],
-		), clamp8(
-			col[2],
-		)
+		gl := luma(float64(p[0]), float64(p[1]), float64(p[2]))
+		col := fits[part(banner[i])].at(gl + off)
+		t := min(1, max(0, (inkLuma-gl)/inkLuma))
+		for k := range 3 {
+			out.Pix[i*4+k] = clamp8(col[k]*(1-t) + ink[k]*t)
+		}
 		out.Pix[i*4+3] = p[3]
 	}
-	return outlined(out)
+	return outlinedInk(out, ink)
 }
+
+// inkLuma is the grey luma under which a pixel blends toward the outline
+// color, fully at 0.
+const inkLuma = 60
 
 // darkLuma is the luma under which a pixel has no sure hue.
 const darkLuma = 35
