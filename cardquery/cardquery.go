@@ -75,6 +75,13 @@ const FieldDeckHouse = "deckhouse"
 // HouseNone is the house value of a card without a house.
 const HouseNone = "none"
 
+// FieldAmber is the field of the bonus æmber of a card. OldAmber is its old
+// name, which a query can still use.
+const (
+	FieldAmber = "amber"
+	OldAmber   = "aember"
+)
+
 // HouseSlug returns the house slug of a Master Vault house name: "Star
 // Alliance" is "staralliance".
 func HouseSlug(name string) string {
@@ -227,7 +234,12 @@ func fields(
 			},
 		},
 		{
-			Name: "aember", Alias: "a", Kind: query.KindNumber,
+			Name: FieldAmber, Alias: "a", Kind: query.KindNumber,
+			Numbers: func(it *Item) []query.Num { return []query.Num{{N: it.Card.Aember}} },
+		},
+		{
+			// A site renames the old spelling to amber in its canonical form.
+			Name: OldAmber, Kind: query.KindNumber, Hidden: true,
 			Numbers: func(it *Item) []query.Num { return []query.Num{{N: it.Card.Aember}} },
 		},
 		{

@@ -3,6 +3,7 @@ package deckindex
 import (
 	"strconv"
 
+	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/query"
 )
 
@@ -173,10 +174,33 @@ func (c *canonizer) sub(n *query.Sub) (query.Node, error) {
 		c.note(fieldCards)
 		n.Field = FieldCard
 	}
+	c.cardNames(n.Child)
 	if n.Field == FieldCard {
 		return c.lift(n), nil
 	}
 	return n, nil
+}
+
+// cardNames renames the old card field names in the child of a subquery:
+// card(aember=2) is card(amber=2).
+func (c *canonizer) cardNames(n query.Node) {
+	switch n := n.(type) {
+	case *query.And:
+		for _, ch := range n.Children {
+			c.cardNames(ch)
+		}
+	case *query.Or:
+		for _, ch := range n.Children {
+			c.cardNames(ch)
+		}
+	case *query.Not:
+		c.cardNames(n.Child)
+	case *query.Term:
+		if n.Field == cardquery.OldAmber {
+			c.note(n.Field)
+			n.Field = cardquery.FieldAmber
+		}
+	}
 }
 
 // lift returns the deck term of a card() with one condition, or n. Only a
