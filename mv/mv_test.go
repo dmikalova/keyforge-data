@@ -349,13 +349,62 @@ func TestPacerCountsABurstOnce(t *testing.T) {
 		p.Throttled()
 		now = now.Add(40 * time.Second)
 	}
-	if p.Pace != 18750*time.Millisecond || p.Strikes() != 1 {
-		t.Fatalf("after a burst pace %s strikes %d, want 18.75s and 1", p.Pace, p.Strikes())
+	if p.Pace != 17250*time.Millisecond || p.Strikes() != 1 {
+		t.Fatalf("after a burst pace %s strikes %d, want 17.25s and 1", p.Pace, p.Strikes())
 	}
 	now = now.Add(p.BurstWindow)
 	p.Throttled()
-	if p.Strikes() != 2 || p.Pace <= 18750*time.Millisecond {
+	if p.Strikes() != 2 || p.Pace <= 17250*time.Millisecond {
 		t.Fatalf("after the window pace %s strikes %d, want slower and 2", p.Pace, p.Strikes())
+	}
+}
+
+// TestPacerCountsALongBlockOnce checks the block of 2026-12-12: a throttle
+// every few minutes for 35 minutes is one strike, because the window starts
+// at the last throttle, not at the last counted one. Before, it made 5
+// strikes and took the pace from 15 to 41 seconds.
+func TestPacerCountsALongBlockOnce(t *testing.T) {
+	now := time.Date(2026, 12, 12, 10, 53, 0, 0, time.UTC)
+	p := NewPacer()
+	p.now = func() time.Time { return now }
+	p.Pace = 15 * time.Second
+	for range 12 {
+		p.Throttled()
+		now = now.Add(3 * time.Minute)
+	}
+	if p.Strikes() != 1 || p.Pace != 17250*time.Millisecond {
+		t.Fatalf("after a long block pace %s strikes %d, want 17.25s and 1", p.Pace, p.Strikes())
+	}
+}
+
+// TestPacerComesDownFromASlowPace checks that the step is a 40th of a slow
+// pace: from 40 to 15 seconds takes under a day of requests.
+func TestPacerComesDownFromASlowPace(t *testing.T) {
+	p := NewPacer()
+	p.MinPace = 15 * time.Second
+	p.Pace = 40 * time.Second
+	var spent time.Duration
+	for p.Pace > p.MinPace {
+		spent += p.Pace
+		p.Succeeded()
+	}
+	if spent > 24*time.Hour {
+		t.Errorf("40s to 15s took %s of requests, want under a day", spent)
+	}
+}
+
+// TestPacerRestoreShortensAnOldHold checks that a state saved with the old
+// doubled hold (4 days at 5 strikes) gets the linear hold (30 hours).
+func TestPacerRestoreShortensAnOldHold(t *testing.T) {
+	last := time.Date(2026, 12, 12, 11, 27, 40, 0, time.UTC)
+	p := NewPacer()
+	p.now = func() time.Time { return last.Add(31 * time.Hour) }
+	p.Restore(PacerState{
+		Pace: 40620 * time.Millisecond, Floor: 40620 * time.Millisecond,
+		FloorUntil: last.Add(96 * time.Hour), Strikes: 5, LastThrottle: last,
+	})
+	if p.Floor() != p.MinPace {
+		t.Errorf("floor %s 31 hours after 5 strikes, want %s", p.Floor(), p.MinPace)
 	}
 }
 
