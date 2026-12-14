@@ -23,7 +23,7 @@ func TestFitLUT(t *testing.T) {
 	var ss []plateSample
 	for i := 60; i < 440; i++ {
 		l := float64(i) / 2
-		ss = append(ss, plateSample{l, house(l)})
+		ss = append(ss, plateSample{l: l, c: house(l)})
 	}
 	lut := fitLUT(ss)
 	if e := lut.errs(ss); e[len(e)*9/10] > 12 {
@@ -92,5 +92,41 @@ func TestFitPlate(t *testing.T) {
 	}
 	if a := m.NRGBAAt(10*logoScale, 10*logoScale).A; a != 0 {
 		t.Errorf("border alpha %d", a)
+	}
+}
+
+func TestFitAlign(t *testing.T) {
+	_, ref := testPlate(0, 0)
+	_, out := testPlate(2, -1.5)
+	a := fitAlign(ref, out)
+	// The recolor drew the plate 2 px right and 1.5 px up of the grey reply.
+	if math.Abs(a.X+2) > 0.3 || math.Abs(a.Y-1.5) > 0.3 || math.Abs(a.K-1) > 0.02 {
+		t.Errorf("align %+v", a)
+	}
+}
+
+func TestPlateTone(t *testing.T) {
+	grey, out := testPlate(0, 0)
+	for i := 0; i < len(out.Pix); i += 4 {
+		out.Pix[i], out.Pix[i+1], out.Pix[i+2] = out.Pix[i]+30, out.Pix[i+1]+30, out.Pix[i+2]+30
+	}
+	gain, off := plateTone(grey, out, plateFit{K: 1})
+	if math.Abs(gain-1) > 1e-9 || math.Abs(off+30) > 3 {
+		t.Errorf("gain %.2f, offset %.1f", gain, off)
+	}
+}
+
+func TestShapedLike(t *testing.T) {
+	m := image.NewNRGBA(image.Rect(0, 0, 4, 1))
+	m.SetNRGBA(0, 0, color.NRGBA{200, 10, 10, 255})
+	shape := image.NewNRGBA(m.Bounds())
+	shape.SetNRGBA(2, 0, color.NRGBA{A: 128})
+	out := shapedLike(m, shape)
+	// The pixel that the recolor missed takes the nearest recolored color.
+	if c := out.NRGBAAt(2, 0); c != (color.NRGBA{200, 10, 10, 128}) {
+		t.Errorf("pixel 2 %v", c)
+	}
+	if a := out.NRGBAAt(0, 0).A; a != 0 {
+		t.Errorf("pixel 0 alpha %d", a)
 	}
 }

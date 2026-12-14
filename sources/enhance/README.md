@@ -35,6 +35,8 @@ output. The code then registers each cell, cuts it, and stacks the layers.
   place.
 - `plates.tsv`: the houseless cards and the print-and-play pages of the
   corner plate variants.
+- `plate-refs.tsv`: the real cards of each corner plate variant and house,
+  for the Gemini recolor.
 
 The images are not in git. They are in `tmp/enhance`:
 

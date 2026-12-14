@@ -65,6 +65,9 @@ type Source struct {
 	LogoDir string
 	// Plates are the inputs of the plate variants, from plates.tsv.
 	Plates []PlateSource
+	// PlateRefs are the reference cards of each variant and house, from
+	// plate-refs.tsv.
+	PlateRefs map[string]map[string][]string
 }
 
 // ribbonOf maps the houses whose cards use the ribbon of another house.
@@ -134,6 +137,17 @@ func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 	}
 	for _, f := range plates {
 		s.Plates = append(s.Plates, PlateSource{f[0], f[1], strings.Split(f[2], ",")})
+	}
+	plateRefs, err := readTSV(filepath.Join(dir, "plate-refs.tsv"), 3)
+	if err != nil {
+		return nil, err
+	}
+	s.PlateRefs = map[string]map[string][]string{}
+	for _, f := range plateRefs {
+		if s.PlateRefs[f[0]] == nil {
+			s.PlateRefs[f[0]] = map[string][]string{}
+		}
+		s.PlateRefs[f[0]][f[1]] = strings.Split(f[2], ",")
 	}
 	return s, nil
 }

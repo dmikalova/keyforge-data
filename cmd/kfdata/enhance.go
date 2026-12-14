@@ -55,7 +55,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	stages := fs.Args()
 	if len(stages) == 0 {
 		return errors.New(
-			"usage: kfdata enhance -run tag stage... (prepare generate resume cut compose review publish serve plates plates-resume plates-cut)",
+			"usage: kfdata enhance -run tag stage... (prepare generate resume cut compose review publish serve plates plates-resume plates-cut recolor recolor-resume recolor-cut)",
 		)
 	}
 	if len(stages) == 1 && stages[0] == "serve" {
@@ -129,7 +129,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 			} else {
 				err = r.Generate(ctx, g, !*direct)
 			}
-		case "plates", "plates-resume", "plates-cut":
+		case "plates", "plates-resume", "plates-cut", "recolor", "recolor-resume", "recolor-cut":
 			err = plateStage(ctx, st, pr, gemini)
 		case "cut":
 			err = r.Cut()
@@ -187,8 +187,11 @@ func plateStage(
 	pr *enhance.PlateRun,
 	gemini func() (*enhance.Gemini, error),
 ) error {
-	if st == "plates-cut" {
+	switch st {
+	case "plates-cut":
 		return pr.Cut()
+	case "recolor-cut":
+		return pr.RecolorCut()
 	}
 	g, err := gemini()
 	if err != nil {
@@ -198,8 +201,13 @@ func plateStage(
 	if err := pr.Prepare(); err != nil {
 		return err
 	}
-	if st == "plates" {
+	switch st {
+	case "plates":
 		return pr.Generate(ctx, g)
+	case "recolor":
+		return pr.Recolor(ctx, g)
+	case "recolor-resume":
+		return pr.RecolorResume(ctx, g)
 	}
 	return pr.Resume(ctx, g)
 }

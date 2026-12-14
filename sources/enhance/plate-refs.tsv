@@ -1,0 +1,32 @@
+# The reference cards of the house plates: Gemini recolors the grey plate of a
+# variant to match them. A variant with no cards of a house uses the cards of
+# the other variant.
+# variant	house	cards: Master Vault images in tmp/enhance/mv, comma list
+creature	brobnar	aemberskies-030.png,vaultmasters2024-051.webp,aemberskies-033.png
+creature	dis	aemberskies-069.png,aemberskies-071.png,crucibleclash-050.png
+creature	ekwidon	aemberskies-119.png,worldscollide-A09.webp,aemberskies-109.png
+creature	elders	martiancivilwar-019.png
+creature	geistoid	aemberskies-159.webp,draconianmeasures-071.png,aemberskies-146.png
+creature	keyraken	menagerie-262.png
+creature	logos	aemberskies-187.png,aemberskies-202.png,aemberskies-208.png
+creature	mars	grimreminders-177.png,draconianmeasures-109.png,vaultmasters2025-141.webp
+creature	ouboros	draconianmeasures-153.png
+creature	redemption	propheticvisions-128.png,propheticvisions-130.png,propheticvisions-114.png
+creature	sanctum	darktidings-121.png,discovery-202.png,windsofexchange-209.png
+creature	saurian	massmutation-205.png,propheticvisions-208.png,windsofexchange-264.png
+creature	shadows	darktidings-235.webp,draconianmeasures-183.png,mm-247.webp
+creature	skyborn	aemberskies-298.png
+creature	staralliance	grimreminders-254.png,grimreminders-272.png,propheticvisions-284.png
+creature	unfathomable	draconianmeasures-243.png,draconianmeasures-258.png,draconianmeasures-267.png
+creature	untamed	grimreminders-381.webp,massmutation-401.png,mm-374.webp
+artifact	dis	aemberskies-063.png,crucibleclash-061.png,propheticvisions-022.png
+artifact	ekwidon	windsofexchange-100.png,aemberskies-103.png
+artifact	ironyxrebels	martiancivilwar-072.png
+artifact	keyraken	menagerie-724.png
+artifact	logos	aemberskies-194.png,aemberskies-195.png
+artifact	mars	aemberskies-242.png
+artifact	redemption	tokensofchange-139.webp
+artifact	sanctum	darktidings-106.png
+artifact	skyborn	aemberskies-300.png
+artifact	staralliance	windsofexchange-330.webp,mm-303.webp
+artifact	untamed	mm-386.webp

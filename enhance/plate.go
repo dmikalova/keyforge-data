@@ -199,8 +199,9 @@ func (p *PlateRun) wait(ctx context.Context, g *Gemini, name string) error {
 }
 
 // plateFit maps a reply onto its Master Vault corner: Master Vault px
-// u = X + K * x / plateCrop * side, where x is a reply px.
-type plateFit struct{ X, Y, K, Corr float64 }
+// u = X + K * x / plateCrop * side, where x is a reply px. Gain and Off map
+// the reply color to the corner color: c' = Gain * c + Off.
+type plateFit struct{ X, Y, K, Corr, Gain, Off float64 }
 
 // Cut lays each reply on its houseless corner and writes the grey plate
 // layer of LogoBox: cut/<variant>-<n>.png, with the fits in cut.json.
@@ -226,6 +227,7 @@ func (p *PlateRun) Cut() error {
 				continue
 			}
 			f := fitPlate(grey, out)
+			f.Gain, f.Off = plateTone(grey, out, f)
 			fits[key] = f
 			p.Log.Info("plate cut", "key", key, "fit", f)
 			if err := savePNG(p.path("cut", key+".png"), plateLayer(out, f)); err != nil {
@@ -312,18 +314,58 @@ func plateLayer(out *image.NRGBA, f plateFit) *image.NRGBA {
 		for i := range m.Bounds().Dx() {
 			u := float64(LogoBox.Min.X) + (float64(i)+0.5)/logoScale
 			v := float64(LogoBox.Min.Y) + (float64(j)+0.5)/logoScale
-			m.SetNRGBA(i, j, samplePremul(big, (u-f.X)/f.K*s, (v-f.Y)/f.K*s))
+			c := samplePremul(big, (u-f.X)/f.K*s, (v-f.Y)/f.K*s)
+			if f.Gain != 0 {
+				c.R, c.G, c.B = toned(c.R, f), toned(c.G, f), toned(c.B, f)
+			}
+			m.SetNRGBA(i, j, c)
 		}
 	}
 	return m
 }
 
-// PlateGreys loads the grey plate of each variant from a plate run: the cut
-// with the best fit.
-func PlateGreys(dir string) (map[string]*image.NRGBA, error) {
+// plateTone is the gain and the offset that give the reply the mean luma of
+// the corner, over the plate core at fit f. The gain stays 1: the scan is
+// softer than the reply, so a matched spread would flatten its detail.
+func plateTone(grey, out *image.NRGBA, f plateFit) (gain, off float64) {
+	small := resize(out, plateCrop*4, plateCrop*4)
+	var n, sx, sy float64
+	for v := range plateCrop {
+		for u := range plateCrop {
+			c := samplePremul(small, (float64(u)+0.5-f.X)/f.K*4, (float64(v)+0.5-f.Y)/f.K*4)
+			if c.A < minPlateAlpha || !plateCore(u-LogoBox.Min.X, v-LogoBox.Min.Y) {
+				continue
+			}
+			g := grey.NRGBAAt(u, v)
+			n++
+			sx += luma(float64(c.R), float64(c.G), float64(c.B))
+			sy += luma(float64(g.R), float64(g.G), float64(g.B))
+		}
+	}
+	if n < 50 {
+		return 1, 0
+	}
+	return 1, (sy - sx) / n
+}
+
+func toned(c uint8, f plateFit) uint8 { return clamp8(f.Gain*float64(c) + f.Off) }
+
+// plateKeys is the reply of each variant of a plate run: the one in
+// pick.json, else the one with the best fit.
+func plateKeys(dir string) (map[string]string, error) {
+	var pick map[string]string
+	b, err := os.ReadFile(filepath.Join(dir, "pick.json"))
+	switch {
+	case err == nil:
+		if err := json.Unmarshal(b, &pick); err != nil {
+			return nil, err
+		}
+		return pick, nil
+	case !errors.Is(err, os.ErrNotExist):
+		return nil, err
+	}
 	var fits map[string]plateFit
-	b, err := os.ReadFile(filepath.Join(dir, "cut.json"))
-	if err != nil {
+	if b, err = os.ReadFile(filepath.Join(dir, "cut.json")); err != nil {
 		return nil, err
 	}
 	if err := json.Unmarshal(b, &fits); err != nil {
@@ -336,8 +378,17 @@ func PlateGreys(dir string) (map[string]*image.NRGBA, error) {
 			best[v] = key
 		}
 	}
+	return best, nil
+}
+
+// PlateGreys loads the grey plate of each variant from a plate run.
+func PlateGreys(dir string) (map[string]*image.NRGBA, error) {
+	keys, err := plateKeys(dir)
+	if err != nil {
+		return nil, err
+	}
 	out := map[string]*image.NRGBA{}
-	for v, key := range best {
+	for v, key := range keys {
 		m, err := loadImage(filepath.Join(dir, "cut", key+".png"))
 		if err != nil {
 			return nil, err
@@ -358,8 +409,9 @@ func lutBin(l float64) int { return min(plateBins-1, max(0, int(l)*plateBins/256
 // plateSample is one Master Vault pixel of a house plate: the grey luma
 // there and the print color.
 type plateSample struct {
-	l float64
-	c [3]float64
+	l    float64
+	c    [3]float64
+	x, y int
 }
 
 func fitLUT(ss []plateSample) plateLUT {
@@ -480,15 +532,23 @@ type PlateFit struct {
 	// Median and P90 are the color distances of held-out samples: the table
 	// fits the even cards and is tested on the odd cards.
 	Median, P90 float64
+	// GeminiMedian and GeminiP90 are the color distances of all samples to
+	// the Gemini recolor of the creature plate.
+	GeminiMedian, GeminiP90 float64
 }
 
-// plateLayers recolors the grey plates for each house with a logo layer.
-// The table of a house comes from the plate pixels of its reference cards
-// that its logo does not cover.
+// plateLayers makes the plates of each house with a logo layer: the Gemini
+// recolor of the plate run, else a table that maps the grey luma to the
+// house color. The table of a house comes from the plate pixels of its
+// reference cards that its logo does not cover.
 func (r *Run) plateLayers(
 	greys map[string]*image.NRGBA,
 	logos map[string]*image.NRGBA,
 ) (map[string]*image.NRGBA, map[string]PlateFit, error) {
+	recolors, err := PlateRecolors(r.Plates)
+	if err != nil {
+		return nil, nil, err
+	}
 	plate := atMV(greys["creature"])
 	out := map[string]*image.NRGBA{}
 	report := map[string]PlateFit{}
@@ -502,18 +562,43 @@ func (r *Run) plateLayers(
 			return nil, nil, err
 		}
 		rep, all := plateReport(cards)
-		if len(all) < minSamples/5 {
-			r.Log.Warn("plate", "house", h, "err", "too few plate pixels", "samples", len(all))
-			continue
-		}
-		report[h] = rep
 		lut := fitLUT(all)
 		for v, g := range greys {
-			out[PlateLayer(v, h)] = lut.apply(g)
+			name := PlateLayer(v, h)
+			if m, ok := recolors[name]; ok {
+				out[name] = m
+				if v == "creature" {
+					rep.GeminiMedian, rep.GeminiP90 = layerErrs(atMV(m), all)
+				}
+				continue
+			}
+			if len(all) >= minSamples/5 {
+				out[name] = lut.apply(g)
+			}
 		}
+		report[h] = rep
 		r.Log.Info("plate", "house", h, "fit", rep)
 	}
 	return out, report, nil
+}
+
+// layerErrs are the median and the 90th percentile color distance of the
+// samples to the plate m at Master Vault px.
+func layerErrs(m *image.NRGBA, ss []plateSample) (median, p90 float64) {
+	var e []float64
+	for _, s := range ss {
+		c := m.NRGBAAt(s.x, s.y)
+		if c.A < minPlateAlpha {
+			continue
+		}
+		e = append(e, math.Sqrt(
+			sq(float64(c.R)-s.c[0])+sq(float64(c.G)-s.c[1])+sq(float64(c.B)-s.c[2])))
+	}
+	if len(e) == 0 {
+		return 0, 0
+	}
+	slices.Sort(e)
+	return e[len(e)/2], e[len(e)*9/10]
 }
 
 // plateSamples are the plate samples of each reference card of house h: the
@@ -546,6 +631,7 @@ func (r *Run) plateSamples(
 				ss = append(ss, plateSample{
 					luma(float64(g.R), float64(g.G), float64(g.B)),
 					[3]float64{float64(c.R), float64(c.G), float64(c.B)},
+					x, y,
 				})
 			}
 		}

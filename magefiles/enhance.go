@@ -114,3 +114,14 @@ func (Enhance) Plates(tag string) error {
 func (Enhance) PlatesCut(tag string) error {
 	return kfdata("enhance", "-run", tag, "plates-cut")
 }
+
+// PlatesRecolor asks Gemini to recolor the grey plates of a run for each
+// house, then lays the replies on the grey plates.
+func (Enhance) PlatesRecolor(tag string) error {
+	return generate([]string{"recolor", "recolor-cut"}, "-run", tag)
+}
+
+// PlatesRecolorCut lays the saved recolor replies of a run again.
+func (Enhance) PlatesRecolorCut(tag string) error {
+	return kfdata("enhance", "-run", tag, "recolor-cut")
+}
