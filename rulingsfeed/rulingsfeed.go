@@ -58,6 +58,16 @@ type Ruling struct {
 	Cards  []string `json:"cards"`
 	Date   string   `json:"date,omitempty"`
 	Source string   `json:"source,omitempty"`
+	// Mentions are the cards that the question or the answer names, by the
+	// title as the plain text has it. A file without them is still valid.
+	Mentions []Mention `json:"mentions,omitempty"`
+}
+
+// Mention is a card that the text of a ruling names: its card ID and its
+// title as the plain text has it.
+type Mention struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
 }
 
 // ErrVersion is a file of a format version that this package cannot read.

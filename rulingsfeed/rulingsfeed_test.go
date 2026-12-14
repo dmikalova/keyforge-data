@@ -12,7 +12,7 @@ import (
 )
 
 const file = `{"version":1,"generated":"2026-12-14T18:00:00Z","rulings":[
-{"id":"c1","kind":"commentary","authority":"community","answer":"A comment.","answerWiki":"A comment.","cards":["anger"]},
+{"id":"c1","kind":"commentary","authority":"community","answer":"A comment on Bumpsy.","answerWiki":"A comment on [[Bumpsy]].","cards":["anger"],"mentions":[{"id":"bumpsy","title":"Bumpsy"}]},
 {"id":"f1","kind":"faq","authority":"mbr","question":"Q?","answer":"Yes.","answerWiki":"Yes.","cards":["anger","bumpsy"]},
 {"id":"r1","kind":"ruling","authority":"ffg","answer":"No.","answerWiki":"No.","cards":["bumpsy"],"later":true}
 ]}`
@@ -89,5 +89,21 @@ func TestLoaderKeepsTheLastGoodIndex(t *testing.T) {
 
 	if got := len(l.Current().All()); got != 3 {
 		t.Errorf("rulings = %d, want the last good 3", got)
+	}
+}
+
+func TestMentions(t *testing.T) {
+	f, err := Parse([]byte(file))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	c := NewIndex(f).Card("anger")[1]
+	if c.ID != "c1" || !slices.Equal(c.Mentions, []Mention{{ID: "bumpsy", Title: "Bumpsy"}}) {
+		t.Errorf("mentions of %s = %+v", c.ID, c.Mentions)
+	}
+
+	if m := NewIndex(f).Card("anger")[0].Mentions; m != nil {
+		t.Errorf("a ruling without mentions has %+v", m)
 	}
 }
