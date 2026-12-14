@@ -38,8 +38,9 @@ const Stride = 40
 // Format 2 was one gob value. Format 3 is a stream of chunks (stream.go).
 // Format 4 is the built index in zstd sections (sections.go). Format 5 adds
 // the deck bitmap of the known prophecy pairs (snapshot.ProphecyPairs).
+// Format 6 adds the word keys of the deck names with punctuation (nameKeys).
 const (
-	format    = 5
+	format    = 6
 	minFormat = 1
 )
 
@@ -175,6 +176,7 @@ type Index struct {
 	byID     deckLookup
 	byMVID   map[string]uint16
 	folded   Strings
+	keys     nameKeys
 	items    []*cardquery.Item
 	cards    *query.Registry[*cardquery.Item]
 	schema   *deckSchema
@@ -262,6 +264,10 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	if b != nil {
 		x.byID = deckLookup{sorted: b.lookup, added: map[[16]byte]uint32{}}
 		x.folded = b.folded
+		x.keys = b.keys
+		if x.keys.keyed == nil {
+			x.keys = buildKeys(&x.folded)
+		}
 		x.byName = newNameOrder(b.nameRank, len(x.s.DeckIDs))
 		x.houseBM, x.setBM, x.allSlots = b.houseBM, b.setBM, b.allSlots
 		x.all = roaring.New()
@@ -270,6 +276,7 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	}
 	x.byID = newDeckLookup(s.DeckIDs)
 	x.foldNames()
+	x.keys = buildKeys(&x.folded)
 	x.byName = newNameOrder(x.s.NameRank, len(x.s.DeckIDs))
 	x.s.NameRank = nil
 	x.rebuildDeckBitmaps()

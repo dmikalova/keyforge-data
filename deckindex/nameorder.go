@@ -102,6 +102,9 @@ func (x *Index) setFolded(d uint32, name string) {
 		x.byName.unranked.Add(d)
 	}
 	x.folded.Set(int(d), f)
+	if x.keys.keyed != nil {
+		x.keys.set(d, f)
+	}
 }
 
 // nameCmp compares two decks in the order of sort:name: by the folded name,
@@ -246,4 +249,13 @@ func mergeFirst(a, b []uint32, n int, less func(a, b uint32) int) []uint32 {
 		}
 	}
 	return out
+}
+
+// writeKeys returns the name keys for a snapshot: the loaded keys if no
+// delta changed a name, or else new keys.
+func (x *Index) writeKeys() nameKeys {
+	if x.keys.keyed != nil && len(x.keys.over) == 0 {
+		return x.keys
+	}
+	return buildKeys(&x.folded)
 }

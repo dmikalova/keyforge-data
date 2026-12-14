@@ -37,6 +37,9 @@ const sectionsFormat = 4
 // pairsFormat is the first format with the prophecy pairs.
 const pairsFormat = 5
 
+// keysFormat is the first format with the word keys of the deck names.
+const keysFormat = 6
+
 // sectionBytes is about the raw size of one section. A variable, so that
 // a test can make many sections.
 var sectionBytes = 8 << 20
@@ -101,6 +104,8 @@ type built struct {
 	setBM    map[uint16]*roaring.Bitmap
 	allSlots *roaring.Bitmap
 	nameRank []uint32
+	// keys is empty before keysFormat: the load makes the keys.
+	keys nameKeys
 }
 
 // field is a column and the slice that holds it: a *[]uint8, *[]uint16,
@@ -121,6 +126,7 @@ type sectionParts struct {
 	setBMs    []*roaring.Bitmap
 	bonusSlot []uint32
 	bonusIdx  []uint16
+	keyed     []*roaring.Bitmap
 }
 
 // fields returns the columns in file order. The deck IDs come first, so
@@ -135,11 +141,20 @@ func (p *sectionParts) fields(m *meta4) []field {
 		{"fold.refs", &b.folded.Refs},
 		{"lookup", &b.lookup},
 		{"namerank", &b.nameRank},
+	}
+	if m.Header.Format >= keysFormat {
+		fs = append(fs,
+			field{"keyed", &p.keyed},
+			field{"key.data", &b.keys.keys.Data},
+			field{"key.refs", &b.keys.keys.Refs},
+		)
+	}
+	fs = append(fs, []field{
 		{"expansion", &s.Expansion},
 		{"deckhouses", &s.DeckHouses},
 		{"seen", &s.Seen},
 		{"fetched", &s.Fetched},
-	}
+	}...)
 	for _, st := range m.Stats {
 		c := s.stats[st.Name]
 		if st.Wide {
@@ -220,12 +235,14 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 		lookup:   x.byID.sorted,
 		houseBM:  x.houseBM,
 		nameRank: x.writeRanks(),
+		keys:     x.writeKeys(),
 	}
 	if len(x.byID.added) > 0 {
 		b.lookup = newDeckLookup(s.DeckIDs).sorted
 	}
 	p := &sectionParts{s: &s, b: b, legacy: []*roaring.Bitmap{legacyOf(&s)}}
 	p.pairs = []*roaring.Bitmap{pairsOf(&s)}
+	p.keyed = []*roaring.Bitmap{b.keys.keyed}
 	p.allSlots = []*roaring.Bitmap{x.allSlots}
 	for _, k := range m.SetKeys {
 		p.setBMs = append(p.setBMs, x.setBM[k])
@@ -478,6 +495,13 @@ func (p *sectionParts) finish(m *meta4) error {
 		s.ProphecyPairs = p.pairs[0]
 	}
 	b.allSlots = p.allSlots[0]
+	if m.Header.Format >= keysFormat {
+		if len(p.keyed) != 1 || int(p.keyed[0].GetCardinality()) != b.keys.keys.Len() {
+			return errors.New("deckindex: the name keys differ in length")
+		}
+		b.keys.keyed = p.keyed[0]
+		b.keys.over = map[uint32][]byte{}
+	}
 	b.setBM = make(map[uint16]*roaring.Bitmap, len(m.SetKeys))
 	for i, k := range m.SetKeys {
 		b.setBM[k] = p.setBMs[i]

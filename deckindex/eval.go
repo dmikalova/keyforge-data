@@ -1,7 +1,6 @@
 package deckindex
 
 import (
-	"bytes"
 	"slices"
 	"strings"
 
@@ -134,28 +133,6 @@ func (x *Index) negate(t *query.Term, bm *roaring.Bitmap) *roaring.Bitmap {
 		return roaring.AndNot(x.all, bm)
 	}
 	return bm
-}
-
-// names matches the deck names.
-func (x *Index) names(st *stop, op query.Op, text string) *roaring.Bitmap {
-	want := query.Fold(text)
-	w := []byte(want)
-	out := newDense(x.folded.Len())
-	exact := op == query.OpEq
-	for i := range x.folded.Len() {
-		st.tick(1)
-		n := x.folded.Bytes(i)
-		var ok bool
-		if exact {
-			ok = bytes.Equal(n, w)
-		} else {
-			ok = bytes.Contains(n, w)
-		}
-		if ok != (op == query.OpNe) {
-			out.set(uint32(i))
-		}
-	}
-	return out.bitmap()
 }
 
 func (x *Index) setDecks(v string) *roaring.Bitmap {

@@ -98,7 +98,7 @@ func fixture(t *testing.T) *Index {
 		Fetched: day,
 	})
 	b.Add(Deck{
-		ID: deckB, Name: "Beta of the Vault", Expansion: 341,
+		ID: deckB, Name: "Beta of the “Vault”", Expansion: 341,
 		Houses:    []string{"Brobnar", "Dis", "Logos"},
 		Cards:     []string{mvTrollMav, mvPit, mvPit, mvAccess},
 		Legacy:    []string{mvPit},
@@ -141,6 +141,12 @@ func TestSearch(t *testing.T) {
 		{`sort:seen order:asc`, []string{deckA, deckB}},
 		{`alpha`, []string{deckA}},
 		{`name:vault`, []string{deckB}},
+		{`name:"of the vault"`, []string{deckB}},
+		{`name="beta of the vault"`, []string{deckB}},
+		{`name:"alpha  the"`, []string{deckA}},
+		{`name:"beta of the vault!"`, []string{deckB}},
+		{`-name:"the vault"`, []string{deckA}},
+		{`"the vault"`, []string{deckB}},
 		{`card("library access")`, []string{deckB, deckA}},
 		{`card(n:troll)>=2`, []string{deckA}},
 		{`-card(n:troll is:maverick)`, []string{deckA}},
@@ -410,7 +416,7 @@ func TestLoadFormat1(t *testing.T) {
 	if got := ids(t, y, `alpha`); !slices.Equal(got, []string{deckA}) {
 		t.Errorf("alpha = %v", got)
 	}
-	if v, _ := y.Deck(deckB); v.Name != "Beta of the Vault" {
+	if v, _ := y.Deck(deckB); v.Name != "Beta of the “Vault”" {
 		t.Errorf("deck B name %q", v.Name)
 	}
 	if y.Header().Format != format {
@@ -963,6 +969,79 @@ func TestCanonicalQuery(t *testing.T) {
 		}
 		if got := q.String(); got != c.want {
 			t.Errorf("Parse(%q).String() = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
+func TestNameKey(t *testing.T) {
+	cases := map[string]string{
+		`wild "century" kjell`: "wild century kjell",
+		"it's  coming...":      "its coming",
+		"bomb-arang - x":       "bombarang x",
+		" otto, the bold ":     "otto the bold",
+		"plain name":           "plain name",
+		"三国 · 志":               "三国 · 志",
+	}
+	for in, want := range cases {
+		if got := string(nameKey(nil, []byte(in))); got != want {
+			t.Errorf("nameKey(%q) = %q, want %q", in, got, want)
+		}
+		if isPunct([]byte(in)) != (in != want) {
+			t.Errorf("isPunct(%q) = %v", in, in == want)
+		}
+	}
+}
+
+// TestNameKeysSnapshot checks that format 6 keeps the name keys, that an
+// older format makes them at the load, and that a renamed deck is found by
+// its new key only.
+func TestNameKeysSnapshot(t *testing.T) {
+	t.Parallel()
+
+	q := `name:"beta of the vault"`
+	for _, version := range []int{format, pairsFormat} {
+		var buf bytes.Buffer
+		if err := fixture(t).writeSections(&buf, version); err != nil {
+			t.Fatal(err)
+		}
+		y, err := Load(&buf)
+		if err != nil {
+			t.Fatalf("format %d: %v", version, err)
+		}
+		if got := y.keys.keys.Len(); got != 1 {
+			t.Errorf("format %d: %d keys, want 1", version, got)
+		}
+		if got := ids(t, y, q); !slices.Equal(got, []string{deckB}) {
+			t.Errorf("format %d: %s = %v", version, q, got)
+		}
+		y.Apply([]DeltaRow{
+			{
+				Seq: 20,
+				Deck: Deck{
+					ID:        deckB,
+					Name:      "Beta Prime",
+					Expansion: 341,
+					Fetched:   time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC),
+				},
+			},
+			{
+				Seq: 21,
+				Deck: Deck{
+					ID:        deckA,
+					Name:      "Alpha, the “Second”",
+					Expansion: 341,
+					Fetched:   time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC),
+				},
+			},
+		})
+		for query, want := range map[string][]string{
+			q:                         nil,
+			`name="beta prime"`:       {deckB},
+			`name:"alpha the second"`: {deckA},
+		} {
+			if got := ids(t, y, query); !slices.Equal(got, want) {
+				t.Errorf("format %d after a rename: %s = %v, want %v", version, query, got, want)
+			}
 		}
 	}
 }

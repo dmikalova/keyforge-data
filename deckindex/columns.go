@@ -67,6 +67,8 @@ func newDense(n int) dense { return make(dense, (n+63)/64) }
 
 func (d dense) set(i uint32) { d[i/64] |= 1 << (i % 64) }
 
+func (d dense) clear(i uint32) { d[i/64] &^= 1 << (i % 64) }
+
 func (d dense) bitmap() *roaring.Bitmap { return roaring.FromDense(d, false) }
 
 // column is a column of counts, one per deck. It keeps one byte per deck
