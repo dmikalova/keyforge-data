@@ -62,6 +62,9 @@ func (p *PlateRun) recolorRequests() ([]Request, error) {
 	}
 	var out []Request
 	for _, v := range slices.Sorted(maps.Keys(keys)) {
+		if _, ok := plateFrom[v]; ok {
+			continue
+		}
 		grey, err := p.tonedReply(keys[v], fits[keys[v]])
 		if err != nil {
 			return nil, err
@@ -73,6 +76,9 @@ func (p *PlateRun) recolorRequests() ([]Request, error) {
 		for _, h := range p.refHouses() {
 			cards := p.plateRefs(v, h)
 			if len(cards) == 0 {
+				continue
+			}
+			if _, err := os.Stat(p.recolorPath("out", v+"-"+h+".png")); err == nil {
 				continue
 			}
 			imgs := [][]byte{first}

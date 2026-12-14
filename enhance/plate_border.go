@@ -11,17 +11,33 @@ import (
 // there from it, with no guess.
 func (r *Run) borderLayers(greys map[string]*image.NRGBA) (map[string]*image.NRGBA, error) {
 	out := map[string]*image.NRGBA{}
+	cards := map[string]string{}
+	for _, s := range r.Src.Plates {
+		cards[s.Variant] = s.Grey
+	}
 	for _, s := range r.Src.Plates {
 		g, ok := greys[s.Variant]
 		if !ok {
 			continue
 		}
-		mv, err := loadImage(filepath.Join(r.Src.MVDir, s.Grey))
+		w, h := LogoBox.Dx(), LogoBox.Dy()
+		in := borderMask(atMV(g), w, h, borderReach)
+		card := s.Grey
+		if from, ok := borderFrom[s.Variant]; ok {
+			fg, ok := greys[from]
+			if !ok {
+				continue
+			}
+			card = cards[from]
+			other := borderMask(atMV(fg), w, h, borderReach)
+			for i := range in {
+				in[i] = in[i] && other[i]
+			}
+		}
+		mv, err := loadImage(filepath.Join(r.Src.MVDir, card))
 		if err != nil {
 			return nil, err
 		}
-		w, h := LogoBox.Dx(), LogoBox.Dy()
-		in := borderMask(atMV(g), w, h, borderReach)
 		m := image.NewNRGBA(image.Rect(0, 0, w*logoScale, h*logoScale))
 		for j := range h * logoScale {
 			for i := range w * logoScale {
@@ -38,6 +54,11 @@ func (r *Run) borderLayers(greys map[string]*image.NRGBA) (map[string]*image.NRG
 	}
 	return out, nil
 }
+
+// borderFrom is the variant whose houseless card prints the border of a
+// variant. The houseless upgrade, Ghostform, is an anomaly: it prints
+// lightning over its border.
+var borderFrom = map[string]string{"upgrade": "artifact"}
 
 // borderReach is the part of LogoBox, from the top left, that holds the
 // border. Past the plate tips the border joins the art, so the fill stops

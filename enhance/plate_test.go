@@ -4,12 +4,14 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
 func TestPlateVariant(t *testing.T) {
 	for typ, want := range map[string]string{
-		"creature": "creature", "action": "creature", "artifact": "artifact", "upgrade": "artifact",
+		"creature": "creature", "action": "creature", "artifact": "artifact", "upgrade": "upgrade",
 	} {
 		if got := PlateVariant(typ); got != want {
 			t.Errorf("%s: %s, want %s", typ, got, want)
@@ -178,5 +180,27 @@ func TestBorderMask(t *testing.T) {
 	}
 	if in := borderMask(short, 12, 12, 12); !in[11*12+11] {
 		t.Error("short band without reach: the border should reach the art")
+	}
+}
+
+func TestPlateKeysPickAndBest(t *testing.T) {
+	dir := t.TempDir()
+	cut := `{"artifact-1":{"Corr":0.9},"artifact-2":{"Corr":0.8},"upgrade-1":{"Corr":0.5},"upgrade-2":{"Corr":0.7}}`
+	if err := os.WriteFile(filepath.Join(dir, "cut.json"), []byte(cut), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(
+		filepath.Join(dir, "pick.json"),
+		[]byte(`{"artifact":"artifact-2"}`),
+		0o644,
+	); err != nil {
+		t.Fatal(err)
+	}
+	got, err := plateKeys(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["artifact"] != "artifact-2" || got["upgrade"] != "upgrade-2" {
+		t.Errorf("keys %v", got)
 	}
 }

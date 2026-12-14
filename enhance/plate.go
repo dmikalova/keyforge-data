@@ -36,7 +36,7 @@ const (
 
 // PlateSource is the input of one plate variant.
 type PlateSource struct {
-	Variant string   // creature (also actions) or artifact (also upgrades)
+	Variant string   // creature (also actions), artifact or upgrade
 	Grey    string   // the Master Vault image of a houseless card
 	Details []string // print-and-play pages, relative to the work dir
 }
@@ -44,7 +44,7 @@ type PlateSource struct {
 // PlateVariant is the plate variant of a card type.
 func PlateVariant(cardType string) string {
 	if cardType == "artifact" || cardType == "upgrade" {
-		return "artifact"
+		return cardType
 	}
 	return "creature"
 }
@@ -91,10 +91,17 @@ func pageCorner(page *image.NRGBA) *image.NRGBA {
 func platePrompt(variant string) string {
 	what := "the grey corner plate with its dark outline"
 	extra := ""
-	if variant == "artifact" {
+	switch variant {
+	case "artifact":
 		what = "the grey corner plate and the grey title banner that starts on it, " +
 			"with their dark outlines"
 		extra = " The banner runs off the right edge of image 1: keep it to that edge."
+	case "upgrade":
+		what = "the grey title banner and the grey strip that runs down the left side " +
+			"from under it, with their dark outlines and the corner where they meet"
+		extra = " The banner runs off the right edge and the strip off the bottom edge " +
+			"of image 1: keep them to those edges. Remove the Æmber gem on the strip and " +
+			"draw the strip on behind it."
 	}
 	return "Image 1 is the top-left corner of a KeyForge card that has no house, " +
 		"enlarged from a small scan. It shows the textured grey-brown card border " +
@@ -138,8 +145,12 @@ func (p *PlateRun) requests() ([]Request, error) {
 			imgs = append(imgs, b)
 		}
 		for n := 1; n <= plateTries; n++ {
+			key := fmt.Sprintf("%s-%d", s.Variant, n)
+			if _, err := os.Stat(p.path("out", key+".png")); err == nil {
+				continue
+			}
 			out = append(out, Request{
-				Key:    fmt.Sprintf("%s-%d", s.Variant, n),
+				Key:    key,
 				Prompt: platePrompt(s.Variant),
 				Images: imgs,
 				Aspect: "1:1",
@@ -360,7 +371,6 @@ func plateKeys(dir string) (map[string]string, error) {
 		if err := json.Unmarshal(b, &pick); err != nil {
 			return nil, err
 		}
-		return pick, nil
 	case !errors.Is(err, os.ErrNotExist):
 		return nil, err
 	}
@@ -378,6 +388,7 @@ func plateKeys(dir string) (map[string]string, error) {
 			best[v] = key
 		}
 	}
+	maps.Copy(best, pick)
 	return best, nil
 }
 
@@ -564,6 +575,9 @@ func (r *Run) plateLayers(
 		rep, all := plateReport(cards)
 		lut := fitLUT(all)
 		for v, g := range greys {
+			if _, ok := plateFrom[v]; ok {
+				continue
+			}
 			name := PlateLayer(v, h)
 			if m, ok := recolors[name]; ok {
 				out[name] = m
@@ -574,6 +588,14 @@ func (r *Run) plateLayers(
 			}
 			if len(all) >= minSamples/5 {
 				out[name] = lut.apply(g)
+			}
+		}
+		for v, from := range plateFrom {
+			src, ok := out[PlateLayer(from, h)]
+			csrc, cok := out[PlateLayer("creature", h)]
+			g, sg, c := greys[v], greys[from], greys["creature"]
+			if ok && cok && g != nil && sg != nil && c != nil {
+				out[PlateLayer(v, h)] = derivedPlate(g, sg, c, src, csrc)
 			}
 		}
 		report[h] = rep

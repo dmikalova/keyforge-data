@@ -958,7 +958,8 @@ The steps to make, review and publish the layers are in
   The publish step paints that art with the socket rim color, so the moved
   gem shows no old gem edge. Each place has its own gem tone offsets.
 - **House logo:** a maverick card shows the logo of its own house, and a
-  houseless printing shows no logo. The publish step fits each house icon
+  houseless printing shows no logo. A card keeps its printed logo when that
+  logo has no fitted layer (Ironyx Rebels): the swap cannot delete it. The publish step fits each house icon
   of `assets/icons/house` to the top left logo of the reference cards of
   that house by luma correlation (0.8 or more), with a tone fit. It writes
   the icon as layer `logo-<house>` in the `logo` box. `enhance.js` swaps
@@ -971,8 +972,10 @@ The steps to make, review and publish the layers are in
      art, so the fill stops there. A mean offset matches the border of
      each card.
   3. It draws the empty plate of the card house. A creature or an action
-     takes the creature plate. An artifact or an upgrade takes the artifact
-     plate. The artifact and the upgrade plates have these changes:
+     takes the creature plate. An artifact takes the artifact plate. An
+     upgrade takes the upgrade plate: the banner, the strip down the left
+     side, and the corner where they meet. The artifact and the upgrade
+     plates have these changes:
      - Inside the banner clip of the new logo, the creature plate shows.
        Where the creature plate does not reach, the printed banner is
        deleted, and the art fills it (step 5).
@@ -991,9 +994,10 @@ The steps to make, review and publish the layers are in
        soft as the print.
      - When place 1 holds printed Æmber, the plate is clear under the
        place 1 parts, so the printed Æmber of the card stays.
-     - An upgrade prints a left strip of frame below the banner. The plate
-       is clear outside the polygon `plate-upgrade`, so the strip stays
-       print. The cut follows the bottom of the printed banner.
+     - Inside the clip, an upgrade keeps its corner and strip.
+     - The upgrade plate ends above the Æmber holder at the bottom of the
+       strip (polygon `plate-upgrade`). Below it the printed strip shows,
+       with the holder only where the card prints Æmber.
   4. It draws the new logo.
   5. Deleted pixels that the border, the plate and the logo do not cover
      get a fill. The polygon `art-<type>` (artifact, upgrade) marks the art
@@ -1010,19 +1014,27 @@ The steps to make, review and publish the layers are in
   column. The logo box is
   96 x 96 Master Vault px, so that it holds the plate tips.
   The polygons are in Master Vault px of the logo box, in
-  `sources/enhance/cuts/`. Publish puts `art-*` and `plate-*` in
-  `layout.json` (`cuts`). The local page `banner-edit.html` edits a
-  banner clip, an art window or the upgrade plate area on the swaps, and
-  gives the text of the file. The spec carries the card type.
+  `sources/enhance/cuts/`. Publish puts `art-*` and `plate-*` in `layout.json`
+  (`cuts`). The local page `banner-edit.html` edits a banner clip, an
+  art window or the upgrade plate area on the swaps, and gives the text of the file. The spec carries the card type.
 - **Corner plates:** houseless cards show the corner plate in grey with its
   dark outline: Clone Home (Martian Civil War) for creatures and actions,
-  Dark Æmber Vault (More Mutation) for artifacts and upgrades
-  (`sources/enhance/plates.tsv`). `mage enhance:plates <tag>` asks Gemini
+  Dark Æmber Vault (More Mutation) for artifacts, and Ghostform (Worlds
+  Collide) for upgrades (`sources/enhance/plates.tsv`). Ghostform is an
+  anomaly with lightning over its border, so the upgrade border layer comes
+  from Dark Æmber Vault, outside both plates. The Gemini recolor misses the
+  strip color of some houses, so publish colors each upgrade plate from the
+  artifact plate of its house: the banner and the rest (corner and strip)
+  each take a table from the grey luma to the artifact plate color. The
+  banner is the part of the artifact plate whose chromaticity is closer to
+  the banner color than to the creature plate color. `mage enhance:plates <tag>` asks Gemini
   (one batch, transparent) to redraw each grey plate at a higher resolution,
   with print-and-play corners for the detail. The cut lays each reply on its
   houseless corner by luma correlation and gives it the mean luma of the
   corner. `pick.json` in the run names the reply of each variant; without
-  it the best fit wins. `mage enhance:platesRecolor <tag>` asks Gemini to
+  it the best fit wins; a variant that it does not name takes its best fit.
+  A run asks only for the replies that it does not have yet, so a copy of
+  an earlier run adds a new variant or house alone. `mage enhance:platesRecolor <tag>` asks Gemini to
   recolor the picked grey plate for each house, from up to 3 real corners
   of the house (`sources/enhance/plate-refs.tsv`). The cut lays each recolor
   on the grey reply by alpha correlation and keeps the grey alpha, so all

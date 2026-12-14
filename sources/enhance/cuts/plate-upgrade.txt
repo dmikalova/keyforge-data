@@ -1,12 +1,8 @@
-# Plate area of an upgrade in Master Vault px of the logo box (96 x 96): the plate shows inside
-# it. Below it the printed strip of the card shows.
+# Plate area of an upgrade in Master Vault px of the logo box (96 x 96): the plate shows inside it.
+# Below it the printed strip shows, with the Æmber holder only where the card prints Æmber.
 -1 -1
 100 -1
 100 100
 41 100
-41 63
-36 61.5
-30 59.5
-24 57.5
-21 55
--1 55
+41 60
+-1 60
