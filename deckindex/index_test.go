@@ -778,9 +778,26 @@ func TestOddities(t *testing.T) {
 		`card(is:mverror)`:         {deckB, deckA},
 		`-is:mverror`:              nil,
 		`card(n:troll is:mverror)`: {deckB},
+		// Master Vault marks the Skybeast as a maverick, but a houseless
+		// card is never one: only the Troll copies count.
+		`card(n:skybeast is:maverick)`: nil,
+		`card(n:skybeast is:mverror)`:  {deckA},
+		`mavericks>=1 -card(n:troll)`:  nil,
 	} {
 		if got := ids(t, x, q); !slices.Equal(got, want) {
 			t.Errorf("Search(%q) = %v, want %v", q, got, want)
+		}
+	}
+	v, ok := x.Deck(deckA)
+	if !ok {
+		t.Fatal("no deck A")
+	}
+	if n := v.Stats[statMavericks]; n != 1 {
+		t.Errorf("deck A has %d mavericks, want 1", n)
+	}
+	for _, c := range v.Cards {
+		if c.Print.MVID == mvBeast && c.Print.Maverick {
+			t.Error("the houseless Skybeast copy is a maverick")
 		}
 	}
 }

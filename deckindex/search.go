@@ -348,6 +348,7 @@ func (x *Index) Deck(id string) (*View, bool) {
 		}
 		pr := x.s.Prints[p-1]
 		it := x.items[p-1]
+		pr.Maverick = it.Maverick
 		c := Copy{
 			Card:     it.Card,
 			Printing: it.Printing,

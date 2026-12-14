@@ -716,7 +716,7 @@ func addCardStats(stats map[string]int, c *card.Card, p Print) {
 			stats[statRarity+r]++
 		}
 	}
-	if p.Maverick {
+	if p.Maverick && !cardquery.Houseless(c) {
 		stats[statMavericks]++
 	}
 	if p.Anomaly {

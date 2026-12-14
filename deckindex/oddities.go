@@ -83,7 +83,7 @@ func (x *Index) printOddity(i, sample int) (Oddity, bool) {
 	c := &x.s.Cards[p.Card]
 	kind := ""
 	switch {
-	case c.House == "" || c.HasFlag(cardquery.FlagHouseless):
+	case cardquery.Houseless(c):
 		kind = OddHouselessMaverick
 	case p.DeckHouse == x.printHouse(p):
 		kind = OddMaverickOwnHouse

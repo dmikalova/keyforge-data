@@ -34,8 +34,12 @@ type Item struct {
 	// Printing: the deck index sets it for a copy that Master Vault links
 	// to an old printing in another house (deckindex.correctHouses).
 	House string
-	// Maverick is true for a maverick copy.
+	// Maverick is true for a maverick copy. A houseless card is never a
+	// maverick.
 	Maverick bool
+	// MVMaverick is the maverick flag of Master Vault, which it also sets on
+	// some houseless cards. MVError finds those.
+	MVMaverick bool
 	// Anomaly is true for an anomaly copy.
 	Anomaly bool
 	// Enhanced is true for a copy with bonus icons.
@@ -325,17 +329,23 @@ func IsToken(c *card.Card) bool {
 	return c.HasFlag(FlagTokenCreature) || strings.EqualFold(c.Type, "token creature")
 }
 
+// Houseless reports whether a card has no house, such as a skybeast or a
+// mercenary. Such a card cannot be a maverick.
+func Houseless(c *card.Card) bool {
+	return c.House == "" || c.HasFlag(FlagHouseless)
+}
+
 // MVError reports whether a copy has an error of the Master Vault data
 // (FlagMVError).
 func MVError(it *Item) bool {
 	if it.Printing != nil && len(it.Printing.Errors) > 0 {
 		return true
 	}
+	if (it.Maverick || it.MVMaverick) && Houseless(it.Card) {
+		return true
+	}
 	if !it.Maverick {
 		return false
-	}
-	if it.Card.House == "" || it.Card.HasFlag(FlagHouseless) {
-		return true
 	}
 	house := HouseOf(it.Card)
 	if it.Printing != nil {
