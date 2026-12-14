@@ -971,8 +971,12 @@ The steps to make, review and publish the layers are in
      art, so the fill stops there. A mean offset matches the border of
      each card.
   3. It draws the empty plate of the card house. A creature or an action
-     takes the creature plate. An artifact or an upgrade takes the artifact
-     plate, with two changes:
+     takes the creature plate. An artifact takes the artifact plate. An
+     upgrade takes the upgrade plate: the artifact plate with the left strip
+     of the creature plate run straight down to the box bottom, up to x = 40
+     Master Vault px, from under the banner. Inside the clip an upgrade
+     takes the creature plate with that strip. The artifact and the upgrade
+     plates have these changes:
      - Inside the banner clip of the new logo, the creature plate shows.
        Where the creature plate does not reach, the printed banner is
        deleted, and the art fills it (step 5).
@@ -982,16 +986,22 @@ The steps to make, review and publish the layers are in
        clip that follows the left and lower edge of the logo.
      - Outside the clip, right of the new logo, the plate is clear, so the
        printed banner and its edges continue under the new logo.
+     - The banner of the plate moves up 1 card px: the plate draws it lower
+       than the print.
      - The banner of the plate takes the median color offset to the
-       printed banner of the card at the same pixels, and a fixed grain
-       with the spread of the printed banner (one value a card px).
+       printed banner of the card at the same pixels, and a light fixed
+       grain (0.4 of the spread of the printed banner, at most 6 levels).
+       A blur of 1 card px over the banner pixels that show keeps it as
+       soft as the print.
+     - When place 1 holds printed Æmber, the plate is clear under the
+       place 1 parts, so the printed Æmber of the card stays.
   4. It draws the new logo.
   5. Deleted pixels that the border, the plate and the logo do not cover
      take a smudge from the art to the north-west: each pixel takes the
      first art pixel along 3 rays to the south-east, weighted by distance.
      The printed banner is no art: the rays pass it.
-  The place 1 layers come after the swap, so printed Æmber or a bonus
-  icon at place 1 covers the plate tip, as on a print. The logo box is
+  A maverick card keeps its printed Æmber; only a bonus icon redraws the
+  column. The logo box is
   96 x 96 Master Vault px, so that it holds the plate tips.
   The local page `banner-edit.html` edits a banner clip on the swaps and
   gives the text of the clip file. The spec carries the card type.

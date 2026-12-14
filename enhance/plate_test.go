@@ -180,3 +180,47 @@ func TestBorderMask(t *testing.T) {
 		t.Error("short band without reach: the border should reach the art")
 	}
 }
+
+func TestUpgradePlate(t *testing.T) {
+	// A plain plate whose left part narrows to a tip: the column at the
+	// strip edge is opaque down to row 20 only.
+	const w = 200
+	cre := image.NewNRGBA(image.Rect(0, 0, w, w))
+	cx := upgradeEdge*logoScale - 1
+	for y := range 40 {
+		for x := 80; x < w; x++ {
+			if x-80 < 128-3*y {
+				cre.SetNRGBA(x, y, color.NRGBA{R: 200, G: 100, B: 50, A: 255})
+			}
+		}
+	}
+	if got := stripRow(cre, cx); got != 14 {
+		t.Fatalf("strip row %d", got)
+	}
+	up := upgradePlate(cre, cre)
+	if c := up.NRGBAAt(100, w-1); c.A != 255 || c.R != 200 {
+		t.Errorf("strip bottom %v", c)
+	}
+	if c := up.NRGBAAt(cx+1, w-1); c.A != 0 {
+		t.Errorf("right of the strip %v", c)
+	}
+	if c := cre.NRGBAAt(100, w-1); c.A != 0 {
+		t.Errorf("the plain plate changed: %v", c)
+	}
+	// An artifact plate whose banner reaches the strip edge lower down: the
+	// strip starts under the banner.
+	art := image.NewNRGBA(cre.Bounds())
+	copy(art.Pix, cre.Pix)
+	for y := 10; y <= 30; y++ {
+		for x := 90; x < w; x++ {
+			art.SetNRGBA(x, y, color.NRGBA{R: 10, G: 20, B: 200, A: 255})
+		}
+	}
+	up = upgradePlate(art, cre)
+	if c := up.NRGBAAt(100, 30); c.B != 200 {
+		t.Errorf("banner row %v", c)
+	}
+	if c := up.NRGBAAt(100, 31); c.R != 200 {
+		t.Errorf("strip under the banner %v", c)
+	}
+}
