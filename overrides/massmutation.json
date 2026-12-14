@@ -428,5 +428,10 @@
     "420": "Chris Bjors",
     "421": "Chris Bjors",
     "422": "Gabriel Rubio"
+  },
+  "aliases": {
+    "ANT1-10NY": [
+      "Anthony"
+    ]
   }
 }

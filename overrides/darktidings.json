@@ -443,5 +443,10 @@
       "293": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_293_3XFGMJCJCXP8_pl.png",
       "294": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_294_69CW329HPWF8_pl.png"
     }
+  },
+  "aliases": {
+    "CH-337A": [
+      "Cheetah"
+    ]
   }
 }
