@@ -68,6 +68,9 @@ type Source struct {
 	// PlateRefs are the reference cards of each variant and house, from
 	// plate-refs.tsv.
 	PlateRefs map[string]map[string][]string
+	// Banners are the banner clips of the logo houses, from
+	// cuts/banner-<house>.txt.
+	Banners map[string]Poly
 }
 
 // ribbonOf maps the houses whose cards use the ribbon of another house.
@@ -140,6 +143,9 @@ func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 	}
 	plateRefs, err := readTSV(filepath.Join(dir, "plate-refs.tsv"), 3)
 	if err != nil {
+		return nil, err
+	}
+	if s.Banners, err = readBanners(filepath.Join(dir, "cuts")); err != nil {
 		return nil, err
 	}
 	s.PlateRefs = map[string]map[string][]string{}
@@ -218,4 +224,21 @@ func parseColor(s string) (color.NRGBA, error) {
 		c[i] = uint8(n)
 	}
 	return color.NRGBA{c[0], c[1], c[2], 255}, nil
+}
+
+// readBanners reads the banner clip of each house: cuts/banner-<house>.txt.
+func readBanners(dir string) (map[string]Poly, error) {
+	files, err := filepath.Glob(filepath.Join(dir, "banner-*.txt"))
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]Poly{}
+	for _, f := range files {
+		p, err := ReadPoly(f)
+		if err != nil {
+			return nil, err
+		}
+		out[strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "banner-"), ".txt")] = p
+	}
+	return out, nil
 }

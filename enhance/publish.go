@@ -32,8 +32,11 @@ type Layout struct {
 	Cell   CellBox  `json:"cell"`
 	Badge  BadgeBox `json:"badge"`
 	// Logo is the box of the logo and plate layers, or nil if the run has none.
-	Logo   *Box     `json:"logo,omitempty"`
-	Layers []string `json:"layers"`
+	Logo *Box `json:"logo,omitempty"`
+	// Banners are the banner clips of the logo houses: on an artifact or an
+	// upgrade the plain plate shows inside, in Master Vault px of the logo box.
+	Banners map[string]Poly `json:"banners,omitempty"`
+	Layers  []string        `json:"layers"`
 }
 
 // Box is a box in Master Vault px.
@@ -147,6 +150,7 @@ func (r *Run) Publish(dir string) (Layout, error) {
 			float64(LogoBox.Min.X), float64(LogoBox.Min.Y),
 			float64(LogoBox.Dx()), float64(LogoBox.Dy()),
 		}
+		out.Banners = r.Src.Banners
 	}
 	for _, name := range slices.Sorted(maps.Keys(logos)) {
 		if err := writeLayer(dir, name, logos[name], sum); err != nil {
@@ -177,6 +181,11 @@ func (r *Run) logoAndPlateLayers(dir string) (map[string]*image.NRGBA, error) {
 		return nil, err
 	}
 	maps.Copy(logos, plates)
+	borders, err := r.borderLayers(greys)
+	if err != nil {
+		return nil, err
+	}
+	maps.Copy(logos, borders)
 	return logos, writeJSON(filepath.Join(dir, "plates.json"), report)
 }
 

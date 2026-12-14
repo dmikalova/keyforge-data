@@ -961,17 +961,29 @@ The steps to make, review and publish the layers are in
   houseless printing shows no logo. The publish step fits each house icon
   of `assets/icons/house` to the top left logo of the reference cards of
   that house by luma correlation (0.8 or more), with a tone fit. It writes
-  the icon as layer `logo-<house>` in the `logo` box. `enhance.js` covers
-  the printed logo with the corner plate of the card house and draws the
-  deck house logo on it. A push-pull fill covers the part of the old logo
-  that the plate does not reach; the plate is no source, so the border and
-  the art each fill from their own side. A creature or action plate covers
-  the whole corner. On an artifact or an upgrade only the old logo changes:
-  left of the new logo (1 card px of slack) the plain (creature) plate
-  covers it, and from there on the printed card to the right runs on along
-  the banner slope, so the printed banner and its edges continue under the
-  new logo. Under the logo the plain plate edge runs down and right like
-  the lower edge of the banner tip. The spec carries the card type.
+  the icon as layer `logo-<house>` in the `logo` box. `enhance.js` swaps
+  the logo in this order:
+  1. It deletes the printed logo, grown by 2 card px.
+  2. It fills the deleted border pixels from the layer `border-<variant>`.
+     The publish step takes this layer from the houseless corner (the
+     pixels outside the grey plate, flood-filled from the card corner). A
+     mean luma offset matches the border of each card.
+  3. It draws the empty plate of the card house. A creature or an action
+     takes the creature plate. An artifact or an upgrade takes the artifact
+     plate, with two changes:
+     - Inside the banner clip of the new logo, the creature plate shows.
+       The clip is a polygon in Master Vault px of the logo box, in
+       `sources/enhance/cuts/banner-<house>.txt`. Publish puts the clips in
+       `layout.json` (`banners`). A house without a clip takes a default
+       clip that follows the left and lower edge of the logo.
+     - Right of the new logo, the plate is clear, so the printed banner
+       and its edges continue under the new logo.
+  4. It draws the new logo.
+  5. Deleted pixels that the border, the plate and the logo do not cover
+     take a smudge from the art to the north-west: each pixel takes the
+     first art pixel along 3 rays to the south-east, weighted by distance.
+  The local page `banner-edit.html` edits a banner clip on the swaps and
+  gives the text of the clip file. The spec carries the card type.
 - **Corner plates:** houseless cards show the corner plate in grey with its
   dark outline: Clone Home (Martian Civil War) for creatures and actions,
   Dark Æmber Vault (More Mutation) for artifacts and upgrades

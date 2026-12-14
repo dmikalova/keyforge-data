@@ -155,3 +155,16 @@ func TestOutlined(t *testing.T) {
 		t.Errorf("box edge %v", c)
 	}
 }
+
+func TestBorderMask(t *testing.T) {
+	// A plate band from the top edge to the left edge splits the border
+	// (top left) from the art (bottom right).
+	m := image.NewNRGBA(image.Rect(0, 0, 10, 10))
+	for i := range 10 {
+		m.SetNRGBA(9-i, i, color.NRGBA{A: 255})
+	}
+	in := borderMask(m, 10, 10)
+	if !in[0] || in[9*10+9] || in[5*10+4] {
+		t.Errorf("top left %v, bottom right %v, plate %v", in[0], in[99], in[54])
+	}
+}

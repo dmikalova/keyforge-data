@@ -1,0 +1,61 @@
+package enhance
+
+import (
+	"image"
+	"path/filepath"
+)
+
+// borderLayers are the card border of the houseless corner of each
+// variant: the part of the corner outside its plate that touches the top
+// left. Every card prints the same border, so a swap fills the old logo
+// there from it, with no guess.
+func (r *Run) borderLayers(greys map[string]*image.NRGBA) (map[string]*image.NRGBA, error) {
+	out := map[string]*image.NRGBA{}
+	for _, s := range r.Src.Plates {
+		g, ok := greys[s.Variant]
+		if !ok {
+			continue
+		}
+		mv, err := loadImage(filepath.Join(r.Src.MVDir, s.Grey))
+		if err != nil {
+			return nil, err
+		}
+		w, h := LogoBox.Dx(), LogoBox.Dy()
+		in := borderMask(atMV(g), w, h)
+		m := image.NewNRGBA(image.Rect(0, 0, w*logoScale, h*logoScale))
+		for j := range h * logoScale {
+			for i := range w * logoScale {
+				x, y := i/logoScale, j/logoScale
+				if !in[y*w+x] {
+					continue
+				}
+				c := mv.NRGBAAt(LogoBox.Min.X+x, LogoBox.Min.Y+y)
+				c.A = 255
+				m.SetNRGBA(i, j, c)
+			}
+		}
+		out["border-"+s.Variant] = m
+	}
+	return out, nil
+}
+
+// borderMask is the part of the box with no plate (alpha under 64) that
+// joins the top left pixel.
+func borderMask(plate *image.NRGBA, w, h int) []bool {
+	in := make([]bool, w*h)
+	open := func(x, y int) bool {
+		return x >= 0 && y >= 0 && x < w && y < h && !in[y*w+x] && plate.NRGBAAt(x, y).A < 64
+	}
+	stack := [][2]int{{0, 0}}
+	for len(stack) > 0 {
+		p := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if !open(p[0], p[1]) {
+			continue
+		}
+		in[p[1]*w+p[0]] = true
+		stack = append(stack, [2]int{p[0] + 1, p[1]}, [2]int{p[0] - 1, p[1]},
+			[2]int{p[0], p[1] + 1}, [2]int{p[0], p[1] - 1})
+	}
+	return in
+}
