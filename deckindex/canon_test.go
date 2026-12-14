@@ -54,6 +54,8 @@ func TestCanonRewrites(t *testing.T) {
 		{"card(t:action)<5", "type:action<5", nil},
 		{"aember>=10", "amber>=10", []string{"aember"}},
 		{"card(aember=2)", "card(amber=2)", []string{"aember"}},
+		{"bonus:aember>=2", "bonus:amber>=2", nil},
+		{"card(enhance:aember)", "card(enhance:amber)", nil},
 		{"a>=10", "amber>=10", nil},
 		{"icons>=3", "bonus>=3", []string{"icons"}},
 		{"card(is:maverick name:troll)", "card(is:maverick and name:troll)", nil},

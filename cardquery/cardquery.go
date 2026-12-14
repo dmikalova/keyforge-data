@@ -243,8 +243,14 @@ func fields(
 			Numbers: func(it *Item) []query.Num { return []query.Num{{N: it.Card.Aember}} },
 		},
 		{
+			// The dataset names the æmber icon aember, so the key amber is
+			// a group of that one key, and the canonical form writes aember
+			// as amber.
 			Name: "enhance", Alias: "en", Kind: query.KindKeyed,
-			Keyed: func(it *Item) map[string]int { return it.Card.Enhance },
+			Values:    EnhanceKeys(),
+			Canon:     map[string]string{OldAmber: FieldAmber},
+			KeyGroups: enhanceGroups(),
+			Keyed:     func(it *Item) map[string]int { return it.Card.Enhance },
 		},
 		{
 			Name: "artist", Alias: "art", Kind: query.KindText,
@@ -400,5 +406,25 @@ func Types(c *card.Card) []string {
 	if IsToken(c) && !strings.EqualFold(c.Type, "token creature") {
 		out = append(out, "token creature")
 	}
+	return out
+}
+
+// EnhanceKeys are the keys of the enhance field: amber in the place of the
+// dataset key aember, and aember last, so the parser still takes it.
+func EnhanceKeys() []string {
+	out := derive.EnhanceKeys()
+	for i, k := range out {
+		if k == OldAmber {
+			out[i] = FieldAmber
+		}
+	}
+	return append(out, OldAmber)
+}
+
+// enhanceGroups are the key groups of the enhance field: the houses, and
+// amber for the aember key of the dataset.
+func enhanceGroups() map[string][]string {
+	out := derive.EnhanceGroups()
+	out[FieldAmber] = []string{OldAmber}
 	return out
 }

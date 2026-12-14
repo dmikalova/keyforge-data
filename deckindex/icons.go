@@ -18,7 +18,23 @@ const IconHouse = "house"
 const FieldIcons = "icons"
 
 // iconAmber is the Æmber icon kind, in the spelling of Master Vault.
-const iconAmber = "amber"
+// oldIconAmber is the spelling of the card data, which a query can use.
+const (
+	iconAmber    = "amber"
+	oldIconAmber = "aember"
+)
+
+// iconCanon writes the old spelling of the Æmber icon as amber.
+var iconCanon = map[string]string{oldIconAmber: iconAmber}
+
+// amberIcon returns the icon kind with aember spelled amber, so both
+// spellings of the data match both spellings of a query.
+func amberIcon(k string) string {
+	if k == oldIconAmber {
+		return iconAmber
+	}
+	return k
+}
 
 // iconMatch reports whether a bonus icon kind matches an icon key: the same
 // icon, any house icon for IconHouse, or any icon for an empty key.
@@ -30,7 +46,7 @@ func (x *Index) iconMatch(kind, key string) bool {
 		_, ok := x.houseIdx[cardquery.HouseSlug(kind)]
 		return ok
 	default:
-		return query.Normalize(kind) == k
+		return amberIcon(query.Normalize(kind)) == amberIcon(k)
 	}
 }
 

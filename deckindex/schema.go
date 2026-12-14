@@ -91,7 +91,7 @@ func (x *Index) SortKeys() []string {
 	for _, kw := range x.keywords() {
 		keys = append(keys, FieldKeyword+":"+kw)
 	}
-	for _, icon := range x.icons() {
+	for _, icon := range x.iconKeys() {
 		keys = append(keys, FieldBonus+":"+icon, FieldPodBonus+":"+icon)
 	}
 	return keys
@@ -110,6 +110,20 @@ func (x *Index) keywords() []string {
 		}
 	}
 	return out
+}
+
+// iconKeys returns the icon keys of a query: the icons with the Æmber icon
+// spelled amber. Amber is always a key, because a card prints Æmber
+// icons (FieldIcons).
+func (x *Index) iconKeys() []string {
+	out := []string{iconAmber}
+	for _, k := range x.icons() {
+		if k != oldIconAmber && k != iconAmber && k != IconHouse {
+			out = append(out, k)
+		}
+	}
+	slices.Sort(out)
+	return append(out, IconHouse)
 }
 
 // icons returns the icon keys: the bonus icon kinds, sorted, then IconHouse
@@ -147,7 +161,9 @@ func newDeckSchema(x *Index) *deckSchema {
 	}
 	slices.Sort(types)
 	slices.Sort(rarities)
-	icons := x.icons()
+	// The old spelling aember of the Æmber icon still parses, and the
+	// canonical form writes amber.
+	icons := append(x.iconKeys(), oldIconAmber)
 	sub := newSubSchema(x, icons)
 	fields := []query.FieldInfo{
 		{Name: FieldName, Alias: "n", Kind: query.KindName, Bare: true},
@@ -160,10 +176,16 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: FieldCard, Alias: "c", Kind: query.KindSub, Sub: sub},
 		{Name: fieldCards, Kind: query.KindSub, Sub: sub, Hidden: true},
 		{Name: FieldPod, Kind: query.KindSub, Sub: sub},
-		{Name: FieldPodBonus, Alias: "pb", Kind: query.KindKeyed, Values: icons},
+		{
+			Name: FieldPodBonus, Alias: "pb", Kind: query.KindKeyed, Values: icons,
+			Canon: iconCanon,
+		},
 		{Name: FieldType, Alias: "t", Kind: query.KindKeyed, Values: types},
 		{Name: FieldRarity, Alias: "r", Kind: query.KindKeyed, Values: rarities},
-		{Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons},
+		{
+			Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons,
+			Canon: iconCanon,
+		},
 		{Name: FieldKeyword, Alias: "k", Kind: query.KindKeyed, Values: derive.KeywordNames()},
 		{Name: FieldTrait, Alias: "tr", Kind: query.KindKeyed},
 		{
@@ -220,9 +242,13 @@ func newSubSchema(x *Index, icons []string) *subSchema {
 	return &subSchema{
 		cards: x.cards,
 		is:    is,
-		bonus: query.FieldInfo{Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons},
-		icons: query.FieldInfo{Name: FieldIcons, Kind: query.KindKeyed, Values: icons},
-		pair:  query.FieldInfo{Name: FieldPair, Kind: query.KindName},
+		bonus: query.FieldInfo{
+			Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons, Canon: iconCanon,
+		},
+		icons: query.FieldInfo{
+			Name: FieldIcons, Kind: query.KindKeyed, Values: icons, Canon: iconCanon,
+		},
+		pair: query.FieldInfo{Name: FieldPair, Kind: query.KindName},
 	}
 }
 
