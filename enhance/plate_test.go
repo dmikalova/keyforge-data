@@ -163,8 +163,20 @@ func TestBorderMask(t *testing.T) {
 	for i := range 10 {
 		m.SetNRGBA(9-i, i, color.NRGBA{A: 255})
 	}
-	in := borderMask(m, 10, 10)
+	in := borderMask(m, 10, 10, 10)
 	if !in[0] || in[9*10+9] || in[5*10+4] {
 		t.Errorf("top left %v, bottom right %v, plate %v", in[0], in[99], in[54])
+	}
+	// A plate band that stops short of the box edges leaves a way around its
+	// tips: the reach keeps the border on its own side.
+	short := image.NewNRGBA(image.Rect(0, 0, 12, 12))
+	for i := range 10 {
+		short.SetNRGBA(10-i, 1+i, color.NRGBA{A: 255})
+	}
+	if in := borderMask(short, 12, 12, 10); !in[0] || in[11*12+11] || in[9*12+9] {
+		t.Errorf("short band: top left %v, bottom right %v, inner %v", in[0], in[143], in[117])
+	}
+	if in := borderMask(short, 12, 12, 12); !in[11*12+11] {
+		t.Error("short band without reach: the border should reach the art")
 	}
 }

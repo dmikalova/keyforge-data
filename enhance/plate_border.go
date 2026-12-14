@@ -21,7 +21,7 @@ func (r *Run) borderLayers(greys map[string]*image.NRGBA) (map[string]*image.NRG
 			return nil, err
 		}
 		w, h := LogoBox.Dx(), LogoBox.Dy()
-		in := borderMask(atMV(g), w, h)
+		in := borderMask(atMV(g), w, h, borderReach)
 		m := image.NewNRGBA(image.Rect(0, 0, w*logoScale, h*logoScale))
 		for j := range h * logoScale {
 			for i := range w * logoScale {
@@ -39,12 +39,18 @@ func (r *Run) borderLayers(greys map[string]*image.NRGBA) (map[string]*image.NRG
 	return out, nil
 }
 
+// borderReach is the part of LogoBox, from the top left, that holds the
+// border. Past the plate tips the border joins the art, so the fill stops
+// short of them.
+const borderReach = 80
+
 // borderMask is the part of the box with no plate (alpha under 64) that
-// joins the top left pixel.
-func borderMask(plate *image.NRGBA, w, h int) []bool {
+// joins the top left pixel, within reach px of it.
+func borderMask(plate *image.NRGBA, w, h, reach int) []bool {
 	in := make([]bool, w*h)
 	open := func(x, y int) bool {
-		return x >= 0 && y >= 0 && x < w && y < h && !in[y*w+x] && plate.NRGBAAt(x, y).A < 64
+		return x >= 0 && y >= 0 && x < min(w, reach) && y < min(h, reach) &&
+			!in[y*w+x] && plate.NRGBAAt(x, y).A < 64
 	}
 	stack := [][2]int{{0, 0}}
 	for len(stack) > 0 {

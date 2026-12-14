@@ -1,0 +1,8 @@
+# Banner clip of the mars logo on an artifact or an upgrade, in Master Vault px of the logo box
+# (80 x 80): the plain plate shows inside, the title banner of the card house outside. One vertex a line.
+-1 -1
+36.5 -1
+36.5 14
+41.25 63
+72.75 81
+-1 81

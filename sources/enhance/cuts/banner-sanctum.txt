@@ -1,0 +1,8 @@
+# Banner clip of the sanctum logo on an artifact or an upgrade, in Master Vault px of the logo box
+# (80 x 80): the plain plate shows inside, the title banner of the card house outside. One vertex a line.
+-1 -1
+39.5 -1
+39.5 16
+44.25 68
+83.5 81
+-1 81

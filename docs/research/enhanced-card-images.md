@@ -966,22 +966,33 @@ The steps to make, review and publish the layers are in
   1. It deletes the printed logo, grown by 2 card px.
   2. It fills the deleted border pixels from the layer `border-<variant>`.
      The publish step takes this layer from the houseless corner (the
-     pixels outside the grey plate, flood-filled from the card corner). A
-     mean luma offset matches the border of each card.
+     pixels outside the grey plate, flood-filled from the card corner,
+     within 80 Master Vault px). Past the plate tips the border joins the
+     art, so the fill stops there. A mean offset matches the border of
+     each card.
   3. It draws the empty plate of the card house. A creature or an action
      takes the creature plate. An artifact or an upgrade takes the artifact
      plate, with two changes:
      - Inside the banner clip of the new logo, the creature plate shows.
+       Where the creature plate does not reach, the printed banner is
+       deleted, and the art fills it (step 5).
        The clip is a polygon in Master Vault px of the logo box, in
        `sources/enhance/cuts/banner-<house>.txt`. Publish puts the clips in
        `layout.json` (`banners`). A house without a clip takes a default
        clip that follows the left and lower edge of the logo.
-     - Right of the new logo, the plate is clear, so the printed banner
-       and its edges continue under the new logo.
+     - Outside the clip, right of the new logo, the plate is clear, so the
+       printed banner and its edges continue under the new logo.
+     - The banner of the plate takes the median color offset to the
+       printed banner of the card at the same pixels, and a fixed grain
+       with the spread of the printed banner (one value a card px).
   4. It draws the new logo.
   5. Deleted pixels that the border, the plate and the logo do not cover
      take a smudge from the art to the north-west: each pixel takes the
      first art pixel along 3 rays to the south-east, weighted by distance.
+     The printed banner is no art: the rays pass it.
+  The place 1 layers come after the swap, so printed Æmber or a bonus
+  icon at place 1 covers the plate tip, as on a print. The logo box is
+  96 x 96 Master Vault px, so that it holds the plate tips.
   The local page `banner-edit.html` edits a banner clip on the swaps and
   gives the text of the clip file. The spec carries the card type.
 - **Corner plates:** houseless cards show the corner plate in grey with its

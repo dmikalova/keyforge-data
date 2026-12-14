@@ -16,8 +16,8 @@ import (
 // the size and place of the logos on the Master Vault images.
 
 // LogoBox is the box of the logo layers on a Master Vault image, in Master
-// Vault px. Every house logo fits in it.
-var LogoBox = image.Rect(0, 0, 80, 80)
+// Vault px. Every house logo and the tips of every corner plate fit in it.
+var LogoBox = image.Rect(0, 0, 96, 96)
 
 // logoScale is the logo layer px a Master Vault px.
 const logoScale = 4
