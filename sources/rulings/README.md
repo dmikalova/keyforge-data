@@ -7,6 +7,7 @@ sources disagree, the higher source wins.
 | --- | --- | --- | --- |
 | 1 | `mbr-errata-and-faq.md` | The errata and the FAQ of the master rulebook: 2 errata, 96 general FAQ entries and 127 card FAQ entries | The only official source |
 | 2 | `archon-arcana-faqs.wiki` | The Archon Arcana FAQ page: 224 official FAQ rulings as `{{RuleData}}` blocks | Has every MBR FAQ entry. It does not have the 2 MBR errata ("Fight:" and "Reap:" become "After Fight:" and "After Reap:") |
+| 2 | `archon-arcana-ffg-rulings.wiki` | The Archon Arcana FFG Rulings page: 6 official rulings by FFG as `{{RuleData}}` blocks, from emails, PDFs and streams | Not in the MBR FAQ. 2 blocks have an empty `RulesType`. The import reads them as `FFGRuling` |
 | 3 | `archon-arcana-card-commentary.wiki` | The Archon Arcana card commentary page: 187 community rulings in the same format | Not official. It has 4 of the rulings from the unofficial rulings sheet |
 | 4 | `bad-penny-press-ask-a-judge.md` | The "Ask a Judge" answers of the Bad Penny Press newsletter, by the judge blinkingline, 175 issues | The source of most of the unofficial rulings sheet |
 | 5 | `unofficial-rulings.tsv` | A working sheet of 159 rulings, with the judge review, the editor review and the upload status of each ruling | A rewrite of the Bad Penny Press answers (146 rows name a BPP issue) for upload to the card commentary. 9 rows are marked as uploaded |
@@ -25,6 +26,7 @@ These files are derived from the sources above. They are not rulings.
 - `mbr-errata-and-faq.md`: one level lower for each heading, a title on top,
   and links to the glossary on learn.keyforge.cards for the broken `#destroyed`
   links.
+- `archon-arcana-ffg-rulings.wiki`: the page as copied on 2026-12-13, without changes.
 - `archon-arcana-card-commentary.wiki` and `unofficial-rulings.tsv`: 3 typos
   fixed, because the spell check of this repository rewrites them. The typos
   are listed in `archon-arcana-ruling-siblings.md`.
