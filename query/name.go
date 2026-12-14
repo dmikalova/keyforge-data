@@ -25,7 +25,7 @@ const tierWeight = 1000
 // word. Inside a tier, a shorter text scores more, because the pattern
 // covers more of it.
 func NameScore(pattern, text string) (int, bool) {
-	p := Normalize(pattern)
+	p := Normalize(foldAember(Fold(pattern)))
 	if p == "" {
 		return 0, true
 	}
@@ -58,7 +58,7 @@ func NameScore(pattern, text string) (int, bool) {
 // wordChars returns the normalized characters of text and marks the ones
 // that start a word.
 func wordChars(text string) ([]byte, []bool) {
-	f := Fold(text)
+	f := foldAember(Fold(text))
 	var chars []byte
 	var starts []bool
 	newWord := true

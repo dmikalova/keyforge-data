@@ -110,6 +110,21 @@ func FoldWords(s string) string {
 	return b.String()
 }
 
+// FoldText returns FoldWords(s) with "aem" as "am". Text search compares
+// this form, so "steal 1 amber" finds "Steal 1 Æmber", and "aember" and
+// "amber" find both spellings. The prefixes "aem" and "aemb" still find
+// Æmber as the reader types.
+func FoldText(s string) string { return foldAember(FoldWords(s)) }
+
+// foldAember writes "aem" as "am" in a folded text. Æmber is the only word
+// of the card texts with "aem", so no other word changes.
+func foldAember(s string) string {
+	if !strings.Contains(s, "aem") {
+		return s
+	}
+	return strings.ReplaceAll(s, "aem", "am")
+}
+
 // isASCII reports whether s has only ASCII bytes.
 func isASCII(s string) bool {
 	for i := range len(s) {

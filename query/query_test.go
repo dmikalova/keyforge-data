@@ -415,6 +415,8 @@ func TestNameScore(t *testing.T) {
 		{"mber-imp", "Æmber Imp", true},
 		{"", "anything", true},
 		{"ae imp", "Æmber Imp", false},
+		{"amber imp", "Æmber Imp", true},
+		{"aem", "Æmber Imp", true},
 		{"zz", "Troll", false},
 		{"troll", "Tribute Collector", false},
 	}
@@ -499,6 +501,20 @@ func FuzzParse(f *testing.F) {
 			t.Fatalf("String is not stable: %q then %q", q.String(), again.String())
 		}
 	})
+}
+
+func TestAmberIsAember(t *testing.T) {
+	r := registry(t)
+	for _, q := range []string{
+		`"steal 1 amber"`, `"Steal 1 Æmber"`, `"steal 1 aember"`, "amber", "aemb", `x:"1 amber"`,
+	} {
+		if got := names(t, r, q); len(got) != 1 || got[0] != "Urchin" {
+			t.Errorf("%s = %q, want Urchin", q, got)
+		}
+	}
+	if got := FoldText("Æmber and aember"); got != "amber and amber" {
+		t.Errorf("FoldText = %q", got)
+	}
 }
 
 func TestFoldWords(t *testing.T) {
