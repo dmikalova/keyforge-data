@@ -130,3 +130,28 @@ func TestShapedLike(t *testing.T) {
 		t.Errorf("pixel 0 alpha %d", a)
 	}
 }
+
+func TestOutlined(t *testing.T) {
+	m := image.NewNRGBA(image.Rect(0, 0, 40, 40))
+	for y := 10; y < 40; y++ {
+		for x := 10; x < 40; x++ {
+			c := color.NRGBA{200, 200, 200, 255}
+			if x < 12 || y < 12 {
+				c = color.NRGBA{20, 20, 20, 255}
+			}
+			m.SetNRGBA(x, y, c)
+		}
+	}
+	out := outlined(m)
+	// The plate grows plateGrow px out, and its outer plateOutline px take
+	// the outline color; the box edge is no outer edge.
+	if a := out.NRGBAAt(10-plateGrow, 20).A; a != 255 {
+		t.Errorf("grown alpha %d", a)
+	}
+	if c := out.NRGBAAt(10-plateGrow+plateOutline-1, 20); c.R != 20 {
+		t.Errorf("outline %v", c)
+	}
+	if c := out.NRGBAAt(30, 39); c.R != 200 {
+		t.Errorf("box edge %v", c)
+	}
+}

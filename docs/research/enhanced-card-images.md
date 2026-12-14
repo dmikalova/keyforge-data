@@ -963,13 +963,15 @@ The steps to make, review and publish the layers are in
   that house by luma correlation (0.8 or more), with a tone fit. It writes
   the icon as layer `logo-<house>` in the `logo` box. `enhance.js` covers
   the printed logo with the corner plate of the card house and draws the
-  deck house logo on it. A push-pull fill from the art covers the part of
-  the old logo that the plate does not reach. A creature or action plate
-  covers the whole corner. On an artifact or an upgrade the title banner
-  starts at the logo, so in each row of the new logo the plate is the plain
-  (creature) plate left of the logo, the artifact plate between the edges
-  of the logo, and the printed card right of it, except where the old logo
-  was. The spec carries the card type.
+  deck house logo on it. A push-pull fill covers the part of the old logo
+  that the plate does not reach; the plate is no source, so the border and
+  the art each fill from their own side. A creature or action plate covers
+  the whole corner. On an artifact or an upgrade only the old logo changes:
+  left of the new logo (1 card px of slack) the plain (creature) plate
+  covers it, and from there on the printed card to the right runs on along
+  the banner slope, so the printed banner and its edges continue under the
+  new logo. Under the logo the plain plate edge runs down and right like
+  the lower edge of the banner tip. The spec carries the card type.
 - **Corner plates:** houseless cards show the corner plate in grey with its
   dark outline: Clone Home (Martian Civil War) for creatures and actions,
   Dark Æmber Vault (More Mutation) for artifacts and upgrades
@@ -982,7 +984,9 @@ The steps to make, review and publish the layers are in
   recolor the picked grey plate for each house, from up to 3 real corners
   of the house (`sources/enhance/plate-refs.tsv`). The cut lays each recolor
   on the grey reply by alpha correlation and keeps the grey alpha, so all
-  house plates have one shape. Publish (`-logos -plates <tag>`) takes the
+  house plates have one shape. The cut grows each plate 0.5 card px and
+  paints its outer 1.75 card px with its outline color: the print outline is
+  that much wider than the Gemini outline. Publish (`-logos -plates <tag>`) takes the
   Gemini recolor; a house without one gets a table from grey luma to the
   house color (the median print color of each luma bin). `plates.json`
   gives the error of both against the plate pixels that the logo leaves

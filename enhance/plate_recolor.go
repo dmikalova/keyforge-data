@@ -264,7 +264,7 @@ func (p *PlateRun) RecolorCut() error {
 			aligns[v+"-"+h] = a
 			fg := fits[key]
 			f := plateFit{X: fg.X + fg.K*a.X, Y: fg.Y + fg.K*a.Y, K: fg.K * a.K}
-			m := shapedLike(plateLayer(out, f), layer)
+			m := outlined(shapedLike(plateLayer(out, f), layer))
 			if err := savePNG(p.recolorPath("cut", v+"-"+h+".png"), m); err != nil {
 				return err
 			}
@@ -382,4 +382,106 @@ func PlateRecolors(dir string) (map[string]*image.NRGBA, error) {
 		out[PlateLayer(v, h)] = m
 	}
 	return out, nil
+}
+
+const (
+	// plateGrow is how far a plate grows past the Gemini edge, in layer px:
+	// the print outline starts 0.5 Master Vault px further out.
+	plateGrow = 2
+	// plateOutline is the width of the dark outline from the outer edge, in
+	// layer px: about 1.8 Master Vault px on the print.
+	plateOutline = 7
+)
+
+// outlined grows the plate m by plateGrow px and paints its outer
+// plateOutline px with the color of its own outline. The box edge is not an
+// outer edge: the plate runs on past it.
+func outlined(m *image.NRGBA) *image.NRGBA {
+	b := m.Bounds()
+	w, h := b.Dx(), b.Dy()
+	ink := outlineColor(m, edgeDist(m, w, h))
+	out := image.NewNRGBA(b)
+	copy(out.Pix, m.Pix)
+	for y := range h {
+		for x := range w {
+			var a uint8
+			for dy := -plateGrow; dy <= plateGrow; dy++ {
+				for dx := -plateGrow; dx <= plateGrow; dx++ {
+					if u, v := x+dx, y+dy; u >= 0 && v >= 0 && u < w && v < h {
+						a = max(a, m.Pix[(v*w+u)*4+3])
+					}
+				}
+			}
+			out.Pix[(y*w+x)*4+3] = a
+		}
+	}
+	d := edgeDist(out, w, h)
+	for i, di := range d {
+		var t float64
+		switch {
+		case di <= plateOutline:
+			t = 1
+		case di == plateOutline+1:
+			t = 0.5
+		default:
+			continue
+		}
+		for ch := range 3 {
+			p := &out.Pix[i*4+ch]
+			*p = clamp8(float64(*p)*(1-t) + ink[ch]*t)
+		}
+	}
+	return out
+}
+
+// edgeDist is the chessboard distance of each pixel to the nearest pixel
+// with alpha under 128: 0 there.
+func edgeDist(m *image.NRGBA, w, h int) []int {
+	const far = 1 << 20
+	d := make([]int, w*h)
+	for i := range d {
+		if m.Pix[i*4+3] >= 128 {
+			d[i] = far
+		}
+	}
+	at := func(x, y int) int {
+		if x < 0 || y < 0 || x >= w || y >= h {
+			return far
+		}
+		return d[y*w+x]
+	}
+	for y := range h {
+		for x := range w {
+			i := y*w + x
+			d[i] = min(d[i], at(x-1, y)+1, at(x, y-1)+1, at(x-1, y-1)+1, at(x+1, y-1)+1)
+		}
+	}
+	for y := h - 1; y >= 0; y-- {
+		for x := w - 1; x >= 0; x-- {
+			i := y*w + x
+			d[i] = min(d[i], at(x+1, y)+1, at(x, y+1)+1, at(x+1, y+1)+1, at(x-1, y+1)+1)
+		}
+	}
+	return d
+}
+
+// outlineColor is the median color of the pixels 1 or 2 px inside the edge.
+func outlineColor(m *image.NRGBA, d []int) [3]float64 {
+	var cs [3][]float64
+	for i, di := range d {
+		if di < 1 || di > 2 {
+			continue
+		}
+		for ch := range 3 {
+			cs[ch] = append(cs[ch], float64(m.Pix[i*4+ch]))
+		}
+	}
+	var out [3]float64
+	for ch := range 3 {
+		if len(cs[ch]) > 0 {
+			slices.Sort(cs[ch])
+			out[ch] = cs[ch][len(cs[ch])/2]
+		}
+	}
+	return out
 }
