@@ -13,7 +13,9 @@ var plateFrom = map[string]string{"upgrade": "artifact"}
 
 // derivedPlate colors the grey plate g like src, the house plate of the
 // grey plate sg. The title banner and the rest (the corner, and on g the
-// strip) each take a table from the grey luma to the src color. c is the
+// strip) each take a straight line from the grey luma to the src color: a
+// table of luma bins would turn the plate texture into splotches. g first
+// takes the mean banner luma of sg. c is the
 // plain grey plate and csrc its house plate: the banner is the part of src
 // closer to the banner color (src outside c) than to the plain plate color,
 // by chromaticity, so the dark outline of a light plate stays plate. A
@@ -74,11 +76,12 @@ func derivedPlate(g, sg, c, src, csrc *image.NRGBA) *image.NRGBA {
 			c: [3]float64{float64(q[0]), float64(q[1]), float64(q[2])},
 		})
 	}
-	luts := [2]plateLUT{fitLUT(parts[0]), fitLUT(parts[1])}
+	fits := [2]lumaLine{fitLine(parts[0]), fitLine(parts[1])}
+	off := bannerLuma(sg, banner, near) - bannerLuma(g, banner, near)
 	out := image.NewNRGBA(b)
 	for i := range w * h {
 		p := g.Pix[i*4 : i*4+4]
-		col := luts[part(banner[i])].at(luma(float64(p[0]), float64(p[1]), float64(p[2])))
+		col := fits[part(banner[i])].at(luma(float64(p[0]), float64(p[1]), float64(p[2])) + off)
 		out.Pix[i*4], out.Pix[i*4+1], out.Pix[i*4+2] = clamp8(
 			col[0],
 		), clamp8(
@@ -92,7 +95,7 @@ func derivedPlate(g, sg, c, src, csrc *image.NRGBA) *image.NRGBA {
 }
 
 // darkLuma is the luma under which a pixel has no sure hue.
-const darkLuma = 60
+const darkLuma = 35
 
 func part(banner bool) int {
 	if banner {
@@ -164,4 +167,79 @@ func chroma(m *image.NRGBA, i int) [3]float64 {
 	r, g, b := float64(m.Pix[i*4]), float64(m.Pix[i*4+1]), float64(m.Pix[i*4+2])
 	l := luma(r, g, b) + 8
 	return [3]float64{100 * r / l, 100 * g / l, 100 * b / l}
+}
+
+// lumaLine maps a grey luma l to a color: a[k] + b[k] * l.
+type lumaLine struct{ a, b [3]float64 }
+
+func (f lumaLine) at(l float64) [3]float64 {
+	var out [3]float64
+	for k := range 3 {
+		out[k] = f.a[k] + f.b[k]*l
+	}
+	return out
+}
+
+// fitLine is the line through the median color of each luma bin, each bin
+// weighted by its sample count: the medians drop stray pixels (outline,
+// mask edge), and the line keeps the plate texture smooth. With one bin it
+// is that bin color.
+func fitLine(ss []plateSample) lumaLine {
+	var f lumaLine
+	var bins [plateBins][3][]float64
+	var lsum [plateBins]float64
+	for _, s := range ss {
+		b := lutBin(s.l)
+		lsum[b] += s.l
+		for k := range 3 {
+			bins[b][k] = append(bins[b][k], s.c[k])
+		}
+	}
+	var n, sl, sll float64
+	var sc, slc [3]float64
+	for b := range plateBins {
+		m := float64(len(bins[b][0]))
+		if m < 5 {
+			continue
+		}
+		l := lsum[b] / m
+		n += m
+		sl += m * l
+		sll += m * l * l
+		for k := range 3 {
+			slices.Sort(bins[b][k])
+			c := bins[b][k][len(bins[b][k])/2]
+			sc[k] += m * c
+			slc[k] += m * l * c
+		}
+	}
+	if n == 0 {
+		return f
+	}
+	d := n*sll - sl*sl
+	for k := range 3 {
+		if d < 1e-6*n*n {
+			f.a[k] = sc[k] / n
+			continue
+		}
+		f.b[k] = (n*slc[k] - sl*sc[k]) / d
+		f.a[k] = (sc[k] - f.b[k]*sl) / n
+	}
+	return f
+}
+
+// bannerLuma is the mean luma of the banner core of m.
+func bannerLuma(m *image.NRGBA, banner, near []bool) float64 {
+	var sum, n float64
+	for i := range banner {
+		if !banner[i] || near[i] || m.Pix[i*4+3] < minPlateAlpha {
+			continue
+		}
+		sum += luma(float64(m.Pix[i*4]), float64(m.Pix[i*4+1]), float64(m.Pix[i*4+2]))
+		n++
+	}
+	if n == 0 {
+		return 0
+	}
+	return sum / n
 }

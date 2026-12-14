@@ -143,7 +143,11 @@ func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 		return nil, err
 	}
 	for _, f := range plates {
-		s.Plates = append(s.Plates, PlateSource{f[0], f[1], strings.Split(f[2], ",")})
+		ps := PlateSource{Variant: f[0], Grey: f[1], Details: strings.Split(f[2], ",")}
+		if len(f) > 3 {
+			ps.Look = f[3]
+		}
+		s.Plates = append(s.Plates, ps)
 	}
 	plateRefs, err := readTSV(filepath.Join(dir, "plate-refs.tsv"), 3)
 	if err != nil {

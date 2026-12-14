@@ -39,6 +39,10 @@ type PlateSource struct {
 	Variant string   // creature (also actions), artifact or upgrade
 	Grey    string   // the Master Vault image of a houseless card
 	Details []string // print-and-play pages, relative to the work dir
+	// Look is the Master Vault image of a houseless card whose grey plates
+	// Gemini copies. With it, Grey is a card with a house that gives only
+	// the shape: no houseless card has the frame of the variant.
+	Look string
 }
 
 // PlateVariant is the plate variant of a card type.
@@ -89,19 +93,15 @@ func pageCorner(page *image.NRGBA) *image.NRGBA {
 }
 
 func platePrompt(variant string) string {
+	if variant == "upgrade" {
+		return upgradePrompt
+	}
 	what := "the grey corner plate with its dark outline"
 	extra := ""
-	switch variant {
-	case "artifact":
+	if variant == "artifact" {
 		what = "the grey corner plate and the grey title banner that starts on it, " +
 			"with their dark outlines"
 		extra = " The banner runs off the right edge of image 1: keep it to that edge."
-	case "upgrade":
-		what = "the grey title banner and the grey strip that runs down the left side " +
-			"from under it, with their dark outlines and the corner where they meet"
-		extra = " The banner runs off the right edge and the strip off the bottom edge " +
-			"of image 1: keep them to those edges. Remove the Æmber gem on the strip and " +
-			"draw the strip on behind it."
 	}
 	return "Image 1 is the top-left corner of a KeyForge card that has no house, " +
 		"enlarged from a small scan. It shows the textured grey-brown card border " +
@@ -117,6 +117,27 @@ func platePrompt(variant string) string {
 		"colors, logos, art or text."
 }
 
+// upgradePrompt asks for the grey plate of an upgrade: the shape of a
+// card with a house and no Æmber, in the grey of a houseless card.
+const upgradePrompt = "Image 1 is the top-left corner of a KeyForge upgrade card, enlarged from " +
+	"a small scan. It shows the textured grey-brown card border along the top and the left, " +
+	"the house logo, the title banner, the corner plate under the logo, and the plain strip " +
+	"that runs down the left side of the text box. Image 2 is a card with no house: its " +
+	"plates and banner are grey.\n\n" +
+	"Make a clean, sharp, high-resolution redraw of only the title banner, the corner plate " +
+	"and the left strip of image 1, with their dark outlines, as they would look on a card " +
+	"with no house: in the grey color, shading and texture of image 2, with no logo. Keep " +
+	"the exact shape, size and position from image 1, in the same square framing, so the " +
+	"redraw lies exactly on image 1. Where the logo hides the plates, continue their edges " +
+	"as they run in image 1: the inner edge of the strip runs straight up to the banner. " +
+	"The banner runs off the right edge and the strip off the bottom edge: keep them to " +
+	"those edges. The strip is plain all the way down: no Æmber, no gem, no gem holder. " +
+	"Everything else must be transparent: remove the card border, the logo, the text box " +
+	"and the art. Do not add anything else.\n\n" +
+	"The other images are print-resolution corners of other cards. Use them only for the " +
+	"line weight, the edge bevel and the fine detail. Do not copy their shapes, colors, " +
+	"logos, art or text."
+
 // requests are the Gemini requests: plateTries a variant.
 func (p *PlateRun) requests() ([]Request, error) {
 	var out []Request
@@ -130,6 +151,17 @@ func (p *PlateRun) requests() ([]Request, error) {
 			return nil, err
 		}
 		imgs := [][]byte{first}
+		if s.Look != "" {
+			look, err := loadImage(filepath.Join(p.Src.MVDir, s.Look))
+			if err != nil {
+				return nil, err
+			}
+			b, err := p.saveIn(s.Variant+"-look.png", resize(corner(look), plateIn, plateIn))
+			if err != nil {
+				return nil, err
+			}
+			imgs = append(imgs, b)
+		}
 		for i, d := range s.Details {
 			page, err := loadImage(filepath.Join(p.Work, d))
 			if err != nil {
@@ -238,7 +270,10 @@ func (p *PlateRun) Cut() error {
 				continue
 			}
 			f := fitPlate(grey, out)
-			f.Gain, f.Off = plateTone(grey, out, f)
+			f.Gain, f.Off = 1, 0
+			if s.Look == "" {
+				f.Gain, f.Off = plateTone(grey, out, f)
+			}
 			fits[key] = f
 			p.Log.Info("plate cut", "key", key, "fit", f)
 			if err := savePNG(p.path("cut", key+".png"), plateLayer(out, f)); err != nil {

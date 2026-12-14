@@ -1,6 +1,6 @@
 # The corner plates: the house colored panel under the house logo. A swap of
 # the logo covers the old logo with the plate of the card house.
-# variant	grey: the Master Vault image of a houseless card, in tmp/enhance/mv	details: print-and-play pages for the line detail, in tmp/enhance, comma list
+# variant	grey: the Master Vault image of a houseless card, in tmp/enhance/mv	details: print-and-play pages for the line detail, in tmp/enhance, comma list	look (optional): a houseless card whose grey Gemini copies; grey is then a card with a house that gives only the shape
 creature	martiancivilwar-001.webp	pnp/d1/image-0004.jpg,pnp/d1/image-0058.jpg
 artifact	moremutation-001.webp	pnp/d1/image-0014.jpg,pnp/d1/image-0108.jpg
-upgrade	worldscollide-A01.webp	pnp/d1/image-0014.jpg,pnp/d1/image-0108.jpg
+upgrade	aemberskies-300.png	pnp/d1/image-0014.jpg,pnp/d1/image-0108.jpg	worldscollide-A01.webp

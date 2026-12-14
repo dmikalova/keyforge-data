@@ -1019,15 +1019,22 @@ The steps to make, review and publish the layers are in
   art window or the upgrade plate area on the swaps, and gives the text of the file. The spec carries the card type.
 - **Corner plates:** houseless cards show the corner plate in grey with its
   dark outline: Clone Home (Martian Civil War) for creatures and actions,
-  Dark Æmber Vault (More Mutation) for artifacts, and Ghostform (Worlds
-  Collide) for upgrades (`sources/enhance/plates.tsv`). Ghostform is an
-  anomaly with lightning over its border, so the upgrade border layer comes
+  Dark Æmber Vault (More Mutation) for artifacts
+  (`sources/enhance/plates.tsv`). No houseless card has the upgrade frame:
+  Ghostform (Worlds Collide) is an old frame with an Æmber holder and an
+  artifact corner. So Gemini draws the upgrade plate in the shape of
+  Efficient Æmber Burner (Æmber Skies, no Æmber) and in the grey of
+  Ghostform (the look column), with a plain strip. The cut fits it to
+  Efficient Æmber Burner and keeps its tone. The upgrade border layer comes
   from Dark Æmber Vault, outside both plates. The Gemini recolor misses the
   strip color of some houses, so publish colors each upgrade plate from the
-  artifact plate of its house: the banner and the rest (corner and strip)
-  each take a table from the grey luma to the artifact plate color. The
-  banner is the part of the artifact plate whose chromaticity is closer to
-  the banner color than to the creature plate color. `mage enhance:plates <tag>` asks Gemini
+  artifact plate of its house. The banner and the rest (corner and strip)
+  each take a line from the grey luma to the artifact plate color, through
+  the median color of each luma bin; a table of bins splotches the texture.
+  The upgrade grey first takes the mean banner luma of the artifact grey.
+  The banner is the part of the artifact plate whose chromaticity is closer
+  to the banner color than to the creature plate color. A pixel under luma
+  35 has no sure hue: it is banner where it is outside the creature plate. `mage enhance:plates <tag>` asks Gemini
   (one batch, transparent) to redraw each grey plate at a higher resolution,
   with print-and-play corners for the detail. The cut lays each reply on its
   houseless corner by luma correlation and gives it the mean luma of the

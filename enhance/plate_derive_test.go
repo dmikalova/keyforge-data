@@ -49,3 +49,30 @@ func TestDerivedPlate(t *testing.T) {
 		t.Errorf("banner %v, want blue", p)
 	}
 }
+
+func TestFitLine(t *testing.T) {
+	var ss []plateSample
+	for l := 40.0; l <= 200; l += 8 {
+		c := [3]float64{10 + 0.5*l, 200 - l/2, 90}
+		for range 5 {
+			ss = append(ss, plateSample{l: l, c: c})
+		}
+		// A stray pixel in each bin must not move the line.
+		ss = append(ss, plateSample{l: l, c: [3]float64{255, 0, 255}})
+	}
+	f := fitLine(ss)
+	got := f.at(100)
+	want := [3]float64{60, 150, 90}
+	for k := range 3 {
+		if d := got[k] - want[k]; d > 0.5 || d < -0.5 {
+			t.Errorf("channel %d: %.2f, want %.2f", k, got[k], want[k])
+		}
+	}
+	var one []plateSample
+	for range 6 {
+		one = append(one, plateSample{l: 80, c: [3]float64{1, 2, 3}})
+	}
+	if flat := fitLine(one); flat.at(10) != [3]float64{1, 2, 3} {
+		t.Errorf("flat %v", flat.at(10))
+	}
+}
