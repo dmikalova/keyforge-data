@@ -72,8 +72,8 @@ type Source struct {
 	// cuts/banner-<house>.txt.
 	Banners map[string]Poly
 	// Cuts are the logo swap cuts of each card type, from cuts/art-<type>.txt
-	// (the art window) and cuts/plate-<type>.txt (the plate area), keyed by
-	// file name.
+	// (the art window), cuts/plate-<type>.txt (the plate area) and
+	// cuts/logo-<house>.txt (the old logo area to delete), keyed by file name.
 	Cuts map[string]Poly
 }
 
@@ -156,7 +156,7 @@ func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 	if s.Banners, err = readPolys(filepath.Join(dir, "cuts"), "banner-"); err != nil {
 		return nil, err
 	}
-	if s.Cuts, err = readPolys(filepath.Join(dir, "cuts"), "art-", "plate-"); err != nil {
+	if s.Cuts, err = readPolys(filepath.Join(dir, "cuts"), "art-", "plate-", "logo-"); err != nil {
 		return nil, err
 	}
 	s.PlateRefs = map[string]map[string][]string{}

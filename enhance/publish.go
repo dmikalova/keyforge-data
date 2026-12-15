@@ -36,8 +36,9 @@ type Layout struct {
 	// Banners are the banner clips of the logo houses: on an artifact or an
 	// upgrade the plain plate shows inside, in Master Vault px of the logo box.
 	Banners map[string]Poly `json:"banners,omitempty"`
-	// Cuts are the logo swap cuts of each card type: art-<type> is the art
-	// window, plate-<type> the plate area, in Master Vault px of the logo box.
+	// Cuts are the logo swap cuts: art-<type> is the art window, plate-<type>
+	// the plate area, logo-<house> the old logo area to delete, in Master
+	// Vault px of the logo box.
 	Cuts   map[string]Poly `json:"cuts,omitempty"`
 	Layers []string        `json:"layers"`
 }

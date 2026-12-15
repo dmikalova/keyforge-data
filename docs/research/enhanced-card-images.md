@@ -964,7 +964,9 @@ The steps to make, review and publish the layers are in
   that house by luma correlation (0.8 or more), with a tone fit. It writes
   the icon as layer `logo-<house>` in the `logo` box. `enhance.js` swaps
   the logo in this order:
-  1. It deletes the printed logo, grown by 2 card px.
+  1. It deletes the old logo area: the polygon
+     `sources/enhance/cuts/logo-<house>.txt` if there is one, else the
+     printed logo grown by 2 card px.
   2. It fills the deleted border pixels from the layer `border-<variant>`.
      The publish step takes this layer from the houseless corner (the
      pixels outside the grey plate, flood-filled from the card corner,
@@ -975,7 +977,9 @@ The steps to make, review and publish the layers are in
      takes the creature plate. An artifact takes the artifact plate. An
      upgrade takes the upgrade plate: the strip down the left side, which
      turns right into the banner. An upgrade has no corner plate. The
-     artifact and the upgrade plates have these changes:
+     plate shows only over the old logo area and the printed banner that it
+     deletes (below): outside them the print already shows the same plate.
+     The artifact and the upgrade plates have these changes:
      - Inside the banner clip of the new logo, the creature plate shows.
        Where the creature plate does not reach, the printed banner is
        deleted, and the art fills it (step 5).
@@ -1014,8 +1018,10 @@ The steps to make, review and publish the layers are in
   column. The logo box is
   96 x 96 Master Vault px, so that it holds the plate tips.
   The polygons are in Master Vault px of the logo box, in
-  `sources/enhance/cuts/`. Publish puts `art-*` and `plate-*` in `layout.json`
-  (`cuts`). The local page `banner-edit.html` edits a banner clip, an
+  `sources/enhance/cuts/`. Publish puts `art-*`, `plate-*` and `logo-*` in
+  `layout.json` (`cuts`). The local page `steps.html` shows each step of the
+  swap, edits the old logo areas, and tries outline widths on the raw
+  recolor (`recolor/raw/` of the plate run, the plate before its outline). The local page `banner-edit.html` edits a banner clip, an
   art window or the upgrade plate area on the swaps, and gives the text of the file. The spec carries the card type.
 - **Corner plates:** houseless cards show the corner plate in grey with its
   dark outline: Clone Home (Martian Civil War) for creatures and actions,

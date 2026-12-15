@@ -307,6 +307,9 @@ func (p *PlateRun) RecolorCut() error {
 	if err := os.MkdirAll(p.recolorPath("cut"), 0o755); err != nil {
 		return err
 	}
+	if err := os.MkdirAll(p.recolorPath("raw"), 0o755); err != nil {
+		return err
+	}
 	aligns := map[string]plateFit{}
 	for v, key := range keys {
 		grey, err := loadImage(p.path("out", key+".png"))
@@ -329,8 +332,12 @@ func (p *PlateRun) RecolorCut() error {
 			aligns[v+"-"+h] = a
 			fg := fits[key]
 			f := plateFit{X: fg.X + fg.K*a.X, Y: fg.Y + fg.K*a.Y, K: fg.K * a.K}
-			m := outlined(shapedLike(plateLayer(out, f), layer))
-			if err := savePNG(p.recolorPath("cut", v+"-"+h+".png"), m); err != nil {
+			raw := shapedLike(plateLayer(out, f), layer)
+			// The review page draws its own outline on the raw layer.
+			if err := savePNG(p.recolorPath("raw", v+"-"+h+".png"), raw); err != nil {
+				return err
+			}
+			if err := savePNG(p.recolorPath("cut", v+"-"+h+".png"), outlined(raw)); err != nil {
 				return err
 			}
 			p.Log.Info("recolor cut", "key", v+"-"+h, "align", a)
