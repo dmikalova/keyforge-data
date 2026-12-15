@@ -1,6 +1,6 @@
 # Old logo area of staralliance in Master Vault px of the logo box (96 x 96): the swap
 # deletes it and lays the new plate over it. One vertex a line.
-40.25 14.5
+40.75 13
 42.5 14.75
 48 28
 55.25 25.25
@@ -14,9 +14,8 @@
 67 40.5
 49.75 46.5
 48.75 47.75
-43 62
-42.25 63.25
-41.5 63.25
+42.75 62.5
+40.75 65
 39 63
 34.25 51.5
 26 54.75

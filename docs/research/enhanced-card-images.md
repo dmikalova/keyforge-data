@@ -988,8 +988,6 @@ The steps to make, review and publish the layers are in
        clip that follows the left and lower edge of the logo.
      - Outside the clip, right of the new logo, the plate is clear, so the
        printed banner and its edges continue under the new logo.
-     - The banner of the plate moves up 1 card px: the plate draws it lower
-       than the print.
      - The banner of the plate takes the median color offset to the
        printed banner of the card at the same pixels, and a light fixed
        grain (0.4 of the spread of the printed banner, at most 6 levels).
