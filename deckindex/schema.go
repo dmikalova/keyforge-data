@@ -200,6 +200,8 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: FieldMyNote, Kind: query.KindText},
 		{Name: FieldTag, Kind: query.KindText, Hidden: true},
 		{Name: FieldNote, Kind: query.KindText, Hidden: true},
+		{Name: fieldMyTags, Kind: query.KindText, Hidden: true},
+		{Name: fieldMyNotes, Kind: query.KindText, Hidden: true},
 		{Name: FieldUser, Kind: query.KindText},
 		{Name: DirSort, Kind: query.KindDirective, Values: x.SortKeys()},
 		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}},
@@ -220,7 +222,7 @@ func (s *deckSchema) Field(name string) (query.FieldInfo, bool) {
 			return f, true
 		}
 	}
-	return query.FieldInfo{}, false
+	return customField(name)
 }
 
 func (s *deckSchema) Fields() []query.FieldInfo { return slices.Clone(s.fields) }

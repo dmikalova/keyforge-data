@@ -3,6 +3,7 @@ package deckindex
 import (
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/RoaringBitmap/roaring/v2"
 
@@ -11,8 +12,8 @@ import (
 
 // The fields of the user terms. A user term matches decks by the data of the
 // person who searches: the decks that they marked as theirs (is:mine), the
-// decks with one of their tags (tag:) and the decks with a text in their
-// note (note:). The user: term matches the decks that another person marked
+// decks with one of their tags (tag:), the decks with a text in their
+// note (note:) and the values of their custom fields (my.wins>=3). The user: term matches the decks that another person marked
 // as theirs, when that person shares their decks. The index does not hold this data. The caller of SearchFor
 // gives the decks of each user term.
 const (
@@ -26,12 +27,57 @@ const (
 
 // UserTerm is one user term of a query.
 type UserTerm struct {
-	// Field is query.FlagField for is:mine, FieldTag, FieldNote or
-	// FieldUser.
+	// Field is query.FlagField for is:mine, FieldTag, FieldNote,
+	// FieldUser, or the my. name of a custom field, such as "my.wins".
 	Field string
 	// Value is FlagMine for is:mine, and the text of the term for tag:,
-	// note: and user:.
+	// note:, user: and a custom field.
 	Value string
+	// Op is the operator of a custom field term. The other terms leave it
+	// empty.
+	Op query.Op
+	// Num is the number of a custom field compare, such as 3 in my.wins>=3.
+	Num int
+	// Count is true for a custom field compare with <, <=, > or >=. Then
+	// the field must be a number field.
+	Count bool
+}
+
+// The custom deck fields of a person (ADR 0015): my.<name>.
+const (
+	// MyPrefix starts the name of a private field in a query.
+	MyPrefix = "my."
+	// MaxFieldName is the most characters of the name of a custom field.
+	MaxFieldName = 24
+)
+
+// reservedFields are the my. names that a custom field cannot take.
+var reservedFields = []string{"tag", "tags", "note", "notes"}
+
+// CustomFieldName reports whether name can be the name of a custom field: 1 to
+// MaxFieldName lowercase letters and underscores, and not a built-in my.
+// field. The query parser reads only these characters in a field name.
+func CustomFieldName(name string) bool {
+	if name == "" || len(name) > MaxFieldName || slices.Contains(reservedFields, name) {
+		return false
+	}
+	for _, c := range []byte(name) {
+		if (c < 'a' || c > 'z') && c != '_' {
+			return false
+		}
+	}
+	return true
+}
+
+// customField returns the field info of a my. field name, such as
+// "my.wins". A custom field takes text (my.location:"box 3", my.location:)
+// and a number compare (my.wins>=3).
+func customField(name string) (query.FieldInfo, bool) {
+	rest, ok := strings.CutPrefix(name, MyPrefix)
+	if !ok || !CustomFieldName(rest) {
+		return query.FieldInfo{}, false
+	}
+	return query.FieldInfo{Name: name, Kind: query.KindText, Counted: true}, true
 }
 
 // UserDecks returns the IDs of the decks that a user term matches. A deck
@@ -83,6 +129,14 @@ func userTerm(t *query.Term) (UserTerm, bool) {
 	case query.FlagField:
 		if query.Normalize(t.Value.Text) == FlagMine {
 			return UserTerm{Field: query.FlagField, Value: FlagMine}, true
+		}
+	default:
+		if _, ok := customField(t.Field); ok {
+			count := t.Op == query.OpLt || t.Op == query.OpLe || t.Op == query.OpGt ||
+				t.Op == query.OpGe
+			return UserTerm{
+				Field: t.Field, Value: t.Value.Text, Op: t.Op, Num: t.Value.Num, Count: count,
+			}, true
 		}
 	}
 	return UserTerm{}, false

@@ -14,6 +14,10 @@ const (
 	// FieldMyTag and FieldMyNote are the tags and the notes of the reader.
 	FieldMyTag  = "my.tag"
 	FieldMyNote = "my.note"
+	// fieldMyTags and fieldMyNotes are the plural spellings of my.tag and
+	// my.note. A custom field cannot take these names.
+	fieldMyTags  = "my.tags"
+	fieldMyNotes = "my.notes"
 	// userMe is the value of user: for the reader: user:me.
 	userMe = "me"
 )
@@ -44,6 +48,9 @@ var renamed = map[string]string{
 	"aember": FieldAmber,
 	"tag":    FieldMyTag,
 	"note":   FieldMyNote,
+
+	fieldMyTags:  FieldMyTag,
+	fieldMyNotes: FieldMyNote,
 }
 
 // liftFields are the card fields that a lone card() term lifts to: the deck

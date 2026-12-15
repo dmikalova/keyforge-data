@@ -102,6 +102,21 @@ func TestCanonUserTerms(t *testing.T) {
 		{"is:mine", "user:me", UserTerm{Field: query.FlagField, Value: FlagMine}},
 		{"user:Me", "user:me", UserTerm{Field: query.FlagField, Value: FlagMine}},
 		{"user:alice", "user:alice", UserTerm{Field: FieldUser, Value: "alice"}},
+		{"my.tags:box", "my.tag:box", UserTerm{Field: FieldTag, Value: "box"}},
+		{"my.notes:fun", "my.note:fun", UserTerm{Field: FieldNote, Value: "fun"}},
+		{
+			`my.location:"box 3"`, `my.location:"box 3"`,
+			UserTerm{Field: "my.location", Op: query.OpHas, Value: "box 3"},
+		},
+		{"My.Location:", "my.location:", UserTerm{Field: "my.location", Op: query.OpHas}},
+		{
+			"my.wins>=3", "my.wins>=3",
+			UserTerm{Field: "my.wins", Op: query.OpGe, Value: "3", Num: 3, Count: true},
+		},
+		{
+			"my.wins=0", "my.wins=0",
+			UserTerm{Field: "my.wins", Op: query.OpEq, Value: "0"},
+		},
 	}
 	for _, c := range cases {
 		q, err := x.Parse(c.in)
@@ -121,7 +136,10 @@ func TestCanonUserTerms(t *testing.T) {
 // TestCanonErrors checks the counts that a flag does not take.
 func TestCanonErrors(t *testing.T) {
 	x := fixture(t)
-	for _, src := range []string{"is:mine>=2", "is:token>1", "is:maverick=x"} {
+	for _, src := range []string{
+		"is:mine>=2", "is:token>1", "is:maverick=x", "my.:x", "my.wins>=x",
+		"my.a_very_long_field_name_that_runs_on:x",
+	} {
 		if _, err := x.Parse(src); err == nil {
 			t.Errorf("Parse(%q): no error", src)
 		}
