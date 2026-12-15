@@ -1027,18 +1027,13 @@ The steps to make, review and publish the layers are in
   Ghostform (the look column), with a plain strip that turns into the
   banner and no corner plate. The cut fits it to
   Efficient Æmber Burner and keeps its tone. The upgrade border layer comes
-  from Dark Æmber Vault, outside both plates. The Gemini recolor misses the
-  strip color of some houses, so publish colors each upgrade plate from the
-  artifact plate of its house. The banner and the rest (corner and strip)
-  each take a line from the grey luma to the artifact plate color, through
-  the median color of each luma bin; a table of bins splotches the texture.
-  The upgrade grey first takes the mean banner luma of the artifact grey.
-  The banner is the part of the artifact plate whose chromaticity is closer
-  to the banner color than to the creature plate color. A pixel under luma
-  35 has no sure hue: it is banner where it is outside the creature plate.
-  A grey pixel under luma 60 blends toward the outline color of the artifact
-  plate, and the plate edge takes that outline: the lines leave the outline
-  out and would paint it pale. `mage enhance:plates <tag>` asks Gemini
+  from Dark Æmber Vault, outside both plates. With only real corners to go
+  by, the Gemini recolor gave the strip of some houses the banner color. So
+  the recolor of an upgrade plate also gets the recolored artifact plate of
+  its house as image 2: the strip takes the colors of its corner plate, the
+  banner the colors of its banner. A run recolors the upgrade only after the
+  artifact plate of the house is cut, so a fresh run needs a second recolor.
+  `mage enhance:plates <tag>` asks Gemini
   (one batch, transparent) to redraw each grey plate at a higher resolution,
   with print-and-play corners for the detail. The cut lays each reply on its
   houseless corner by luma correlation and gives it the mean luma of the

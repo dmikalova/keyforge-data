@@ -27,12 +27,15 @@ const (
 	maxPlateRefs = 3
 )
 
-func recolorPrompt(variant, house string) string {
+func recolorPrompt(variant, house string, refsFrom int) string {
 	what := "corner plate"
 	extra := ""
-	if variant == "artifact" {
+	switch variant {
+	case "artifact":
 		what = "corner plate and the title banner on it"
 		extra = " Color the banner like the title banners in the other images."
+	case "upgrade":
+		return upgradeRecolorPrompt(house, refsFrom)
 	}
 	return "Image 1 is a grey " + what + " of a KeyForge card, on a transparent " +
 		"background. The other images are the top-left corners of real " + house +
@@ -43,6 +46,35 @@ func recolorPrompt(variant, house string) string {
 		"everything else of image 1 exactly: the shape, the size, the position in the " +
 		"square framing, the shading, the texture and the transparent background. Do " +
 		"not add a house logo, text or anything else."
+}
+
+// upgradeRecolorPrompt asks for the recolor of the grey upgrade plate (image
+// 1) like the recolored artifact plate of the house (image 2). The real
+// corners come after image refsFrom.
+func upgradeRecolorPrompt(house string, refsFrom int) string {
+	return fmt.Sprintf("Image 1 is a grey upgrade plate of a KeyForge card, on a transparent "+
+		"background: a strip runs up the left side and turns right into a title banner, "+
+		"as one piece. Image 2 is the %[1]s artifact plate: a corner plate with a title "+
+		"banner on it. Images %[2]d and on are the top-left corners of real %[1]s cards.\n\n"+
+		"Recolor image 1. Give the strip exactly the colors of the corner plate of image "+
+		"2, and the title banner exactly the colors of the banner of image 2: the same hue, "+
+		"saturation and brightness, the same color of the dark outline and of the light "+
+		"inner edge line. Keep everything else of image 1 exactly: the shape, the size, "+
+		"the position in the square framing, the shading, the texture and the transparent "+
+		"background. Do not add a house logo, text or anything else.", house, refsFrom+1)
+}
+
+// guidePlate is the recolored plate of variant from for house h, as the
+// guide image of the recolor of variant v, or nil if it is not cut yet.
+func (p *PlateRun) guidePlate(v, from, h string) ([]byte, error) {
+	m, err := loadImage(p.recolorPath("cut", from+"-"+h+".png"))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return p.saveIn(v+"-guide-"+h+".png", resize(m, recolorIn, recolorIn))
 }
 
 func (p *PlateRun) recolorPath(parts ...string) string {
@@ -62,9 +94,6 @@ func (p *PlateRun) recolorRequests() ([]Request, error) {
 	}
 	var out []Request
 	for _, v := range slices.Sorted(maps.Keys(keys)) {
-		if _, ok := plateFrom[v]; ok {
-			continue
-		}
 		grey, err := p.tonedReply(keys[v], fits[keys[v]])
 		if err != nil {
 			return nil, err
@@ -74,34 +103,58 @@ func (p *PlateRun) recolorRequests() ([]Request, error) {
 			return nil, err
 		}
 		for _, h := range p.refHouses() {
-			cards := p.plateRefs(v, h)
-			if len(cards) == 0 {
-				continue
+			r, err := p.recolorRequest(v, h, first)
+			if err != nil {
+				return nil, err
 			}
-			if _, err := os.Stat(p.recolorPath("out", v+"-"+h+".png")); err == nil {
-				continue
+			if r != nil {
+				out = append(out, *r)
 			}
-			imgs := [][]byte{first}
-			for _, c := range cards {
-				b, err := p.refCorner(c)
-				if err != nil {
-					return nil, err
-				}
-				imgs = append(imgs, b)
-			}
-			name := h
-			if hs, ok := p.Src.House(h); ok {
-				name = hs.Name
-			}
-			out = append(out, Request{
-				Key:    v + "-" + h,
-				Prompt: recolorPrompt(v, name),
-				Images: imgs,
-				Aspect: "1:1",
-			})
 		}
 	}
 	return out, nil
+}
+
+// recolorRequest is the recolor request of variant v for house h, from the
+// grey plate first, or nil if the house has no reference cards, the reply
+// is there, or the guide plate is not cut yet.
+func (p *PlateRun) recolorRequest(v, h string, first []byte) (*Request, error) {
+	cards := p.plateRefs(v, h)
+	if len(cards) == 0 {
+		return nil, nil
+	}
+	if _, err := os.Stat(p.recolorPath("out", v+"-"+h+".png")); err == nil {
+		return nil, nil
+	}
+	imgs := [][]byte{first}
+	if from, ok := plateFrom[v]; ok {
+		guide, err := p.guidePlate(v, from, h)
+		if err != nil {
+			return nil, err
+		}
+		if guide == nil {
+			p.Log.Info("recolor waits for the guide plate", "key", v+"-"+h, "from", from)
+			return nil, nil
+		}
+		imgs = append(imgs, guide)
+	}
+	for _, c := range cards {
+		b, err := p.refCorner(c)
+		if err != nil {
+			return nil, err
+		}
+		imgs = append(imgs, b)
+	}
+	name := h
+	if hs, ok := p.Src.House(h); ok {
+		name = hs.Name
+	}
+	return &Request{
+		Key:    v + "-" + h,
+		Prompt: recolorPrompt(v, name, len(imgs)-len(cards)),
+		Images: imgs,
+		Aspect: "1:1",
+	}, nil
 }
 
 // refHouses are the houses with reference cards of any variant.
@@ -136,6 +189,12 @@ func (p *PlateRun) plateRefs(v, h string) []string {
 			break
 		}
 		out = append(out, c)
+	}
+	// A guided recolor takes its banner colors from the guide plate, so the
+	// plain corners of the house are enough.
+	if _, ok := plateFrom[v]; ok && len(out) == 0 {
+		c := p.Src.PlateRefs["creature"][h]
+		out = slices.Clone(c[:min(len(c), maxPlateRefs-1)])
 	}
 	return out
 }

@@ -611,9 +611,6 @@ func (r *Run) plateLayers(
 		rep, all := plateReport(cards)
 		lut := fitLUT(all)
 		for v, g := range greys {
-			if _, ok := plateFrom[v]; ok {
-				continue
-			}
 			name := PlateLayer(v, h)
 			if m, ok := recolors[name]; ok {
 				out[name] = m
@@ -624,14 +621,6 @@ func (r *Run) plateLayers(
 			}
 			if len(all) >= minSamples/5 {
 				out[name] = lut.apply(g)
-			}
-		}
-		for v, from := range plateFrom {
-			src, ok := out[PlateLayer(from, h)]
-			csrc, cok := out[PlateLayer("creature", h)]
-			g, sg, c := greys[v], greys[from], greys["creature"]
-			if ok && cok && g != nil && sg != nil && c != nil {
-				out[PlateLayer(v, h)] = derivedPlate(g, sg, c, src, csrc)
 			}
 		}
 		report[h] = rep
