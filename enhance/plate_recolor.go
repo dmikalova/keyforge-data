@@ -457,16 +457,17 @@ func PlateRecolors(dir string) (map[string]*image.NRGBA, error) {
 }
 
 const (
-	// plateGrow is how far a plate grows past the Gemini edge, in layer px:
-	// the print outline starts 0.5 Master Vault px further out.
-	plateGrow = 2
-	// plateOutline is the width of the dark outline from the outer edge, in
-	// layer px: about 1.8 Master Vault px on the print.
-	plateOutline = 7
+	// plateGrow is how far a plate grows past the Gemini edge, in layer px.
+	// The grown px take the outline color: the Gemini edge has its own
+	// outline, so a thicker painted one reads too heavy on the swaps.
+	plateGrow = 1
+	// plateOutline is the width of the outline painted inside the grown
+	// edge, in layer px. The px after it take half the outline color.
+	plateOutline = 0
 )
 
-// outlined grows the plate m by plateGrow px and paints its outer
-// plateOutline px with the color of its own outline. The box edge is not an
+// outlined grows the plate m by plateGrow px in the color of its own
+// outline and paints its outer plateOutline px with that color. The box edge is not an
 // outer edge: the plate runs on past it.
 func outlined(m *image.NRGBA) *image.NRGBA {
 	b := m.Bounds()
@@ -489,7 +490,13 @@ func outlinedInk(m *image.NRGBA, ink [3]float64) *image.NRGBA {
 					}
 				}
 			}
-			out.Pix[(y*w+x)*4+3] = a
+			i := (y*w + x) * 4
+			out.Pix[i+3] = a
+			if m.Pix[i+3] < 128 {
+				for ch := range 3 {
+					out.Pix[i+ch] = clamp8(ink[ch])
+				}
+			}
 		}
 	}
 	d := edgeDist(out, w, h)

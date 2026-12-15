@@ -966,7 +966,8 @@ The steps to make, review and publish the layers are in
   the logo in this order:
   1. It deletes the old logo area: the polygon
      `sources/enhance/cuts/logo-<house>.txt` if there is one, else the
-     printed logo grown by 2 card px.
+     printed logo grown by 2 card px. Each polygon starts as the outline of
+     the fitted logo grown by 1 card px.
   2. It fills the deleted border pixels from the layer `border-<variant>`.
      The publish step takes this layer from the houseless corner (the
      pixels outside the grey plate, flood-filled from the card corner,
@@ -977,9 +978,7 @@ The steps to make, review and publish the layers are in
      takes the creature plate. An artifact takes the artifact plate. An
      upgrade takes the upgrade plate: the strip down the left side, which
      turns right into the banner. An upgrade has no corner plate. The
-     plate shows only over the old logo area and the printed banner that it
-     deletes (below): outside them the print already shows the same plate.
-     The artifact and the upgrade plates have these changes:
+     artifact and the upgrade plates have these changes:
      - Inside the banner clip of the new logo, the creature plate shows.
        Where the creature plate does not reach, the printed banner is
        deleted, and the art fills it (step 5).
@@ -1050,9 +1049,9 @@ The steps to make, review and publish the layers are in
   recolor the picked grey plate for each house, from up to 3 real corners
   of the house (`sources/enhance/plate-refs.tsv`). The cut lays each recolor
   on the grey reply by alpha correlation and keeps the grey alpha, so all
-  house plates have one shape. The cut grows each plate 0.5 card px and
-  paints its outer 1.75 card px with its outline color: the print outline is
-  that much wider than the Gemini outline. Publish (`-logos -plates <tag>`) takes the
+  house plates have one shape. The cut grows each plate 0.25 card px (1
+  layer px) in its outline color and paints the px after it half in that
+  color. A wider painted outline read too heavy on the swaps. Publish (`-logos -plates <tag>`) takes the
   Gemini recolor; a house without one gets a table from grey luma to the
   house color (the median print color of each luma bin). `plates.json`
   gives the error of both against the plate pixels that the logo leaves

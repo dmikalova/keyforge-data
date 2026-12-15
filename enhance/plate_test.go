@@ -145,13 +145,13 @@ func TestOutlined(t *testing.T) {
 		}
 	}
 	out := outlined(m)
-	// The plate grows plateGrow px out, and its outer plateOutline px take
-	// the outline color; the box edge is no outer edge.
-	if a := out.NRGBAAt(10-plateGrow, 20).A; a != 255 {
-		t.Errorf("grown alpha %d", a)
+	// The plate grows plateGrow px out in the outline color; the box edge is
+	// no outer edge.
+	if c := out.NRGBAAt(10-plateGrow, 20); c.A != 255 || c.R != 20 {
+		t.Errorf("grown px %v", c)
 	}
-	if c := out.NRGBAAt(10-plateGrow+plateOutline-1, 20); c.R != 20 {
-		t.Errorf("outline %v", c)
+	if c := out.NRGBAAt(14, 20); c.R != 200 {
+		t.Errorf("plate %v", c)
 	}
 	if c := out.NRGBAAt(30, 39); c.R != 200 {
 		t.Errorf("box edge %v", c)
