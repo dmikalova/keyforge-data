@@ -984,10 +984,12 @@ The steps to make, review and publish the layers are in
        deleted, and the art fills it (step 5).
        The clip is a polygon in Master Vault px of the logo box, in
        `sources/enhance/cuts/banner-<house>.txt`. Publish puts the clips in
-       `layout.json` (`banners`). A house without a clip takes a default
-       clip that follows the left and lower edge of the logo.
-     - Outside the clip, right of the new logo, the plate is clear, so the
-       printed banner and its edges continue under the new logo.
+       `layout.json` (`banners`). Only the logos that do not cover the
+       whole banner (Logos, Ouboros, Sanctum, Star Alliance) have a clip.
+     - Outside the clip, the plate banner is clear right of the new logo on
+       each row. The rest of the plate is clear right of the whole new logo.
+       Both stay where the old logo area was. So the printed banner and its
+       edges continue under the new logo.
      - When place 1 holds printed Æmber, the plate is clear under the
        place 1 parts, so the printed Æmber of the card stays.
      - Inside the clip, an upgrade keeps its strip and shows no plain plate.

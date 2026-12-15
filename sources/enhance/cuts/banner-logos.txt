@@ -1,10 +1,6 @@
 # Banner clip of the logos logo on an artifact or an upgrade, in Master Vault px of the logo box
-# (80 x 80): the plain plate shows inside, the title banner of the card house outside. One vertex a line.
--1 -1
-25.75 -1
-27 40.5
-36.5 51.5
-39.75 56.25
-43.75 67.5
-86.25 81
--1 81
+# (96 x 96): the title banner of the plate goes inside it. One vertex a line.
+29 44.75
+41.25 54.25
+39 59
+24.75 51.75

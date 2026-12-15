@@ -1,8 +1,6 @@
 # Banner clip of the staralliance logo on an artifact or an upgrade, in Master Vault px of the logo box
-# (80 x 80): the plain plate shows inside, the title banner of the card house outside. One vertex a line.
--1 -1
-39 -1
-40.75 15.75
-41 64
-77 81
--1 81
+# (96 x 96): the title banner of the plate goes inside it. One vertex a line.
+30 42.5
+40.75 50.5
+40.75 59.75
+25.25 51.5
