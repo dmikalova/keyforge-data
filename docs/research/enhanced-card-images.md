@@ -974,8 +974,10 @@ The steps to make, review and publish the layers are in
      within 80 Master Vault px). Past the plate tips the border joins the
      art, so the fill stops there. A mean offset matches the border of
      each card.
-  3. It draws the empty plate of the card house. A creature or an action
-     takes the creature plate. An artifact takes the artifact plate. An
+  3. It draws the empty plate. A creature or an action takes the creature
+     plate of the new logo house, so the plate matches the new logo. An
+     artifact or an upgrade takes the plate of the card house, as its
+     banner runs on in print. An artifact takes the artifact plate. An
      upgrade takes the upgrade plate: the strip down the left side, which
      turns right into the banner. An upgrade has no corner plate. The
      artifact and the upgrade plates have these changes:
