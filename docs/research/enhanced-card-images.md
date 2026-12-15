@@ -967,7 +967,7 @@ The steps to make, review and publish the layers are in
   1. It deletes the old logo area: the polygon
      `sources/enhance/cuts/logo-<house>.txt` if there is one, else the
      printed logo grown by 2 card px. Each polygon starts as the outline of
-     the fitted logo grown by 1 card px.
+     the fitted logo grown by 2 card px.
   2. It fills the deleted border pixels from the layer `border-<variant>`.
      The publish step takes this layer from the houseless corner (the
      pixels outside the grey plate, flood-filled from the card corner,
@@ -988,11 +988,6 @@ The steps to make, review and publish the layers are in
        clip that follows the left and lower edge of the logo.
      - Outside the clip, right of the new logo, the plate is clear, so the
        printed banner and its edges continue under the new logo.
-     - The banner of the plate takes the median color offset to the
-       printed banner of the card at the same pixels, and a light fixed
-       grain (0.4 of the spread of the printed banner, at most 6 levels).
-       A blur of 1 card px over the banner pixels that show keeps it as
-       soft as the print.
      - When place 1 holds printed Æmber, the plate is clear under the
        place 1 parts, so the printed Æmber of the card stays.
      - Inside the clip, an upgrade keeps its strip and shows no plain plate.
@@ -1017,7 +1012,7 @@ The steps to make, review and publish the layers are in
   The polygons are in Master Vault px of the logo box, in
   `sources/enhance/cuts/`. Publish puts `art-*`, `plate-*` and `logo-*` in
   `layout.json` (`cuts`). The local page `steps.html` shows each step of the
-  swap, edits the old logo areas, and tries outline widths on the raw
+  swap, edits the old logo areas and the banner clips, and tries outline widths on the raw
   recolor (`recolor/raw/` of the plate run, the plate before its outline). The local page `banner-edit.html` edits a banner clip, an
   art window or the upgrade plate area on the swaps, and gives the text of the file. The spec carries the card type.
 - **Corner plates:** houseless cards show the corner plate in grey with its
