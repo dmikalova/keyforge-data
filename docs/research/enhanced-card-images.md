@@ -987,7 +987,8 @@ The steps to make, review and publish the layers are in
        `layout.json` (`banners`). Only the logos that do not cover the
        whole banner (Logos, Ouboros, Sanctum, Star Alliance) have a clip.
      - Outside the clip, the plate banner is clear right of the new logo on
-       each row. The rest of the plate is clear right of the whole new logo.
+       each row. Below the logo it is clear right of the lowest logo pixel,
+       so no banner overhang shows under the logo. The rest of the plate is clear right of the whole new logo.
        Both stay where the old logo area was. So the printed banner and its
        edges continue under the new logo.
      - When place 1 holds printed Æmber, the plate is clear under the
@@ -1000,11 +1001,13 @@ The steps to make, review and publish the layers are in
   5. Deleted pixels that the border, the plate and the logo do not cover
      get a fill. The polygon `art-<type>` (artifact, upgrade) marks the art
      window. A creature or an action has no window: all is art.
-     - Outside the window, a frame fill copies the frame. For each pixel it
+     - Under the soft edge of the plate, a frame fill copies the frame, so
+       the art does not smear into the seam. For each pixel it
        looks along 7 axes for the first frame pixel on both sides. It takes
        the axis with the closest pair of colors (a difference below 60),
        blended by distance. Else it takes the nearest single frame pixel.
-     - Inside the window, each pixel takes a smudge from the art to the
+     - Every other hole takes a smudge from the art window. A frame fill
+       there made streaks. Each pixel takes a smudge from the art to the
        north-west: the first art pixel along 3 rays to the south-east,
        weighted by distance. The rays skip the printed banner and the art
        pixels within 1 card px of the hole, which hold the old logo shadow.
