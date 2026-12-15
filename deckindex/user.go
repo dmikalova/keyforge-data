@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/RoaringBitmap/roaring/v2"
 
@@ -43,30 +44,52 @@ type UserTerm struct {
 	Count bool
 }
 
-// The custom deck fields of a person (ADR 0015): my.<name>.
+// The custom deck fields of a person (ADR 0015): my.<key>.
 const (
 	// MyPrefix starts the name of a private field in a query.
-	MyPrefix = "my."
-	// MaxFieldName is the most characters of the name of a custom field.
-	MaxFieldName = 24
+	MyPrefix = query.MyPrefix
+	// MaxFieldName is the most characters of the key of a custom field.
+	MaxFieldName = 32
 )
 
-// reservedFields are the my. names that a custom field cannot take.
+// reservedFields are the my. keys that a custom field cannot take.
 var reservedFields = []string{"tag", "tags", "note", "notes"}
 
-// CustomFieldName reports whether name can be the name of a custom field: 1 to
-// MaxFieldName lowercase letters and underscores, and not a built-in my.
-// field. The query parser reads only these characters in a field name.
-func CustomFieldName(name string) bool {
-	if name == "" || len(name) > MaxFieldName || slices.Contains(reservedFields, name) {
+// CustomFieldName reports whether key can be the search key of a custom
+// field: 1 to MaxFieldName characters for which query.NameRune is true, in
+// lower case, and not a built-in my. field. FieldKey makes a key from a name.
+func CustomFieldName(key string) bool {
+	if key == "" || utf8.RuneCountInString(key) > MaxFieldName ||
+		slices.Contains(reservedFields, key) || strings.ToLower(key) != key {
 		return false
 	}
-	for _, c := range []byte(name) {
-		if (c < 'a' || c > 'z') && c != '_' {
+	for _, r := range key {
+		if !query.NameRune(r) {
 			return false
 		}
 	}
 	return true
+}
+
+// FieldKey returns the search key of the name of a custom field: the name
+// in lower case, with _ for each run of characters that a query name cannot
+// have, such as a space. "Box Spot" is box_spot, and the search reads it as
+// my.box_spot. The key is "" for a name without a letter, digit or symbol.
+func FieldKey(name string) string {
+	var b strings.Builder
+	gap := false
+	for _, r := range strings.ToLower(name) {
+		if !query.NameRune(r) || r == '_' {
+			gap = b.Len() > 0
+			continue
+		}
+		if gap {
+			b.WriteByte('_')
+			gap = false
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }
 
 // customField returns the field info of a my. field name, such as

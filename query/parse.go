@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Error is a parse error at a place in the query.
@@ -188,6 +190,9 @@ func (p *parser) word(t token) (Node, error) {
 	for end < len(t.text) && !t.quoted[end] &&
 		(isNameByte(t.text[end]) || end > 0 && t.text[end] == '.') {
 		end++
+	}
+	if end >= len(MyPrefix) && strings.EqualFold(t.text[:len(MyPrefix)], MyPrefix) {
+		end = myNameEnd(t, len(MyPrefix))
 	}
 	if end == 0 || end == len(t.text) || t.quoted[end] || !isOpByte(t.text[end]) {
 		return &Word{Text: t.text, Quoted: t.anyQuoted, Pos: t.pos}, nil
@@ -527,6 +532,33 @@ func readOp(s string) (Op, int) {
 		}
 	}
 	return "", 0
+}
+
+// MyPrefix starts the name of a private field of the reader, such as
+// "my.wins". Its name can have any letter, digit, mark or symbol, so a
+// person names a field in their own language or with an emoji.
+const MyPrefix = "my."
+
+// NameRune reports whether r can be in the name of a my. field: a letter,
+// a digit, a mark, a symbol such as an emoji, or _. A space, a punctuation
+// mark and the operator characters end the name.
+func NameRune(r rune) bool {
+	return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r) || unicode.IsMark(r) ||
+		unicode.Is(unicode.So, r) || unicode.Is(unicode.Sk, r) || r == '\u200d' || r == '\ufe0f'
+}
+
+// myNameEnd returns the end of the name of a my. field that starts at byte
+// at of the token.
+func myNameEnd(t token, at int) int {
+	end := at
+	for end < len(t.text) && !t.quoted[end] {
+		r, n := utf8.DecodeRuneInString(t.text[end:])
+		if !NameRune(r) {
+			break
+		}
+		end += n
+	}
+	return end
 }
 
 func isNameByte(c byte) bool {

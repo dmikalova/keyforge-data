@@ -117,6 +117,18 @@ func TestCanonUserTerms(t *testing.T) {
 			"my.wins=0", "my.wins=0",
 			UserTerm{Field: "my.wins", Op: query.OpEq, Value: "0"},
 		},
+		{
+			"my.ort_für_kästen:x",
+			"my.ort_für_kästen:x",
+			UserTerm{Field: "my.ort_für_kästen", Op: query.OpHas, Value: "x"},
+		},
+		{"my.Ящик:2", "my.ящик:2", UserTerm{Field: "my.ящик", Op: query.OpHas, Value: "2"}},
+		{
+			"my.🏠box>=1",
+			"my.🏠box>=1",
+			UserTerm{Field: "my.🏠box", Op: query.OpGe, Value: "1", Num: 1, Count: true},
+		},
+		{"my.wins2:", "my.wins2:", UserTerm{Field: "my.wins2", Op: query.OpHas}},
 	}
 	for _, c := range cases {
 		q, err := x.Parse(c.in)
@@ -162,6 +174,30 @@ func TestHiddenFields(t *testing.T) {
 	for _, name := range []string{"amber", FieldMyTag, FieldMyNote, FieldAccolade, query.FlagField} {
 		if hidden[name] {
 			t.Errorf("%s is hidden", name)
+		}
+	}
+}
+
+func TestFieldKey(t *testing.T) {
+	for in, want := range map[string]string{
+		"Wins":              "wins",
+		"Box Spot":          "box_spot",
+		"  Ort für Kästen ": "ort_für_kästen",
+		"Ящик":              "ящик",
+		"🏠 Home":            "🏠_home",
+		"a--b__c":           "a_b_c",
+		"!!!":               "",
+	} {
+		if got := FieldKey(in); got != want {
+			t.Errorf("FieldKey(%q) = %q, want %q", in, got, want)
+		}
+		if want != "" && !CustomFieldName(want) {
+			t.Errorf("CustomFieldName(%q) is false", want)
+		}
+	}
+	for _, bad := range []string{"", "Wins", "a b", "tag", "a:b"} {
+		if CustomFieldName(bad) {
+			t.Errorf("CustomFieldName(%q) is true", bad)
 		}
 	}
 }
