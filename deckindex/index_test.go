@@ -939,34 +939,45 @@ func TestInferLegacyUnknownSet(t *testing.T) {
 	}
 }
 
-// TestDistribution checks the decks of each count of a keyword against the
-// search of the same count.
+// TestDistribution checks the decks of each value of a countable field
+// against the search of the same value.
 func TestDistribution(t *testing.T) {
 	x := fixture(t)
 	all, err := x.Search(t.Context(), "", 0, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	d, ok := x.Distribution("keyword:assault")
-	if !ok {
-		t.Fatal("no distribution of keyword:assault")
-	}
-	sum := 0
-	for n, decks := range d {
-		sum += decks
-		r, err := x.Search(t.Context(), "keyword:assault="+strconv.Itoa(n), 0, 0)
-		if err != nil {
-			t.Fatal(err)
+	for _, field := range []string{
+		"keyword:assault", "trait:knight", "amber", "power", "armor", "type:creature",
+		"rarity:rare", "bonus:amber", "bonus", "card(is:maverick)", "card(ability:fight)",
+		"card(ability:play -type:action)", "accolade",
+	} {
+		d, ok := x.Distribution(field)
+		if !ok {
+			t.Errorf("no distribution of %s", field)
+			continue
 		}
-		if r.Total != decks {
-			t.Errorf("count %d: %d decks, search has %d", n, decks, r.Total)
+		sum := 0
+		for n, decks := range d {
+			sum += decks
+			// "=" is a text match for some fields, so the check uses >= twice.
+			q := field + ">=" + strconv.Itoa(n) + " -" + field + ">=" + strconv.Itoa(n+1)
+			r, err := x.Search(t.Context(), q, 0, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.Total != decks {
+				t.Errorf("%s: %d decks, search has %d", q, decks, r.Total)
+			}
+		}
+		if sum != all.Total {
+			t.Errorf("the distribution of %s has %d decks, the index %d", field, sum, all.Total)
 		}
 	}
-	if sum != all.Total {
-		t.Errorf("the distribution has %d decks, the index %d", sum, all.Total)
-	}
-	if _, ok := x.Distribution("aember"); ok {
-		t.Error("a distribution of aember")
+	for _, field := range []string{"house", "name", "pod(power)", "nofield"} {
+		if _, ok := x.Distribution(field); ok {
+			t.Errorf("a distribution of %s", field)
+		}
 	}
 }
 
