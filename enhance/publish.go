@@ -60,10 +60,10 @@ func MaverickLayer(v string) string {
 // MaverickBoxes are the boxes of the maverick marker layers on a Master
 // Vault image, by plate variant: the plate in the top right corner of a
 // creature, the marker under the right end of the title banner of an
-// artifact, and the marker where the text box of an upgrade meets the art.
+// artifact (with room for its long tail and its bottom tip), and the marker where the text box of an upgrade meets the art.
 var MaverickBoxes = map[string]image.Rectangle{
 	"creature": image.Rect(204, 0, 300, 96),
-	"artifact": image.Rect(224, 24, 300, 100),
+	"artifact": image.Rect(194, 24, 300, 130),
 	"upgrade":  image.Rect(224, 164, 300, 240),
 }
 

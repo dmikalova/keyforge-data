@@ -40,6 +40,11 @@ output. The code then registers each cell, cuts it, and stacks the layers.
 - `maverick.png`: the maverick plate of the top right corner, a Gemini
   restoration of the plate on maverick card scans, with its background keyed
   out. It covers the top right 96 x 96 Master Vault px.
+- `maverick-artifact.png`: the maverick marker of an artifact, under the right
+  end of the title banner. Gemini redrew it from a maverick artifact scan, in
+  rounds: the shape of one draft, the look of another, finished tips, and the
+  gold icon as an inlay like the other markers. It covers the 106 x 106 Master
+  Vault px at (194, 24), so its tail and its bottom tip fit.
 - `maverick-upgrade.png`: the maverick marker of an upgrade, where the text
   box meets the art window on the right. A Gemini restoration of the marker
   on a maverick upgrade scan, at 0.9 of the reply, moved onto the frame
