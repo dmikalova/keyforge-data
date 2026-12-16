@@ -626,7 +626,36 @@ func (r *Run) plateLayers(
 		report[h] = rep
 		r.Log.Info("plate", "house", h, "fit", rep)
 	}
+	for name, m := range out {
+		for v, d := range plateNudge {
+			if strings.HasPrefix(name, PlateLayer(v, "")) {
+				out[name] = translate(m, d)
+			}
+		}
+	}
 	return out, report, nil
+}
+
+// plateNudge moves the plates of a variant, in Master Vault px. On the
+// upgrade prints the strip edge is at x 20.5 and the banner top at y 18.75
+// (median of 47 cards); the plate shape has them at 20.25 and 18.25.
+var plateNudge = map[string]Pt{"upgrade": {0.5, 0.5}}
+
+// translate moves the layer m of the logo box by d Master Vault px, rounded
+// to whole layer px.
+func translate(m *image.NRGBA, d Pt) *image.NRGBA {
+	b := m.Bounds()
+	k := float64(b.Dx()) / float64(LogoBox.Dx())
+	dx, dy := int(math.Round(d.X*k)), int(math.Round(d.Y*k))
+	out := image.NewNRGBA(b)
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			if p := image.Pt(x-dx, y-dy); p.In(b) {
+				out.SetNRGBA(x, y, m.NRGBAAt(p.X, p.Y))
+			}
+		}
+	}
+	return out
 }
 
 // layerErrs are the median and the 90th percentile color distance of the

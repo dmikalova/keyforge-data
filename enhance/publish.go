@@ -40,18 +40,32 @@ type Layout struct {
 	// the plate area, logo-<house> the old logo area to delete, in Master
 	// Vault px of the logo box.
 	Cuts map[string]Poly `json:"cuts,omitempty"`
-	// Maverick is the box of the maverick plate layer, or nil if the run has
-	// none.
-	Maverick *Box     `json:"maverick,omitempty"`
-	Layers   []string `json:"layers"`
+	// Maverick is the box of the creature maverick plate layer, or nil if
+	// the run has none. Mavericks has it too, for older pages.
+	Maverick *Box `json:"maverick,omitempty"`
+	// Mavericks are the boxes of the maverick marker layers, by plate
+	// variant.
+	Mavericks map[string]*Box `json:"mavericks,omitempty"`
+	Layers    []string        `json:"layers"`
 }
 
-// MaverickLayer is the layer of the maverick plate.
-const MaverickLayer = "maverick"
+// MaverickLayer is the maverick marker layer of plate variant v.
+func MaverickLayer(v string) string {
+	if v == "creature" {
+		return "maverick"
+	}
+	return "maverick-" + v
+}
 
-// MaverickBox is the box of the maverick plate layer on a Master Vault
-// image: the top right corner, where a printed maverick card has its plate.
-var MaverickBox = image.Rect(204, 0, 300, 96)
+// MaverickBoxes are the boxes of the maverick marker layers on a Master
+// Vault image, by plate variant: the plate in the top right corner of a
+// creature, the marker under the right end of the title banner of an
+// artifact, and the marker where the text box of an upgrade meets the art.
+var MaverickBoxes = map[string]image.Rectangle{
+	"creature": image.Rect(204, 0, 300, 96),
+	"artifact": image.Rect(224, 24, 300, 100),
+	"upgrade":  image.Rect(224, 164, 300, 240),
+}
 
 // Box is a box in Master Vault px.
 type Box struct {
@@ -163,9 +177,8 @@ func (r *Run) Publish(dir string) (Layout, error) {
 		out.Logo = boxOf(LogoBox)
 		out.Banners = r.Src.Banners
 		out.Cuts = r.Src.Cuts
-		if _, ok := logos[MaverickLayer]; ok {
-			out.Maverick = boxOf(MaverickBox)
-		}
+		out.Mavericks = maverickBoxes(logos)
+		out.Maverick = out.Mavericks["creature"]
 	}
 	for _, name := range slices.Sorted(maps.Keys(logos)) {
 		if err := writeLayer(dir, name, logos[name], sum); err != nil {
@@ -187,12 +200,13 @@ func (r *Run) logoAndPlateLayers(dir string) (map[string]*image.NRGBA, error) {
 	if err != nil || len(logos) == 0 {
 		return logos, err
 	}
-	if r.Src.Maverick != "" {
-		m, err := loadImage(r.Src.Maverick)
+	for v, path := range r.Src.Mavericks {
+		m, err := loadImage(path)
 		if err != nil {
 			return nil, err
 		}
-		logos[MaverickLayer] = resize(m, MaverickBox.Dx()*logoScale, MaverickBox.Dy()*logoScale)
+		b := MaverickBoxes[v]
+		logos[MaverickLayer(v)] = resize(m, b.Dx()*logoScale, b.Dy()*logoScale)
 	}
 	if r.Plates == "" {
 		return logos, nil
@@ -212,6 +226,20 @@ func (r *Run) logoAndPlateLayers(dir string) (map[string]*image.NRGBA, error) {
 	}
 	maps.Copy(logos, borders)
 	return logos, writeJSON(filepath.Join(dir, "plates.json"), report)
+}
+
+// maverickBoxes are the boxes of the maverick marker layers in logos.
+func maverickBoxes(logos map[string]*image.NRGBA) map[string]*Box {
+	out := map[string]*Box{}
+	for v, b := range MaverickBoxes {
+		if _, ok := logos[MaverickLayer(v)]; ok {
+			out[v] = boxOf(b)
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
 }
 
 // boxOf is the rectangle as a layout box.
