@@ -326,7 +326,7 @@ func (r *Run) LoadLayers() (Layers, error) {
 	if err := r.load(); err != nil {
 		return nil, err
 	}
-	files, err := filepath.Glob(r.path("layers", "*.png"))
+	files, err := globImages(r.path("layers"))
 	if err != nil {
 		return nil, err
 	}
@@ -336,12 +336,12 @@ func (r *Run) LoadLayers() (Layers, error) {
 			return nil, err
 		}
 	}
-	for _, f := range files {
+	for name, f := range files {
 		m, err := loadImage(f)
 		if err != nil {
 			return nil, err
 		}
-		l[filepath.Base(f[:len(f)-len(".png")])] = m
+		l[name] = m
 	}
 	return l, nil
 }

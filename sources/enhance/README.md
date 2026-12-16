@@ -48,9 +48,15 @@ output. The code then registers each cell, cuts it, and stacks the layers.
 - `maverick-upgrade.png`: the maverick marker of an upgrade, where the text
   box meets the art window on the right. A Gemini restoration of the marker
   on a maverick upgrade scan, at 0.9 of the reply, moved onto the frame
-  line and 0.6 Master Vault px down to match the print. It covers the 76 x 76 Master Vault px at (224, 164).
+  line and 0.6 Master Vault px down to match the print. It covers the 76 x
+  76 Master Vault px at (224, 164).
+- `gemini/`: the accepted Gemini output, as lossless WebP. A publish reads
+  only these files and makes no Gemini call:
+  - `layers/`: the layers of the accepted run.
+  - `plates/`: the accepted plate cuts (`cut/`, `cut.json`, `pick.json`)
+    and the recolors (`recolor/cut/`).
 
-The images are not in git. They are in `tmp/enhance`:
+The other images are not in git. They are in `tmp/enhance`:
 
 - `refs/`: the page-aligned scans that `refs.tsv` names.
 - `mv/`: the Master Vault images that `mv.tsv` names.
@@ -96,9 +102,26 @@ Each reference crop snaps to the gem, icon or badge layer of `<from>`
 before it goes to Gemini. Magenta in an input marks where the place above
 covers the part.
 
-## Publish a run
+## Accept a run
 
-Publish only a run that the user approved on the review page.
+Accept only a run that the user approved on the review page. Only the
+`accept` stages write to `gemini/`.
+
+1. Run `go run ./cmd/kfdata enhance -run <tag> accept`. It writes the layers
+   of the run, with the layers it reuses, to `gemini/layers/`.
+2. For a plate run, run `go run ./cmd/kfdata enhance -run <tag>
+   accept-plates`. It writes the picked cuts and the recolors to
+   `gemini/plates/`.
+3. Commit `gemini/`.
+
+## Publish the accepted set
+
+Run `go run ./cmd/kfdata enhance -logos -dest
+gs://mklv-keyforge-cards-public/images/enhance/v3 publish`. It builds the
+layers, the swap layers and `layout.json` from `gemini/` and the cuts, and
+uploads them. Without `-dest`, it writes to `tmp/enhance/publish/accepted/`.
+
+## Publish a run
 
 1. Run `mage enhance:publish <tag>`. It writes the layers of the run with
    their fit, the gem position and size of each place, and the Master Vault

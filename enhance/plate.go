@@ -436,7 +436,7 @@ func PlateGreys(dir string) (map[string]*image.NRGBA, error) {
 	}
 	out := map[string]*image.NRGBA{}
 	for v, key := range keys {
-		m, err := loadImage(filepath.Join(dir, "cut", key+".png"))
+		m, err := loadNamed(filepath.Join(dir, "cut"), key)
 		if err != nil {
 			return nil, err
 		}

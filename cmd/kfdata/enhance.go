@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,8 +19,13 @@ import (
 // enhanceCmd runs stages of the enhancement sprite pipeline on one run:
 //
 //	kfdata enhance -run tag [-houses a,b] stage...
+//	kfdata enhance -logos publish
 //
-// The stages are prepare, generate, resume, cut, compose, review, publish and serve.
+// The stages are prepare, generate, resume, cut, compose, review, publish,
+// accept, accept-plates and serve. A publish with no -run publishes the
+// accepted Gemini outputs in sources/enhance/gemini. accept writes the
+// layers of a run there, and accept-plates the plates of a plate run: run
+// them only after the user approves the run.
 // generate reads the Gemini key from GEMINI_API_KEY.
 func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	fs := flag.NewFlagSet("enhance", flag.ContinueOnError)
@@ -46,7 +52,12 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	direct := fs.Bool("direct", false, "one call a sheet instead of one batch")
 	transparent := fs.Bool("transparent", false, "ask for a transparent background")
 	logos := fs.Bool("logos", false, "with publish, also publish the house logo layers")
-	plates := fs.String("plates", "", "with publish and -logos, the run whose plates to recolor")
+	plates := fs.String(
+		"plates",
+		"",
+		"with publish and -logos, the run whose plates to recolor (default the accepted plates)",
+	)
+	accepted := fs.String("accepted", enhance.AcceptedDir, "the accepted Gemini outputs")
 	dest := fs.String("dest", "", "with publish, the gs:// prefix to upload the layers to")
 	addr := fs.String("addr", "127.0.0.1:8765", "the serve address")
 	if err := fs.Parse(args); err != nil {
@@ -55,7 +66,7 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	stages := fs.Args()
 	if len(stages) == 0 {
 		return errors.New(
-			"usage: kfdata enhance -run tag stage... (prepare generate resume cut compose review publish serve plates plates-resume plates-cut recolor recolor-resume recolor-cut)",
+			"usage: kfdata enhance -run tag stage... (prepare generate resume cut compose review publish accept accept-plates serve plates plates-resume plates-cut recolor recolor-resume recolor-cut)",
 		)
 	}
 	if len(stages) == 1 && stages[0] == "serve" {
@@ -67,7 +78,9 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 		}
 		return srv.ListenAndServe()
 	}
-	if *run == "" {
+	// A publish with no run publishes the accepted Gemini outputs.
+	fromAccepted := *run == "" && slices.Equal(stages, []string{"publish"})
+	if *run == "" && !fromAccepted {
 		return errors.New("enhance: -run is required")
 	}
 	s, err := enhance.LoadSource(
@@ -80,6 +93,11 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 		return err
 	}
 	r := &enhance.Run{Dir: filepath.Join(*work, "runs", *run), Src: s, Log: log}
+	pubDir := filepath.Join(*work, "publish", *run)
+	if fromAccepted {
+		r.Dir = *accepted
+		pubDir = filepath.Join(*work, "publish", "accepted")
+	}
 	if *houses != "" {
 		r.Houses = strings.Split(*houses, ",")
 	}
@@ -91,8 +109,11 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 	}
 	r.Transparent = *transparent
 	r.Logos = *logos
-	if *plates != "" {
+	switch {
+	case *plates != "":
 		r.Plates = filepath.Join(*work, "runs", *plates, "plates")
+	case fromAccepted:
+		r.Plates = filepath.Join(*accepted, "plates")
 	}
 	pr := &enhance.PlateRun{
 		Dir:  filepath.Join(*work, "runs", *run, "plates"),
@@ -136,7 +157,11 @@ func enhanceCmd(ctx context.Context, log *slog.Logger, args []string) error {
 		case "compose":
 			err = r.Compose()
 		case "publish":
-			err = publishEnhance(ctx, log, r, filepath.Join(*work, "publish", *run), *dest)
+			err = publishEnhance(ctx, log, r, pubDir, *dest)
+		case "accept":
+			err = r.Accept(*accepted)
+		case "accept-plates":
+			err = enhance.AcceptPlates(pr.Dir, filepath.Join(*accepted, "plates"))
 		case "review":
 			p := ""
 			if *prev != "" {

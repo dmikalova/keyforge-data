@@ -9,9 +9,11 @@ import (
 	"image/png"
 	"math"
 	"os"
+	"strings"
 
 	xdraw "golang.org/x/image/draw"
 	_ "golang.org/x/image/webp" // Master Vault images.
+	xwebp "golang.org/x/image/webp"
 )
 
 // Key is the flat background of the sheets: the parts sit on it, and the
@@ -27,6 +29,15 @@ func loadImage(path string) (*image.NRGBA, error) {
 		return nil, err
 	}
 	defer func() { _ = f.Close() }()
+	// The registered WebP decoder gives premultiplied pixels, which loses the
+	// color of faint pixels: an accepted layer must load as it was written.
+	if strings.HasSuffix(path, ".webp") {
+		m, err := xwebp.Decode(f)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		return toNRGBA(m), nil
+	}
 	m, _, err := image.Decode(f)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)

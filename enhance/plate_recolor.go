@@ -452,17 +452,17 @@ func shapedLike(m, shape *image.NRGBA) *image.NRGBA {
 
 // PlateRecolors loads the house plate layers of a plate run, by layer name.
 func PlateRecolors(dir string) (map[string]*image.NRGBA, error) {
-	files, err := filepath.Glob(filepath.Join(dir, "recolor", "cut", "*.png"))
+	files, err := globImages(filepath.Join(dir, "recolor", "cut"))
 	if err != nil {
 		return nil, err
 	}
 	out := map[string]*image.NRGBA{}
-	for _, f := range files {
+	for name, f := range files {
 		m, err := loadImage(f)
 		if err != nil {
 			return nil, err
 		}
-		v, h, ok := strings.Cut(strings.TrimSuffix(filepath.Base(f), ".png"), "-")
+		v, h, ok := strings.Cut(name, "-")
 		if !ok {
 			return nil, fmt.Errorf("%s: no variant", f)
 		}

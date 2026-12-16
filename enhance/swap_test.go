@@ -72,3 +72,19 @@ func TestSwapKey(t *testing.T) {
 		t.Error(k)
 	}
 }
+
+func TestLosslessRoundTrip(t *testing.T) {
+	m := square(4)
+	m.SetNRGBA(1, 1, color.NRGBA{201, 37, 99, 3})
+	p := t.TempDir() + "/m.webp"
+	if err := writeLossless(p, m); err != nil {
+		t.Fatal(err)
+	}
+	got, err := loadImage(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := got.NRGBAAt(1, 1); c != (color.NRGBA{201, 37, 99, 3}) {
+		t.Errorf("faint px = %v", c)
+	}
+}
