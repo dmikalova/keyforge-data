@@ -28,8 +28,8 @@ const (
 	// FieldHas is a card flag of a copy in the deck: has:anomaly is
 	// card(is:anomaly).
 	FieldHas = "has"
-	// FieldPodBonus is the largest number of bonus icons of a kind in one
-	// pod of the deck: podbonus:damage>=5.
+	// FieldPodBonus is the old field of the largest number of bonus icons
+	// of a kind in one pod: podbonus:damage>=5 is pod(bonus:damage>=5).
 	FieldPodBonus = "podbonus"
 )
 
@@ -202,7 +202,7 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: FieldProphecy, Kind: query.KindSub, Sub: prophecySchema{}},
 		{
 			Name: FieldPodBonus, Alias: "pb", Kind: query.KindKeyed, Values: icons,
-			Canon: iconCanon,
+			Canon: iconCanon, Hidden: true,
 		},
 		{Name: FieldType, Alias: "t", Kind: query.KindKeyed, Values: types},
 		{Name: FieldRarity, Alias: "r", Kind: query.KindKeyed, Values: rarities},
