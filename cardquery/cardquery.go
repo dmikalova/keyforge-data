@@ -52,8 +52,10 @@ type Item struct {
 // The flags of an Item. The other flags are the card flags of the dataset
 // (card.Card.Flags).
 const (
-	FlagAnomaly       = "anomaly"
-	FlagReprint       = "reprint"
+	FlagAnomaly = "anomaly"
+	FlagReprint = "reprint"
+	FlagErrata  = "errata"
+	// FlagChanged is the old name of FlagErrata, which a query can still use.
 	FlagChanged       = "changed"
 	FlagHouseless     = "houseless"
 	FlagReference     = "reference"
@@ -103,7 +105,12 @@ func New(
 	setValues []string,
 	setNames func(string) []string,
 ) (*query.Registry[*Item], error) {
-	return query.NewRegistry(fields(items, setValues, setNames), flags(items))
+	fs := fields(items, setValues, setNames)
+	for i := range fs {
+		// A bare "enhance:" matches any value: any æmber bonus, any house.
+		fs[i].AnyValue = fs[i].Name != query.NumberField
+	}
+	return query.NewRegistry(fs, flags(items))
 }
 
 func fields(
@@ -171,10 +178,10 @@ func fields(
 		{
 			Name: "group", Alias: "g", Kind: query.KindEnum, Values: card.HouselessGroups,
 			Strings: func(it *Item) []string {
-				if it.Card.House != "" && !it.Card.HasFlag(FlagReference) {
+				if !inGroup(it.Card) {
 					return nil
 				}
-				return []string{it.Card.Group}
+				return []string{GroupOf(it.Card)}
 			},
 		},
 		{
@@ -267,9 +274,8 @@ func flags(items []*Item) []query.Flag[*Item] {
 		{Name: FlagReprint, Test: func(it *Item) bool {
 			return it.Printing != nil && it.Printing.Set != it.FirstSet
 		}},
-		{Name: FlagChanged, Test: func(it *Item) bool {
-			return it.Printing != nil && it.Printing.Text != ""
-		}},
+		{Name: FlagErrata, Test: errata},
+		{Name: FlagChanged, Test: errata},
 		{Name: FlagMaverick, Test: func(it *Item) bool { return it.Maverick }},
 		{Name: FlagEnhanced, Test: func(it *Item) bool { return it.Enhanced }},
 		{Name: FlagToken, Test: func(it *Item) bool {
@@ -278,11 +284,16 @@ func flags(items []*Item) []query.Flag[*Item] {
 		{Name: FlagMVError, Test: MVError},
 	}
 	known := []string{
-		FlagAnomaly, FlagReprint, FlagChanged, FlagMaverick, FlagEnhanced, FlagToken, FlagMVError,
+		FlagAnomaly, FlagReprint, FlagErrata, FlagChanged, FlagMaverick, FlagEnhanced, FlagToken,
+		FlagMVError,
 	}
-	for _, name := range []string{
-		FlagHouseless, FlagReference, FlagTokenCreature, FlagGigantic, FlagEvilTwin,
-	} {
+	for _, name := range card.HouselessGroups {
+		if !slices.Contains(known, name) {
+			known = append(known, name)
+			out = append(out, groupFlag(name))
+		}
+	}
+	for _, name := range []string{FlagTokenCreature, FlagGigantic, FlagEvilTwin} {
 		known = append(known, name)
 		out = append(out, cardFlag(name))
 	}
@@ -295,6 +306,40 @@ func flags(items []*Item) []query.Flag[*Item] {
 		}
 	}
 	return out
+}
+
+func errata(it *Item) bool {
+	return it.Printing != nil && it.Printing.Text != ""
+}
+
+// groupFlag finds the cards of a houseless group: the cards with the flag,
+// and the houseless cards that GroupOf puts in the group.
+func groupFlag(name string) query.Flag[*Item] {
+	return query.Flag[*Item]{
+		Name: name,
+		Test: func(it *Item) bool {
+			return it.Card.HasFlag(name) || inGroup(it.Card) && GroupOf(it.Card) == name
+		},
+	}
+}
+
+// inGroup is true for a card that is in a houseless group: a card without a
+// house, or a reference card.
+func inGroup(c *card.Card) bool {
+	return c.House == "" || c.HasFlag(FlagReference)
+}
+
+// GroupOf returns the houseless group of a card: its Group, or reference
+// for a reference card, or houseless.
+func GroupOf(c *card.Card) string {
+	switch {
+	case c.Group != "":
+		return c.Group
+	case c.HasFlag(FlagReference):
+		return FlagReference
+	default:
+		return FlagHouseless
+	}
 }
 
 func cardFlag(name string) query.Flag[*Item] {
