@@ -184,11 +184,47 @@ func (c *canonizer) sub(n *query.Sub) (query.Node, error) {
 		c.note(fieldCards)
 		n.Field = FieldCard
 	}
-	c.cardNames(n.Child)
-	if n.Field == FieldCard {
-		return c.lift(n), nil
+	if p := findSub(n.Child, FieldProphecy); p != nil {
+		return nil, &query.Error{
+			Pos: p.Pos,
+			Msg: "prophecy() is a deck group: put it outside " + n.Field + "()",
+		}
 	}
-	return n, nil
+	c.cardNames(n.Child)
+	if n.Field != FieldCard {
+		return n, nil
+	}
+	if p, ok := pairProphecy(n); ok {
+		c.note(FieldPair)
+		return p, nil
+	}
+	return c.lift(n), nil
+}
+
+// findSub returns the first subquery of the field in n, or nil.
+func findSub(n query.Node, field string) *query.Sub {
+	switch n := n.(type) {
+	case *query.And:
+		for _, ch := range n.Children {
+			if s := findSub(ch, field); s != nil {
+				return s
+			}
+		}
+	case *query.Or:
+		for _, ch := range n.Children {
+			if s := findSub(ch, field); s != nil {
+				return s
+			}
+		}
+	case *query.Not:
+		return findSub(n.Child, field)
+	case *query.Sub:
+		if n.Field == field {
+			return n
+		}
+		return findSub(n.Child, field)
+	}
+	return nil
 }
 
 // cardNames renames the old card field names in the child of a subquery:

@@ -21,11 +21,25 @@ const groupProphecy = "prophecy"
 // and 4, of a deck of ProphecyPairs.
 func (x *Index) pairSlots(st *stop, t *query.Term) *roaring.Bitmap {
 	sides := x.printMatch(st, &query.Term{Field: "name", Op: t.Op, Value: t.Value, Pos: t.Pos})
+	out := roaring.New()
+	x.eachPair(st, func(a, b uint32) {
+		if sides.Contains(b) {
+			out.Add(a)
+		}
+		if sides.Contains(a) {
+			out.Add(b)
+		}
+	})
+	return out
+}
+
+// eachPair calls f with the two slots of each prophecy card of the decks
+// of ProphecyPairs.
+func (x *Index) eachPair(st *stop, f func(a, b uint32)) {
 	prophecy := make([]bool, len(x.s.Prints))
 	for i, p := range x.s.Prints {
 		prophecy[i] = int(p.Card) < len(x.s.Cards) && x.s.Cards[p.Card].Group == groupProphecy
 	}
-	out := roaring.New()
 	var slots [Stride]uint32
 	it := x.s.ProphecyPairs.Iterator()
 	for it.HasNext() {
@@ -43,16 +57,9 @@ func (x *Index) pairSlots(st *stop, t *query.Term) *roaring.Bitmap {
 			}
 		}
 		for k := 0; k+1 < n; k += 2 {
-			a, b := slots[k], slots[k+1]
-			if sides.Contains(b) {
-				out.Add(a)
-			}
-			if sides.Contains(a) {
-				out.Add(b)
-			}
+			f(slots[k], slots[k+1])
 		}
 	}
-	return out
 }
 
 // PairedDecks returns the number of decks whose prophecy pairs the index

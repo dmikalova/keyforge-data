@@ -179,6 +179,7 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: FieldCard, Alias: "c", Kind: query.KindSub, Sub: sub},
 		{Name: fieldCards, Kind: query.KindSub, Sub: sub, Hidden: true},
 		{Name: FieldPod, Kind: query.KindSub, Sub: sub},
+		{Name: FieldProphecy, Kind: query.KindSub, Sub: prophecySchema{}},
 		{
 			Name: FieldPodBonus, Alias: "pb", Kind: query.KindKeyed, Values: icons,
 			Canon: iconCanon,
@@ -271,6 +272,14 @@ func (s *subSchema) Field(name string) (query.FieldInfo, bool) {
 		return s.icons, true
 	case s.pair.Name:
 		return s.pair, true
+	case FieldProphecy:
+		// prophecy() parses here only so that the canonical rewrite can
+		// say that it is a deck group (canonizer.sub).
+		return query.FieldInfo{
+			Name: FieldProphecy,
+			Kind: query.KindSub,
+			Sub:  prophecySchema{},
+		}, true
 	}
 	return s.cards.Field(name)
 }

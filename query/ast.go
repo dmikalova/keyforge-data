@@ -252,14 +252,15 @@ func format(n Node, outer int) string {
 }
 
 // joinAnd writes an explicit "and" between the terms, but a plain space
-// between two bare words: a run of words reads as one name search.
+// between two bare words that are not both quoted: a run of words reads as
+// one name search, and two quoted phrases read as two.
 func joinAnd(nodes []Node) string {
 	var b strings.Builder
 	for i, c := range nodes {
 		if i > 0 {
-			_, prevWord := nodes[i-1].(*Word)
-			_, word := c.(*Word)
-			if prevWord && word {
+			prev, prevWord := nodes[i-1].(*Word)
+			cur, word := c.(*Word)
+			if prevWord && word && (!prev.Quoted || !cur.Quoted) {
 				b.WriteString(" ")
 			} else {
 				b.WriteString(" and ")

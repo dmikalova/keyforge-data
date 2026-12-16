@@ -346,3 +346,55 @@ func TestCardMatchesPair(t *testing.T) {
 		}
 	}
 }
+
+// TestProphecyGroup checks prophecy() of ADR 0015: a name matches a card
+// when one of its two sides matches, and card(x pair:y) is an alias.
+func TestProphecyGroup(t *testing.T) {
+	t.Parallel()
+
+	x, _ := pairIndex(t)
+	for _, c := range []struct {
+		q    string
+		want []string
+	}{
+		{`prophecy("worse" "stars aligned")`, []string{deckA}},
+		{`prophecy("worse" and "stars aligned")`, []string{deckA}},
+		{`prophecy(worse)`, []string{deckA}},
+		{`prophecy(n="Heads, I Win")`, []string{deckA}},
+		{`prophecy("worse" "heads")`, nil},
+		{`prophecy("worse" or "heads")`, []string{deckA}},
+		{`prophecy(-"stars aligned")`, []string{deckA}},
+		{`prophecy("worse" -"stars aligned")`, nil},
+		{`prophecy(-troll)>=2`, []string{deckA}},
+		{`prophecy(-troll)>=3`, nil},
+		{`prophecy(troll)`, nil},
+	} {
+		if got := ids(t, x, c.q); !slices.Equal(got, c.want) {
+			t.Errorf("%s = %v, want %v", c.q, got, c.want)
+		}
+	}
+
+	for _, c := range []struct{ in, want string }{
+		{`card("worse" pair:"stars aligned")`, `prophecy("worse" and "stars aligned")`},
+		{`card(pair:heads)`, `prophecy("heads")`},
+		{`card(pair="Heads, I Win")`, `prophecy(name="Heads, I Win")`},
+		{`card(name:troll pair:"stars")`, `prophecy(name:troll and "stars")`},
+		{`card(pair:"stars aligned")>=2`, `card(pair:"stars aligned")>=2`},
+		{`card(pair!="stars aligned")`, `card(pair!="stars aligned")`},
+	} {
+		q, err := x.Parse(c.in)
+		if err != nil {
+			t.Fatalf("Parse(%q): %v", c.in, err)
+		}
+		if got := q.String(); got != c.want {
+			t.Errorf("Parse(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+
+	if _, err := x.Parse(`pod(prophecy(worse))`); err == nil {
+		t.Error("prophecy() parses inside pod()")
+	}
+	if _, err := x.Parse(`prophecy(house:dis)`); err == nil {
+		t.Error("prophecy() takes a field other than name")
+	}
+}

@@ -172,8 +172,9 @@ A prophecy card has one prophecy on each side. `prophecy(...)` replaces the
   card that has Forge Ahead on one side and Stars Aligned on the other side.
   The canonical form writes the explicit `and`:
   `prophecy("forge ahead" and "stars aligned")`.
-- A comma is OR, as everywhere: `prophecy("forge ahead","stars aligned")`
-  finds a deck with a prophecy card that has either prophecy.
+- `or` is OR: `prophecy("forge ahead" or "stars aligned")` finds a deck
+  with a prophecy card that has either prophecy. A comma does not join bare
+  words, in `prophecy()` or anywhere else.
 - `prophecy()` is a deck-level group only. A prophecy card belongs to the
   deck, not to a pod, so `prophecy()` is not allowed inside `pod()`.
 - `card(x pair:y)` becomes an alias. It is rewritten to

@@ -48,8 +48,11 @@ func (x *Index) deckNode(st *stop, n query.Node) *roaring.Bitmap {
 	case *query.Term:
 		return x.deckTerm(st, n)
 	case *query.Sub:
-		if n.Field == FieldPod {
+		switch n.Field {
+		case FieldPod:
 			return counted(st, x.podMax(st, []*roaring.Bitmap{x.slots(st, n.Child)}), n.Matches)
+		case FieldProphecy:
+			return x.prophecy(st, n)
 		}
 		return x.sub(st, n)
 	}

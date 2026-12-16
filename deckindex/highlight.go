@@ -12,7 +12,7 @@ import (
 
 // CardMatches returns, for each deck of ids, the slots (Copy.Slot) of the
 // copies that a card condition of the query matches. A card condition is a
-// card() subquery, or a deck term that counts cards: type:creature>=12,
+// card() subquery, a prophecy() group, or a deck term that counts cards: type:creature>=12,
 // keyword:elusive, trait:giant, rarity:rare, bonus:capture and is:maverick.
 // A condition under a NOT matches no copy. A deck without a matching copy,
 // or an unknown ID, has no entry.
@@ -46,6 +46,13 @@ func (x *Index) CardMatches(
 	var paired []*roaring.Bitmap
 
 	for i, c := range conds {
+		if p, ok := c.(*query.Sub); ok && p.Field == FieldProphecy {
+			sets[i] = x.prophecyCards(st, p.Child)
+			paired = append(paired, sets[i])
+
+			continue
+		}
+
 		sets[i] = x.slots(st, c)
 		if hasPair(c) {
 			paired = append(paired, sets[i])
@@ -144,8 +151,13 @@ func cardConds(n query.Node, out []query.Node) []query.Node {
 			out = cardConds(c, out)
 		}
 	case *query.Sub:
-		if n.Field == FieldCard {
+		switch n.Field {
+		case FieldCard:
 			out = append(out, n.Child)
+		case FieldProphecy:
+			// The whole group is the condition: it matches a prophecy card
+			// by its two sides.
+			out = append(out, n)
 		}
 	case *query.Term:
 		if c := cardCond(n); c != nil {
