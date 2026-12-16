@@ -304,11 +304,24 @@ The user collected these official token images on 2026-12-01 (ADR 0010). Each fi
 | `token/aember-6.png` | `kf-token-aember-6.png` | Six Æmber tokens. |
 | `token/armor.png` | `kf-token-armor.png` | The armor status card shield. |
 | `token/chain-tracker.png` | `kf-token-chain-tracker.png` | The chain tracker dial. |
-| `token/generic-green.png` | `kf-token-generic-green.png` | A blank status counter. |
-| `token/generic-red.png` | `kf-token-generic-red.png` | A blank status counter. |
 | `token/keys-curve.png` | `kf-token-keys-curve.png` | The three keys, forged. |
 | `token/keys-line.png` | `kf-token-keys-line.png` | The three keys, forged. |
 | `token/aember-gem-1.webp` … `token/aember-gem-6.webp` | keyforge-bingo `internal/web/static/img/bg/aember1.webp` … `aember6.webp` at commit 1d059e4 | Six single Æmber gems, each drawn a little differently. Copied as webp, 152 to 166 px. |
+
+### Generic status counters
+
+`token/generic-green.png` and `token/generic-purple.png` are the generic status
+counters, 364 x 512 px. They replace two 36 x 51 px images (`kf-token-generic-green.png`
+and `kf-token-generic-red.png`).
+
+- Source: the counters on the user's scans of maverick cards, 2026-12-15.
+- Gemini (gemini-nano-banana-3) redrew each counter at 2048 px. The redraw has
+  only the inner raised shape, without the punchboard rim, the glare and the cut marks.
+- The purple redraw was stretched along its long diagonal to the proportions of the
+  counter in the rulebook (1.41 to 1). Gemini then removed the highlight along its
+  top edge, and made the green copy from it.
+- The image is turned 40.2 degrees, so that the long diagonal is vertical, then
+  shrunk to 512 px tall.
 
 ### Token SVG files
 
