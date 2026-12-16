@@ -216,6 +216,12 @@ func (p *parser) term(t token, name string, at int) (Node, error) {
 	} else if n == 0 {
 		return nil, &Error{Pos: t.pos, Msg: "expected an operator after " + name}
 	}
+	// "power:>=3" is "power>=3": people type the colon out of habit.
+	if op == OpHas && colonOp(f) {
+		if op2, n2 := readOp(t.text[at+n:]); n2 > 0 && op2 != OpHas {
+			op, n = op2, n+n2
+		}
+	}
 	valStart := at + n
 	if listable(f, op) {
 		if parts := splitList(t, valStart); len(parts) > 1 {
@@ -330,6 +336,9 @@ func IsArg(s string) bool {
 // value parses one value of a term.
 func value(t token, f FieldInfo, op Op, text string, quoted bool) (*Term, error) {
 	term := &Term{Field: f.Name, Op: op, Pos: t.pos}
+	if f.AnyValue && op == OpHas && text == "" && !quoted {
+		return term, nil
+	}
 	if f.Counted {
 		if ok, err := countValue(t, f, op, text, term); ok || err != nil {
 			return term, err
@@ -615,6 +624,12 @@ func keyedValue(t token, f FieldInfo, op Op, text string, term *Term) error {
 	v, err := numberValue(t, f, op2, rest[n:])
 	term.Value = v
 	return err
+}
+
+// colonOp reports whether a ":" before a comparison is a typo of the field:
+// a number, a keyed total, or a count.
+func colonOp(f FieldInfo) bool {
+	return f.Kind == KindNumber || f.Kind == KindKeyed || f.Counted
 }
 
 // readOp reads an operator at the start of s and returns its length.

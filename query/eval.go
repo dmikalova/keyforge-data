@@ -212,6 +212,9 @@ func (r *Registry[T]) term(t *Term) func(T) bool {
 		return test
 	}
 	f := r.byName[t.Field]
+	if AnyTerm(t) {
+		return anyTerm(f)
+	}
 	switch f.Kind {
 	case KindText:
 		return textTerm(f.Strings, t, FoldText, false)
@@ -235,6 +238,29 @@ func (r *Registry[T]) term(t *Term) func(T) bool {
 		return func(item T) bool { return keyedTerm(f.Keyed(item), f.KeyGroups, t) }
 	default:
 		panic(fmt.Sprintf("query: field %q of kind %d in a term", t.Field, f.Kind))
+	}
+}
+
+// AnyTerm reports whether the term matches any value of its field: a ":"
+// with no value and no key, such as "amber:".
+func AnyTerm(t *Term) bool {
+	return t.Op == OpHas && t.Key == "" && t.Value == (Value{})
+}
+
+// anyTerm matches an item with a value of the field: a non-empty string, a
+// number more than 0 or X, or a key.
+func anyTerm[T any](f *Field[T]) func(T) bool {
+	switch f.Kind {
+	case KindNumber:
+		return func(item T) bool {
+			return slices.ContainsFunc(f.Numbers(item), func(n Num) bool { return n.X || n.N > 0 })
+		}
+	case KindKeyed:
+		return func(item T) bool { return len(f.Keyed(item)) > 0 }
+	default:
+		return func(item T) bool {
+			return slices.ContainsFunc(f.Strings(item), func(s string) bool { return s != "" })
+		}
 	}
 }
 

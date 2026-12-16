@@ -51,6 +51,10 @@ type FieldInfo struct {
 	// Hidden is true for an old field that the parser still reads, but
 	// that the canonical form rewrites. Completions and guides skip it.
 	Hidden bool
+	// AnyValue is true for a field where a term with ":" and no value
+	// matches an item with any value: "amber:" finds the cards with bonus
+	// æmber, and "enhance:" finds the cards with an enhance icon.
+	AnyValue bool
 	// Sub is the schema of the query inside the parentheses of a KindSub
 	// field.
 	Sub Schema
