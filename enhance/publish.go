@@ -39,9 +39,19 @@ type Layout struct {
 	// Cuts are the logo swap cuts: art-<type> is the art window, plate-<type>
 	// the plate area, logo-<house> the old logo area to delete, in Master
 	// Vault px of the logo box.
-	Cuts   map[string]Poly `json:"cuts,omitempty"`
-	Layers []string        `json:"layers"`
+	Cuts map[string]Poly `json:"cuts,omitempty"`
+	// Maverick is the box of the maverick plate layer, or nil if the run has
+	// none.
+	Maverick *Box     `json:"maverick,omitempty"`
+	Layers   []string `json:"layers"`
 }
+
+// MaverickLayer is the layer of the maverick plate.
+const MaverickLayer = "maverick"
+
+// MaverickBox is the box of the maverick plate layer on a Master Vault
+// image: the top right corner, where a printed maverick card has its plate.
+var MaverickBox = image.Rect(204, 0, 300, 96)
 
 // Box is a box in Master Vault px.
 type Box struct {
@@ -150,12 +160,12 @@ func (r *Run) Publish(dir string) (Layout, error) {
 		return Layout{}, err
 	}
 	if len(logos) > 0 {
-		out.Logo = &Box{
-			float64(LogoBox.Min.X), float64(LogoBox.Min.Y),
-			float64(LogoBox.Dx()), float64(LogoBox.Dy()),
-		}
+		out.Logo = boxOf(LogoBox)
 		out.Banners = r.Src.Banners
 		out.Cuts = r.Src.Cuts
+		if _, ok := logos[MaverickLayer]; ok {
+			out.Maverick = boxOf(MaverickBox)
+		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(logos)) {
 		if err := writeLayer(dir, name, logos[name], sum); err != nil {
@@ -174,8 +184,18 @@ func (r *Run) logoAndPlateLayers(dir string) (map[string]*image.NRGBA, error) {
 		return nil, nil
 	}
 	logos, err := r.logoLayers()
-	if err != nil || len(logos) == 0 || r.Plates == "" {
+	if err != nil || len(logos) == 0 {
 		return logos, err
+	}
+	if r.Src.Maverick != "" {
+		m, err := loadImage(r.Src.Maverick)
+		if err != nil {
+			return nil, err
+		}
+		logos[MaverickLayer] = resize(m, MaverickBox.Dx()*logoScale, MaverickBox.Dy()*logoScale)
+	}
+	if r.Plates == "" {
+		return logos, nil
 	}
 	greys, err := PlateGreys(r.Plates)
 	if err != nil {
@@ -192,6 +212,11 @@ func (r *Run) logoAndPlateLayers(dir string) (map[string]*image.NRGBA, error) {
 	}
 	maps.Copy(logos, borders)
 	return logos, writeJSON(filepath.Join(dir, "plates.json"), report)
+}
+
+// boxOf is the rectangle as a layout box.
+func boxOf(b image.Rectangle) *Box {
+	return &Box{float64(b.Min.X), float64(b.Min.Y), float64(b.Dx()), float64(b.Dy())}
 }
 
 // writeLayer writes the layer as dir/layers/name.webp and adds it to sum.

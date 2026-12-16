@@ -37,6 +37,9 @@ output. The code then registers each cell, cuts it, and stacks the layers.
   corner plate variants.
 - `plate-refs.tsv`: the real cards of each corner plate variant and house,
   for the Gemini recolor.
+- `maverick.png`: the maverick plate of the top right corner, a Gemini
+  restoration of the plate on maverick card scans, with its background keyed
+  out. It covers the top right 96 x 96 Master Vault px.
 
 The images are not in git. They are in `tmp/enhance`:
 

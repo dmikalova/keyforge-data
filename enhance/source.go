@@ -63,6 +63,9 @@ type Source struct {
 	// LogoDir holds the house icons, <slug>.png: the folder house next to
 	// BadgeDir, or "".
 	LogoDir string
+	// Maverick is the maverick plate image, maverick.png, or "". It covers
+	// MaverickBox.
+	Maverick string
 	// Plates are the inputs of the plate variants, from plates.tsv.
 	Plates []PlateSource
 	// PlateRefs are the reference cards of each variant and house, from
@@ -94,6 +97,9 @@ func HouseSlug(name string) string {
 func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 	s := &Source{MV: map[string]string{}, RefDir: refDir, MVDir: mvDir, BadgeDir: badgeDir}
 	s.LogoDir = logoDirOf(badgeDir)
+	if _, err := os.Stat(filepath.Join(dir, "maverick.png")); err == nil {
+		s.Maverick = filepath.Join(dir, "maverick.png")
+	}
 	houses, err := readTSV(filepath.Join(dir, "houses.tsv"), 3)
 	if err != nil {
 		return nil, err

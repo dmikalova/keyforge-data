@@ -27,13 +27,20 @@ const (
 	maxPlateRefs = 3
 )
 
-// plateHints tell Gemini which color of the reference corners is the plate,
-// where a color next to it misled the recolor.
+// plateHints tell Gemini the colors that it got wrong from the reference
+// corners: by house, and by variant and house.
 var plateHints = map[string]string{
-	"keyraken": " The plate is grey: the dark pink around it is the card border, not the plate.",
+	"keyraken": " The plate is a darker grey: the dark pink around it is the card border, " +
+		"not the plate.",
 	"saurian": " The plate is gold all over: the teal below it is the Æmber holder, " +
 		"not the plate.",
+	"artifact-keyraken": " The title banner is a deep gold, darker toward its ends, " +
+		"as in the other images: not a light yellow.",
+	"artifact-ouboros": " The title banner is red, as in the other images: not grey.",
 }
+
+// plateHint is the hint of variant v in house h.
+func plateHint(v, h string) string { return plateHints[h] + plateHints[v+"-"+h] }
 
 func recolorPrompt(variant, house string, refsFrom int) string {
 	what := "corner plate"
@@ -159,7 +166,7 @@ func (p *PlateRun) recolorRequest(v, h string, first []byte) (*Request, error) {
 	}
 	return &Request{
 		Key:    v + "-" + h,
-		Prompt: recolorPrompt(v, name, len(imgs)-len(cards)) + plateHints[h],
+		Prompt: recolorPrompt(v, name, len(imgs)-len(cards)) + plateHint(v, h),
 		Images: imgs,
 		Aspect: "1:1",
 	}, nil
