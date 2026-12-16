@@ -43,30 +43,38 @@ entry.
 
 ### Three groups: deck, card() and pod()
 
-| Group     | Matches                                    | A stat reads           |
-| --------- | ------------------------------------------ | ---------------------- |
-| the deck  | the deck                                   | the deck total         |
-| `card(q)` | the copies that meet `q`                   | the total of the match |
-| `pod(q)`  | a deck with one or more pods that meet `q` | the pod total          |
+| Group     | Matches                                    | A number reads          |
+| --------- | ------------------------------------------ | ----------------------- |
+| the deck  | the deck                                   | the deck total          |
+| `card(q)` | the copies that meet `q`                   | the count of the copies |
+| `pod(q)`  | a deck with one or more pods that meet `q` | a pod total, inside `q` |
 
 A pod is the copies of one house in a deck. It is like a small deck.
 
+- Inside `card()`, each condition is on one card: `card(trait:giant
+power>=5)` is a giant with 5 or more power. `card(q)>=n` counts the
+  copies. `card()` has no total.
 - Inside `pod()`, a bare card field means "a card in this pod has it".
-  A stat means the pod total. `card(...)>=n` counts inside the pod.
-- `.stat` reads a total of a group:
-  - `card(trait:giant).power>=20`
-  - `pod().power>=40`
-  - `sort:pod(card(name:aemberdrake bonus:geistoid)).bonus:geistoid` sorts
-    by the best pod that meets the filter.
+  A stat means the pod total. `card(...)>=n` counts inside the pod:
+  - `pod(card(trait:giant) power>=20)` is a pod with a giant and 20 or more
+    power in all.
+  - `pod(power>=40)` is a pod with 40 or more power.
+- A sort key of a group reads the best pod with a dot:
+  `sort:pod(card(name:aemberdrake bonus:geistoid)).bonus:geistoid` sorts by
+  the most Geistoid icons in a pod that meets the filter, and
+  `sort:pod().power` by the pod with the most power. The dot is for sort
+  keys only. A filter writes the stat inside `pod()`.
 - The sort repeats the filter. There are no labels.
+- On 2026-12-15 the owner dropped the `card(q).stat` total. It read like a
+  condition on each card (`card(trait:giant).power>=20` reads as "a giant
+  with 20 or more power"). A total of a pod is `pod(card(q) stat>=n)`.
 
 ### One stat registry
 
 - One registry holds the stats: the sums of card values (power, armor,
   amber, each bonus icon, and later the ratings such as archive and
   efficiency), and the computed pod scores.
-- The deck, `card()` and `pod()` read the same registry, in filters and in
-  sorts.
+- The deck and `pod()` read the same registry, in filters and in sorts.
 - Rule: each value that you can compare (`x>=n`) you can sort by. Each sort
   key you can compare.
 
@@ -152,8 +160,8 @@ schema (`cardquery`). A gallery query pasted into `card()` works.
 ### Performance
 
 - There are about 10.8M pods. The index keeps the common pod stats ready.
-- A stat of a card filter is computed only for the decks that pass the rest
-  of the query.
+- A pod stat with a card filter is computed only for the decks that pass
+  the rest of the query.
 
 ### Prophecy pairs
 
@@ -175,8 +183,8 @@ A prophecy card has one prophecy on each side. `prophecy(...)` replaces the
 
 ## Consequences
 
-- A new stat is one registry entry. It works at once in the deck, `card()`
-  and `pod()`, in filters and sorts.
+- A new stat is one registry entry. It works at once in the deck and in
+  `pod()`, in filters and sorts.
 - Old links keep working. The page shows them in the canonical form.
 - The syntax guide gets shorter.
 - `pod()` changes meaning: today `pod(q)>=n` counts copies in a pod. The
