@@ -160,6 +160,55 @@ func TestCanonErrors(t *testing.T) {
 
 // TestHiddenFields checks that the old fields are hidden from completions
 // and that the canonical fields are not.
+// TestCanonOrder checks the order directives of ADR 0015: order: and
+// seed: fold into sort:, and limit: stays.
+func TestCanonOrder(t *testing.T) {
+	x := fixture(t)
+	cases := []struct {
+		in, want string
+		aliases  []string
+	}{
+		{"sort:power order:asc", "sort:-power", []string{DirOrder}},
+		{"sort:power order:desc", "sort:power", []string{DirOrder}},
+		{"sort:name order:desc", "sort:-name", []string{DirOrder}},
+		{"sort:-name order:asc", "sort:name", []string{DirOrder}},
+		{"order:asc", "sort:-seen", []string{DirOrder}},
+		{"order:desc", "", []string{DirOrder}},
+		{"sort:random seed:42", "sort:random(42)", []string{DirSeed}},
+		{"seed:42 sort:random", "sort:random(42)", []string{DirSeed}},
+		{"sort:random(7) seed:42", "sort:random(7)", []string{DirSeed}},
+		{"sort:power seed:42", "sort:power", []string{DirSeed}},
+		{"sort:random(lucky)", "sort:random(lucky)", nil},
+		{"limit:10 troll sort:name", "troll sort:name limit:10", nil},
+		{"sort:name sort:power", "sort:power", nil},
+	}
+	for _, c := range cases {
+		q, err := x.Parse(c.in)
+		if err != nil {
+			t.Errorf("Parse(%q): %v", c.in, err)
+			continue
+		}
+		if got := q.String(); got != c.want {
+			t.Errorf("Parse(%q) = %q, want %q", c.in, got, c.want)
+		}
+		if !slices.Equal(q.Aliases, c.aliases) {
+			t.Errorf("Parse(%q) aliases = %v, want %v", c.in, q.Aliases, c.aliases)
+		}
+	}
+	q, err := x.Parse("sort:random")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o := OrderOf(q); o.Key != sortRandom || o.Seed == "" {
+		t.Errorf("sort:random = %+v, want a new seed", o)
+	}
+	for _, in := range []string{"limit:0", "limit:-3", "limit:ten", "sort:name(3)"} {
+		if _, err := x.Parse(in); err == nil {
+			t.Errorf("Parse(%q) has no error", in)
+		}
+	}
+}
+
 func TestHiddenFields(t *testing.T) {
 	x := fixture(t)
 	hidden := map[string]bool{}

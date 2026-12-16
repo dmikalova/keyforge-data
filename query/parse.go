@@ -224,14 +224,63 @@ func (p *parser) term(t token, name string, at int) (Node, error) {
 	}
 	text := t.text[valStart:]
 	quoted := slices.Contains(t.quoted[valStart:], true) || (t.anyQuoted && text == "")
+	sign := ""
+	if f.Kind == KindDirective && f.Signed && !quoted && strings.HasPrefix(text, "-") {
+		sign, text = "-", text[1:]
+	}
 	term, err := value(t, f, op, text, quoted)
 	if err != nil {
 		return nil, err
 	}
 	if f.Kind == KindDirective {
-		return &directiveNode{Directive{Name: f.Name, Value: term.Value.Text, Pos: t.pos}}, nil
+		return p.directive(t, f, sign+term.Value.Text)
 	}
 	return term, nil
+}
+
+// directive makes the node of a directive term, with the argument in the
+// parentheses right after the token when the value takes one.
+func (p *parser) directive(t token, f FieldInfo, v string) (Node, error) {
+	d := Directive{Name: f.Name, Value: v, Pos: t.pos}
+	next := p.peek()
+	if next.kind != tokLParen || next.pos.Start != t.pos.End {
+		return &directiveNode{d}, nil
+	}
+	if !slices.Contains(f.Args, strings.TrimPrefix(v, "-")) {
+		return nil, &Error{Pos: next.pos, Msg: f.Name + ":" + v + " takes no argument"}
+	}
+	p.next()
+	arg := p.next()
+	if arg.kind != tokWord || arg.anyQuoted || !IsArg(arg.text) {
+		return nil, &Error{
+			Pos: arg.pos,
+			Msg: "expected a number or a word in " + f.Name + ":" + v + "()",
+		}
+	}
+	end, ok := p.closeParen()
+	if !ok {
+		return nil, &Error{Pos: next.pos, Msg: `"(" has no matching ")"`}
+	}
+	d.Arg = strings.ToLower(arg.text)
+	d.Pos.End = end.pos.End
+	return &directiveNode{d}, nil
+}
+
+// maxArg is the most characters of a directive argument.
+const maxArg = 32
+
+// IsArg reports whether s is a directive argument: a short word of name
+// characters and hyphens.
+func IsArg(s string) bool {
+	if s == "" || utf8.RuneCountInString(s) > maxArg {
+		return false
+	}
+	for _, r := range s {
+		if !NameRune(r) && r != '-' {
+			return false
+		}
+	}
+	return true
 }
 
 // value parses one value of a term.

@@ -51,9 +51,9 @@ entry.
 
 A pod is the copies of one house in a deck. It is like a small deck.
 
-- Inside `card()`, each condition is on one card: `card(trait:giant
-power>=5)` is a giant with 5 or more power. `card(q)>=n` counts the
-  copies. `card()` has no total.
+- Inside `card()`, each condition is on one card:
+  `card(trait:giant power>=5)` is a giant with 5 or more power.
+  `card(q)>=n` counts the copies. `card()` has no total.
 - Inside `pod()`, a bare card field means "a card in this pod has it".
   A stat means the pod total. `card(...)>=n` counts inside the pod:
   - `pod(card(trait:giant) power>=20)` is a pod with a giant and 20 or more

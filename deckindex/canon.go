@@ -72,15 +72,18 @@ type canonizer struct {
 // canon rewrites q to its canonical form. It sets q.Aliases to the old
 // spellings that the rewrite replaced.
 func (s *deckSchema) canon(q *query.Query) error {
-	if q.Root == nil {
-		return nil
-	}
 	c := &canonizer{schema: s}
-	root, err := c.node(q.Root)
-	if err != nil {
+	if q.Root != nil {
+		root, err := c.node(q.Root)
+		if err != nil {
+			return err
+		}
+		q.Root = root
+	}
+	if err := c.directives(q); err != nil {
 		return err
 	}
-	q.Root, q.Aliases = root, c.aliases
+	q.Aliases = c.aliases
 	return nil
 }
 

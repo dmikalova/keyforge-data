@@ -86,6 +86,9 @@ func (x *Index) SearchFor(
 	}()
 	bm := x.match(st, q.Root)
 	r := &Result{Query: q, Total: int(bm.GetCardinality())}
+	if n := LimitOf(q); n > 0 {
+		r.Total = min(r.Total, n)
+	}
 	for _, d := range x.page(st, q, bm, offset, limit) {
 		r.Decks = append(r.Decks, x.summary(d))
 	}
@@ -98,18 +101,20 @@ func (x *Index) page(st *stop, q *query.Query, bm *roaring.Bitmap, offset, limit
 	if offset < 0 || limit <= 0 || offset >= int(bm.GetCardinality()) {
 		return nil
 	}
-	key, _ := q.Directive(DirSort)
-	desc := key == "" || key == "seen" || isStatSort(key)
-	if o, ok := q.Directive(DirOrder); ok {
-		desc = o == "desc"
+	o := OrderOf(q)
+	if n := LimitOf(q); n > 0 {
+		if offset >= n {
+			return nil
+		}
+		limit = min(limit, n-offset)
 	}
-	if key == "" || key == "seen" {
-		return walk(bm, offset, limit, desc)
+	if o.Key == "" || o.Key == "seen" {
+		return walk(bm, offset, limit, o.Desc)
 	}
-	if key == "name" && x.byName.ok() {
-		return x.namePage(st, q, bm, offset, limit, desc)
+	if o.Key == "name" && x.byName.ok() {
+		return x.namePage(st, q, bm, offset, limit, o.Desc)
 	}
-	sorted := x.sorted(st, q, bm, key, desc)
+	sorted := x.sorted(st, q, bm, o)
 	end := min(offset+limit, len(sorted))
 	return slices.Clone(sorted[offset:end])
 }
@@ -171,9 +176,9 @@ func (x *Index) sorted(
 	st *stop,
 	q *query.Query,
 	bm *roaring.Bitmap,
-	key string,
-	desc bool,
+	o Order,
 ) []uint32 {
+	key, desc := o.Key, o.Desc
 	ck := q.String() + "|" + key + "|" + strconv.FormatBool(desc) + "|" +
 		strconv.FormatInt(x.delta, 10)
 	if v, ok := x.sortCache.get(ck); ok && !st.private() {
@@ -188,9 +193,8 @@ func (x *Index) sorted(
 		less = func(a, b uint32) int {
 			return cmp.Compare(x.setOrder(x.s.Expansion[a]), x.setOrder(x.s.Expansion[b]))
 		}
-	case "random":
-		seed, _ := q.Directive(DirSeed)
-		less = func(a, b uint32) int { return cmp.Compare(mix(a, seed), mix(b, seed)) }
+	case sortRandom:
+		less = func(a, b uint32) int { return cmp.Compare(mix(a, o.Seed), mix(b, o.Seed)) }
 	default:
 		col := x.sortColumn(st, key)
 		less = func(a, b uint32) int {

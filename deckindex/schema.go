@@ -48,9 +48,12 @@ const (
 
 // The directives.
 const (
-	DirSort  = "sort"
+	DirSort = "sort"
+	// DirOrder and DirSeed are old directives: the canonical form writes
+	// sort:-key and sort:random(N).
 	DirOrder = "order"
 	DirSeed  = "seed"
+	DirLimit = "limit"
 )
 
 // numberFields are the deck number fields and their stat keys.
@@ -203,9 +206,13 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: fieldMyTags, Kind: query.KindText, Hidden: true},
 		{Name: fieldMyNotes, Kind: query.KindText, Hidden: true},
 		{Name: FieldUser, Kind: query.KindText},
-		{Name: DirSort, Kind: query.KindDirective, Values: x.SortKeys()},
-		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}},
-		{Name: DirSeed, Kind: query.KindDirective},
+		{
+			Name: DirSort, Kind: query.KindDirective, Values: x.SortKeys(),
+			Signed: true, Args: []string{sortRandom},
+		},
+		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}, Hidden: true},
+		{Name: DirSeed, Kind: query.KindDirective, Hidden: true},
+		{Name: DirLimit, Kind: query.KindDirective},
 	}
 	for _, f := range numberFields {
 		fields = append(

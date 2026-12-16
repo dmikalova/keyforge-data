@@ -91,6 +91,7 @@ func registry(t testing.TB) *Registry[card] {
 			},
 			{
 				Name: "sort", Kind: KindDirective, Values: []string{"name", "power", "random"},
+				Signed: true, Args: []string{"random"},
 			},
 			{Name: "seed", Kind: KindDirective},
 		},
@@ -373,6 +374,41 @@ func TestDirectives(t *testing.T) {
 	}
 	if _, ok := q.Directive("order"); ok {
 		t.Error("order is set")
+	}
+}
+
+func TestDirectiveArgs(t *testing.T) {
+	r := registry(t)
+	cases := []struct{ in, want string }{
+		{"sort:-power", "sort:-power"},
+		{"sort:-pow", "sort:-power"},
+		{"sort:random(7)", "sort:random(7)"},
+		{"sort:random(Lucky-Day)", "sort:random(lucky-day)"},
+		{"sort:-random(7)", "sort:-random(7)"},
+		{"troll sort:random(7", "troll sort:random(7)"},
+		{"(troll sort:random(3))", "troll sort:random(3)"},
+	}
+	for _, c := range cases {
+		q, err := r.Parse(c.in)
+		if err != nil {
+			t.Errorf("%q: %v", c.in, err)
+			continue
+		}
+		if got := q.String(); got != c.want {
+			t.Errorf("%q = %q, want %q", c.in, got, c.want)
+		}
+	}
+	for _, in := range []string{"sort:name(3)", "sort:random()", `sort:random("a b")`} {
+		if _, err := r.Parse(in); err == nil {
+			t.Errorf("%q parses", in)
+		}
+	}
+	q, err := r.Parse("seed:-3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, _ := q.Directive("seed"); v != "-3" {
+		t.Errorf("seed:-3 = %q, want -3: seed is not signed", v)
 	}
 }
 

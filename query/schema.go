@@ -54,6 +54,12 @@ type FieldInfo struct {
 	// Sub is the schema of the query inside the parentheses of a KindSub
 	// field.
 	Sub Schema
+	// Signed is true for a directive whose value can start with a minus,
+	// such as sort:-power.
+	Signed bool
+	// Args are the directive values that take one word in parentheses
+	// right after the value, such as sort:random(7).
+	Args []string
 }
 
 // Schema names the fields of a query language.

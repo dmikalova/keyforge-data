@@ -193,6 +193,12 @@ func TestSearch(t *testing.T) {
 		{`h:brobnar -h:logos`, nil},
 		{`sort:name`, []string{deckA, deckB}},
 		{`sort:power order:asc`, []string{deckA, deckB}},
+		{`sort:-power`, []string{deckA, deckB}},
+		{`sort:-seen`, []string{deckA, deckB}},
+		{`sort:-name`, []string{deckB, deckA}},
+		{`limit:1`, []string{deckB}},
+		{`sort:-seen limit:1`, []string{deckA}},
+		{`limit:5`, []string{deckB, deckA}},
 	}
 	for _, c := range cases {
 		if got := ids(t, x, c.q); !slices.Equal(got, c.want) {

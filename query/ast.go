@@ -123,7 +123,19 @@ type Value struct {
 type Directive struct {
 	Name  string
 	Value string
-	Pos   Span
+	// Arg is the argument in the parentheses after the value, such as the
+	// seed of sort:random(7). It is empty when the value has none.
+	Arg string
+	Pos Span
+}
+
+// String returns the directive as the query writes it.
+func (d Directive) String() string {
+	s := d.Name + ":" + quoteIfNeeded(d.Value)
+	if d.Arg != "" {
+		s += "(" + d.Arg + ")"
+	}
+	return s
 }
 
 // Query is a parsed query.
@@ -141,12 +153,18 @@ type Query struct {
 
 // Directive returns the value of the last directive with the name.
 func (q *Query) Directive(name string) (string, bool) {
+	d, ok := q.LastDirective(name)
+	return d.Value, ok
+}
+
+// LastDirective returns the last directive with the name.
+func (q *Query) LastDirective(name string) (Directive, bool) {
 	for _, v := range slices.Backward(q.Directives) {
 		if v.Name == name {
-			return v.Value, true
+			return v, true
 		}
 	}
-	return "", false
+	return Directive{}, false
 }
 
 // Span returns the part of the query that the AND comes from.
@@ -187,7 +205,7 @@ func (q *Query) String() string {
 		parts = append(parts, format(q.Root, outer))
 	}
 	for _, d := range q.Directives {
-		parts = append(parts, d.Name+":"+quoteIfNeeded(d.Value))
+		parts = append(parts, d.String())
 	}
 	return strings.Join(parts, " ")
 }
