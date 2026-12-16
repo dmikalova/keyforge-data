@@ -191,6 +191,7 @@ func Run(in Input) (card.Dataset, []Problem) {
 	}
 	evilTwinRarities(cards)
 	mergeHouses(cards)
+	houselessAnomalies(cards)
 	maverickImages(cards)
 	missingImages(cards)
 	d := r.dataset(cards)
@@ -800,6 +801,24 @@ func joinHouseless(cards map[string]*card.Card) {
 		}
 		delete(cards, id)
 		sortPrintings(target)
+	}
+}
+
+// houselessAnomalies gives each anomaly printing of a card with a house the
+// house card.HouseNone. The anomaly frame shows no house: Ecto-Charge, a
+// Geistoid card, prints in the house of the deck as an anomaly. Master Vault
+// also flags the house printings of an anomaly card, such as Timequake in
+// Mass Mutation: only the anomaly rarity marks the anomaly frame.
+func houselessAnomalies(cards map[string]*card.Card) {
+	for _, c := range cards {
+		if c.House == "" {
+			continue
+		}
+		for i := range c.Printings {
+			if p := &c.Printings[i]; p.Rarity == "Anomaly" && p.House == "" {
+				p.House = card.HouseNone
+			}
+		}
 	}
 }
 

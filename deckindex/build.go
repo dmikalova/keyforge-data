@@ -703,6 +703,14 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 	}
 }
 
+// printingOf is the printing of a card object, or nil.
+func printingOf(c *card.Card, p Print) *card.Printing {
+	if p.Printing >= 0 && int(p.Printing) < len(c.Printings) {
+		return &c.Printings[p.Printing]
+	}
+	return nil
+}
+
 // addCardStats adds the counts and totals of one copy.
 // A copy outside the 36 cards (the token creature, a prophecy, the archon
 // power, the tide) counts only in its type.
@@ -716,7 +724,7 @@ func addCardStats(stats map[string]int, c *card.Card, p Print) {
 			stats[statRarity+r]++
 		}
 	}
-	if p.Maverick && !cardquery.Houseless(c) {
+	if p.Maverick && !cardquery.HouselessPrint(c, printingOf(c, p)) {
 		stats[statMavericks]++
 	}
 	if p.Anomaly {

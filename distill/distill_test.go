@@ -283,7 +283,8 @@ func TestRun(t *testing.T) {
 		tq.Printings[0].Set != "worldscollide" || !tq.Printings[0].Anomaly ||
 		tq.Printings[0].Rarity != "Anomaly" || tq.Printings[0].Number != "A09" ||
 		tq.Printings[1].Set != "massmutation" ||
-		tq.House != "logos" || tq.HasFlag(FlagHouseless) || tq.Group != "" {
+		tq.House != "logos" || tq.HasFlag(FlagHouseless) || tq.Group != "" ||
+		tq.Printings[0].House != card.HouseNone || tq.Printings[1].House != "" {
 		t.Errorf("timequake: %+v", tq)
 	}
 	for _, c := range d.Cards {

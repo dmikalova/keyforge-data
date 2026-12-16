@@ -301,15 +301,13 @@ func (x *Index) rebuildCards() error {
 			Card:       c,
 			FirstSet:   first[p.Card],
 			DeckHouse:  p.DeckHouse,
-			Maverick:   p.Maverick && !cardquery.Houseless(c),
 			MVMaverick: p.Maverick,
 			Anomaly:    p.Anomaly,
 			Enhanced:   p.Enhanced,
 			NonDeck:    p.NonDeck,
 		}
-		if p.Printing >= 0 && int(p.Printing) < len(c.Printings) {
-			it.Printing = &c.Printings[p.Printing]
-		}
+		it.Printing = printingOf(c, p)
+		it.Maverick = p.Maverick && !cardquery.HouselessPrint(c, it.Printing)
 		if p.Moved {
 			it.House = p.DeckHouse
 		}
