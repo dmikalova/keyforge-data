@@ -225,6 +225,7 @@ func (r *Run) logoAndPlateLayers(dir string) (map[string]*image.NRGBA, error) {
 		return nil, err
 	}
 	maps.Copy(logos, borders)
+	maps.Copy(logos, r.swapLayers(logos))
 	return logos, writeJSON(filepath.Join(dir, "plates.json"), report)
 }
 
@@ -248,9 +249,19 @@ func boxOf(b image.Rectangle) *Box {
 }
 
 // writeLayer writes the layer as dir/layers/name.webp and adds it to sum.
+// A swap mask is lossless: its channels are class bits. The swap layers
+// take the faster method 4: there are hundreds, and method 6 makes them no
+// smaller.
 func writeLayer(dir, name string, m *image.NRGBA, sum hash.Hash) error {
 	var buf bytes.Buffer
-	if err := webp.Encode(&buf, m, webp.Options{Quality: 90, Method: 6, Exact: true}); err != nil {
+	o := webp.Options{Quality: 90, Method: 6, Exact: true}
+	if strings.HasPrefix(name, "swap") {
+		o.Method = 4
+	}
+	if strings.HasPrefix(name, "swapmask-") {
+		o.Lossless = true
+	}
+	if err := webp.Encode(&buf, m, o); err != nil {
 		return err
 	}
 	sum.Write(buf.Bytes())
