@@ -225,7 +225,7 @@ func (r *Run) logoAndPlateLayers(dir string) (map[string]*image.NRGBA, error) {
 		return nil, err
 	}
 	maps.Copy(logos, borders)
-	maps.Copy(logos, r.swapLayers(logos))
+	maps.Copy(logos, r.swapLayers(logos, greys))
 	return logos, writeJSON(filepath.Join(dir, "plates.json"), report)
 }
 

@@ -3,6 +3,8 @@ package enhance
 import (
 	"fmt"
 	"image"
+	"maps"
+	"slices"
 	"strings"
 )
 
@@ -36,6 +38,10 @@ const (
 	MaskTouched
 )
 
+// Houseless is the old house of a card printed with no house: its corner
+// plate is grey and has no logo to delete.
+const Houseless = "none"
+
 // SwapKey is the key of the swap layers of a plate variant, old house was
 // and new house logo.
 func SwapKey(variant, was, logo string) string {
@@ -47,17 +53,25 @@ func SwapKey(variant, was, logo string) string {
 
 // swapLayers are the swap and swapmask layers of every pair of houses with
 // a logo layer and a plate layer, from the logo, plate and border layers.
-func (r *Run) swapLayers(layers map[string]*image.NRGBA) map[string]*image.NRGBA {
+// The old house can also be Houseless, with the grey plate of greys.
+func (r *Run) swapLayers(
+	layers map[string]*image.NRGBA,
+	greys map[string]*image.NRGBA,
+) map[string]*image.NRGBA {
 	var houses []string
 	for name := range layers {
 		if h, ok := strings.CutPrefix(name, "logo-"); ok {
 			houses = append(houses, h)
 		}
 	}
+	layers = maps.Clone(layers)
+	for v, g := range greys {
+		layers[PlateLayer(v, Houseless)] = nudgePlate(v, g)
+	}
 	out := map[string]*image.NRGBA{}
 	c := &swapCache{gone: map[string][]uint8{}, cuts: map[string][]bool{}}
 	for _, v := range []string{"creature", "artifact", "upgrade"} {
-		for _, was := range houses {
+		for _, was := range append(slices.Clone(houses), Houseless) {
 			if layers[PlateLayer(v, was)] == nil {
 				continue
 			}

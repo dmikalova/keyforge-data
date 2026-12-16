@@ -32,11 +32,13 @@ func TestSwapLayers(t *testing.T) {
 		"plate-creature-mars": square(120),
 		"border-creature":     square(8),
 	}
-	out := r.swapLayers(layers)
+	greys := map[string]*image.NRGBA{"creature": square(120), "artifact": square(120)}
+	out := r.swapLayers(layers, greys)
 	for _, name := range []string{
 		"swap-creature-dis", "swapmask-creature-dis",
 		"swap-artifact-dis-mars", "swapmask-artifact-dis-mars",
 		"swap-creature-mars", "swapmask-creature-mars",
+		"swap-creature-none", "swap-artifact-none-dis",
 	} {
 		if out[name] == nil {
 			t.Errorf("no layer %s", name)
@@ -57,6 +59,16 @@ func TestSwapLayers(t *testing.T) {
 	// A creature has no art window: every px is art.
 	if c := m.NRGBAAt(50*swapPx, 50*swapPx); c.R != 0 || c.B != 128+64 {
 		t.Errorf("art px = %v", c)
+	}
+	// A houseless print has no logo to delete.
+	h := out["swapmask-creature-none"]
+	for i := 0; i < len(h.Pix); i += 4 {
+		if h.Pix[i] != 0 {
+			t.Fatalf("houseless px %d deleted", i/4)
+		}
+	}
+	if out["logo-none"] != nil || out["plate-creature-none"] != nil {
+		t.Error("a houseless layer of its own")
 	}
 	a := out["swapmask-artifact-dis-mars"]
 	if c := a.NRGBAAt(15*swapPx, 15*swapPx); c.B&128 != 0 {

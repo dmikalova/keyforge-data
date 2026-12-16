@@ -627,13 +627,21 @@ func (r *Run) plateLayers(
 		r.Log.Info("plate", "house", h, "fit", rep)
 	}
 	for name, m := range out {
-		for v, d := range plateNudge {
+		for v := range plateNudge {
 			if strings.HasPrefix(name, PlateLayer(v, "")) {
-				out[name] = translate(m, d)
+				out[name] = nudgePlate(v, m)
 			}
 		}
 	}
 	return out, report, nil
+}
+
+// nudgePlate is the plate m of variant v moved by its plateNudge.
+func nudgePlate(v string, m *image.NRGBA) *image.NRGBA {
+	if d, ok := plateNudge[v]; ok {
+		return translate(m, d)
+	}
+	return m
 }
 
 // plateNudge moves the plates of a variant, in Master Vault px. On the
