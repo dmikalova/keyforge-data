@@ -1,6 +1,7 @@
 package deckindex
 
 import (
+	"errors"
 	"strconv"
 
 	"github.com/dmikalova/keyforge-data/cardquery"
@@ -67,12 +68,14 @@ var liftFields = map[string]bool{
 type canonizer struct {
 	schema  *deckSchema
 	aliases []string
+	// src is the query string, for the old forms that parse again.
+	src string
 }
 
 // canon rewrites q to its canonical form. It sets q.Aliases to the old
 // spellings that the rewrite replaced.
 func (s *deckSchema) canon(q *query.Query) error {
-	c := &canonizer{schema: s}
+	c := &canonizer{schema: s, src: q.Source}
 	if q.Root != nil {
 		root, err := c.node(q.Root)
 		if err != nil {
@@ -138,6 +141,10 @@ func (c *canonizer) term(t *query.Term) (query.Node, error) {
 	case FieldIcons:
 		c.note(t.Field)
 		t.Field = FieldBonus
+	case FieldPodBonus:
+		c.note(t.Field)
+		t.Field = FieldBonus
+		return &query.Sub{Field: FieldPod, Child: t, Pos: t.Pos}, nil
 	case FieldUser:
 		if query.Normalize(t.Value.Text) == userMe {
 			t.Value = query.Value{Text: userMe}
@@ -190,6 +197,9 @@ func (c *canonizer) sub(n *query.Sub) (query.Node, error) {
 			Msg: "prophecy() is a deck group: put it outside " + n.Field + "()",
 		}
 	}
+	if n.Field == FieldPod && n.Op != "" {
+		return c.oldPod(n)
+	}
 	c.cardNames(n.Child)
 	if n.Field != FieldCard {
 		return n, nil
@@ -199,6 +209,34 @@ func (c *canonizer) sub(n *query.Sub) (query.Node, error) {
 		return p, nil
 	}
 	return c.lift(n), nil
+}
+
+// oldPodAlias is the alias that the counts note for the old pod(q)>=n.
+const oldPodAlias = "pod()>="
+
+// oldPod rewrites the old pod(q)>=n, a pod with n copies that meet the card
+// query q, to pod(card(q)>=n). The child parses again as a card query: in
+// pod(), type:creature is a count of the pod, and in card() a card field.
+func (c *canonizer) oldPod(n *query.Sub) (query.Node, error) {
+	sp := n.Child.Span()
+	if sp.Start < 0 || sp.End > len(c.src) || sp.Start >= sp.End {
+		return n, nil
+	}
+	cq, err := query.Parse(c.src[sp.Start:sp.End], c.schema.sub)
+	if err != nil {
+		if qe, ok := errors.AsType[*query.Error](err); ok {
+			qe.Pos.Start += sp.Start
+			qe.Pos.End += sp.Start
+		}
+		return nil, err
+	}
+	if cq.Root == nil {
+		return n, nil
+	}
+	c.note(oldPodAlias)
+	c.cardNames(cq.Root)
+	card := &query.Sub{Field: FieldCard, Child: cq.Root, Op: n.Op, Count: n.Count, Pos: n.Pos}
+	return &query.Sub{Field: FieldPod, Child: card, Pos: n.Pos}, nil
 }
 
 // findSub returns the first subquery of the field in n, or nil.

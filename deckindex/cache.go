@@ -46,6 +46,8 @@ func sizeOf(v any) int {
 		return int(v.GetSizeInBytes())
 	case []uint32:
 		return 4 * len(v)
+	case *column:
+		return len(v.narrow) + 2*len(v.wide)
 	}
 	return 0
 }

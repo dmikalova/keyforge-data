@@ -192,3 +192,20 @@ A prophecy card has one prophecy on each side. `prophecy(...)` replaces the
   alias rewrites the old form to `pod(card(q)>=n)`.
 - Gallery loses its own engine. Its tests move to `cardquery`.
 - The index gets larger by the ready pod stats.
+
+## Implementation notes
+
+- 2026-12-15: `sort:-key`, `sort:random(N)` and `limit:` are built.
+  `order:` and `seed:` are aliases.
+- 2026-12-15: `prophecy()` is built. `card(x pair:y)` is an alias when the
+  `card()` has no count. A `card()` with a count or with `pair!=` keeps the
+  old `pair:` field.
+- 2026-12-15: `pod()` reads pod totals for amber, power, armor, `bonus`,
+  `type:`, `rarity:`, `keyword:` and `trait:`. `sort:pod(q).stat` sorts by
+  the best pod. `podbonus:x>=n` is an alias of `pod(bonus:x>=n)`, and
+  `sort:podbonus:x` of `sort:pod().bonus:x`.
+- An uncounted `pod(q)` changes meaning without an alias: a stat in it is
+  now a pod total. A card field in it means the same as before.
+- The pod totals of amber, power and armor are made at the first query
+  that needs them, and the query cache keeps them. They are not in the
+  snapshot.

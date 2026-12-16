@@ -60,6 +60,10 @@ type FieldInfo struct {
 	// Args are the directive values that take one word in parentheses
 	// right after the value, such as sort:random(7).
 	Args []string
+	// Groups are the directive values that take a group in parentheses and
+	// a key after a dot, such as sort:pod(card(trait:giant)).power. Each
+	// value maps to the schema of its group.
+	Groups map[string]Schema
 }
 
 // Schema names the fields of a query language.

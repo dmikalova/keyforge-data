@@ -50,7 +50,7 @@ func (x *Index) deckNode(st *stop, n query.Node) *roaring.Bitmap {
 	case *query.Sub:
 		switch n.Field {
 		case FieldPod:
-			return counted(st, x.podMax(st, []*roaring.Bitmap{x.slots(st, n.Child)}), n.Matches)
+			return x.pod(st, n)
 		case FieldProphecy:
 			return x.prophecy(st, n)
 		}
@@ -244,10 +244,15 @@ func (x *Index) statDecks(st *stop, key string, pred func(int) bool) *roaring.Bi
 		}
 		return roaring.New()
 	}
-	if col.wide != nil {
-		return matching(st, col.wide, pred)
+	return col.match(st, pred)
+}
+
+// match returns the indexes whose value meets pred.
+func (c *column) match(st *stop, pred func(int) bool) *roaring.Bitmap {
+	if c.wide != nil {
+		return matching(st, c.wide, pred)
 	}
-	return matching(st, col.narrow, pred)
+	return matching(st, c.narrow, pred)
 }
 
 func (x *Index) statCol(key string) *column {
@@ -553,37 +558,8 @@ func (x *Index) podBonusCounts(st *stop, icon string) []uint16 {
 // in one of the deck's three houses. Each bitmap adds 1 for each of its
 // slots. A copy outside the three houses, such as a token, is in no pod.
 func (x *Index) podMax(st *stop, slotSets []*roaring.Bitmap) []uint16 {
-	n := len(x.s.DeckIDs)
-	pods := make([]uint16, 3*n)
-	printHouse := make([]int16, len(x.s.Prints))
-	for i, p := range x.s.Prints {
-		printHouse[i] = -1
-		if h, ok := x.houseIdx[p.DeckHouse]; ok {
-			printHouse[i] = int16(h)
-		}
-	}
-	buf := make([]uint32, 4096)
-	for _, bm := range slotSets {
-		it := bm.ManyIterator()
-		for k := it.NextMany(buf); k > 0; k = it.NextMany(buf) {
-			st.tick(k)
-			for _, s := range buf[:k] {
-				d := s / Stride
-				p := x.s.SlotPrint[s]
-				if int(d) >= n || p == 0 || printHouse[p-1] < 0 {
-					continue
-				}
-				h := uint8(printHouse[p-1])
-				for i := range uint32(3) {
-					if x.s.DeckHouses[d*3+i] == h {
-						pods[d*3+i]++
-						break
-					}
-				}
-			}
-		}
-	}
-	out := make([]uint16, n)
+	pods := x.podCounts(st, slotSets)
+	out := make([]uint16, len(x.s.DeckIDs))
 	for d := range out {
 		st.tick(1)
 		out[d] = max(pods[d*3], pods[d*3+1], pods[d*3+2])

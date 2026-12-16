@@ -196,7 +196,12 @@ func (x *Index) sorted(
 	case sortRandom:
 		less = func(a, b uint32) int { return cmp.Compare(mix(a, o.Seed), mix(b, o.Seed)) }
 	default:
-		col := x.sortColumn(st, key)
+		var col *column
+		if key == sortPod {
+			col = x.podSortCol(st, o.Group, o.Stat)
+		} else {
+			col = x.sortColumn(st, key)
+		}
 		less = func(a, b uint32) int {
 			if col == nil {
 				return 0

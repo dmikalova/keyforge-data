@@ -246,6 +246,9 @@ func (p *parser) directive(t token, f FieldInfo, v string) (Node, error) {
 	if next.kind != tokLParen || next.pos.Start != t.pos.End {
 		return &directiveNode{d}, nil
 	}
+	if g, ok := f.Groups[strings.TrimPrefix(v, "-")]; ok {
+		return p.groupDirective(d, g)
+	}
 	if !slices.Contains(f.Args, strings.TrimPrefix(v, "-")) {
 		return nil, &Error{Pos: next.pos, Msg: f.Name + ":" + v + " takes no argument"}
 	}
@@ -263,6 +266,47 @@ func (p *parser) directive(t token, f FieldInfo, v string) (Node, error) {
 	}
 	d.Arg = strings.ToLower(arg.text)
 	d.Pos.End = end.pos.End
+	return &directiveNode{d}, nil
+}
+
+// groupDirective parses the rest of a directive whose value takes a group
+// and a key after a dot, such as sort:pod(card(trait:giant)).power. The
+// group can be empty: sort:pod().power.
+func (p *parser) groupDirective(d Directive, g Schema) (Node, error) {
+	open := p.next()
+	if p.peek().kind != tokRParen {
+		outer := p.schema
+		p.schema = g
+		child, err := p.or(1)
+		p.schema = outer
+		if err != nil {
+			return nil, err
+		}
+		var dirs []Directive
+		d.Group = liftDirectives(child, &dirs)
+		if len(dirs) > 0 {
+			return nil, &Error{
+				Pos: dirs[0].Pos,
+				Msg: "a directive cannot be in " + d.Name + ":" + d.Value + "()",
+			}
+		}
+	}
+	closing, ok := p.closeParen()
+	if !ok {
+		return nil, &Error{Pos: open.pos, Msg: `"(" has no matching ")"`}
+	}
+	key := p.peek()
+	text, dot := strings.CutPrefix(key.text, ".")
+	if key.kind != tokWord || key.pos.Start != closing.pos.End || !dot || text == "" ||
+		key.anyQuoted {
+		return nil, &Error{
+			Pos: Span{d.Pos.Start, closing.pos.End},
+			Msg: d.Name + ":" + d.Value + "() takes a key after a dot, like " + d.Name + ":" + d.Value + "().power",
+		}
+	}
+	p.next()
+	d.Key = strings.ToLower(text)
+	d.Pos.End = key.pos.End
 	return &directiveNode{d}, nil
 }
 

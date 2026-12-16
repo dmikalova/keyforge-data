@@ -126,13 +126,25 @@ type Directive struct {
 	// Arg is the argument in the parentheses after the value, such as the
 	// seed of sort:random(7). It is empty when the value has none.
 	Arg string
-	Pos Span
+	// Group and Key are the group and the key after the dot of a value in
+	// FieldInfo.Groups: sort:pod(card(trait:giant)).power. Group is nil
+	// for an empty group.
+	Group Node
+	Key   string
+	Pos   Span
 }
 
 // String returns the directive as the query writes it.
 func (d Directive) String() string {
 	s := d.Name + ":" + quoteIfNeeded(d.Value)
-	if d.Arg != "" {
+	switch {
+	case d.Key != "":
+		group := ""
+		if d.Group != nil {
+			group = format(d.Group, precOr)
+		}
+		s += "(" + group + ")." + d.Key
+	case d.Arg != "":
 		s += "(" + d.Arg + ")"
 	}
 	return s

@@ -22,8 +22,8 @@ const (
 	FieldBonus    = "bonus"
 	FieldKeyword  = "keyword"
 	FieldTrait    = "trait"
-	// FieldPod is the pod subquery: pod(<card query>)>=n matches a deck with
-	// a pod (the copies in one of its houses) of n or more matching copies.
+	// FieldPod is the pod group (pod.go): pod(power>=40) is a deck with a
+	// pod of 40 or more power. A pod is the copies in one house.
 	FieldPod = "pod"
 	// FieldHas is a card flag of a copy in the deck: has:anomaly is
 	// card(is:anomaly).
@@ -75,10 +75,28 @@ var numberFields = []struct {
 	{"icons", "", statBonus, true},
 }
 
-// SortKeys are the values of the sort directive: the deck columns, each
+// SortKeys are the sort keys of the sort panel: the deck columns, each
 // count by type and rarity, each count of cards with a keyword, each bonus
-// icon total of the deck, and each bonus icon total of the best pod.
+// icon total of the deck, and each bonus icon total of the best pod
+// (pod().bonus:<icon>).
 func (x *Index) SortKeys() []string {
+	keys := x.sortValues()
+	out := keys[:0]
+	for _, k := range keys {
+		if icon, ok := strings.CutPrefix(k, FieldPodBonus+":"); ok {
+			k = podSortKey(nil, FieldBonus+":"+icon)
+		}
+		if k != sortPod {
+			out = append(out, k)
+		}
+	}
+	return out
+}
+
+// sortValues are the values of the sort directive. pod takes a group and
+// a key (sort:pod(q).power), and the old podbonus:<icon> is an alias of
+// sort:pod().bonus:<icon>.
+func (x *Index) sortValues() []string {
 	keys := []string{"seen", "name", "set", "random"}
 	for _, f := range numberFields {
 		keys = append(keys, f.name)
@@ -97,7 +115,7 @@ func (x *Index) SortKeys() []string {
 	for _, icon := range x.iconKeys() {
 		keys = append(keys, FieldBonus+":"+icon, FieldPodBonus+":"+icon)
 	}
-	return keys
+	return append(keys, sortPod)
 }
 
 // keywords returns the keywords of the cards in the decks, in the order of
@@ -143,6 +161,8 @@ func (x *Index) icons() []string {
 // deckSchema is the deck query language.
 type deckSchema struct {
 	fields []query.FieldInfo
+	// sub is the schema inside card().
+	sub *subSchema
 }
 
 func newDeckSchema(x *Index) *deckSchema {
@@ -208,7 +228,7 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: fieldMyNotes, Kind: query.KindText, Hidden: true},
 		{Name: FieldUser, Kind: query.KindText},
 		{
-			Name: DirSort, Kind: query.KindDirective, Values: x.SortKeys(),
+			Name: DirSort, Kind: query.KindDirective, Values: x.sortValues(),
 			Signed: true, Args: []string{sortRandom},
 		},
 		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}, Hidden: true},
@@ -221,7 +241,16 @@ func newDeckSchema(x *Index) *deckSchema {
 			query.FieldInfo{Name: f.name, Alias: f.alias, Kind: query.KindNumber, Hidden: f.hidden},
 		)
 	}
-	return &deckSchema{fields: fields}
+	pod := newPodSchema(fields, sub)
+	for i := range fields {
+		switch fields[i].Name {
+		case FieldPod:
+			fields[i].Sub = pod
+		case DirSort:
+			fields[i].Groups = map[string]query.Schema{sortPod: pod}
+		}
+	}
+	return &deckSchema{fields: fields, sub: sub}
 }
 
 func (s *deckSchema) Field(name string) (query.FieldInfo, bool) {

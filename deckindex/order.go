@@ -23,6 +23,18 @@ type Order struct {
 	Desc bool
 	// Seed is the seed of a random order.
 	Seed string
+	// Group and Stat are the pod group and the pod stat of
+	// sort:pod(group).stat, the stat of the best pod that meets the group.
+	Group query.Node
+	Stat  string
+}
+
+// Name returns the sort key as SortKeys writes it, without the minus.
+func (o Order) Name() string {
+	if o.Key == sortPod {
+		return podSortKey(o.Group, o.Stat)
+	}
+	return o.Key
 }
 
 // OrderOf returns the order of a canonical query. sort:-key reverses the
@@ -30,7 +42,16 @@ type Order struct {
 func OrderOf(q *query.Query) Order {
 	d, _ := q.LastDirective(DirSort)
 	key, rev := strings.CutPrefix(d.Value, "-")
-	return Order{Key: key, Desc: defaultDesc(key) != rev, Seed: d.Arg}
+	return Order{Key: key, Desc: defaultDesc(key) != rev, Seed: d.Arg, Group: d.Group, Stat: d.Key}
+}
+
+// sortPod is the sort key of a pod stat: sort:pod(q).stat.
+const sortPod = "pod"
+
+// podSortKey writes the sort key of a pod stat.
+func podSortKey(group query.Node, stat string) string {
+	d := query.Directive{Name: DirSort, Value: sortPod, Group: group, Key: stat}
+	return strings.TrimPrefix(d.String(), DirSort+":")
 }
 
 // LimitOf returns the most results of a canonical query, or 0 for no limit.
@@ -67,6 +88,9 @@ func (c *canonizer) directives(q *query.Query) error {
 			c.note(DirSeed)
 			seed, hasSeed = d.Value, true
 		case DirSort:
+			if err := c.sortKey(&d); err != nil {
+				return err
+			}
 			sort = &d
 		case DirLimit:
 			if n, err := strconv.Atoi(d.Value); err != nil || n < 1 {
@@ -90,6 +114,39 @@ func (c *canonizer) directives(q *query.Query) error {
 		out = append(out, *limit)
 	}
 	q.Directives = out
+	return nil
+}
+
+// sortKey rewrites the old sort:podbonus:<icon> to sort:pod().bonus:<icon>
+// and checks the stat of sort:pod(q).stat.
+func (c *canonizer) sortKey(d *query.Directive) error {
+	val, rev := strings.CutPrefix(d.Value, "-")
+	sign := ""
+	if rev {
+		sign = "-"
+	}
+	if icon, ok := strings.CutPrefix(val, FieldPodBonus+":"); ok {
+		c.note(FieldPodBonus)
+		d.Value, d.Key = sign+sortPod, FieldBonus+":"+icon
+		return nil
+	}
+	if val != sortPod {
+		return nil
+	}
+	if d.Key == "" {
+		return &query.Error{
+			Pos: d.Pos,
+			Msg: "sort:pod() takes a group and a stat, like sort:pod().power",
+		}
+	}
+	stat, err := c.schema.podStat(d.Key)
+	if err != nil {
+		return &query.Error{Pos: d.Pos, Msg: err.Error()}
+	}
+	d.Key = stat
+	if d.Group != nil {
+		c.cardNames(d.Group)
+	}
 	return nil
 }
 

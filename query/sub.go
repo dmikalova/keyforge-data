@@ -3,6 +3,7 @@ package query
 import (
 	"fmt"
 	"strconv"
+	"strings"
 )
 
 // KindSub is a subquery field: "card(<card query>)>=2". The field's Sub
@@ -99,11 +100,18 @@ func (p *parser) outerDirective(d Directive) (Node, error) {
 	if !ok || f.Kind != KindDirective {
 		return nil, &Error{Pos: d.Pos, Msg: d.Name + ": is not a directive of the outer search"}
 	}
-	v, err := enumValue(token{pos: d.Pos}, f, d.Value)
+	val, sign := d.Value, ""
+	if f.Signed {
+		if rest, ok := strings.CutPrefix(val, "-"); ok {
+			val, sign = rest, "-"
+		}
+	}
+	v, err := enumValue(token{pos: d.Pos}, f, val)
 	if err != nil {
 		return nil, err
 	}
-	return &directiveNode{Directive{Name: f.Name, Value: v, Pos: d.Pos}}, nil
+	d.Name, d.Value = f.Name, sign+v
+	return &directiveNode{d}, nil
 }
 
 func (p *parser) subTerm(t token, f FieldInfo, depth int) (*Sub, error) {
