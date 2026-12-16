@@ -42,8 +42,8 @@ output. The code then registers each cell, cuts it, and stacks the layers.
   out. It covers the top right 96 x 96 Master Vault px.
 - `maverick-upgrade.png`: the maverick marker of an upgrade, where the text
   box meets the art window on the right. A Gemini restoration of the marker
-  on a maverick upgrade scan, at 0.9 of the reply and moved onto the frame
-  line. It covers the 76 x 76 Master Vault px at (224, 164).
+  on a maverick upgrade scan, at 0.9 of the reply, moved onto the frame
+  line and 0.6 Master Vault px down to match the print. It covers the 76 x 76 Master Vault px at (224, 164).
 
 The images are not in git. They are in `tmp/enhance`:
 
