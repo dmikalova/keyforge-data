@@ -323,6 +323,10 @@ and `kf-token-generic-red.png`).
 - The image is turned 40.2 degrees, so that the long diagonal is vertical, then
   shrunk to 512 px tall.
 
+`token/generic-empty.png` is the same counter with no badge: a base plate for other
+counter marks. Gemini removed the badge from the purple counter. The redraw was then
+fitted to the outline of the other two counters (an affine fit of the four corners).
+
 ### Token SVG files
 
 The token SVG files are our own drawings of the punchboard cut-outs above (visual reference only).
@@ -340,6 +344,9 @@ Redrawn on 2026-12-04. The old files were traces with a scratch Go program (gith
 | `token/ward.svg` | `token/ward.png` | An octagon badge with a wing point at each corner. The mark is a diamond with four rings. Each ring has a round hole with a chevron that points out. |
 | `token/stun.svg` | `token/stun.png` | A round triangle badge with a point on each side and a point at the bottom. The mark is a seven-point burst and a zigzag bolt with a sharp tail. The grey shadow of the bolt stays. |
 | `token/enrage.svg` | `token/enrage.png` | A pentagon badge with five small points. The mark is a crown of three spikes on a burst of eight spikes, with an eye and a brow line. |
+| `token/generic-green.svg` | `token/generic-green.png` | A rounded rhombus plate. The badge is a burst with ten points, a dark outline and a darker lower edge. The core is a dark burst with eight points. A scratch Go program traced these outlines from the PNG file and simplified them to straight lines. |
+| `token/generic-purple.svg` | `token/generic-purple.png` | The same drawing in purple. |
+| `token/generic-empty.svg` | `token/generic-empty.png` | The plate only. |
 | `token/key-yellow-forged.svg` | `token/key-yellow-forged.png` | A key: a stone rim, the colored energy, three silver bands at the edge, a silver ring, a curved blade under the center and one at the lower right. Six gems in silver mounts: one in the center and five at different sizes around it. |
 | `token/key-blue-forged.svg` | `token/key-blue-forged.png` | The same drawing with blue energy. |
 | `token/key-red-forged.svg` | `token/key-red-forged.png` | The same drawing with red energy. |
