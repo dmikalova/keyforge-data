@@ -58,9 +58,18 @@ type Ruling struct {
 	Cards  []string `json:"cards"`
 	Date   string   `json:"date,omitempty"`
 	Source string   `json:"source,omitempty"`
+	// Sources are each source with its link, if it has one. A file without
+	// them is still valid: Source has the text.
+	Sources []Source `json:"sources,omitempty"`
 	// Mentions are the cards that the question or the answer names, by the
 	// title as the plain text has it. A file without them is still valid.
 	Mentions []Mention `json:"mentions,omitempty"`
+}
+
+// Source is one source of a ruling: a title, and a URL for a link.
+type Source struct {
+	Title string `json:"title"`
+	URL   string `json:"url,omitempty"`
 }
 
 // Mention is a card that the text of a ruling names: its card ID and its

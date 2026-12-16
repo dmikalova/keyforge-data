@@ -12,7 +12,7 @@ import (
 )
 
 const file = `{"version":1,"generated":"2026-12-14T18:00:00Z","rulings":[
-{"id":"c1","kind":"commentary","authority":"community","answer":"A comment on Bumpsy.","answerWiki":"A comment on [[Bumpsy]].","cards":["anger"],"mentions":[{"id":"bumpsy","title":"Bumpsy"}]},
+{"id":"c1","kind":"commentary","authority":"community","answer":"A comment on Bumpsy.","answerWiki":"A comment on [[Bumpsy]].","cards":["anger"],"mentions":[{"id":"bumpsy","title":"Bumpsy"}],"source":"Issue #34 (https://x.example/34)","sources":[{"title":"Issue #34","url":"https://x.example/34"}]},
 {"id":"f1","kind":"faq","authority":"mbr","question":"Q?","answer":"Yes.","answerWiki":"Yes.","cards":["anger","bumpsy"]},
 {"id":"r1","kind":"ruling","authority":"ffg","answer":"No.","answerWiki":"No.","cards":["bumpsy"],"later":true}
 ]}`
@@ -101,6 +101,10 @@ func TestMentions(t *testing.T) {
 	c := NewIndex(f).Card("anger")[1]
 	if c.ID != "c1" || !slices.Equal(c.Mentions, []Mention{{ID: "bumpsy", Title: "Bumpsy"}}) {
 		t.Errorf("mentions of %s = %+v", c.ID, c.Mentions)
+	}
+
+	if !slices.Equal(c.Sources, []Source{{Title: "Issue #34", URL: "https://x.example/34"}}) {
+		t.Errorf("sources of %s = %+v", c.ID, c.Sources)
 	}
 
 	if m := NewIndex(f).Card("anger")[0].Mentions; m != nil {
