@@ -440,24 +440,39 @@ func SetCanon(setValues []string, setNames func(string) []string) map[string]str
 // (card.Card.Group). Master Vault gives these cards the type "reference",
 // and the group tells their kind.
 var referenceTypes = map[string]string{
-	"prophecy":    "prophecy",
-	"archonpower": "archon power",
-	"thetide":     "tide",
+	"prophecy":    TypeProphecy,
+	"archonpower": TypeArchonPower,
+	"thetide":     TypeTide,
 }
 
-// Types returns the type values of a card: its type, the kind of a
-// reference card ("prophecy", "archon power", or "tide"), and "token
-// creature" for a token creature. So type:prophecy finds the prophecies,
-// and type:reference still finds every reference card.
+// The types of the cards that a deck lists outside its 36 cards.
+const (
+	TypeTide          = "tide"
+	TypeTokenCreature = "token creature"
+	TypeProphecy      = "prophecy"
+	TypeArchonPower   = "archon power"
+)
+
+// ExtraTypes are the types of the cards outside the 36 cards of a deck, in
+// the order of their first set: Dark Tidings, Winds of Exchange, Prophetic
+// Visions, Crucible Clash. A list of types shows them after the card types.
+var ExtraTypes = []string{TypeTide, TypeTokenCreature, TypeProphecy, TypeArchonPower}
+
+// TypeOf returns the one type of a card: the kind of a reference card,
+// "token creature" for a token creature, or the card's type.
+func TypeOf(c *card.Card) string {
+	if t := referenceTypes[c.Group]; t != "" {
+		return t
+	}
+	if IsToken(c) {
+		return TypeTokenCreature
+	}
+	return c.Type
+}
+
+// Types returns the type values of a card: its one type (TypeOf).
 func Types(c *card.Card) []string {
-	out := []string{c.Type}
-	if t := referenceTypes[c.Group]; t != "" && t != c.Type {
-		out = append(out, t)
-	}
-	if IsToken(c) && !strings.EqualFold(c.Type, "token creature") {
-		out = append(out, "token creature")
-	}
-	return out
+	return []string{TypeOf(c)}
 }
 
 // EnhanceKeys are the keys of the enhance field: amber in the place of the

@@ -7,13 +7,13 @@ import (
 )
 
 // TestTypes checks that type: finds a reference card by its kind and a
-// token creature by "token creature", and that type:reference still finds
-// every reference card.
+// token creature by "token creature", and that each card has one type.
 func TestTypes(t *testing.T) {
 	t.Parallel()
 
 	items := []*Item{
 		{Card: &card.Card{Title: "Anger", Type: "action"}},
+		{Card: &card.Card{Title: "Troll", Type: "creature"}},
 		{Card: &card.Card{Title: "Stars Aligned", Type: "reference", Group: "prophecy"}},
 		{Card: &card.Card{Title: "Artificer", Type: "reference", Group: "archonpower"}},
 		{Card: &card.Card{Title: "The Tide", Type: "reference", Group: "thetide"}},
@@ -36,8 +36,7 @@ func TestTypes(t *testing.T) {
 		`type:"archon power"`:   {"Artificer"},
 		"type:tide":             {"The Tide"},
 		`type:"token creature"`: {"Berserker"},
-		"type:reference":        {"Stars Aligned", "Artificer", "The Tide"},
-		"type:creature":         {"Berserker"},
+		"type:creature":         {"Troll"},
 		"type:action":           {"Anger"},
 	} {
 		q, err := reg.Parse(src)
