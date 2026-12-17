@@ -107,6 +107,8 @@ commands:
                                         infer the packets of the Menagerie decks
   packets-doc [-seeds dir] [-overrides dir] [-out f]
                                         write the packet rules as Markdown (docs/packets.md)
+  aa-originals [-bucket gs://b] [-force] [-pause d] [set...]
+                                        copy the Archon Arcana original card images as lossless WebP
   artists-review [-show auto|kitty|inline|open|none] [-dir dir] [-cache dir]
                                         ask for the artists that the scan was not sure of
 `
@@ -171,6 +173,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	// The groups commands work on the groups file and need no raw store.
 	if fs.NArg() > 0 && fs.Arg(0) == "groups" {
 		return groupsCmd(fs.Args()[1:], stdout)
+	}
+	if fs.NArg() > 0 && fs.Arg(0) == "aa-originals" {
+		return aaOriginals(ctx, log, fs.Args()[1:])
 	}
 	if fs.NArg() == 0 {
 		fs.Usage()
