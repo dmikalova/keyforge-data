@@ -613,7 +613,7 @@ func TestReferenceCards(t *testing.T) {
 		{`is:token`, 0},
 		{`rarity:rare=1`, 1},
 		{`type:reference=1`, 1},
-		{`card(group:prophecy)`, 1},
+		{`card(is:prophecy)`, 1},
 	} {
 		if got := len(ids(t, x, c.q)); got != c.want {
 			t.Errorf("Search(%q) = %d decks, want %d", c.q, got, c.want)

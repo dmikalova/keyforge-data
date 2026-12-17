@@ -125,8 +125,10 @@ func fields(
 		for _, t := range Types(it.Card) {
 			types = appendNew(types, t)
 		}
-		if it.Printing != nil {
+		if it.Printing != nil && Printed(it.Printing.Rarity) {
 			rarities = appendNew(rarities, it.Printing.Rarity)
+		}
+		if it.Printing != nil {
 			houses = appendNew(houses, it.Printing.House)
 		}
 	}
@@ -176,15 +178,6 @@ func fields(
 			Strings: func(it *Item) []string { return []string{it.DeckHouse} },
 		},
 		{
-			Name: "group", Alias: "g", Kind: query.KindEnum, Values: card.HouselessGroups,
-			Strings: func(it *Item) []string {
-				if !inGroup(it.Card) {
-					return nil
-				}
-				return []string{GroupOf(it.Card)}
-			},
-		},
-		{
 			Name: "set", Alias: "s", Kind: query.KindEnum, Values: setValues, Canon: setCanon,
 			Strings: printing(func(p *card.Printing) []string { return setNames(p.Set) }),
 		},
@@ -198,7 +191,12 @@ func fields(
 		},
 		{
 			Name: "rarity", Alias: "r", Kind: query.KindEnum, Values: rarities,
-			Strings: printing(func(p *card.Printing) []string { return []string{p.Rarity} }),
+			Strings: printing(func(p *card.Printing) []string {
+				if !Printed(p.Rarity) {
+					return nil
+				}
+				return []string{p.Rarity}
+			}),
 		},
 		{
 			Name: "keyword", Alias: "k", Kind: query.KindKeyed, Values: derive.KeywordNames(),
@@ -480,4 +478,15 @@ func enhanceGroups() map[string][]string {
 	out := derive.EnhanceGroups()
 	out[FieldAmber] = []string{OldAmber}
 	return out
+}
+
+// PrintedRarities are the rarities that cards print. Anomaly and Token
+// Creature are card kinds, which the is: flags find, not rarities.
+var PrintedRarities = []string{"common", "uncommon", "rare", "special"}
+
+// Printed reports whether a rarity is one of PrintedRarities.
+func Printed(rarity string) bool {
+	return slices.ContainsFunc(PrintedRarities, func(r string) bool {
+		return strings.EqualFold(r, rarity)
+	})
 }

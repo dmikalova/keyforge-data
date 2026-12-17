@@ -30,15 +30,13 @@ func TestGallerySyntax(t *testing.T) {
 	}
 
 	for src, want := range map[string][]string{
-		"is:prophecy":     {"Stars Aligned"},
-		"is:thetide":      {"The Tide"},
-		"is:houseless":    {"Lone"},
-		"group:houseless": {"Lone"},
-		"is:errata":       {"Bumpsy"},
-		"is:changed":      {"Bumpsy"},
-		"amber:":          {"Anger", "Bumpsy"},
-		"a:>=2":           {"Bumpsy"},
-		"group:":          {"Stars Aligned", "The Tide", "Lone"},
+		"is:prophecy":  {"Stars Aligned"},
+		"is:thetide":   {"The Tide"},
+		"is:houseless": {"Lone"},
+		"is:errata":    {"Bumpsy"},
+		"is:changed":   {"Bumpsy"},
+		"amber:":       {"Anger", "Bumpsy"},
+		"a:>=2":        {"Bumpsy"},
 	} {
 		q, err := reg.Parse(src)
 		if err != nil {
@@ -59,6 +57,38 @@ func TestGallerySyntax(t *testing.T) {
 
 		if !slices.Equal(got, want) {
 			t.Errorf("%s = %q, want %q", src, got, want)
+		}
+	}
+}
+
+// TestRarityAndGroup checks that rarity takes only the printed rarities
+// and that there is no group field: the is: flags find those cards.
+func TestRarityAndGroup(t *testing.T) {
+	t.Parallel()
+
+	items := []*Item{
+		{
+			Card:     &card.Card{Title: "Anger", House: "brobnar"},
+			Printing: &card.Printing{Rarity: "Rare"},
+		},
+		{
+			Card:     &card.Card{Title: "Odd", House: "logos"},
+			Printing: &card.Printing{Rarity: "Anomaly"},
+		},
+	}
+
+	reg, err := New(items, nil, func(string) []string { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := reg.Parse("r:rare"); err != nil {
+		t.Errorf("r:rare: %v", err)
+	}
+
+	for _, src := range []string{"r:anomaly", "group:houseless", "g:prophecy"} {
+		if _, err := reg.Parse(src); err == nil {
+			t.Errorf("%s parses, want an error", src)
 		}
 	}
 }
