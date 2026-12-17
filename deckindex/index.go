@@ -27,6 +27,7 @@ import (
 	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
+	"github.com/dmikalova/keyforge-data/variants"
 )
 
 // Stride is the number of slots of one deck. A deck has 36 cards, and the
@@ -151,7 +152,8 @@ type snapshot struct {
 	PrintSlots []*roaring.Bitmap
 	// Legacy is the slot bitmap of the legacy copies.
 	Legacy *roaring.Bitmap
-	// Unique is the slot bitmap of the unique copies (markUnique).
+	// Unique is the slot bitmap of the unique copies (markUnique, and
+	// uniqueUpdate for the deltas).
 	Unique *roaring.Bitmap
 	// Bonus is the slot bitmaps of the bonus icons by icon: Bonus[icon][k]
 	// has the slots with more than k icons of the kind.
@@ -199,6 +201,9 @@ type Index struct {
 	sortCache *lru
 	// orderIdx finds an entry of s.BonusOrders by its text.
 	orderIdx map[string]uint16
+	// variantCounts counts the copies of each variant (variants.Key.AnySet),
+	// so that Apply can move the unique marks. TrackUnique makes it.
+	variantCounts map[variants.Key]variantCount
 }
 
 // ErrFormat is the error of a snapshot in another format version.

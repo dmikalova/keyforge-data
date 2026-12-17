@@ -44,7 +44,8 @@ func (x *Index) Fetched(id string) (time.Time, bool) {
 
 // Apply adds the rows after the index's delta cursor: a new deck goes at
 // the next index, and a known deck takes the new fetch in its slots. It
-// returns the number of rows that it applied.
+// returns the number of rows that it applied. It moves the unique marks
+// only after TrackUnique.
 func (x *Index) Apply(rows []DeltaRow) int {
 	x.mu.Lock()
 	defer x.mu.Unlock()
@@ -64,6 +65,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 	pb.dsCards = slices.Clone(x.s.Cards)
 	pb.indexCards()
 	nPrints := len(x.s.Prints)
+	uu := x.newUniqueUpdate()
 	applied := 0
 	for _, r := range rows {
 		if r.Seq <= x.delta {
@@ -88,6 +90,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 				// order of the deck in the index.
 				deck.Prophecies = keptProphecies(deck, Deck{Prophecies: x.slotProphecies(d, pb)})
 			}
+			uu.remove(d)
 			x.clearDeck(d)
 			x.fillDeck(d, deck, pb, acc)
 			if !ordered && !paired {
@@ -100,6 +103,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 			d := uint32(len(x.s.DeckIDs))
 			x.appendDeck(id, r.Deck, r.Deck.Fetched, pb, acc)
 			x.byID.add(id, d)
+			uu.add(d)
 			x.folded.Append("")
 			x.all.Add(d)
 			x.indexDeckColumns(d)
@@ -122,6 +126,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 		// A new card object: the card query language needs its item.
 		_ = x.rebuildCards()
 	}
+	uu.finish()
 	return applied
 }
 

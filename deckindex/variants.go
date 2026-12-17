@@ -55,6 +55,8 @@ type variantReader struct {
 	// iconSlots are the slots with one or more bonus icons.
 	iconSlots *roaring.Bitmap
 	setSlugs  map[uint16]string
+	// cardPrints are the print indexes of each card ID, for find.
+	cardPrints map[string][]int
 }
 
 func (x *Index) newVariantReader() *variantReader {
@@ -81,36 +83,49 @@ func (vx *variantReader) deckSet(d uint32) string {
 // deck appends the keys of the deck's 36 cards to keys. It also returns the
 // number of copies that it skipped.
 func (vx *variantReader) deck(d uint32, keys []variants.Key) ([]variants.Key, int) {
-	x := vx.x
 	set := vx.deckSet(d)
 	skipped := 0
 	vx.slots = vx.slots[:0]
 	for i := range uint32(Stride) {
 		slot := d*Stride + i
-		p, ok := x.deckPrint(slot)
+		k, ok, skip := vx.slotKey(slot, set)
+		if skip {
+			skipped++
+		}
 		if !ok {
 			continue
-		}
-		it := x.items[x.s.SlotPrint[slot]-1]
-		if it.Printing == nil {
-			skipped++
-			continue
-		}
-		k := variants.Key{
-			Card:     it.Card.ID,
-			House:    printedHouse(it, p),
-			Set:      it.Printing.Set,
-			DeckSet:  set,
-			Maverick: it.Maverick,
-			Legacy:   x.s.Legacy.Contains(slot),
-		}
-		if vx.iconSlots.Contains(slot) {
-			k.Icons = strings.Join(x.printedBonus(x.slotBonus(slot)), ",")
 		}
 		keys = append(keys, k)
 		vx.slots = append(vx.slots, slot)
 	}
 	return keys, skipped
+}
+
+// slotKey returns the variant key of the copy in a slot of a deck of the
+// set. ok is false for an empty slot, a card that no deck counts, and a
+// card object that the dataset does not have. skip is true for the last.
+func (vx *variantReader) slotKey(slot uint32, set string) (k variants.Key, ok, skip bool) {
+	x := vx.x
+	p, ok := x.deckPrint(slot)
+	if !ok {
+		return variants.Key{}, false, false
+	}
+	it := x.items[x.s.SlotPrint[slot]-1]
+	if it.Printing == nil {
+		return variants.Key{}, false, true
+	}
+	k = variants.Key{
+		Card:     it.Card.ID,
+		House:    printedHouse(it, p),
+		Set:      it.Printing.Set,
+		DeckSet:  set,
+		Maverick: it.Maverick,
+		Legacy:   x.s.Legacy.Contains(slot),
+	}
+	if vx.iconSlots.Contains(slot) {
+		k.Icons = strings.Join(x.printedBonus(x.slotBonus(slot)), ",")
+	}
+	return k, true, false
 }
 
 // printedHouse returns the house that the copy shows: the deck house of a
