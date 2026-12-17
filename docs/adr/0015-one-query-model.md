@@ -209,3 +209,13 @@ A prophecy card has one prophecy on each side. `prophecy(...)` replaces the
 - The pod totals of amber, power and armor are made at the first query
   that needs them, and the query cache keeps them. They are not in the
   snapshot.
+- 2026-12-16: the gallery builds its search on `cardquery.Fields` and
+  `cardquery.Flags`. A `cardquery.Item` with `Printings` stands for every
+  printing of a card. The gallery adds only its own fields: packet,
+  language, notes, and its name, text, house and artist values. On the live
+  dataset, 66 queries and the completions gave the same answers before and
+  after the change.
+- 2026-12-16: each card has one type. The tide, the token creature, the
+  prophecy and the archon power are types (`cardquery.ExtraTypes`). On a
+  count, `:` before a number means that number or more: `enhance:2` is
+  `enhance>=2`.
