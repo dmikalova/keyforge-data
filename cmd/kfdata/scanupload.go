@@ -2,10 +2,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
 	"cloud.google.com/go/storage"
+	"google.golang.org/api/iterator"
 )
 
 // scanUploader writes the scan files to a private bucket prefix. It sets
@@ -71,4 +73,38 @@ func (u *scanUploader) putTyped(
 		return "", err
 	}
 	return "gs://" + u.name + "/" + obj, nil
+}
+
+// deleteExcept deletes the objects under the sub folder of the prefix whose
+// path under the prefix is not in keep. It returns the number of deleted
+// objects.
+func (u *scanUploader) deleteExcept(
+	ctx context.Context,
+	sub string,
+	keep map[string]bool,
+) (int, error) {
+	base := sub
+	if u.prefix != "" {
+		base = u.prefix + "/" + sub
+	}
+	it := u.bucket.Objects(ctx, &storage.Query{Prefix: base})
+	n := 0
+	for {
+		a, err := it.Next()
+		if errors.Is(err, iterator.Done) {
+			return n, nil
+		}
+		if err != nil {
+			return n, err
+		}
+		rel := strings.TrimPrefix(strings.TrimPrefix(a.Name, u.prefix), "/")
+		if keep[rel] {
+			continue
+		}
+		if err := u.bucket.Object(a.Name).Delete(ctx); err != nil &&
+			!errors.Is(err, storage.ErrObjectNotExist) {
+			return n, err
+		}
+		n++
+	}
 }

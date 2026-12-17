@@ -197,11 +197,39 @@ func publishEnhance(ctx context.Context, log *slog.Logger, r *enhance.Run, dir, 
 	if dest == "" {
 		return nil
 	}
-	if err := uploadDir(ctx, dest, dir, func(string) bool { return true }); err != nil {
+	// plates.json is a report for the review. No page reads it.
+	if err := uploadDir(
+		ctx,
+		dest,
+		dir,
+		func(rel string) bool { return rel != "plates.json" },
+	); err != nil {
 		return err
 	}
 	log.Info("uploaded", "dest", dest)
-	return nil
+	return deleteStaleLayers(ctx, log, dest, dir)
+}
+
+// deleteStaleLayers deletes the layers under dest that the new build does
+// not have. It runs after the upload of the new layout, so the current
+// layout names none of them. A layer is immutable, so a removed layer would
+// otherwise stay for good.
+func deleteStaleLayers(ctx context.Context, log *slog.Logger, dest, dir string) error {
+	entries, err := os.ReadDir(filepath.Join(dir, "layers"))
+	if err != nil {
+		return err
+	}
+	keep := map[string]bool{}
+	for _, e := range entries {
+		keep["layers/"+e.Name()] = true
+	}
+	up, err := newScanUploader(ctx, dest)
+	if err != nil {
+		return err
+	}
+	n, err := up.deleteExcept(ctx, "layers/", keep)
+	log.Info("deleted stale layers", "layers", n)
+	return err
 }
 
 // plateStage runs one stage of the plate run: a new Gemini batch, a wait for
