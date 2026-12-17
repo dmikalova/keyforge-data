@@ -203,6 +203,16 @@ func (p *parser) word(t token) (Node, error) {
 // term parses `field op value`, where the op starts at byte at of the token.
 func (p *parser) term(t token, name string, at int) (Node, error) {
 	f, ok := p.lookup(name)
+	if cands := p.prefixFields(strings.ToLower(name)); !ok && len(cands) > 1 {
+		names := make([]string, 0, len(cands))
+		for _, c := range cands {
+			names = append(names, c.Name)
+		}
+		return nil, &Error{
+			Pos: Span{t.pos.Start, t.pos.Start + len(name)},
+			Msg: fmt.Sprintf("%q can be more than one field: %s", name, strings.Join(names, ", ")),
+		}
+	}
 	if !ok {
 		return nil, &Error{
 			Pos:     Span{t.pos.Start, t.pos.Start + len(name)},
@@ -475,8 +485,36 @@ func list(t token, f FieldInfo, op Op, parts []listPart) (Node, error) {
 	return or, nil
 }
 
+// lookup finds a field by its name, its alias, or a prefix of its name
+// that no other field name has, such as "enh" for enhance.
 func (p *parser) lookup(name string) (FieldInfo, bool) {
-	return p.schema.Field(strings.ToLower(name))
+	name = strings.ToLower(name)
+	if f, ok := p.schema.Field(name); ok {
+		return f, true
+	}
+	cands := p.prefixFields(name)
+	if len(cands) != 1 {
+		return FieldInfo{}, false
+	}
+	return cands[0], true
+}
+
+// minPrefix is the shortest prefix of a field name that names the field.
+const minPrefix = 2
+
+// prefixFields returns the fields whose name starts with the prefix. A
+// prefix needs minPrefix letters, so one letter is never a prefix.
+func (p *parser) prefixFields(prefix string) []FieldInfo {
+	if len(prefix) < minPrefix {
+		return nil
+	}
+	var out []FieldInfo
+	for _, f := range p.schema.Fields() {
+		if len(f.Name) >= len(prefix) && strings.EqualFold(f.Name[:len(prefix)], prefix) {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 func (p *parser) fieldNames() []string {
