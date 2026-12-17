@@ -163,7 +163,9 @@ func buildOnce(
 	}
 	b := deckindex.NewBuilder(ds, mvCards, accolades)
 	records := 0
+	var total mvTotal
 	err = eachDeckIn(src.stores(), func(rec raw.Record) error {
+		total.see(rec)
 		d, err := deckindex.ParseDeck(rec.Deck, rec.Fetched)
 		if err != nil {
 			return err
@@ -201,6 +203,12 @@ func buildOnce(
 		h.Version,
 		"deltaSeq",
 		seq,
+		"mvTotal",
+		total.count,
+		"mvTotalAt",
+		total.at,
+		"missing",
+		total.count-h.Decks,
 		"heapMiB",
 		liveHeapMiB(),
 		"took",
@@ -430,5 +438,23 @@ func queueMissing(ctx context.Context, log *slog.Logger, db *deckdb.DB, x *decki
 			log.Error("queue the decks to complete", "deck", id, "err", err)
 			return
 		}
+	}
+}
+
+// mvTotal is the newest deck total of the whole Master Vault feed that a
+// record saw. The tail writes it on each new deck.
+type mvTotal struct {
+	count int
+	at    time.Time
+}
+
+func (t *mvTotal) see(rec raw.Record) {
+	f := rec.Feed
+	// Only an unfiltered feed query counts every deck.
+	if f == nil || f.Expansion != 0 || len(f.Houses) > 0 || f.Search != "" {
+		return
+	}
+	if rec.Fetched.After(t.at) {
+		t.count, t.at = f.Count, rec.Fetched
 	}
 }
