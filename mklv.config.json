@@ -8,7 +8,8 @@
       "/bin/",
       "/tmp/",
       "/raw/",
-      "/assets/icons/_refs/"
+      "/assets/icons/_refs/",
+      "/sources/rulings/rulebooks/"
     ],
     "docker": [
       "/bin/",
