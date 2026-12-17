@@ -42,6 +42,14 @@ func (k Key) IconCount() int {
 	return strings.Count(k.Icons, ",") + 1
 }
 
+// AnySet returns the key without the sets. Two copies with the same card,
+// printed house and bonus icons then count as one variant, in any set. The
+// maverick mark stays: the printed house of a maverick is another house.
+func (k Key) AnySet() Key {
+	k.Set, k.DeckSet, k.Legacy = "", "", false
+	return k
+}
+
 // base is the key without the bonus icons.
 func (k Key) base() Key {
 	k.Icons = ""

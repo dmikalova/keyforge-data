@@ -25,6 +25,11 @@ func variantStats(_ context.Context, log *slog.Logger, args []string, stdout io.
 	sample := fs.Int("sample", 3000, "deck count of the rarefied variant count")
 	top := fs.Int("top", 25, "length of the ranked lists")
 	out := fs.String("json", "", "also write the report as JSON to this file")
+	anySet := fs.Bool(
+		"any-set",
+		false,
+		"count a variant without its sets: the card, the printed house and the bonus icons",
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -43,8 +48,19 @@ func variantStats(_ context.Context, log *slog.Logger, args []string, stdout io.
 	}
 	log.Info("loaded", "decks", x.Header().Decks, "took", time.Since(start).Round(time.Millisecond))
 	start = time.Now()
+	each := x.EachDeckVariants
+	if *anySet {
+		each = func(fn func(string, []variants.Key)) int {
+			return x.EachDeckVariants(func(set string, keys []variants.Key) {
+				for i := range keys {
+					keys[i] = keys[i].AnySet()
+				}
+				fn(set, keys)
+			})
+		}
+	}
 	t := variants.New()
-	skipped := x.EachDeckVariants(t.Add)
+	skipped := each(t.Add)
 	log.Info("tallied", "variants", t.Len(), "skipped", skipped,
 		"took", time.Since(start).Round(time.Millisecond))
 	var order []string
@@ -55,7 +71,7 @@ func variantStats(_ context.Context, log *slog.Logger, args []string, stdout io.
 	}
 	rep := t.Report(variants.Options{Sample: *sample, Top: *top, SetOrder: order})
 	withOne := map[string]int{}
-	x.EachDeckVariants(func(set string, keys []variants.Key) {
+	each(func(set string, keys []variants.Key) {
 		if t.OneOfAKind(keys) > 0 {
 			withOne[set]++
 		}
