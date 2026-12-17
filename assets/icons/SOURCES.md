@@ -57,6 +57,7 @@ black on white.
 | `house/elders.png` | None | Missing | No reference found. keyforging.com news posts and the Master Rulebook v18.4 do not show it. The Archon Arcana wiki pages are behind a bot check, and no media file name that we tried exists. |
 | `house/reference.svg` | None | Drawn | Our own icon for reference cards: a card outline with an "i". It uses currentColor. |
 | `house/other.svg` | None | Drawn | Our own icon for cards without a house: a dashed circle. It uses currentColor. |
+| `house/darkness.svg` | The store marker of the Certain Darkness map on <https://keyforging.com/keyforge-special-event-certain-darkness/> (Google My Maps KML `mid=1YsBxxmf-lUG_Aw7MeIPx5OiPZcIcyvU`, `images/icon-1.png`) | Traced from the 32 px marker, upscaled 24x, blurred and traced | The marker is the only copy of this mark. The blur smooths the low-resolution edges. It uses currentColor. |
 
 ## Sets
 
