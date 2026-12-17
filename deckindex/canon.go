@@ -28,6 +28,7 @@ const (
 var countFlags = map[string]string{
 	FlagMaverick: statMavericks,
 	FlagLegacy:   statLegacies,
+	FlagUnique:   statUniques,
 	FlagAnomaly:  statAnomalies,
 	FlagEnhanced: statEnhanced,
 }
@@ -37,6 +38,7 @@ var countFlags = map[string]string{
 var flagCounts = map[string]string{
 	"mavericks": FlagMaverick,
 	"legacies":  FlagLegacy,
+	"uniques":   FlagUnique,
 	"anomalies": FlagAnomaly,
 	"enhanced":  FlagEnhanced,
 }

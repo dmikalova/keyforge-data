@@ -27,6 +27,7 @@ const (
 	statRarity    = "rarity:"
 	statMavericks = "mavericks"
 	statLegacies  = "legacies"
+	statUniques   = "uniques"
 	statAnomalies = "anomalies"
 	statEnhanced  = "enhanced"
 	statAccolades = "accolades"
@@ -343,6 +344,7 @@ func (b *Builder) Build(deltaSeq int64) (*Index, error) {
 	if err != nil {
 		return nil, err
 	}
+	y.markUnique()
 	y.byName = newNameOrder(nameRanks(&y.folded), len(y.s.DeckIDs))
 	return y, nil
 }

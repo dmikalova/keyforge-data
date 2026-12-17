@@ -77,3 +77,15 @@ func TestChao2(t *testing.T) {
 		t.Errorf("chao2 without doubletons = %v, want 12.25", got)
 	}
 }
+
+func TestTallyUnique(t *testing.T) {
+	tl := New()
+	a := Key{Card: "a", House: "dis"}
+	b := Key{Card: "b", House: "dis"}
+	c := Key{Card: "c", House: "dis"}
+	tl.Add("cota", []Key{a, b, b})
+	tl.Add("cota", []Key{c, a})
+	if n := tl.Unique(); n != 1 {
+		t.Errorf("Unique() = %d, want 1 (only c)", n)
+	}
+}

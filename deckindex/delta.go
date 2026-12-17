@@ -136,6 +136,7 @@ func (x *Index) clearDeck(d uint32) {
 		x.s.SlotPrint[slot] = 0
 		x.allSlots.Remove(slot)
 		x.s.Legacy.Remove(slot)
+		x.s.Unique.Remove(slot)
 		delete(x.s.BonusOrder, slot)
 		for _, bms := range x.s.Bonus {
 			for _, bm := range bms {

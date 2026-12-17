@@ -187,6 +187,8 @@ func (x *Index) flagDecks(st *stop, flag string) *roaring.Bitmap {
 		return x.statDecks(st, statMavericks, func(n int) bool { return n > 0 })
 	case FlagLegacy:
 		return x.statDecks(st, statLegacies, func(n int) bool { return n > 0 })
+	case FlagUnique:
+		return x.statDecks(st, statUniques, func(n int) bool { return n > 0 })
 	case FlagAnomaly:
 		return x.statDecks(st, statAnomalies, func(n int) bool { return n > 0 })
 	case FlagEnhanced:
@@ -440,16 +442,21 @@ func (x *Index) slotNode(st *stop, n query.Node) *roaring.Bitmap {
 	return x.printMatch(st, n)
 }
 
-// slotTermBM matches is:legacy, bonus:, icons:, or pair: on one copy.
+// slotTermBM matches is:legacy, is:unique, bonus:, icons:, or pair: on one
+// copy.
 func (x *Index) slotTermBM(st *stop, t *query.Term) *roaring.Bitmap {
 	if t.Field == FieldPair {
 		return x.pairSlots(st, t)
 	}
 	if t.Field == query.FlagField {
-		if t.Op == query.OpNe {
-			return roaring.AndNot(x.allSlots, x.s.Legacy)
+		bm := x.s.Legacy
+		if query.Normalize(t.Value.Text) == FlagUnique {
+			bm = x.s.Unique
 		}
-		return x.s.Legacy
+		if t.Op == query.OpNe {
+			return roaring.AndNot(x.allSlots, bm)
+		}
+		return bm
 	}
 	pred := keyedPred(t)
 	if t.Key == "" {

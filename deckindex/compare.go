@@ -53,6 +53,9 @@ func Diff(a, b *Index) string {
 	if !legacyOf(sa).Equals(legacyOf(sb)) {
 		return "legacy"
 	}
+	if !uniqueOf(sa).Equals(uniqueOf(sb)) {
+		return "unique copies"
+	}
 	if !slices.Equal(slices.Sorted(maps.Keys(sa.Bonus)), slices.Sorted(maps.Keys(sb.Bonus))) {
 		return "bonus icons"
 	}

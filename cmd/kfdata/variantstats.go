@@ -90,8 +90,10 @@ func variantStats(_ context.Context, log *slog.Logger, args []string, stdout io.
 		}
 	}
 	h := x.Header()
-	_, _ = fmt.Fprintf(stdout, "Snapshot %s, built %s, %d decks.\n\n", h.Version,
+	_, _ = fmt.Fprintf(stdout, "Snapshot %s, built %s, %d decks.\n", h.Version,
 		h.Built.Format(time.DateTime), h.Decks)
+	_, _ = fmt.Fprintf(stdout, "Unique copies (the only copy of their variant): %d.\n\n",
+		t.Unique())
 	return printVariantReport(stdout, rep, codes, x.CardTitles())
 }
 

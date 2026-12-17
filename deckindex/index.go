@@ -39,8 +39,9 @@ const Stride = 40
 // Format 4 is the built index in zstd sections (sections.go). Format 5 adds
 // the deck bitmap of the known prophecy pairs (snapshot.ProphecyPairs).
 // Format 6 adds the word keys of the deck names with punctuation (nameKeys).
+// Format 7 adds the slot bitmap of the unique copies (snapshot.Unique).
 const (
-	format    = 6
+	format    = 7
 	minFormat = 1
 )
 
@@ -150,6 +151,8 @@ type snapshot struct {
 	PrintSlots []*roaring.Bitmap
 	// Legacy is the slot bitmap of the legacy copies.
 	Legacy *roaring.Bitmap
+	// Unique is the slot bitmap of the unique copies (markUnique).
+	Unique *roaring.Bitmap
 	// Bonus is the slot bitmaps of the bonus icons by icon: Bonus[icon][k]
 	// has the slots with more than k icons of the kind.
 	Bonus map[string][]*roaring.Bitmap
@@ -234,6 +237,9 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	}
 	if s.ProphecyPairs == nil {
 		s.ProphecyPairs = roaring.New()
+	}
+	if s.Unique == nil {
+		s.Unique = roaring.New()
 	}
 	x := &Index{
 		s:         s,

@@ -127,6 +127,18 @@ func (t *Tally) intern(s string) string {
 	return s
 }
 
+// Unique returns the number of variants with exactly one copy: one copy in
+// one deck, and no other copy anywhere.
+func (t *Tally) Unique() int {
+	n := 0
+	for _, c := range t.variants {
+		if c.Copies == 1 {
+			n++
+		}
+	}
+	return n
+}
+
 // Len returns the number of variants.
 func (t *Tally) Len() int { return len(t.variants) }
 

@@ -35,8 +35,10 @@ const (
 
 // The deck flags (is:).
 const (
-	FlagMaverick  = "maverick"
-	FlagLegacy    = "legacy"
+	FlagMaverick = "maverick"
+	FlagLegacy   = "legacy"
+	// FlagUnique is a copy that no other copy matches (markUnique).
+	FlagUnique    = "unique"
 	FlagAnomaly   = "anomaly"
 	FlagEnhanced  = "enhanced"
 	FlagAccoladed = "accoladed"
@@ -65,6 +67,7 @@ var numberFields = []struct {
 }{
 	{"mavericks", "mav", statMavericks, true},
 	{"legacies", "leg", statLegacies, true},
+	{"uniques", "", statUniques, true},
 	{"anomalies", "", statAnomalies, true},
 	{"enhanced", "enh", statEnhanced, true},
 	{"accolades", "", statAccolades, true},
@@ -215,8 +218,8 @@ func newDeckSchema(x *Index) *deckSchema {
 		{
 			Name: query.FlagField, Kind: query.KindFlag, Counted: true,
 			Values: []string{
-				FlagMaverick, FlagLegacy, FlagAnomaly, FlagEnhanced, FlagAccoladed, FlagToken,
-				FlagMVError, FlagMine,
+				FlagMaverick, FlagLegacy, FlagUnique, FlagAnomaly, FlagEnhanced, FlagAccoladed,
+				FlagToken, FlagMVError, FlagMine,
 			},
 		},
 		{Name: FieldHas, Kind: query.KindFlag, Values: sub.is.Values, Hidden: true},
@@ -277,7 +280,7 @@ type subSchema struct {
 
 func newSubSchema(x *Index, icons []string) *subSchema {
 	is, _ := x.cards.Field(query.FlagField)
-	is.Values = append(slices.Clone(is.Values), FlagLegacy)
+	is.Values = append(slices.Clone(is.Values), FlagLegacy, FlagUnique)
 	return &subSchema{
 		cards: x.cards,
 		is:    is,
@@ -324,10 +327,14 @@ func (s *subSchema) Fields() []query.FieldInfo {
 }
 
 // slotTerm reports whether a term of a card subquery tests the copy in the
-// deck and not the card object: is:legacy, bonus:, icons:, and pair:.
+// deck and not the card object: is:legacy, is:unique, bonus:, icons:, and
+// pair:.
 func slotTerm(t *query.Term) bool {
-	return t.Field == FieldBonus || t.Field == FieldIcons || t.Field == FieldPair ||
-		t.Field == query.FlagField && query.Normalize(t.Value.Text) == FlagLegacy
+	if t.Field == query.FlagField {
+		v := query.Normalize(t.Value.Text)
+		return v == FlagLegacy || v == FlagUnique
+	}
+	return t.Field == FieldBonus || t.Field == FieldIcons || t.Field == FieldPair
 }
 
 // Parse parses a deck query and rewrites it to the canonical form (ADR

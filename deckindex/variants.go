@@ -50,6 +50,8 @@ func (x *Index) DeckVariants(id string) (string, []variants.Key, bool) {
 // lock.
 type variantReader struct {
 	x *Index
+	// slots are the slots of the keys of the last deck call.
+	slots []uint32
 	// iconSlots are the slots with one or more bonus icons.
 	iconSlots *roaring.Bitmap
 	setSlugs  map[uint16]string
@@ -82,6 +84,7 @@ func (vx *variantReader) deck(d uint32, keys []variants.Key) ([]variants.Key, in
 	x := vx.x
 	set := vx.deckSet(d)
 	skipped := 0
+	vx.slots = vx.slots[:0]
 	for i := range uint32(Stride) {
 		slot := d*Stride + i
 		p, ok := x.deckPrint(slot)
@@ -102,9 +105,10 @@ func (vx *variantReader) deck(d uint32, keys []variants.Key) ([]variants.Key, in
 			Legacy:   x.s.Legacy.Contains(slot),
 		}
 		if vx.iconSlots.Contains(slot) {
-			k.Icons = strings.Join(x.slotBonus(slot), ",")
+			k.Icons = strings.Join(x.printedBonus(x.slotBonus(slot)), ",")
 		}
 		keys = append(keys, k)
+		vx.slots = append(vx.slots, slot)
 	}
 	return keys, skipped
 }
@@ -127,4 +131,27 @@ func (x *Index) CardTitles() map[string]string {
 		out[c.ID] = c.Title
 	}
 	return out
+}
+
+// printedBonus returns the bonus icons in the order that the card prints
+// them. Master Vault gives the icons in any order, but a card prints its
+// house icons first, before the other icons and the printed Æmber.
+func (x *Index) printedBonus(icons []string) []string {
+	out := make([]string, 0, len(icons))
+	for _, ic := range icons {
+		if x.isHouseIcon(ic) {
+			out = append(out, ic)
+		}
+	}
+	for _, ic := range icons {
+		if !x.isHouseIcon(ic) {
+			out = append(out, ic)
+		}
+	}
+	return out
+}
+
+func (x *Index) isHouseIcon(icon string) bool {
+	_, ok := x.houseIdx[cardquery.HouseSlug(icon)]
+	return ok
 }

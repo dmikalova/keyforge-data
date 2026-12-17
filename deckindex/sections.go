@@ -40,6 +40,9 @@ const pairsFormat = 5
 // keysFormat is the first format with the word keys of the deck names.
 const keysFormat = 6
 
+// uniqueFormat is the first format with the unique copies.
+const uniqueFormat = 7
+
 // sectionBytes is about the raw size of one section. A variable, so that
 // a test can make many sections.
 var sectionBytes = 8 << 20
@@ -122,6 +125,7 @@ type sectionParts struct {
 	b         *built
 	legacy    []*roaring.Bitmap
 	pairs     []*roaring.Bitmap
+	unique    []*roaring.Bitmap
 	allSlots  []*roaring.Bitmap
 	setBMs    []*roaring.Bitmap
 	bonusSlot []uint32
@@ -170,6 +174,9 @@ func (p *sectionParts) fields(m *meta4) []field {
 	)
 	if m.Header.Format >= pairsFormat {
 		fs = append(fs, field{"prophecypairs", &p.pairs})
+	}
+	if m.Header.Format >= uniqueFormat {
+		fs = append(fs, field{"unique", &p.unique})
 	}
 	for _, k := range m.Icons {
 		bms := s.Bonus[k]
@@ -242,6 +249,7 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 	}
 	p := &sectionParts{s: &s, b: b, legacy: []*roaring.Bitmap{legacyOf(&s)}}
 	p.pairs = []*roaring.Bitmap{pairsOf(&s)}
+	p.unique = []*roaring.Bitmap{uniqueOf(&s)}
 	p.keyed = []*roaring.Bitmap{b.keys.keyed}
 	p.allSlots = []*roaring.Bitmap{x.allSlots}
 	for _, k := range m.SetKeys {
@@ -493,6 +501,13 @@ func (p *sectionParts) finish(m *meta4) error {
 			return errors.New("deckindex: bad bitmap counts")
 		}
 		s.ProphecyPairs = p.pairs[0]
+	}
+	s.Unique = roaring.New()
+	if m.Header.Format >= uniqueFormat {
+		if len(p.unique) != 1 {
+			return errors.New("deckindex: bad bitmap counts")
+		}
+		s.Unique = p.unique[0]
 	}
 	b.allSlots = p.allSlots[0]
 	if m.Header.Format >= keysFormat {

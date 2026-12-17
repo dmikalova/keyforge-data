@@ -165,6 +165,13 @@ func legacyOf(s *snapshot) *roaring.Bitmap {
 	return s.Legacy
 }
 
+func uniqueOf(s *snapshot) *roaring.Bitmap {
+	if s.Unique == nil {
+		return roaring.New()
+	}
+	return s.Unique
+}
+
 func pairsOf(s *snapshot) *roaring.Bitmap {
 	if s.ProphecyPairs == nil {
 		return roaring.New()
