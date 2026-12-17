@@ -34,8 +34,10 @@ import (
 // Credentials, as on Cloud Run.
 const CredentialsEnv = "KFDATA_GCP_CREDENTIALS"
 
-// Keep is the number of snapshots that Publish keeps.
-const Keep = 3
+// Keep is the number of snapshots that Publish keeps. The previous snapshot
+// stays for a reader that read the manifest before the new one. Each
+// snapshot is about 650 MB, so an older one only costs storage.
+const Keep = 2
 
 const (
 	manifestName = "manifest.json"

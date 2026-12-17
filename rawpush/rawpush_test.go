@@ -1,9 +1,11 @@
 package rawpush
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestIsOpenShard(t *testing.T) {
@@ -59,5 +61,58 @@ func TestIsCreateOnly(t *testing.T) {
 	}
 	if (&Pusher{}).isCreateOnly("linked/x.json") {
 		t.Error("a pusher without CreateOnly has create-only paths")
+	}
+}
+
+// TestIsStoreFile checks that a push copies the records, manifests and
+// shards, and not the Go files, backups or the push state of a store root.
+func TestIsStoreFile(t *testing.T) {
+	for rel, want := range map[string]bool{
+		"linked/cards/en/x/abc.json":     true,
+		"crawls/a/decks/00000.jsonl":     true,
+		"crawls/a/decks/00001.jsonl.zst": true,
+		"pacer.json":                     true,
+		"store.go":                       false,
+		"pacer.json.bak-20261211":        false,
+		"crawls/a/decks/00000.jsonl.tmp": false,
+		StateFile:                        false,
+		"crawls/a/.hidden.json":          false,
+	} {
+		if got := isStoreFile(rel); got != want {
+			t.Errorf("isStoreFile(%q) = %v, want %v", rel, got, want)
+		}
+	}
+}
+
+// TestState checks that a push uses a new state of its own destination
+// instead of a listing, and lists again for an old or a foreign state.
+func TestState(t *testing.T) {
+	root := t.TempDir()
+	p := &Pusher{Prefix: "raw/mv", Root: root, State: filepath.Join(root, StateFile)}
+	objs := map[string]remote{"raw/mv/pacer.json": {size: 3, crc32c: 7}}
+	if err := p.saveState(objs, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	got, _, err := p.objects(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["raw/mv/pacer.json"] != objs["raw/mv/pacer.json"] || len(got) != 1 {
+		t.Errorf("objects = %v, want the state", got)
+	}
+
+	if err := p.saveState(objs, time.Now().Add(-stateMaxAge-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if st, ok := p.loadState(); !ok || time.Since(st.ListedAt) < stateMaxAge {
+		t.Errorf("old state = %v, %v", st.ListedAt, ok)
+	}
+
+	other := &Pusher{Prefix: "raw/mv-live", Root: root, State: p.State}
+	if _, ok := other.loadState(); ok {
+		t.Error("a pusher of another prefix used the state")
+	}
+	if _, ok := (&Pusher{Prefix: "raw/mv"}).loadState(); ok {
+		t.Error("a pusher without State loaded a state")
 	}
 }

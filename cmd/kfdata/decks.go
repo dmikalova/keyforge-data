@@ -7,6 +7,7 @@ import (
 	"flag"
 	"log/slog"
 	"maps"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -75,6 +76,7 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		if err != nil {
 			return err
 		}
+		p.State = filepath.Join(store.Root, rawpush.StateFile)
 		stop := pushLoop(ctx, log, p, *pushEvery)
 		defer stop()
 	}
@@ -320,6 +322,7 @@ func pushCmd(ctx context.Context, log *slog.Logger, store *raw.Store, args []str
 	if err != nil {
 		return err
 	}
+	p.State = filepath.Join(store.Root, rawpush.StateFile)
 	n, err := p.Push(ctx)
 	log.Info("push", "uploaded", n)
 	return err

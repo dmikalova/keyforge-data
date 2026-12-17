@@ -157,7 +157,7 @@ user wants fast queries and correct, durable data.
   and the bucket does not publish them.
   - Soft delete is off.
   - Object versioning is off.
-  - The build deletes the old snapshots and keeps the newest 3. A lifecycle
+  - The build deletes the old snapshots and keeps the newest 2. A lifecycle
     rule by age can delete the current snapshot, so the bucket has none.
   - The build changes `manifest.json` only after the upload is complete.
   - The build uploads only if the content changed.
