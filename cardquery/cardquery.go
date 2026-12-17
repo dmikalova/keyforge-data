@@ -239,12 +239,12 @@ func fields(
 			},
 		},
 		{
-			Name: FieldAmber, Alias: "a", Kind: query.KindNumber,
+			Name: FieldAmber, Alias: "a", Kind: query.KindNumber, AtLeast: true,
 			Numbers: func(it *Item) []query.Num { return []query.Num{{N: it.Card.Aember}} },
 		},
 		{
 			// A site renames the old spelling to amber in its canonical form.
-			Name: OldAmber, Kind: query.KindNumber, Hidden: true,
+			Name: OldAmber, Kind: query.KindNumber, Hidden: true, AtLeast: true,
 			Numbers: func(it *Item) []query.Num { return []query.Num{{N: it.Card.Aember}} },
 		},
 		{

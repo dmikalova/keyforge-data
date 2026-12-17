@@ -51,6 +51,10 @@ type FieldInfo struct {
 	// Hidden is true for an old field that the parser still reads, but
 	// that the canonical form rewrites. Completions and guides skip it.
 	Hidden bool
+	// AtLeast is true for a number field that counts something, such as
+	// bonus æmber: ":" before a number means that number or more, so
+	// "amber:2" is "amber>=2". A keyed field always counts this way.
+	AtLeast bool
 	// AnyValue is true for a field where a term with ":" and no value
 	// matches an item with any value: "amber:" finds the cards with bonus
 	// æmber, and "enhance:" finds the cards with an enhance icon.

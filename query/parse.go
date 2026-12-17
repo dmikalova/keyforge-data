@@ -378,6 +378,9 @@ func value(t token, f FieldInfo, op Op, text string, quoted bool) (*Term, error)
 			return nil, err
 		}
 		term.Value = v
+		if f.AtLeast {
+			term.Op = atLeast(op, v)
+		}
 	case KindKeyed:
 		if err := keyedValue(t, f, op, text, term); err != nil {
 			return nil, err
@@ -412,7 +415,7 @@ func countValue(t token, f FieldInfo, op Op, text string, term *Term) (bool, err
 			return true, &Error{Pos: t.pos, Msg: "expected an operator after " + flag}
 		}
 		v, err := numberValue(t, f, op2, text[end+n:])
-		term.Key, term.Op, term.Value = flag, op2, v
+		term.Key, term.Op, term.Value = flag, atLeast(op2, v), v
 		return true, err
 	}
 	return false, nil
@@ -633,6 +636,12 @@ func keyedValue(t token, f FieldInfo, op Op, text string, term *Term) error {
 		term.Value = v
 		return err
 	}
+	if isDigits(text) {
+		// A keyed field counts, so "enhance:2" is a total of 2 or more.
+		v, err := numberValue(t, f, OpGe, text)
+		term.Op, term.Value = OpGe, v
+		return err
+	}
 	end := 0
 	for end < len(text) && !isOpByte(text[end]) {
 		end++
@@ -658,10 +667,18 @@ func keyedValue(t token, f FieldInfo, op Op, text string, term *Term) error {
 	if n == 0 {
 		return &Error{Pos: t.pos, Msg: "expected an operator after " + key}
 	}
-	term.Op = op2
 	v, err := numberValue(t, f, op2, rest[n:])
-	term.Value = v
+	term.Op, term.Value = atLeast(op2, v), v
 	return err
+}
+
+// atLeast returns the operator of a count: ":" before a single number means
+// that number or more, so "assault:2" is "assault>=2". A range and X keep ":".
+func atLeast(op Op, v Value) Op {
+	if op == OpHas && !v.Range && !v.X && isDigits(v.Text) {
+		return OpGe
+	}
+	return op
 }
 
 // colonOp reports whether a ":" before a comparison is a typo of the field:
