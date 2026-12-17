@@ -8,6 +8,7 @@
 //	kfdata [-root dir] build-index -out gs://bucket/prefix [-dataset url] [-every 1h]
 //	kfdata [-root dir] publish-locales [-dataset url] [-every 1h]
 //	kfdata diff-index a.kfdi.zst b.kfdi.zst
+//	kfdata variant-stats -in a.kfdi.zst [-sample 10000] [-top 25] [-json file]
 //	kfdata [-root dir] cover -crawl id <set...|all>
 //	kfdata [-root dir] status [-crawl id]
 //	kfdata [-root dir] report [-out file] [crawl...]
@@ -66,6 +67,8 @@ commands:
                                         write the decks of a deck dump as records
   cover -crawl id <set...|all>          write the cover decks of each set
   deck-ids [-index url] -out file       write the deck IDs of the index as gzip JSON
+  variant-stats -in file [-sample n] [-top n] [-json file]
+                                        print the card variant counts of the decks
   status [-crawl id]                    print the state of the crawls
   plan-order [-crawl id]                print the next order plan of each set
   report [-out file] [crawl...]         write the raw data report
@@ -193,6 +196,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return buildIndex(ctx, log, store, rest)
 	case "query-index":
 		return queryIndex(ctx, log, rest)
+	case "variant-stats":
+		return variantStats(ctx, log, rest, stdout)
 	case "diff-index":
 		return diffIndex(rest)
 	case "deck-ids":
