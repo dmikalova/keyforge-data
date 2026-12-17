@@ -5,6 +5,9 @@ import (
 	"image/color"
 	"image/draw"
 	"math"
+	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -65,5 +68,30 @@ func TestDrawLogo(t *testing.T) {
 	}
 	if a := m.NRGBAAt(50*logoScale+1, 52*logoScale+1).A; a != 0 {
 		t.Errorf("past the end alpha %d", a)
+	}
+}
+
+// TestLogoFile checks that an enhance logo wins over the house icon, and
+// that LogoHouses lists each house once.
+func TestLogoFile(t *testing.T) {
+	icons, over := t.TempDir(), t.TempDir()
+	for _, p := range []string{
+		filepath.Join(icons, "mars.png"),
+		filepath.Join(icons, "ironyxrebels.png"),
+		filepath.Join(over, "ironyxrebels.png"),
+	} {
+		if err := os.WriteFile(p, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := &Source{LogoDir: icons, LogoOverDir: over}
+	if got := s.LogoFile("ironyxrebels"); got != filepath.Join(over, "ironyxrebels.png") {
+		t.Errorf("LogoFile(ironyxrebels) = %s", got)
+	}
+	if got := s.LogoFile("mars"); got != filepath.Join(icons, "mars.png") {
+		t.Errorf("LogoFile(mars) = %s", got)
+	}
+	if got := s.LogoHouses(); !slices.Equal(got, []string{"ironyxrebels", "mars"}) {
+		t.Errorf("LogoHouses() = %v", got)
 	}
 }

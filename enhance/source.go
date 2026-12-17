@@ -63,6 +63,9 @@ type Source struct {
 	// LogoDir holds the house icons, <slug>.png: the folder house next to
 	// BadgeDir, or "".
 	LogoDir string
+	// LogoOverDir holds the enhance logos that replace a house icon,
+	// <slug>.png (logos next to the tables), or "".
+	LogoOverDir string
 	// Mavericks are the maverick marker images by plate variant: maverick.png
 	// for the creature plate, maverick-<variant>.png for the others. Each
 	// covers its box in MaverickBoxes.
@@ -110,6 +113,9 @@ func maverickFiles(dir string) map[string]string {
 func LoadSource(dir, refDir, mvDir, badgeDir string) (*Source, error) {
 	s := &Source{MV: map[string]string{}, RefDir: refDir, MVDir: mvDir, BadgeDir: badgeDir}
 	s.LogoDir = logoDirOf(badgeDir)
+	if _, err := os.Stat(filepath.Join(dir, "logos")); err == nil {
+		s.LogoOverDir = filepath.Join(dir, "logos")
+	}
 	s.Mavericks = maverickFiles(dir)
 	houses, err := readTSV(filepath.Join(dir, "houses.tsv"), 3)
 	if err != nil {

@@ -13,7 +13,9 @@ import (
 // A maverick card shows the house logo of its own house at the top left,
 // and a card with no house shows none. The deck site draws the logo of the
 // deck house there. The logos are the official house icons (LogoDir), at
-// the size and place of the logos on the Master Vault images.
+// the size and place of the logos on the Master Vault images. A logo in
+// LogoOverDir wins: the site icon of Ironyx Rebels is a round badge, so the
+// enhance logo is a drawn head in the shape of the Mars logo.
 
 // LogoBox is the box of the logo layers on a Master Vault image, in Master
 // Vault px. Every house logo and the tips of every corner plate fit in it.
@@ -39,60 +41,116 @@ const (
 	minLogoCorr = 0.8
 )
 
-// LogoHouses lists the houses with an icon in LogoDir.
+// LogoHouses lists the houses with an icon in LogoDir or LogoOverDir.
 func (s *Source) LogoHouses() []string {
-	files, _ := filepath.Glob(filepath.Join(s.LogoDir, "*.png"))
-	out := make([]string, 0, len(files))
-	for _, f := range files {
-		out = append(out, strings.TrimSuffix(filepath.Base(f), ".png"))
+	var out []string
+	for _, d := range []string{s.LogoDir, s.LogoOverDir} {
+		if d == "" {
+			continue
+		}
+		files, _ := filepath.Glob(filepath.Join(d, "*.png"))
+		for _, f := range files {
+			out = append(out, strings.TrimSuffix(filepath.Base(f), ".png"))
+		}
 	}
 	slices.Sort(out)
-	return out
+	return slices.Compact(out)
+}
+
+// LogoFile is the icon file of house h: the one in LogoOverDir if there is
+// one, else the one in LogoDir.
+func (s *Source) LogoFile(h string) string {
+	if s.LogoOverDir != "" {
+		p := filepath.Join(s.LogoOverDir, h+".png")
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	return filepath.Join(s.LogoDir, h+".png")
+}
+
+// logoFitFrom maps a house whose logo fits no Master Vault image to the
+// house whose fit it takes. The only Ironyx Rebels reference is an upgrade
+// with its logo cut by the card corner, and its enhance logo has the shape
+// of the Mars logo.
+var logoFitFrom = map[string]string{"ironyxrebels": "mars"}
+
+// houseLogo is the icon of a house and its fit, with the tone of its
+// Master Vault images.
+type houseLogo struct {
+	icon *image.NRGBA
+	fit  logoFit
+	fits int
+	tone channelSums
 }
 
 // logoLayers fits the icon of each house to the Master Vault images of the
 // reference cards of the house and draws it in a layer of LogoBox.
 func (r *Run) logoLayers() (map[string]*image.NRGBA, error) {
-	out := map[string]*image.NRGBA{}
+	logos := map[string]*houseLogo{}
 	for _, h := range r.Src.LogoHouses() {
-		icon, err := loadImage(filepath.Join(r.Src.LogoDir, h+".png"))
+		l, err := r.fitHouseLogo(h)
 		if err != nil {
 			return nil, err
 		}
-		var fits []logoFit
-		var tone channelSums
-		seen := map[string]bool{}
-		for _, ref := range r.Src.Refs {
-			f, ok := r.Src.MV[ref.Card]
-			if !ok || ref.House != h || seen[f] {
+		logos[h] = l
+	}
+	out := map[string]*image.NRGBA{}
+	for _, h := range r.Src.LogoHouses() {
+		l := logos[h]
+		if l.fits == 0 {
+			from, ok := logos[logoFitFrom[h]]
+			if !ok || from.fits == 0 {
+				r.Log.Warn("logo", "house", h, "err", "no Master Vault image fits")
 				continue
 			}
-			seen[f] = true
-			mv, err := loadImage(filepath.Join(r.Src.MVDir, f))
-			if err != nil {
-				return nil, err
-			}
-			fit, c := bestLogo(mv, icon)
-			r.Log.Debug("logo card", "house", h, "card", ref.Card, "fit", fit, "corr", c)
-			if c < minLogoCorr {
-				continue
-			}
-			fits = append(fits, fit)
-			logoTone(&tone, mv, icon, fit)
+			l.fit = from.fit
+			r.Log.Info("logo", "house", h, "fit", l.fit, "from", logoFitFrom[h])
+		} else {
+			r.Log.Info("logo", "house", h, "fit", l.fit, "cards", l.fits)
 		}
-		if len(fits) == 0 {
-			r.Log.Warn("logo", "house", h, "err", "no Master Vault image fits")
-			continue
-		}
-		fit := medianLogo(fits)
-		r.Log.Info("logo", "house", h, "fit", fit, "cards", len(fits))
-		layer := drawLogo(icon, fit)
-		if tone[0].n >= minSamples {
-			tone.fit().apply(layer)
+		layer := drawLogo(l.icon, l.fit)
+		if l.tone[0].n >= minSamples {
+			l.tone.fit().apply(layer)
 		}
 		out[LogoLayer(h)] = layer
 	}
 	return out, nil
+}
+
+// fitHouseLogo fits the icon of house h to the Master Vault images of its
+// reference cards.
+func (r *Run) fitHouseLogo(h string) (*houseLogo, error) {
+	icon, err := loadImage(r.Src.LogoFile(h))
+	if err != nil {
+		return nil, err
+	}
+	l := &houseLogo{icon: icon}
+	var fits []logoFit
+	seen := map[string]bool{}
+	for _, ref := range r.Src.Refs {
+		f, ok := r.Src.MV[ref.Card]
+		if !ok || ref.House != h || seen[f] {
+			continue
+		}
+		seen[f] = true
+		mv, err := loadImage(filepath.Join(r.Src.MVDir, f))
+		if err != nil {
+			return nil, err
+		}
+		fit, c := bestLogo(mv, icon)
+		r.Log.Debug("logo card", "house", h, "card", ref.Card, "fit", fit, "corr", c)
+		if c < minLogoCorr {
+			continue
+		}
+		fits = append(fits, fit)
+		logoTone(&l.tone, mv, icon, fit)
+	}
+	l.fits = len(fits)
+	if l.fits > 0 {
+		l.fit = medianLogo(fits)
+	}
+	return l, nil
 }
 
 // logoPx is one opaque icon pixel: its place in the icon and its luma.
