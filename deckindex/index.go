@@ -27,7 +27,6 @@ import (
 	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
-	"github.com/dmikalova/keyforge-data/variants"
 )
 
 // Stride is the number of slots of one deck. A deck has 36 cards, and the
@@ -203,7 +202,9 @@ type Index struct {
 	orderIdx map[string]uint16
 	// variantCounts counts the copies of each variant (variants.Key.AnySet),
 	// so that Apply can move the unique marks. TrackUnique makes it.
-	variantCounts map[variants.Key]variantCount
+	variantCounts map[variantID]variantCount
+	// vids numbers the variants (variantTable).
+	vids *variantIDs
 }
 
 // ErrFormat is the error of a snapshot in another format version.

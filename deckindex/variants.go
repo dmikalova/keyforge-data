@@ -55,8 +55,6 @@ type variantReader struct {
 	// iconSlots are the slots with one or more bonus icons.
 	iconSlots *roaring.Bitmap
 	setSlugs  map[uint16]string
-	// cardPrints are the print indexes of each card ID, for find.
-	cardPrints map[string][]int
 }
 
 func (x *Index) newVariantReader() *variantReader {
