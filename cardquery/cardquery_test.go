@@ -91,3 +91,50 @@ func TestHouselessPrint(t *testing.T) {
 		t.Error("an anomaly flagged maverick is no Master Vault error")
 	}
 }
+
+// TestPrintings checks an item that stands for every printing of a card:
+// a printing field or flag matches if any printing matches.
+func TestPrintings(t *testing.T) {
+	t.Parallel()
+
+	aoa := &card.Printing{Set: "ageofascension", Number: "1", Rarity: "Common"}
+	toc := &card.Printing{
+		Set: "tokensofchange", Number: "200", Rarity: "Rare", House: "redemption",
+		Anomaly: true,
+	}
+	items := []*Item{{
+		Card:      &card.Card{Title: "Troll", Type: "creature", House: "brobnar"},
+		FirstSet:  "ageofascension",
+		Printings: []*card.Printing{aoa, toc},
+	}}
+
+	reg, err := New(items, []string{"ageofascension", "tokensofchange"},
+		func(s string) []string { return []string{s} })
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for src, want := range map[string]bool{
+		"set:ageofascension":               true,
+		"set:tokensofchange":               true,
+		"rarity:rare":                      true,
+		"house:redemption":                 true,
+		"house:brobnar":                    true,
+		"number:200":                       true,
+		"is:reprint":                       true,
+		"is:anomaly":                       true,
+		"set:tokensofchange rarity:common": true,
+		"is:errata":                        false,
+	} {
+		q, err := reg.Parse(src)
+		if err != nil {
+			t.Errorf("%s: %v", src, err)
+
+			continue
+		}
+
+		if got := reg.Match(q)(items[0]); got != want {
+			t.Errorf("%s = %t, want %t", src, got, want)
+		}
+	}
+}

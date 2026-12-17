@@ -47,6 +47,18 @@ type Item struct {
 	// NonDeck is true for an object that is not one of the deck's 36 cards,
 	// for example the token creature of the deck.
 	NonDeck bool
+	// Printings are the printings that the object stands for when Printing
+	// is nil, such as every printing of a card on the gallery. A printing
+	// field then matches if any of them matches.
+	Printings []*card.Printing
+}
+
+// Prints returns the printings of the object: Printing, or Printings.
+func (it *Item) Prints() []*card.Printing {
+	if it.Printing != nil {
+		return []*card.Printing{it.Printing}
+	}
+	return it.Printings
 }
 
 // The flags of an Item. The other flags are the card flags of the dataset
@@ -105,12 +117,22 @@ func New(
 	setValues []string,
 	setNames func(string) []string,
 ) (*query.Registry[*Item], error) {
+	return query.NewRegistry(Fields(items, setValues, setNames), Flags(items))
+}
+
+// Fields returns the card fields of New. A site can replace a field or add
+// its own before it makes a registry. A bare "enhance:" matches any value:
+// any æmber bonus, any house.
+func Fields(
+	items []*Item,
+	setValues []string,
+	setNames func(string) []string,
+) []query.Field[*Item] {
 	fs := fields(items, setValues, setNames)
 	for i := range fs {
-		// A bare "enhance:" matches any value: any æmber bonus, any house.
 		fs[i].AnyValue = fs[i].Name != query.NumberField
 	}
-	return query.NewRegistry(fs, flags(items))
+	return fs
 }
 
 func fields(
@@ -125,20 +147,21 @@ func fields(
 		for _, t := range Types(it.Card) {
 			types = appendNew(types, t)
 		}
-		if it.Printing != nil && Printed(it.Printing.Rarity) {
-			rarities = appendNew(rarities, it.Printing.Rarity)
-		}
-		if it.Printing != nil {
-			houses = appendNew(houses, it.Printing.House)
+		for _, p := range it.Prints() {
+			if Printed(p.Rarity) {
+				rarities = appendNew(rarities, p.Rarity)
+			}
+			houses = appendNew(houses, p.House)
 		}
 	}
 	setCanon := SetCanon(setValues, setNames)
 	printing := func(get func(*card.Printing) []string) func(*Item) []string {
 		return func(it *Item) []string {
-			if it.Printing == nil {
-				return nil
+			var out []string
+			for _, p := range it.Prints() {
+				out = append(out, get(p)...)
 			}
-			return get(it.Printing)
+			return out
 		}
 	}
 	return []query.Field[*Item]{
@@ -165,10 +188,15 @@ func fields(
 				if it.House != "" {
 					return []string{it.House}
 				}
-				if it.Printing == nil {
+				ps := it.Prints()
+				if len(ps) == 0 {
 					return []string{HouseOf(it.Card)}
 				}
-				return []string{PrintHouse(it.Card, it.Printing)}
+				out := make([]string, len(ps))
+				for i, p := range ps {
+					out[i] = PrintHouse(it.Card, p)
+				}
+				return out
 			},
 		},
 		{
@@ -213,11 +241,13 @@ func fields(
 		{
 			Name: query.NumberField, Kind: query.KindNumber,
 			Numbers: func(it *Item) []query.Num {
-				if it.Printing == nil {
-					return nil
+				ps := it.Prints()
+				out := make([]query.Num, len(ps))
+				for i, p := range ps {
+					n, _ := strconv.Atoi(p.Number)
+					out[i] = query.Num{N: n, S: p.Number}
 				}
-				n, _ := strconv.Atoi(it.Printing.Number)
-				return []query.Num{{N: n, S: it.Printing.Number}}
+				return out
 			},
 		},
 		{
@@ -264,13 +294,18 @@ func fields(
 	}
 }
 
-func flags(items []*Item) []query.Flag[*Item] {
+// Flags returns the "is:" flags of New: the fixed flags and every other
+// flag in the card data.
+func Flags(items []*Item) []query.Flag[*Item] {
 	out := []query.Flag[*Item]{
 		{Name: FlagAnomaly, Test: func(it *Item) bool {
-			return it.Anomaly || it.Printing != nil && it.Printing.Anomaly
+			return it.Anomaly ||
+				slices.ContainsFunc(it.Prints(), func(p *card.Printing) bool { return p.Anomaly })
 		}},
 		{Name: FlagReprint, Test: func(it *Item) bool {
-			return it.Printing != nil && it.Printing.Set != it.FirstSet
+			return slices.ContainsFunc(it.Prints(), func(p *card.Printing) bool {
+				return p.Set != it.FirstSet
+			})
 		}},
 		{Name: FlagErrata, Test: errata},
 		{Name: FlagChanged, Test: errata},
@@ -307,7 +342,7 @@ func flags(items []*Item) []query.Flag[*Item] {
 }
 
 func errata(it *Item) bool {
-	return it.Printing != nil && it.Printing.Text != ""
+	return slices.ContainsFunc(it.Prints(), func(p *card.Printing) bool { return p.Text != "" })
 }
 
 // groupFlag finds the cards of a houseless group: the cards with the flag,
@@ -407,7 +442,7 @@ func HouselessPrint(c *card.Card, p *card.Printing) bool {
 // MVError reports whether a copy has an error of the Master Vault data
 // (FlagMVError).
 func MVError(it *Item) bool {
-	if it.Printing != nil && len(it.Printing.Errors) > 0 {
+	if slices.ContainsFunc(it.Prints(), func(p *card.Printing) bool { return len(p.Errors) > 0 }) {
 		return true
 	}
 	if (it.Maverick || it.MVMaverick) && HouselessPrint(it.Card, it.Printing) {
