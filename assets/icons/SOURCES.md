@@ -173,6 +173,7 @@ The Master Vault calls them `card_rarity` too.
 | `mark/legacy.svg` | `card_rarity/legacy.svg` | Copied, made single-color | A legacy card. |
 | `mark/revenant.svg` | `card_rarity/revenant.svg` | Copied, made single-color | A revenant card. The original is a font glyph. |
 | `mark/skybeast.svg` | `card_rarity/skybeast.svg` | Copied, made single-color | A skybeast card. It keeps `fill-rule="evenodd"`. |
+| `mark/unique.svg` | None | Drawn for this repository | A unique card: the only copy of its card, house and bonus icons. A four-point star with a split-off tip, in the style of `rarity/special.svg`. |
 
 ### Card types
 
