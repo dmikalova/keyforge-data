@@ -5,6 +5,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/magefile/mage/mg"
@@ -19,7 +20,8 @@ type Icons mg.Namespace
 
 // Publish converts the PNG icons to webp, copies the SVG and webp icons, and
 // uploads all icons to the public bucket at images/icons/<group>/<name>.<ext>.
-// The cache time is one day, so a redrawn icon replaces the old one soon.
+// Icons are immutable for a year (immutableSync): a redrawn icon gets a new
+// name.
 func (Icons) Publish() error {
 	dir, err := os.MkdirTemp("tmp", "icons-")
 	if err != nil {
@@ -73,8 +75,7 @@ func (Icons) Publish() error {
 			}
 		}
 	}
-	return sh.RunV("gcloud", "storage", "rsync", "--recursive",
-		"--cache-control=public, max-age=86400", dir, iconsDst)
+	return immutableSync(dir, iconsDst, nil)
 }
 
 // artDst is where the sites read the game art.
@@ -85,12 +86,10 @@ type Art mg.Namespace
 
 // Publish uploads the webp files in assets/art to the public bucket at
 // images/art/<group>/<name>.webp. The files are already web size, so the
-// upload copies them as they are. The cache time is one day.
+// upload copies them as they are. Art is immutable for a year
+// (immutableSync): new art gets a new name.
 func (Art) Publish() error {
-	return sh.RunV("gcloud", "storage", "rsync", "--recursive",
-		"--cache-control=public, max-age=86400",
-		`--exclude=.*\.md$`,
-		"assets/art", artDst)
+	return immutableSync("assets/art", artDst, regexp.MustCompile(`.*\.md$`))
 }
 
 // fontsDst is where the sites read the fonts.
@@ -105,7 +104,7 @@ type Fonts mg.Namespace
 // directory.
 func (Fonts) Publish() error {
 	return sh.RunV("gcloud", "storage", "rsync", "--recursive",
-		"--cache-control=public, max-age=31536000, immutable",
+		"--cache-control="+cacheImmutable,
 		`--exclude=.*\.md$`,
 		"assets/fonts", fontsDst)
 }

@@ -15,10 +15,6 @@ import (
 	"github.com/dmikalova/keyforge-data/deckindex"
 )
 
-// cacheAccolade is the cache header of an accolade image copy. Master Vault
-// can change the art at one file name, so the copy is not immutable.
-const cacheAccolade = "public, max-age=604800"
-
 // accoladeSink is the public bucket of the accolade image copies.
 type accoladeSink interface {
 	// names returns the names of the objects under prefix.
@@ -28,8 +24,8 @@ type accoladeSink interface {
 
 // mirrorAccolades copies the Master Vault image of each accolade that the
 // bucket does not have to deckindex.AccoladeImagePath, as lossless WebP. A
-// failed image is logged, and the next build tries again. It returns the
-// number of copied images.
+// failed image is logged, and the next build tries again. A copy never
+// changes, so it is immutable. It returns the number of copied images.
 func mirrorAccolades(
 	ctx context.Context,
 	log *slog.Logger,
@@ -63,7 +59,7 @@ func mirrorAccolades(
 			path,
 			buf.Bytes(),
 			"image/webp",
-			cacheAccolade,
+			cacheImmutable,
 			false,
 		); err != nil {
 			return n, err

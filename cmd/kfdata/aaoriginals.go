@@ -189,8 +189,11 @@ func (c *aaCopier) copyOne(
 	if err := webp.Encode(&buf, img, webp.Options{Lossless: true, Exact: true}); err != nil {
 		return e, false, fmt.Errorf("aa-originals: encode %s: %w", f.Name, err)
 	}
+	// A replaced source file overwrites the copy at the same name. A reader
+	// adds ?v=<sha1> from the index, so a browser does not keep the old
+	// image for a year.
 	if _, err := c.sink.put(ctx, aaPrefix+"/"+e.Path, buf.Bytes(),
-		"image/webp", cacheAccolade, false); err != nil {
+		"image/webp", cacheImmutable, false); err != nil {
 		return e, false, err
 	}
 	return e, true, nil

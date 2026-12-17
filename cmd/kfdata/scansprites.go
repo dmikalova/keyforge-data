@@ -589,8 +589,9 @@ func (j *spriteJob) writeStrip(file string, crop *scan.RGB) error {
 	return writeFile(filepath.Join(j.out, file), buf.Bytes())
 }
 
-// uploadDir uploads every file of a directory to a gs:// prefix, with a
-// cache time of one hour: the composer reads the layout file by name.
+// uploadDir uploads every file of a directory to a gs:// prefix. The images
+// are immutable, the layout file has no cache, and other files keep one
+// hour.
 func uploadDir(ctx context.Context, url, dir string, keep func(rel string) bool) error {
 	up, err := newScanUploader(ctx, url)
 	if err != nil {
@@ -612,10 +613,14 @@ func uploadDir(ctx context.Context, url, dir string, keep func(rel string) bool)
 			return err
 		}
 		// The layout names the build, and the page asks for each sprite
-		// with it. So only the layout must not stay in a cache.
+		// with it, so a sprite is immutable. Only the layout must not stay
+		// in a cache.
 		cache := "public, max-age=3600"
-		if rel == layoutFile {
+		switch {
+		case rel == layoutFile:
 			cache = "no-cache"
+		case strings.HasPrefix(contentType(path), "image/"):
+			cache = cacheImmutable
 		}
 		_, err = up.putTyped(ctx, filepath.ToSlash(rel), b, contentType(path), cache)
 		return err

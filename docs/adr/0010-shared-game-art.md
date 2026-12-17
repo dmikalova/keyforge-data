@@ -43,3 +43,8 @@ logos, backgrounds, set textures, starter box art and product photos.
   file at a larger size, get the original from the user.
 - The house icons stay the keyteki copies of ADR 0005. The larger house
   symbols are in `art/house/`.
+- The bucket serves the icons and the art as immutable, with a cache time of
+  one year (2026-12-17). A file name never gets other content. A redrawn
+  image gets a new name, and the sites get the new reference. `mage
+  icons:publish`and`mage art:publish` stop if a local file has other
+  content than the object of its name.
