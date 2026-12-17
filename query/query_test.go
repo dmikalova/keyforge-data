@@ -567,3 +567,21 @@ func TestFoldWords(t *testing.T) {
 		}
 	}
 }
+
+// TestBareWordIgnoresNamePunctuation checks that a bare word matches a name
+// as name: does: "pyro" finds PYR*0 by its alias "pyr*o", and "pyr0" by its
+// name.
+func TestBareWordIgnoresNamePunctuation(t *testing.T) {
+	r := registry(t)
+	pyro := card{name: "PYR*0", aliases: []string{"pyr*o"}, text: "Hazardous 2."}
+
+	for _, src := range []string{"pyro", "pyr0", "n:pyro"} {
+		q, err := r.Parse(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !r.Match(q)(pyro) {
+			t.Errorf("%q does not find PYR*0", src)
+		}
+	}
+}

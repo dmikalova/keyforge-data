@@ -188,12 +188,19 @@ func (r *Registry[T]) compileAll(nodes []Node) []func(T) bool {
 
 // word matches a bare word as a substring of any bare field, in the form of
 // FoldText: the punctuation inside a word does not count, and "amber" is
-// Æmber.
+// Æmber. A name field compares like name: (NameScore), so "pyro" finds
+// PYR*0 by its alias "pyr*o".
 func (r *Registry[T]) word(w *Word) func(T) bool {
 	want := FoldText(w.Text)
 	return func(item T) bool {
 		for _, f := range r.bare {
 			for _, s := range f.Strings(item) {
+				if f.Kind == KindName {
+					if _, ok := NameScore(w.Text, s); ok {
+						return true
+					}
+					continue
+				}
 				if strings.Contains(FoldText(s), want) {
 					return true
 				}
