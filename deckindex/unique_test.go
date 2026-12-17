@@ -57,6 +57,16 @@ func TestUnique(t *testing.T) {
 			t.Errorf("%s: %d decks, want %d", q, res.Total, want)
 		}
 	}
+	v, _ := x.Deck("33333333-0000-4000-8000-000000000003")
+	n := 0
+	for _, c := range v.Cards {
+		if c.Unique {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("deck 3 has %d unique copies, want 1", n)
+	}
 	q, err := x.Parse("uniques>=2")
 	if err != nil || q.String() != "card(is:unique)>=2" {
 		t.Errorf("uniques>=2 reads as %v, %v", q, err)

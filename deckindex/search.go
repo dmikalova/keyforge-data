@@ -323,6 +323,8 @@ type Copy struct {
 	Printing *card.Printing
 	Print    Print
 	Legacy   bool
+	// Unique is true for the only copy of its variant (markUnique).
+	Unique bool
 	// Bonus are the bonus icons of the copy, one entry per icon.
 	Bonus []string
 	// Slot is the place of the copy in its deck, for CardMatches.
@@ -363,6 +365,7 @@ func (x *Index) Deck(id string) (*View, bool) {
 			Printing: it.Printing,
 			Print:    pr,
 			Legacy:   x.s.Legacy.Contains(slot),
+			Unique:   x.s.Unique.Contains(slot),
 			Slot:     int(i),
 		}
 		c.Bonus = x.slotBonus(slot)
