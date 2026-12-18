@@ -67,6 +67,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 	nPrints := len(x.s.Prints)
 	uu := x.newUniqueUpdate()
 	applied := 0
+	var changed []uint32
 	for _, r := range rows {
 		if r.Seq <= x.delta {
 			continue
@@ -109,6 +110,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 			x.indexDeckColumns(d)
 		}
 		d, _ := x.byID.find(x.s.DeckIDs, id)
+		changed = append(changed, d)
 		x.setFolded(d, x.s.NameCol.Get(int(d)))
 		for i := range uint32(Stride) {
 			if x.s.SlotPrint[d*Stride+i] > 0 {
@@ -125,6 +127,11 @@ func (x *Index) Apply(rows []DeltaRow) int {
 	if len(x.s.Prints) != nPrints {
 		// A new card object: the card query language needs its item.
 		_ = x.rebuildCards()
+	}
+	if x.packets != nil {
+		for _, d := range changed {
+			x.findPackets(d)
+		}
 	}
 	uu.finish()
 	return applied

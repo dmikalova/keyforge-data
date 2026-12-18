@@ -99,6 +99,8 @@ func (x *Index) deckTerm(st *stop, t *query.Term) *roaring.Bitmap {
 		return x.negate(t, x.setDecks(t.Value.Text))
 	case FieldHouse:
 		return x.negate(t, x.houseDecks(t.Value.Text))
+	case FieldPacket:
+		return x.negate(t, x.packetDecks(t.Value.Text))
 	case FieldAccolade:
 		return x.accoladeDecks(st, t)
 	case query.FlagField:

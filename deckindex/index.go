@@ -210,6 +210,9 @@ type Index struct {
 	variantCounts map[variantID]variantCount
 	// vids numbers the variants (variantTable).
 	vids *variantIDs
+	// packets are the Menagerie packets of the decks, or nil before
+	// SetPackets.
+	packets *packetModel
 }
 
 // ErrFormat is the error of a snapshot in another format version.

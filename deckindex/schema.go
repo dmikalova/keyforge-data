@@ -198,6 +198,7 @@ func newDeckSchema(x *Index) *deckSchema {
 			Canon: cardquery.SetCanon(x.setValues(), x.setNames),
 		},
 		{Name: FieldHouse, Alias: "h", Kind: query.KindEnum, Values: houses},
+		{Name: FieldPacket, Kind: query.KindEnum, Values: x.packetNames()},
 		{Name: FieldAccolade, Alias: "acc", Kind: query.KindText, Counted: true},
 		{Name: FieldCard, Alias: "c", Kind: query.KindSub, Sub: sub},
 		{Name: fieldCards, Kind: query.KindSub, Sub: sub, Hidden: true},
