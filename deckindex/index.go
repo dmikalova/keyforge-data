@@ -173,6 +173,10 @@ type snapshot struct {
 	// NameRank is the rank of the folded name of each deck, for sort:name
 	// (nameorder.go). A snapshot from before it has none.
 	NameRank []uint32
+	// variants and iconOrders are the variant counts of the meta of a
+	// snapshot (meta4.Variants). newIndex moves them to variantCounts.
+	variants   []variantRow
+	iconOrders []string
 }
 
 // Index is a loaded deck catalog. It is safe for concurrent use.
@@ -276,6 +280,7 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	if err := x.rebuildCards(); err != nil {
 		return nil, err
 	}
+	x.loadVariants()
 	if b != nil {
 		x.byID = deckLookup{sorted: b.lookup, added: map[[16]byte]uint32{}}
 		x.folded = b.folded

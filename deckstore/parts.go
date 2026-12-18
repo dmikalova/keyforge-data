@@ -3,6 +3,7 @@ package deckstore
 import (
 	"context"
 	"io"
+	"time"
 )
 
 // The parts of a parallel download: partBytes each, and up to partsAhead
@@ -36,6 +37,8 @@ type partsReader struct {
 	pending []chan part
 	cur     []byte
 	err     error
+	// wait is the time that Read waited for the network.
+	wait time.Duration
 }
 
 // newPartsReader starts the download of an object of size bytes.
@@ -80,7 +83,9 @@ func (r *partsReader) Read(p []byte) (int, error) {
 			r.err = io.EOF
 			continue
 		}
+		start := time.Now()
 		pt := <-r.pending[0]
+		r.wait += time.Since(start)
 		r.pending = r.pending[1:]
 		r.cur, r.err = pt.b, pt.err
 		if r.err == nil {

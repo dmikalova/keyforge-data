@@ -3,6 +3,7 @@ package deckindex
 import (
 	"bytes"
 	"context"
+	"maps"
 	"testing"
 	"time"
 )
@@ -83,6 +84,10 @@ func TestUnique(t *testing.T) {
 	if !y.s.Unique.Equals(x.s.Unique) || y.stat(statUniques).at(0) != x.stat(statUniques).at(0) {
 		t.Error("the load lost the unique copies")
 	}
+	// The variant counts survive too, so the load needs no TrackUnique.
+	if y.variantCounts == nil || !maps.Equal(y.variantCounts, x.variantCounts) {
+		t.Errorf("the load has the counts %v, want %v", y.variantCounts, x.variantCounts)
+	}
 }
 
 // TestUniqueApply checks that TrackUnique and Apply move the unique marks:
@@ -138,6 +143,9 @@ func TestUniqueApply(t *testing.T) {
 		return out
 	}
 	x := build()
+	// As a snapshot from before the counts: the first Apply leaves the
+	// marks stale, and TrackUnique sets them.
+	x.variantCounts, x.vids = nil, nil
 	seq := int64(0)
 	steps := []struct {
 		name string

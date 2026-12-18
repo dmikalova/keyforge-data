@@ -97,6 +97,11 @@ type meta4 struct {
 	SetKeys  []uint16
 	Columns  []colMeta
 	Sections []secMeta
+	// Variants are the copy counts of the variants (variantRows), and
+	// IconOrders the icon orders by number. A snapshot without them loads
+	// too: TrackUnique counts the variants.
+	Variants   []variantRow
+	IconOrders []string
 }
 
 // built is the part of an index that a load of format 4 does not make.
@@ -230,6 +235,7 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 		Icons:       slices.Sorted(maps.Keys(s.Bonus)),
 		SetKeys:     slices.Sorted(maps.Keys(x.setBM)),
 	}
+	m.Variants, m.IconOrders = x.variantRows()
 	m.Header.Format = version
 	for _, k := range slices.Sorted(maps.Keys(x.s.stats)) {
 		c := x.s.stats[k]
@@ -439,6 +445,8 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 		BonusOrders: m.BonusOrders,
 		stats:       map[string]*column{},
 		Bonus:       map[string][]*roaring.Bitmap{},
+		variants:    m.Variants,
+		iconOrders:  m.IconOrders,
 	}
 	for _, st := range m.Stats {
 		s.stats[st.Name] = &column{}

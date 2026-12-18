@@ -109,16 +109,29 @@ func (s *Store) Manifest(ctx context.Context) (Manifest, error) {
 // Load reads the current snapshot. It downloads the parts of the snapshot
 // in parallel (parts.go), and the load decodes them as they come.
 func (s *Store) Load(ctx context.Context) (*deckindex.Index, Manifest, error) {
+	x, m, _, err := s.LoadTimed(ctx)
+	return x, m, err
+}
+
+// LoadStats splits the time of a load: Wait is the time that the decode
+// waited for the download, and the rest of Total is the decode.
+type LoadStats struct {
+	Total, Wait time.Duration
+}
+
+// LoadTimed is Load, and it also reports where the load spent its time.
+func (s *Store) LoadTimed(ctx context.Context) (*deckindex.Index, Manifest, LoadStats, error) {
+	start := time.Now()
 	m, err := s.Manifest(ctx)
 	if err != nil {
-		return nil, m, err
+		return nil, m, LoadStats{}, err
 	}
 	obj := s.object(m.Object)
 	size := m.Bytes
 	if size <= 0 {
 		attrs, err := obj.Attrs(ctx)
 		if err != nil {
-			return nil, m, fmt.Errorf("deckstore: open %s: %w", m.Object, err)
+			return nil, m, LoadStats{}, fmt.Errorf("deckstore: open %s: %w", m.Object, err)
 		}
 		size = attrs.Size
 	}
@@ -127,10 +140,11 @@ func (s *Store) Load(ctx context.Context) (*deckindex.Index, Manifest, error) {
 	}, size)
 	defer func() { _ = r.Close() }()
 	x, err := deckindex.Load(r)
+	st := LoadStats{Total: time.Since(start), Wait: r.wait}
 	if err != nil {
-		return nil, m, fmt.Errorf("deckstore: load %s: %w", m.Object, err)
+		return nil, m, st, fmt.Errorf("deckstore: load %s: %w", m.Object, err)
 	}
-	return x, m, nil
+	return x, m, st, nil
 }
 
 // LoadIDs reads the header and the deck IDs of the current snapshot

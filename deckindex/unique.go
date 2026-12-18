@@ -1,6 +1,8 @@
 package deckindex
 
 import (
+	"cmp"
+	"slices"
 	"strings"
 
 	"github.com/RoaringBitmap/roaring/v2"
@@ -174,11 +176,17 @@ type variantCount struct{ n, slot uint32 }
 
 // TrackUnique counts the copies of each variant, so that each later Apply
 // moves the unique marks of the decks that it changes. Before it, Apply
-// leaves those marks stale, and TrackUnique sets them again. It counts by
+// leaves those marks stale, and TrackUnique sets them again. A snapshot
+// that has the counts needs no TrackUnique. It counts by
 // bitmaps under the read lock, in about 0.3 s on the full catalog. It
 // reports false if an Apply ran meanwhile.
 func (x *Index) TrackUnique() bool {
 	x.mu.RLock()
+	if x.variantCounts != nil {
+		// The snapshot had the counts (loadVariants).
+		x.mu.RUnlock()
+		return true
+	}
 	seq := x.delta
 	counts := x.countVariants()
 	x.mu.RUnlock()
@@ -470,4 +478,59 @@ func (x *Index) setUnique(slot uint32, on bool) {
 	case !on && x.s.Unique.CheckedRemove(slot):
 		col.set(d, col.at(d)-1)
 	}
+}
+
+// variantRow is one variant count of a snapshot: the base and icon numbers
+// of its variantID, the count, and the slot plus 1 of its one copy.
+type variantRow struct {
+	Base, Icon, N, Slot uint32
+}
+
+// variantRows returns the variant counts and the icon orders by number,
+// for a snapshot, or nothing before the count. The base numbers follow the
+// order of the prints, so a load of the same prints makes the same ones.
+func (x *Index) variantRows() ([]variantRow, []string) {
+	if x.variantCounts == nil || x.vids == nil {
+		return nil, nil
+	}
+	orders := make([]string, len(x.vids.icons))
+	for o, n := range x.vids.icons {
+		orders[n] = o
+	}
+	rows := make([]variantRow, 0, len(x.variantCounts))
+	for id, c := range x.variantCounts {
+		rows = append(
+			rows,
+			variantRow{Base: uint32(id >> 32), Icon: uint32(id), N: c.n, Slot: c.slot},
+		)
+	}
+	slices.SortFunc(rows, func(a, b variantRow) int {
+		return cmp.Or(cmp.Compare(a.Base, b.Base), cmp.Compare(a.Icon, b.Icon))
+	})
+	return rows, orders
+}
+
+// loadVariants makes variantCounts from the counts of a snapshot. It drops
+// counts that do not fit the prints, and TrackUnique then counts again.
+func (x *Index) loadVariants() {
+	rows, orders := x.s.variants, x.s.iconOrders
+	x.s.variants, x.s.iconOrders = nil, nil
+	if len(rows) == 0 || len(orders) == 0 || orders[0] != "" {
+		return
+	}
+	t := x.variantTable()
+	counts := make(map[variantID]variantCount, len(rows))
+	for _, r := range rows {
+		if int(r.Base) >= len(t.basePrints) || int(r.Icon) >= len(orders) || r.N == 0 {
+			x.vids = nil
+			return
+		}
+		counts[variantID(uint64(r.Base)<<32|uint64(r.Icon))] = variantCount{n: r.N, slot: r.Slot}
+	}
+	icons := make(map[string]uint32, len(orders))
+	for n, o := range orders {
+		icons[o] = uint32(n)
+	}
+	t.icons = icons
+	x.variantCounts = counts
 }
