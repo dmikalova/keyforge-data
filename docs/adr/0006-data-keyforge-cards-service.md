@@ -1,6 +1,7 @@
 # data.keyforge.cards service
 
-Status: accepted. The card crawl runs locally until the service exists.
+Status: accepted. Changed on 2026-12-18: the full deck crawl runs on den, not
+in the service. See "Change: the full crawl runs on den".
 
 ## Context
 
@@ -100,3 +101,19 @@ its clock:
 
 The API is public. It needs a rate limit for each client IP, because a
 query can be expensive.
+
+## Change: the full crawl runs on den (2026-12-18)
+
+The 9-minute slices did not give the full deck crawl enough time. A Cloud
+Run instance that runs all the time costs about $50 a month. So the full
+crawl does not run in the service.
+
+- den runs the full crawl, the locale crawl and the hourly index build as
+  rootless quadlets in the den repository. They write to the same buckets.
+- The service keeps the API, the publisher and the newest-deck tail on the
+  warm requests.
+- Only one client calls Master Vault at a time. A Mac does not call Master
+  Vault while den crawls.
+- The sites must run without den. den stops when the crawl is complete.
+  Before then, a nightly job must compact the deck delta into a new
+  snapshot, so that the sites do not depend on den.
