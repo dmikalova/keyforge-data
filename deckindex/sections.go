@@ -43,6 +43,10 @@ const keysFormat = 6
 // uniqueFormat is the first format with the unique copies.
 const uniqueFormat = 7
 
+// slotsFormat is the first format without the print slot bitmaps: the load
+// makes them from the slot prints (printslots.go).
+const slotsFormat = 8
+
 // sectionBytes is about the raw size of one section. A variable, so that
 // a test can make many sections.
 var sectionBytes = 8 << 20
@@ -102,6 +106,8 @@ type meta4 struct {
 	// too: TrackUnique counts the variants.
 	Variants   []variantRow
 	IconOrders []string
+	// PrintSlots is the number of print slot bitmaps, from slotsFormat.
+	PrintSlots int
 }
 
 // built is the part of an index that a load of format 4 does not make.
@@ -142,15 +148,20 @@ type sectionParts struct {
 // that LoadIDs can stop after them.
 func (p *sectionParts) fields(m *meta4) []field {
 	s, b := p.s, p.b
-	fs := []field{
-		{"ids", &s.DeckIDs},
+	fs := []field{{"ids", &s.DeckIDs}}
+	if m.Header.Format >= slotsFormat {
+		// The slot prints come early, so that the load makes the print
+		// slots while the rest downloads.
+		fs = append(fs, field{"slotprint", &s.SlotPrint})
+	}
+	fs = append(fs, []field{
 		{"name.data", &s.NameCol.Data},
 		{"name.refs", &s.NameCol.Refs},
 		{"fold.data", &b.folded.Data},
 		{"fold.refs", &b.folded.Refs},
 		{"lookup", &b.lookup},
 		{"namerank", &b.nameRank},
-	}
+	}...)
 	if m.Header.Format >= keysFormat {
 		fs = append(fs,
 			field{"keyed", &p.keyed},
@@ -172,11 +183,13 @@ func (p *sectionParts) fields(m *meta4) []field {
 			fs = append(fs, field{"stat." + st.Name, &c.narrow})
 		}
 	}
-	fs = append(fs,
-		field{"slotprint", &s.SlotPrint},
-		field{"printslots", &s.PrintSlots},
-		field{"legacy", &p.legacy},
-	)
+	if m.Header.Format < slotsFormat {
+		fs = append(fs,
+			field{"slotprint", &s.SlotPrint},
+			field{"printslots", &s.PrintSlots},
+		)
+	}
+	fs = append(fs, field{"legacy", &p.legacy})
 	if m.Header.Format >= pairsFormat {
 		fs = append(fs, field{"prophecypairs", &p.pairs})
 	}
@@ -237,6 +250,7 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 	}
 	m.Variants, m.IconOrders = x.variantRows()
 	m.Header.Format = version
+	m.PrintSlots = len(s.PrintSlots)
 	for _, k := range slices.Sorted(maps.Keys(x.s.stats)) {
 		c := x.s.stats[k]
 		// A copy of the column, so fields does not change the index.
@@ -272,7 +286,7 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 	if _, err := w.Write(sectionMagic); err != nil {
 		return err
 	}
-	enc, err := zstd.NewWriter(nil, zstd.WithEncoderLevel(zstd.SpeedBetterCompression))
+	enc, err := zstd.NewWriter(nil, zstd.WithEncoderLevel(zstd.SpeedBestCompression))
 	if err != nil {
 		return err
 	}
@@ -469,7 +483,21 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 		}
 		alloc(f.ref, c.Len)
 	}
-	if err := decodeSections(sr, m, fs); err != nil {
+	var slots *slotRebuild
+	if m.Header.Format >= slotsFormat {
+		slots = newSlotRebuild(&s.SlotPrint, slices.IndexFunc(fs, func(f field) bool {
+			return f.name == "slotprint"
+		}), m.PrintSlots)
+		go slots.run()
+	}
+	err = decodeSections(sr, m, fs, slots)
+	if slots != nil {
+		if serr := slots.wait(); err == nil {
+			err = serr
+		}
+		s.PrintSlots = slots.bms
+	}
+	if err != nil {
 		return snapshot{}, nil, fmt.Errorf("deckindex: decode: %w", err)
 	}
 	// The bonus lists are values in the map: fields read them into its
@@ -572,8 +600,9 @@ type job struct {
 }
 
 // decodeSections reads the sections and decodes them on several
-// goroutines. Each section fills its own range of a column.
-func decodeSections(sr sectionReader, m *meta4, fs []field) error {
+// goroutines. Each section fills its own range of a column. A non-nil
+// slots gets each decoded section of the slot prints.
+func decodeSections(sr sectionReader, m *meta4, fs []field, slots *slotRebuild) error {
 	workers := max(2, runtime.GOMAXPROCS(0))
 	jobs := make(chan job, workers)
 	var (
@@ -612,6 +641,10 @@ func decodeSections(sr sectionReader, m *meta4, fs []field) error {
 					j.sec.Count,
 				); err != nil {
 					fail(fmt.Errorf("%s: %w", fs[j.sec.Col].name, err))
+					continue
+				}
+				if slots != nil && j.sec.Col == slots.col {
+					slots.done(j.sec)
 				}
 			}
 		})

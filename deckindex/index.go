@@ -40,8 +40,9 @@ const Stride = 40
 // the deck bitmap of the known prophecy pairs (snapshot.ProphecyPairs).
 // Format 6 adds the word keys of the deck names with punctuation (nameKeys).
 // Format 7 adds the slot bitmap of the unique copies (snapshot.Unique).
+// Format 8 drops the print slots: the load makes them from the slot prints.
 const (
-	format    = 7
+	format    = 8
 	minFormat = 1
 )
 
@@ -214,8 +215,8 @@ type Index struct {
 // ErrFormat is the error of a snapshot in another format version.
 var ErrFormat = errors.New("deckindex: unknown snapshot format")
 
-// Write writes the snapshot of the index in format 5: the built index in
-// zstd sections, with the name ranks of every deck.
+// Write writes the snapshot of the index in the newest format: the built
+// index in zstd sections, with the name ranks of every deck.
 func (x *Index) Write(w io.Writer) error {
 	x.mu.RLock()
 	defer x.mu.RUnlock()

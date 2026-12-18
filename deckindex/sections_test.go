@@ -209,3 +209,44 @@ func TestSectionsParallel(t *testing.T) {
 }
 
 func sameBitmap(a, b *roaring.Bitmap) bool { return a.Equals(b) }
+
+// TestPrintSlotsRebuild checks that format 8 leaves out the print slots
+// and makes the same bitmaps at the load, and that format 7 still loads.
+func TestPrintSlotsRebuild(t *testing.T) {
+	smallSections(t)
+	x := bonusOrderFixture(t)
+	sizes := map[int]int{}
+	for _, version := range []int{uniqueFormat, slotsFormat} {
+		var buf bytes.Buffer
+		if err := x.writeSections(&buf, version); err != nil {
+			t.Fatal(err)
+		}
+		sizes[version] = buf.Len()
+		y, err := Load(bytes.NewReader(buf.Bytes()))
+		if err != nil {
+			t.Fatalf("format %d: %v", version, err)
+		}
+		sameBuilt(t, fmt.Sprintf("format %d", version), y, x)
+		if d := Diff(y, x); d != "" {
+			t.Errorf("format %d: %s differs", version, d)
+		}
+	}
+	if sizes[slotsFormat] >= sizes[uniqueFormat] {
+		t.Errorf("format %d is %d bytes, format %d is %d bytes",
+			slotsFormat, sizes[slotsFormat], uniqueFormat, sizes[uniqueFormat])
+	}
+}
+
+// TestPrintSlotsOutside checks that a slot print past the print slots
+// fails the load.
+func TestPrintSlotsOutside(t *testing.T) {
+	x := bonusOrderFixture(t)
+	x.s.SlotPrint[0] = uint16(len(x.s.PrintSlots) + 1)
+	var buf bytes.Buffer
+	if err := x.Write(&buf); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(&buf); err == nil {
+		t.Error("Load of a slot print outside the print slots: no error")
+	}
+}
