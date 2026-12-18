@@ -100,6 +100,10 @@ CREATE TABLE IF NOT EXISTS keyforge_data.deck_delta_card (
 	card jsonb NOT NULL
 );
 CREATE INDEX IF NOT EXISTS deck_delta_card_seq ON keyforge_data.deck_delta_card (seq);
+CREATE TABLE IF NOT EXISTS keyforge_data.deck_delta_unpushed (
+	writer text PRIMARY KEY,
+	since  bigint NOT NULL
+);
 CREATE TABLE IF NOT EXISTS keyforge_data.deck_refresh (
 	deck_id   uuid PRIMARY KEY,
 	priority  smallint NOT NULL,
@@ -176,15 +180,58 @@ func nullable(b []byte) any {
 	return string(b)
 }
 
-// MaxSeq returns the highest deck_delta sequence number, or 0.
-func (db *DB) MaxSeq(ctx context.Context) (int64, error) {
-	var seq int64
-	err := db.pool.QueryRow(ctx, `SELECT coalesce(max(seq), 0) FROM keyforge_data.deck_delta`).
-		Scan(&seq)
+// LiveWriter is the writer of MarkUnpushed: data.keyforge.cards, one instance.
+const LiveWriter = "live"
+
+// MarkUnpushed records that a writer starts to write deck_delta rows whose
+// records are not in the bucket yet. A mark that is there already stays:
+// its rows are not pushed either.
+func (db *DB) MarkUnpushed(ctx context.Context, writer string) error {
+	_, err := db.pool.Exec(ctx,
+		`INSERT INTO keyforge_data.deck_delta_unpushed (writer, since)
+		 SELECT $1, coalesce(max(seq), 0) FROM keyforge_data.deck_delta
+		 ON CONFLICT (writer) DO NOTHING`, writer)
 	if err != nil {
-		return 0, fmt.Errorf("deckdb: max seq: %w", err)
+		return fmt.Errorf("deckdb: mark unpushed: %w", err)
 	}
-	return seq, nil
+	return nil
+}
+
+// MarkPushed records that the records of every row of a writer are in the
+// bucket.
+func (db *DB) MarkPushed(ctx context.Context, writer string) error {
+	_, err := db.pool.Exec(ctx,
+		`DELETE FROM keyforge_data.deck_delta_unpushed WHERE writer = $1`, writer)
+	if err != nil {
+		return fmt.Errorf("deckdb: mark pushed: %w", err)
+	}
+	return nil
+}
+
+// BuildCursor returns the highest deck_delta sequence number that a build
+// can claim: every row up to it has its records in a store or the bucket.
+// It stops before the rows of a writer that has not pushed their records,
+// so the readers apply those rows after the snapshot. A snapshot that
+// claimed them would have neither their decks nor their new cards.
+func (db *DB) BuildCursor(ctx context.Context) (int64, error) {
+	var maxSeq int64
+	var since *int64
+	err := db.pool.QueryRow(ctx,
+		`SELECT coalesce((SELECT max(seq) FROM keyforge_data.deck_delta), 0),
+			(SELECT min(since) FROM keyforge_data.deck_delta_unpushed)`).
+		Scan(&maxSeq, &since)
+	if err != nil {
+		return 0, fmt.Errorf("deckdb: build cursor: %w", err)
+	}
+	return buildCursor(maxSeq, since), nil
+}
+
+// buildCursor is the rule of BuildCursor.
+func buildCursor(maxSeq int64, unpushedSince *int64) int64 {
+	if unpushedSince == nil {
+		return maxSeq
+	}
+	return min(maxSeq, *unpushedSince)
 }
 
 // DeltaAfter returns at most limit rows after a sequence number, in order.

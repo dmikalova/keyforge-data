@@ -21,6 +21,7 @@ import (
 	"google.golang.org/api/idtoken"
 
 	"github.com/dmikalova/keyforge-data/crawl"
+	"github.com/dmikalova/keyforge-data/deckdb"
 	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/deckstore"
 	"github.com/dmikalova/keyforge-data/raw"
@@ -396,6 +397,14 @@ func (s *dataService) handleRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.mu.Unlock()
+	// Mark the rows of this run as unpushed until flush pushes their
+	// records, so an index build does not claim them before it can pull
+	// them. A failed mark only goes to the log.
+	mctx, mcancel := context.WithTimeout(context.WithoutCancel(r.Context()), dbTimeout)
+	if err := s.feed.db.MarkUnpushed(mctx, deckdb.LiveWriter); err != nil {
+		s.log.Error("run: mark unpushed", "err", err)
+	}
+	mcancel()
 	// The run does not end with the call: the decks site wakes the service
 	// with a short call and does not wait.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), runTimeout)
@@ -496,8 +505,12 @@ func (s *dataService) flush(ctx context.Context) error {
 	if err := s.crawl.Checkpoint(nil); err != nil {
 		return err
 	}
-	_, err := s.push.Push(ctx)
-	return err
+	if _, err := s.push.Push(ctx); err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(ctx, dbTimeout)
+	defer cancel()
+	return s.feed.db.MarkPushed(ctx, deckdb.LiveWriter)
 }
 
 // authorize checks the Google ID token of a caller: a service account of

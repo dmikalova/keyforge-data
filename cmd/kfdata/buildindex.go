@@ -137,9 +137,11 @@ func buildOnce(
 		if err := db.Migrate(ctx); err != nil {
 			return err
 		}
-		// Read the cursor before the raw store: every row up to it is in
-		// the raw store, because the crawler writes the store first.
-		if seq, err = db.MaxSeq(ctx); err != nil {
+		// Read the cursor before the raw store and the pull: every row up
+		// to it is in the raw store, because the crawler writes the store
+		// first, or in the bucket, because the cursor stops before the
+		// rows that data.keyforge.cards has not pushed.
+		if seq, err = db.BuildCursor(ctx); err != nil {
 			return err
 		}
 	}

@@ -93,3 +93,23 @@ func TestFinishCountsMisses(t *testing.T) {
 		t.Errorf("Finish does not set the misses as MissesAfter: want %q", want)
 	}
 }
+
+// TestBuildCursor checks that a build claims every row when no writer has
+// unpushed rows, and stops before the unpushed rows otherwise.
+func TestBuildCursor(t *testing.T) {
+	since := func(v int64) *int64 { return &v }
+	for _, c := range []struct {
+		max   int64
+		since *int64
+		want  int64
+	}{
+		{100, nil, 100},
+		{100, since(90), 90},
+		{100, since(100), 100},
+		{0, since(0), 0},
+	} {
+		if got := buildCursor(c.max, c.since); got != c.want {
+			t.Errorf("buildCursor(%d, %v) = %d, want %d", c.max, c.since, got, c.want)
+		}
+	}
+}
