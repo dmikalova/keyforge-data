@@ -199,6 +199,8 @@ func (x *Index) flagDecks(st *stop, flag string) *roaring.Bitmap {
 		return x.statDecks(st, statAccolades, func(n int) bool { return n > 0 })
 	case FlagMVError:
 		return x.slotDecks(st, x.mvErrorSlots(st))
+	case FlagTwin:
+		return x.twins.all.Clone()
 	case FlagToken:
 		slots := roaring.New()
 		for i, it := range x.items {

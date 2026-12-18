@@ -213,6 +213,8 @@ type Index struct {
 	// packets are the Menagerie packets of the decks, or nil before
 	// SetPackets.
 	packets *packetModel
+	// twins pairs the twin decks with their base decks (findTwins).
+	twins twinState
 }
 
 // ErrFormat is the error of a snapshot in another format version.
@@ -296,6 +298,7 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 		x.houseBM, x.setBM, x.allSlots = b.houseBM, b.setBM, b.allSlots
 		x.all = roaring.New()
 		x.all.AddRange(0, uint64(len(x.s.DeckIDs)))
+		x.findTwins()
 		return x, nil
 	}
 	x.byID = newDeckLookup(s.DeckIDs)
@@ -304,6 +307,7 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	x.byName = newNameOrder(x.s.NameRank, len(x.s.DeckIDs))
 	x.s.NameRank = nil
 	x.rebuildDeckBitmaps()
+	x.findTwins()
 	return x, nil
 }
 

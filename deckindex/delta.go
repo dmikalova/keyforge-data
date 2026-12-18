@@ -67,7 +67,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 	nPrints := len(x.s.Prints)
 	uu := x.newUniqueUpdate()
 	applied := 0
-	var changed []uint32
+	var changed, added []uint32
 	for _, r := range rows {
 		if r.Seq <= x.delta {
 			continue
@@ -108,6 +108,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 			x.folded.Append("")
 			x.all.Add(d)
 			x.indexDeckColumns(d)
+			added = append(added, d)
 		}
 		d, _ := x.byID.find(x.s.DeckIDs, id)
 		changed = append(changed, d)
@@ -132,6 +133,9 @@ func (x *Index) Apply(rows []DeltaRow) int {
 		for _, d := range changed {
 			x.findPackets(d)
 		}
+	}
+	for _, d := range added {
+		x.addTwin(d)
 	}
 	uu.finish()
 	return applied

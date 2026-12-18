@@ -43,6 +43,9 @@ const (
 	FlagEnhanced  = "enhanced"
 	FlagAccoladed = "accoladed"
 	FlagToken     = "token"
+	// FlagTwin is a deck of a twin pair: a Dark Tidings evil twin or a
+	// Winds of Exchange "Twin of" deck, and its base deck.
+	FlagTwin = "twin"
 	// FlagMVError is a deck with a copy that has a Master Vault data error
 	// (cardquery.FlagMVError), or a copy outside the deck's houses.
 	FlagMVError = "mverror"
@@ -220,7 +223,7 @@ func newDeckSchema(x *Index) *deckSchema {
 			Name: query.FlagField, Kind: query.KindFlag, Counted: true,
 			Values: []string{
 				FlagMaverick, FlagLegacy, FlagUnique, FlagAnomaly, FlagEnhanced, FlagAccoladed,
-				FlagToken, FlagMVError, FlagMine,
+				FlagToken, FlagTwin, FlagMVError, FlagMine,
 			},
 		},
 		{Name: FieldHas, Kind: query.KindFlag, Values: sub.is.Values, Hidden: true},
