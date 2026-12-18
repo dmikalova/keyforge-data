@@ -14,6 +14,13 @@ const (
 	twinWoEBase  = "bbbbbbbb-0000-0000-0000-000000000005"
 	twinOtherSet = "bbbbbbbb-0000-0000-0000-000000000006"
 	twinLate     = "bbbbbbbb-0000-0000-0000-000000000007"
+	twinLangBase = "bbbbbbbb-0000-0000-0000-000000000008"
+	twinLang     = "bbbbbbbb-0000-0000-0000-000000000009"
+	twinKo       = "bbbbbbbb-0000-0000-0000-000000000010"
+	twinRuBase   = "bbbbbbbb-0000-0000-0000-000000000011"
+	twinRu       = "bbbbbbbb-0000-0000-0000-000000000012"
+	twinZhBase   = "bbbbbbbb-0000-0000-0000-000000000013"
+	twinZh       = "bbbbbbbb-0000-0000-0000-000000000014"
 )
 
 func twinIndex(t *testing.T) *Index {
@@ -26,10 +33,21 @@ func twinIndex(t *testing.T) *Index {
 		{ID: twinAlone, Name: "Myrddin Tetraprong’s Evil Twin", Expansion: darkTidings},
 		{ID: twinWoE, Name: "Twin of Announcer Brightkin", Expansion: windsOfExchange},
 		{ID: twinWoEBase, Name: "Announcer Brightkin", Expansion: windsOfExchange},
+		{ID: twinLangBase, Name: "Jacques “Gredin”, soldat du cachot", Expansion: darkTidings},
+		{ID: twinLang, Name: "Le Double Maléfique de jacques “Gredin”, soldat du cachot", Expansion: darkTidings},
+		{ID: twinKo, Name: "70세기 기술자, 루딤플의 사악한 분신", Expansion: darkTidings},
+		{ID: twinZhBase, Name: "来自博物馆的海克提·塔加特", Expansion: darkTidings, Cards: []string{mvAccess}},
+		{ID: twinZh, Name: "邪恶博物馆的海克提·塔加特", Expansion: darkTidings, Cards: []string{mvAccess}},
+		// A Russian twin pairs by its cards: the base name is in another case.
+		{ID: twinRuBase, Name: "Бархатный Каспер Крузо", Expansion: darkTidings, Cards: []string{mvPit}},
+		{ID: twinRu, Name: "Двойник Бархатного Каспера Крузо", Expansion: darkTidings, Cards: []string{mvPit}},
 		// A deck of another set with the name of a twin is not a twin.
 		{ID: twinOtherSet, Name: "Beatrix’s Evil Twin", Expansion: 928},
 	} {
-		d.Houses, d.Cards, d.Fetched = []string{"Brobnar"}, []string{mvTroll}, at
+		d.Houses, d.Fetched = []string{"Brobnar", "Dis"}, at
+		if d.Cards == nil {
+			d.Cards = []string{mvTroll}
+		}
 		b.Add(d)
 	}
 	x, err := b.Build(0)
@@ -56,7 +74,10 @@ func TestTwins(t *testing.T) {
 	x := twinIndex(t)
 	got := ids(t, x, `is:twin`)
 	slices.Sort(got)
-	want := []string{twinBaseDeck, twinEvil, twinAlone, twinWoE, twinWoEBase}
+	want := []string{
+		twinBaseDeck, twinEvil, twinAlone, twinWoE, twinWoEBase, twinLangBase, twinLang, twinKo,
+		twinRuBase, twinRu, twinZhBase, twinZh,
+	}
 	if !slices.Equal(got, want) {
 		t.Errorf("is:twin = %v, want %v", got, want)
 	}
@@ -66,6 +87,11 @@ func TestTwins(t *testing.T) {
 		twinWoE:      {twinWoEBase},
 		twinWoEBase:  {twinWoE},
 		twinAlone:    nil,
+		twinLang:     {twinLangBase},
+		twinKo:       nil,
+		twinRu:       {twinRuBase},
+		twinRuBase:   {twinRu},
+		twinZh:       {twinZhBase},
 		twinOtherSet: nil,
 	} {
 		if got := twinIDs(x, id); !slices.Equal(got, want) {

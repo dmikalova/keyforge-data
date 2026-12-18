@@ -2,6 +2,7 @@ package deckindex
 
 import (
 	"bytes"
+	"hash/maphash"
 	"slices"
 	"strings"
 
@@ -21,26 +22,51 @@ const (
 	windsOfExchange = 600
 )
 
-// twinPatterns are the name forms of a twin deck, as prefix and suffix.
-var twinPatterns = map[uint16][][2]string{
+// twinPattern is one name form of a twin deck: the base name with a prefix
+// or a suffix. A Simplified Chinese twin swaps the first word of the base
+// name, so its base name starts with basePrefix.
+type twinPattern struct {
+	prefix, suffix, basePrefix string
+}
+
+// twinPatterns are the name forms of a twin deck in each Master Vault
+// language, as prefix and suffix. The base name can start with a lowercase
+// letter after a prefix, and the folded names match it.
+var twinPatterns = map[uint16][]twinPattern{
 	darkTidings: {
-		{"", "’s Evil Twin"},
-		{"", "'s Evil Twin"},
-		{"", "’ Evil Twin"},
-		{"", "' Evil Twin"},
-		{"Evil Twin of ", ""},
+		{"", "’s Evil Twin", ""},
+		{"", "'s Evil Twin", ""},
+		{"", "’ Evil Twin", ""},
+		{"", "' Evil Twin", ""},
+		{"Evil Twin of ", "", ""},
+		{"Gemello di ", "", ""},
+		{"Le Double Maléfique de ", "", ""},
+		{"Reflejo Oscuro de ", "", ""},
+		{"Gêmeo do Mal de ", "", ""},
+		{"Böser Zwilling von ", "", ""},
+		{"恶之", "", ""},
+		// "来自X" (from X) has the twin "邪恶X" (evil X).
+		{"邪恶", "", "来自"},
+		{"", "의 사악한 분신", ""},
+		{"", "的邪惡雙生", ""},
+		{"", "的邪恶分身", ""},
+		{"", " - Zły Bliźniak", ""},
+		{"", " - Zła Bliźniaczka", ""},
+		// Russian puts the base name in the genitive case, so only the cards
+		// pair the twin (pairByCards).
+		{"Двойник ", "", ""},
 	},
-	windsOfExchange: {{"Twin of ", ""}},
+	windsOfExchange: {{"Twin of ", "", ""}},
 }
 
 // twinBase returns the name of the base deck of a twin deck name.
 func twinBase(exp uint16, name string) (string, bool) {
 	for _, p := range twinPatterns[exp] {
-		if base, ok := strings.CutPrefix(name, p[0]); ok && p[0] != "" && base != "" {
-			return base, true
+		if base, ok := strings.CutPrefix(name, p.prefix); ok && p.prefix != "" && base != "" {
+			return p.basePrefix + base, true
 		}
-		if base, ok := strings.CutSuffix(name, p[1]); ok && p[1] != "" && base != "" {
-			return base, true
+		if base, ok := strings.CutSuffix(name, p.suffix); ok && p.suffix != "" && base != "" {
+			return p.basePrefix + base, true
 		}
 	}
 	return "", false
@@ -57,6 +83,10 @@ type twinState struct {
 	// waiting has the twin decks without a base deck in the index, by the
 	// folded base name, so that Apply pairs a new base deck.
 	waiting map[string][]uint32
+	// byCards has the twin decks that the names do not pair, by the hash of
+	// their cards with each evil twin as its normal card (pairByCards).
+	byCards map[uint64][]uint32
+	seed    maphash.Seed
 }
 
 // findTwins pairs the twin decks of the index by their names.
@@ -65,6 +95,8 @@ func (x *Index) findTwins() {
 		of:      map[uint32][]uint32{},
 		all:     roaring.New(),
 		waiting: map[string][]uint32{},
+		byCards: map[uint64][]uint32{},
+		seed:    maphash.MakeSeed(),
 	}
 	for exp := range twinPatterns {
 		bm := x.setBM[exp]
@@ -87,6 +119,51 @@ func (x *Index) findTwins() {
 			for it.HasNext() {
 				x.matchWaiting(it.Next())
 			}
+		}
+	}
+	x.pairByCards()
+}
+
+// pairByCards pairs the twin decks that the names do not pair with the
+// deck of the same set that has the same cards, with each evil twin as its
+// normal card. A Russian twin name has the base name in another grammatical
+// case, so only the cards pair it.
+func (x *Index) pairByCards() {
+	printKey := x.printKeys(NormalCardKey)
+	it := x.twins.all.Iterator()
+	for it.HasNext() {
+		if d := it.Next(); len(x.twins.of[d]) == 0 {
+			h := hashKeys(x.twins.seed, x.deckKeys(d, printKey, nil))
+			x.twins.byCards[h] = append(x.twins.byCards[h], d)
+		}
+	}
+	if len(x.twins.byCards) == 0 {
+		return
+	}
+	for exp := range twinPatterns {
+		if bm := x.setBM[exp]; bm != nil {
+			it := bm.Iterator()
+			for it.HasNext() {
+				x.matchCards(it.Next(), printKey)
+			}
+		}
+	}
+}
+
+// matchCards pairs a deck that is not a twin deck with the unpaired twin
+// decks that have its cards.
+func (x *Index) matchCards(d uint32, printKey []int32) {
+	if x.twins.all.Contains(d) {
+		return
+	}
+	keys := x.deckKeys(d, printKey, nil)
+	if len(keys) == 0 {
+		return
+	}
+	for _, t := range x.twins.byCards[hashKeys(x.twins.seed, keys)] {
+		if x.s.Expansion[t] == x.s.Expansion[d] &&
+			slices.Equal(x.deckKeys(t, printKey, nil), keys) {
+			x.pairTwins(t, d)
 		}
 	}
 }
@@ -122,6 +199,19 @@ func (x *Index) addTwin(d uint32) {
 		}
 	}
 	x.matchWaiting(d)
+	printKey := x.printKeys(NormalCardKey)
+	if x.twins.all.Contains(d) && len(x.twins.of[d]) == 0 {
+		h := hashKeys(x.twins.seed, x.deckKeys(d, printKey, nil))
+		x.twins.byCards[h] = append(x.twins.byCards[h], d)
+		if bm := x.setBM[exp]; bm != nil {
+			it := bm.Iterator()
+			for it.HasNext() {
+				x.matchCards(it.Next(), printKey)
+			}
+		}
+		return
+	}
+	x.matchCards(d, printKey)
 }
 
 func (x *Index) pairTwins(a, b uint32) {

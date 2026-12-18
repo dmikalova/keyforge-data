@@ -69,6 +69,17 @@ func (Decks) Variants() error {
 	return kfdata("variant-stats", "-in", path, "-json", "tmp/variant-stats.json")
 }
 
+// Twins writes tmp/same-cards.md: the decks with the same cards, and the
+// decks that are the same if an evil twin counts as its normal card. It
+// reads the current snapshot, so it makes no Master Vault calls.
+func (Decks) Twins() error {
+	path, err := pullSnapshot()
+	if err != nil {
+		return err
+	}
+	return kfdata("same-cards", "-index", path, "-out", "tmp/same-cards.md")
+}
+
 func pullSnapshot() (string, error) {
 	out, err := sh.Output("gcloud", "storage", "cat", snapshotURL+"/manifest.json")
 	if err != nil {

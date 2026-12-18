@@ -78,6 +78,7 @@ commands:
                                         put another printing's art under a blank image
   check-art [-workers n] [-write]      print the card images with a blank art box or a grey frame
   mv-report [-index src] [-out file]   write the Master Vault data errors for Ghost Galaxy
+  same-cards [-index src] [-out file]  write the decks with the same cards (twin finder)
   serve [-live gs://...] [-index gs://...]
                                         run data.keyforge.cards: the refresh queue and the new decks
   scan-cards [-upload gs://bucket/prefix] [-preview dir] <scan.png...>
@@ -200,6 +201,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return crawlDecks(ctx, log, store, rest)
 	case "mv-report":
 		return mvReport(ctx, log, rest)
+	case "same-cards":
+		return sameCards(ctx, log, rest)
 	case "import-dump":
 		return importDump(ctx, log, store, rest)
 	case "build-index":
