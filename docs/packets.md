@@ -75,7 +75,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Blorb Hive](#blorb-hive) | 307 | | | | 0 | A hive for you and as many Blorbs as you can make. |
 | [Bot Team](#bot-team) | 366 | | | | 0 | Momo and Bookton appear in force! |
 | [Brobnar Weapons](#brobnar-weapons) | 445 | | | | 1 | You can never have too many weapons. |
-| [Bräkken](#bräkken) | 253 | | | | 3 | |
+| [Bräkken](#bräkken) | 253 | | | | 3 | The entire Brobnar band touring in this deck. |
 | [Buggies](#buggies) | 322 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
 | [Capture Chaos](#capture-chaos) | 81 | | | | 0 | All your opponent's Aember will captured. |
 | [Clocks](#clocks) | 238 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
@@ -259,6 +259,8 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | Flamethrower | pool | yes | | |
 
 ## Bräkken
+
+> The entire Brobnar band touring in this deck.
 
 - **Decks:** 253
 - **Pool minimum:** 3

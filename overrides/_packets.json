@@ -354,6 +354,7 @@
     },
     {
       "name": "Bräkken",
+      "description": "The entire Brobnar band touring in this deck.",
       "confidence": "high",
       "cards": [
         {
@@ -2893,6 +2894,10 @@
     "5bfa046f-2565-4d16-88cf-1cd4f172f0b3": [
       "Capture Chaos",
       "Lycanthropy"
+    ],
+    "5f4a360b-1268-475c-9f2d-d490743bbb6e": [
+      "Bräkken",
+      "Capture Chaos"
     ],
     "5f4eeec1-9c57-4625-8407-fa38dd96492d": [
       "Kelifi Dragon",
