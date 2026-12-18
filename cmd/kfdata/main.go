@@ -109,6 +109,8 @@ commands:
                                         write the packet rules as Markdown (docs/packets.md)
   aa-originals [-bucket gs://b] [-force] [-pause d] [set...]
                                         copy the Archon Arcana original card images as lossless WebP
+  aa-glossary [-out f]                  write the Archon Arcana glossary pages and the timing chart
+                                        to sources/rulings/archon-arcana-glossary.json
   artists-review [-show auto|kitty|inline|open|none] [-dir dir] [-cache dir]
                                         ask for the artists that the scan was not sure of
 `
@@ -176,6 +178,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	}
 	if fs.NArg() > 0 && fs.Arg(0) == "aa-originals" {
 		return aaOriginals(ctx, log, fs.Args()[1:])
+	}
+	if fs.NArg() > 0 && fs.Arg(0) == "aa-glossary" {
+		return aaGlossary(ctx, fs.Args()[1:], stdout)
 	}
 	if fs.NArg() == 0 {
 		fs.Usage()
