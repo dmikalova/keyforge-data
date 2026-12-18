@@ -116,7 +116,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Obsidian Forge](#obsidian-forge) | 189 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
 | [Omnipus](#omnipus) | 229 | yes | | | 0 | A powerful and dynamic creature emerges from the sea |
 | [Pennys for Æmber](#pennys-for-æmber) | 287 | | | | 0 | Aember for sale. All it costs is a Penny. |
-| [Precision Exploiters](#precision-exploiters) | 176 | | | | 1 | |
+| [Precision Exploiters](#precision-exploiters) | 176 | | | | 1 | A set of Anomaly Exploiters precision tuned to maximize destructive power! |
 | [Revna Starsong](#revna-starsong) | 237 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
 | [Rocket Tezzy](#rocket-tezzy) | 169 | | | | 0 | Lock your opponent out of the game. |
 | [Sanctum Laws](#sanctum-laws) | 137 | | | | 1 | The laws of Sanctum are numerous and fair. |
@@ -977,6 +977,8 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | One Last Job | core | no | | |
 
 ## Precision Exploiters
+
+> A set of Anomaly Exploiters precision tuned to maximize destructive power!
 
 - **Decks:** 176
 - **Pool minimum:** 1

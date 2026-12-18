@@ -1963,6 +1963,7 @@
     },
     {
       "name": "Precision Exploiters",
+      "description": "A set of Anomaly Exploiters precision tuned to maximize destructive power!",
       "confidence": "high",
       "cards": [
         {
