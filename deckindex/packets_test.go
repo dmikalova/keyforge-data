@@ -101,3 +101,23 @@ func sorted(s []string) []string {
 	slices.Sort(s)
 	return s
 }
+
+// TestPacketDeck checks the part of a deck that the packet models read:
+// the titles and traits of the deck cards, without the token creature.
+func TestPacketDeck(t *testing.T) {
+	t.Parallel()
+	x := fixture(t)
+	d, ok := x.byID.find(x.s.DeckIDs, mustID(t, deckA))
+	if !ok {
+		t.Fatal("no deck A")
+	}
+	pd := x.packetDeck(d)
+	for _, title := range []string{"Troll", "Pitlord", "Library Access"} {
+		if !pd.Cards[title] {
+			t.Errorf("the deck has no %q", title)
+		}
+	}
+	if pd.Copies["Troll"] != 2 || pd.Traits["giant"] != 1 || pd.Cards["No Such Card"] {
+		t.Errorf("packet deck = %+v", pd)
+	}
+}
