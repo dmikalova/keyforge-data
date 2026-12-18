@@ -168,5 +168,9 @@ func (w aaWiki) getJSON(ctx context.Context, q url.Values, v any) error {
 	if resp.StatusCode != http.StatusOK {
 		return errors.New(resp.Status)
 	}
+	// A broken wiki answers 200 with a PHP error page, so check the type before decoding.
+	if ct := resp.Header.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+		return fmt.Errorf("archon arcana sent %q, not JSON: the wiki may be down", ct)
+	}
 	return json.NewDecoder(resp.Body).Decode(v)
 }
