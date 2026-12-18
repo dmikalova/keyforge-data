@@ -125,3 +125,27 @@ func mustID(t *testing.T, id string) [16]byte {
 	}
 	return k
 }
+
+// TestBonusOrderSearch checks bonusorder: on the copies of the fixture:
+// the icons in order and exactly, any house icon for house, and one kind
+// repeated.
+func TestBonusOrderSearch(t *testing.T) {
+	x := bonusOrderFixture(t)
+	for q, want := range map[string][]string{
+		`card(bonusorder:"power,capture,power")`:   {deckA},
+		`card(bonusorder:"power, capture, power")`: {deckA},
+		`card(bonusorder:"capture,power,power")`:   nil,
+		`card(bonusorder:"power,capture")`:         nil,
+		`card(bonusorder:"draw,draw")`:             {deckA},
+		`card(bonusorder:draw)`:                    nil,
+		`card(bonusorder:"dis,amber")`:             {deckB},
+		`card(bonusorder:"house,aember")`:          {deckB},
+		`card(bonusorder:"amber,dis")`:             nil,
+		`card(bonusorder:"dis,amber" troll)`:       nil,
+		`-card(bonusorder:"dis,amber")`:            {deckA},
+	} {
+		if got := ids(t, x, q); !slices.Equal(got, want) {
+			t.Errorf("%s = %v, want %v", q, got, want)
+		}
+	}
+}

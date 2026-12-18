@@ -4,6 +4,10 @@ import (
 	"math"
 	"slices"
 	"strings"
+
+	"github.com/RoaringBitmap/roaring/v2"
+
+	"github.com/dmikalova/keyforge-data/query"
 )
 
 // The bonus bitmaps (snapshot.Bonus) count the icons of each kind on a
@@ -71,4 +75,78 @@ func bonusOrderColumns(m map[uint32]uint16) ([]uint32, []uint16) {
 		idx[i] = m[s]
 	}
 	return slots, idx
+}
+
+// FieldBonusOrder is the card subquery field of the bonus icons of a copy
+// in the order that the card shows them. card(bonusorder:"capture,draw")
+// matches a copy with exactly a capture icon, then a draw icon. The value
+// lists the icon keys of bonus:, split by commas: house matches any house
+// icon. The printed Æmber does not count.
+const FieldBonusOrder = "bonusorder"
+
+// orderKeys returns the icon keys of a bonusorder: value.
+func orderKeys(v string) []string {
+	var keys []string
+	for k := range strings.SplitSeq(v, ",") {
+		if k = strings.TrimSpace(k); k != "" {
+			keys = append(keys, k)
+		}
+	}
+	return keys
+}
+
+// orderSlots returns the slots whose bonus icons are the keys of the
+// bonusorder: term t, in that order.
+func (x *Index) orderSlots(st *stop, t *query.Term) *roaring.Bitmap {
+	keys := orderKeys(t.Value.Text)
+	out := roaring.New()
+	if len(keys) > 0 {
+		x.orderMatch(st, keys, out)
+	}
+	if t.Op == query.OpNe {
+		return roaring.AndNot(x.allSlots, out)
+	}
+	return out
+}
+
+// orderMatch adds to out the slots whose icons are keys in order.
+func (x *Index) orderMatch(st *stop, keys []string, out *roaring.Bitmap) {
+	match := make([]bool, len(x.s.BonusOrders))
+	for i, o := range x.s.BonusOrders {
+		match[i] = x.iconsMatch(strings.Split(o, ","), keys)
+	}
+	// The slots of BonusOrder have icons of two or more kinds. Every other
+	// slot with icons has one kind, so its order is that kind n times.
+	st.tick(len(x.s.BonusOrder))
+	multi := roaring.New()
+	for slot, i := range x.s.BonusOrder {
+		multi.Add(slot)
+		if int(i) < len(match) && match[i] {
+			out.Add(slot)
+		}
+	}
+	n := len(keys)
+	for kind, bms := range x.s.Bonus {
+		if len(bms) < n || !x.iconsMatch(slices.Repeat([]string{kind}, n), keys) {
+			continue
+		}
+		one := roaring.AndNot(bms[n-1], multi)
+		if len(bms) > n {
+			one.AndNot(bms[n])
+		}
+		out.Or(one)
+	}
+}
+
+// iconsMatch reports whether the icon kinds match the keys one by one.
+func (x *Index) iconsMatch(kinds, keys []string) bool {
+	if len(kinds) != len(keys) {
+		return false
+	}
+	for i, k := range kinds {
+		if !x.iconMatch(k, keys[i]) {
+			return false
+		}
+	}
+	return true
 }

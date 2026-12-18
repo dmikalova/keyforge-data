@@ -444,11 +444,14 @@ func (x *Index) slotNode(st *stop, n query.Node) *roaring.Bitmap {
 	return x.printMatch(st, n)
 }
 
-// slotTermBM matches is:legacy, is:unique, bonus:, icons:, or pair: on one
-// copy.
+// slotTermBM matches is:legacy, is:unique, bonus:, icons:, bonusorder:, or
+// pair: on one copy.
 func (x *Index) slotTermBM(st *stop, t *query.Term) *roaring.Bitmap {
 	if t.Field == FieldPair {
 		return x.pairSlots(st, t)
+	}
+	if t.Field == FieldBonusOrder {
+		return x.orderSlots(st, t)
 	}
 	if t.Field == query.FlagField {
 		bm := x.s.Legacy

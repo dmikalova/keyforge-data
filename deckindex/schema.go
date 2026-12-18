@@ -270,12 +270,13 @@ func (s *deckSchema) Fields() []query.FieldInfo { return slices.Clone(s.fields) 
 
 // subSchema is the language inside a card subquery: the card fields of
 // one Master Vault card object, and the fields of one copy in one deck
-// (is:legacy, bonus:, icons:, pair:).
+// (is:legacy, bonus:, icons:, bonusorder:, pair:).
 type subSchema struct {
 	cards query.Schema
 	is    query.FieldInfo
 	bonus query.FieldInfo
 	icons query.FieldInfo
+	order query.FieldInfo
 	pair  query.FieldInfo
 }
 
@@ -291,7 +292,8 @@ func newSubSchema(x *Index, icons []string) *subSchema {
 		icons: query.FieldInfo{
 			Name: FieldIcons, Kind: query.KindKeyed, Values: icons, Canon: iconCanon,
 		},
-		pair: query.FieldInfo{Name: FieldPair, Kind: query.KindName},
+		order: query.FieldInfo{Name: FieldBonusOrder, Kind: query.KindText},
+		pair:  query.FieldInfo{Name: FieldPair, Kind: query.KindName},
 	}
 }
 
@@ -303,6 +305,8 @@ func (s *subSchema) Field(name string) (query.FieldInfo, bool) {
 		return s.bonus, true
 	case s.icons.Name:
 		return s.icons, true
+	case s.order.Name:
+		return s.order, true
 	case s.pair.Name:
 		return s.pair, true
 	case FieldProphecy:
@@ -324,18 +328,19 @@ func (s *subSchema) Fields() []query.FieldInfo {
 			out = append(out, f)
 		}
 	}
-	return append(out, s.is, s.bonus, s.icons, s.pair)
+	return append(out, s.is, s.bonus, s.icons, s.order, s.pair)
 }
 
 // slotTerm reports whether a term of a card subquery tests the copy in the
-// deck and not the card object: is:legacy, is:unique, bonus:, icons:, and
-// pair:.
+// deck and not the card object: is:legacy, is:unique, bonus:, icons:,
+// bonusorder:, and pair:.
 func slotTerm(t *query.Term) bool {
 	if t.Field == query.FlagField {
 		v := query.Normalize(t.Value.Text)
 		return v == FlagLegacy || v == FlagUnique
 	}
-	return t.Field == FieldBonus || t.Field == FieldIcons || t.Field == FieldPair
+	return t.Field == FieldBonus || t.Field == FieldIcons || t.Field == FieldBonusOrder ||
+		t.Field == FieldPair
 }
 
 // Parse parses a deck query and rewrites it to the canonical form (ADR
