@@ -543,21 +543,27 @@ func (p *sectionParts) finish(m *meta4) error {
 
 // alloc makes the slice of a column of n values.
 func alloc(ref any, n int) {
+	// Leave room to grow: without it the first delta Apply after a load
+	// copies every column, which is most of the heap.
+	c := n + min(n/16, allocSpare)
 	switch r := ref.(type) {
 	case *[]uint8:
-		*r = make([]uint8, n)
+		*r = make([]uint8, n, c)
 	case *[]uint16:
-		*r = make([]uint16, n)
+		*r = make([]uint16, n, c)
 	case *[]uint32:
-		*r = make([]uint32, n)
+		*r = make([]uint32, n, c)
 	case *[]uint64:
-		*r = make([]uint64, n)
+		*r = make([]uint64, n, c)
 	case *[][16]byte:
-		*r = make([][16]byte, n)
+		*r = make([][16]byte, n, c)
 	case *[]*roaring.Bitmap:
-		*r = make([]*roaring.Bitmap, n)
+		*r = make([]*roaring.Bitmap, n, c)
 	}
 }
+
+// allocSpare is the most spare values that alloc gives a column.
+const allocSpare = 1 << 16
 
 // job is one section to decode.
 type job struct {

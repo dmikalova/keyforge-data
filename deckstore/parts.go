@@ -9,10 +9,12 @@ import (
 // The parts of a parallel download: partBytes each, and up to partsAhead
 // parts in flight. One GCS stream gives less than the bandwidth of the
 // instance, so several range reads fill it. The parts in flight take at
-// most partBytes*partsAhead of memory (64 MiB).
+// most partBytes*partsAhead of memory (64 MiB). Four 16 MiB streams
+// waited 6.4 s for a 617 MB snapshot on Cloud Run, so the memory is in
+// more, smaller parts.
 const (
-	partBytes  = 16 << 20
-	partsAhead = 4
+	partBytes  = 8 << 20
+	partsAhead = 8
 )
 
 // rangeOpener opens a range of an object.
