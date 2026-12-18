@@ -39,6 +39,10 @@ type Dataset mg.Namespace
 
 // Distill writes tmp/cards.json and docs/dataset-problems.md from ./raw.
 func (Dataset) Distill() error {
+	// tmp/ is not in git, so a fresh worktree has none.
+	if err := os.MkdirAll(filepath.Dir(datasetFile), 0o750); err != nil {
+		return err
+	}
 	return kfdata(
 		"-root",
 		rawRoot(),
