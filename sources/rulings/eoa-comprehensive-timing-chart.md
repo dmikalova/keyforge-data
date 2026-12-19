@@ -57,8 +57,9 @@ All eligible “start of turn” abilities resolve in the order of the active pl
 * If applicable, resolve the **Omni:** ability on the Tide reference card
 * If applicable, activate an inactive Prophecy card they own
 * If applicable, resolve any activated card abilities (ex. Singing Scythe)
-* Advance to Step 4: Ready Cards\
-  **T5c:** End of “play, discard, or use cards” step
+* Advance to Step 4: Ready Cards
+
+**T5c:** End of “play, discard, or use cards” step
 
 **T6: Step 4: Ready Cards**\
 **T6a:** Start of “ready cards” step\
