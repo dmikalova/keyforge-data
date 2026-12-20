@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -27,6 +28,64 @@ const aaBatch = 50
 type aaPage struct {
 	Title string `json:"title"`
 	Text  string `json:"text"`
+	// Section is the labeled section that the page shows with {{#lst}},
+	// such as the forge section of the Rules page.
+	Section *aaSection `json:"section,omitempty"`
+}
+
+// aaSection is a labeled section of another page: <section begin=x />.
+type aaSection struct {
+	Page string `json:"page"`
+	Name string `json:"name"`
+	Text string `json:"text"`
+}
+
+// lstCall is a labeled section transclusion: {{#lst:Page|section}}.
+var lstCall = regexp.MustCompile(`\{\{#lst:([^|}]+)\|([^}]+)\}\}`)
+
+// sectionText returns the text of a labeled section of a page source. A
+// label may have quotes or not.
+func sectionText(source, name string) (string, bool) {
+	q := regexp.QuoteMeta(strings.TrimSpace(name))
+	re := regexp.MustCompile(
+		`(?s)<section\s+begin\s*=\s*"?` + q + `"?\s*/>(.*?)<section\s+end\s*=\s*"?` + q + `"?\s*/>`,
+	)
+	m := re.FindStringSubmatch(source)
+	if m == nil {
+		return "", false
+	}
+	return strings.TrimSpace(m[1]), true
+}
+
+// withSections fills the Section of each page that shows a section of
+// another page.
+func (w aaWiki) withSections(ctx context.Context, pages []aaPage) error {
+	sources := map[string]string{}
+	for i := range pages {
+		m := lstCall.FindStringSubmatch(pages[i].Text)
+		if m == nil {
+			continue
+		}
+		page, name := strings.TrimSpace(m[1]), strings.TrimSpace(m[2])
+		if _, ok := sources[page]; !ok {
+			ps, err := w.pages(ctx, []string{page})
+			if err != nil {
+				return err
+			}
+			sources[page] = ps[0].Text
+		}
+		text, ok := sectionText(sources[page], name)
+		if !ok {
+			return fmt.Errorf(
+				"aa-glossary: %s has no section %q for %s",
+				page,
+				name,
+				pages[i].Title,
+			)
+		}
+		pages[i].Section = &aaSection{Page: page, Name: name, Text: text}
+	}
+	return nil
 }
 
 // aaWiki reads pages from the MediaWiki API of Archon Arcana.
@@ -81,6 +140,9 @@ func (w aaWiki) glossary(ctx context.Context) ([]aaPage, error) {
 	}
 	if len(out) != len(titles) {
 		return nil, fmt.Errorf("aa-glossary: read %d of %d pages", len(out), len(titles))
+	}
+	if err := w.withSections(ctx, out); err != nil {
+		return nil, err
 	}
 	slices.SortFunc(out, func(a, b aaPage) int { return cmp.Compare(a.Title, b.Title) })
 	return out, nil

@@ -4,7 +4,6 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -22,9 +21,16 @@ func TestAAGlossary(t *testing.T) {
 		case q.Get("prop") == "revisions":
 			var pages []string
 			for title := range strings.SplitSeq(q.Get("titles"), "|") {
+				content := "text of " + title
+				switch title {
+				case "Fight":
+					content = `{{#lst:Rules|fight}}\n[[Category:Glossary]]`
+				case "Rules":
+					content = `==Fight==\n<section begin=\"fight\" />\nDeal damage.\n<section end=\"fight\" />`
+				}
 				pages = append(
 					pages,
-					`{"title":"`+title+`","revisions":[{"slots":{"main":{"content":"text of `+title+`"}}}]}`,
+					`{"title":"`+title+`","revisions":[{"slots":{"main":{"content":"`+content+`"}}}]}`,
 				)
 			}
 			_, _ = io.WriteString(w, `{"query":{"pages":[`+strings.Join(pages, ",")+`]}}`)
@@ -38,14 +44,26 @@ func TestAAGlossary(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []aaPage{
-		{"Alpha", "text of Alpha"},
-		{"Fight", "text of Fight"},
+		{Title: "Alpha", Text: "text of Alpha"},
+		{Title: "Fight", Text: "{{#lst:Rules|fight}}\n[[Category:Glossary]]"},
 	}
 	for _, x := range aaGlossaryExtra {
-		want = append(want, aaPage{x, "text of " + x})
+		want = append(want, aaPage{Title: x, Text: "text of " + x})
 	}
-	if !slices.Equal(got, want) {
-		t.Errorf("glossary = %v, want %v", got, want)
+	if len(got) != len(want) {
+		t.Fatalf("glossary = %v, want %v", got, want)
+	}
+	for i := range want {
+		if got[i].Title != want[i].Title || got[i].Text != want[i].Text {
+			t.Errorf("page %d = %v, want %v", i, got[i], want[i])
+		}
+	}
+	if s := got[1].Section; s == nil ||
+		*s != (aaSection{Page: "Rules", Name: "fight", Text: "Deal damage."}) {
+		t.Errorf("the section of Fight = %+v", s)
+	}
+	if got[0].Section != nil {
+		t.Errorf("Alpha has a section: %+v", got[0].Section)
 	}
 }
 

@@ -229,7 +229,12 @@
   },
   {
     "title": "Forge",
-    "text": "{{#lst:Rules|forge}}\n\n{{RulesVersion}}\n{{RulesQuery}}\n[[Category:Glossary]]\n{{SEO}}"
+    "text": "{{#lst:Rules|forge}}\n\n{{RulesVersion}}\n{{RulesQuery}}\n[[Category:Glossary]]\n{{SEO}}",
+    "section": {
+      "page": "Rules",
+      "name": "forge",
+      "text": "If the active player has enough Æmber to forge a key during this step, they must do so. To forge a key, the active player spends Æmber from their Æmber pool equal to their current key cost, then they flip any one of their key tokens to its forged side.\n\nThe default key cost is six Æmber (6{{Aember}}). Some card abilities may increase or decrease this cost. Key cost cannot be less than zero.\n\nNo more than one key can be forged during this step each turn, even if the active player has enough Æmber to forge multiple keys.\nSome cards have effects that allow Æmber on those cards to be spent when forging keys. If the active player controls such a card, the Æmber on it can be spent along with Æmber in the active player‘s Æmber pool, in any combination.\n\nSpent Æmber is returned to the common supply.\n\nA player immediately wins the game when they forge their third key."
+    }
   },
   {
     "title": "Friendly",
