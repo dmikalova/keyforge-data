@@ -17,6 +17,7 @@ were resized to it.
 | `community`       | 600 px      | 85      |
 | `vaultassault`    | 600 px      | 85      |
 | `certaindarkness` | 600 px      | 85      |
+| `card`            | 600 px      | 85      |
 
 ## Logos
 
@@ -269,3 +270,12 @@ art only, as the Community logo is.
 | `certaindarkness/purged.webp`                   | `06-unknown-purged-clean.webp` (marker card)  |
 | `certaindarkness/void.webp`                     | `08-unknown-voio-clean.webp` (marker card)    |
 | `certaindarkness/title.webp`                    | `10-unknown-darkness-clean.webp` (title card) |
+
+## Card art
+
+Each file is a crop of the art box of one card, without the frame. The
+user gave an upscaled 600 x 840 px card image on 2026-12-20.
+
+| File                            | Card                                      | Use                     |
+| ------------------------------- | ----------------------------------------- | ----------------------- |
+| `card/codex-of-true-names.webp` | Codex of True Names, Arthur Magalhaes art | The Codex app previews. |
