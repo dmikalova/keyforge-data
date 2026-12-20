@@ -26,7 +26,7 @@ import (
 
 // aaAPI is the MediaWiki API of Archon Arcana. The plain /api.php path does
 // not answer.
-const aaAPI = "https://www.archonarcana.com/w139/api.php"
+const aaAPI = "https://www.archonarcana.com/w143/api.php"
 
 // aaUserAgent names the client without personal details.
 const aaUserAgent = "keyforge-data/1.0 (+https://keyforge.cards)"
