@@ -130,7 +130,7 @@ func (x *Detection) writeDeckMarkdown(w io.Writer, d int, lines []string) error 
 		b.WriteString(l + "\n")
 	}
 	fmt.Fprintf(&b, "- **Houses:** %s\n", strings.Join(dk.Houses, ", "))
-	fmt.Fprintf(&b, "- **Packets:** %s\n", x.scoreList(d, x.Assigned[d], "; "))
+	fmt.Fprintf(&b, "- **Packets:** %s\n", x.packetList(d))
 	possible := x.scoreList(d, x.possible(d), "; ")
 	if possible == "" {
 		possible = "none"
@@ -144,4 +144,19 @@ func (x *Detection) writeDeckMarkdown(w io.Writer, d int, lines []string) error 
 // mdText makes a deck name safe in the text of a Markdown link.
 func mdText(s string) string {
 	return strings.NewReplacer(`\`, `\\`, "[", `\[`, "]", `\]`, "\n", " ").Replace(s)
+}
+
+// packetList is the packet line of a deck on a review page: each packet
+// with its score, and "required" for a packet with a Sure card in the deck.
+func (x *Detection) packetList(d int) string {
+	pd := x.Decks[d].PacketDeck()
+	parts := make([]string, 0, len(x.Assigned[d]))
+	for _, i := range x.Assigned[d] {
+		s := fmt.Sprintf("%s (%.2f)", x.Rules.Packets[i].Name, x.Scores[d][i])
+		if x.Models[i].Sure(pd) {
+			s = fmt.Sprintf("%s (%.2f, **required**)", x.Rules.Packets[i].Name, x.Scores[d][i])
+		}
+		parts = append(parts, s)
+	}
+	return strings.Join(parts, "; ")
 }

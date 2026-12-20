@@ -64,7 +64,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 272,
+      "decks": 273,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -267,7 +267,7 @@
           "fillOnly": true
         }
       ],
-      "decks": 307,
+      "decks": 308,
       "minScore": 1,
       "fill": 0.75
     },
@@ -290,7 +290,7 @@
           "fillOnly": true
         }
       ],
-      "decks": 366,
+      "decks": 368,
       "minScore": 1,
       "fill": 0.75
     },
@@ -348,7 +348,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 445,
+      "decks": 448,
       "minScore": 1,
       "fill": 0.75
     },
@@ -376,7 +376,7 @@
           "title": "Brikk Nastee"
         }
       ],
-      "decks": 253,
+      "decks": 255,
       "minScore": 1,
       "fill": 0.75
     },
@@ -470,7 +470,7 @@
           "title": "Trade Secrets"
         }
       ],
-      "decks": 320,
+      "decks": 323,
       "minScore": 1,
       "fill": 0.75
     },
@@ -639,7 +639,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1191,
+      "decks": 1196,
       "minScore": 1,
       "fill": 0.75,
       "pod": true
@@ -783,7 +783,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 180,
+      "decks": 181,
       "minScore": 1,
       "fill": 0.75
     },
@@ -801,7 +801,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 200,
+      "decks": 201,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -903,7 +903,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 242,
+      "decks": 245,
       "minScore": 1,
       "fill": 0.75
     },
@@ -928,7 +928,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 155,
+      "decks": 157,
       "minScore": 1,
       "fill": 0.75,
       "house": "dis"
@@ -1165,7 +1165,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 218,
+      "decks": 219,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1183,7 +1183,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 365,
+      "decks": 366,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1276,7 +1276,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 237,
+      "decks": 238,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1336,7 +1336,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 231,
+      "decks": 233,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1418,7 +1418,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 722,
+      "decks": 728,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1447,7 +1447,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 144,
+      "decks": 146,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1462,7 +1462,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 138,
+      "decks": 140,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1477,7 +1477,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 132,
+      "decks": 134,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1507,7 +1507,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 97,
+      "decks": 99,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1539,7 +1539,7 @@
           "sure": true
         }
       ],
-      "decks": 142,
+      "decks": 144,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1613,7 +1613,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 165,
+      "decks": 166,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1660,7 +1660,7 @@
           "fillOnly": true
         }
       ],
-      "decks": 358,
+      "decks": 361,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1678,7 +1678,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 203,
+      "decks": 205,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1792,7 +1792,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 215,
+      "decks": 216,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1874,7 +1874,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 213,
+      "decks": 216,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1903,7 +1903,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 189,
+      "decks": 190,
       "minScore": 1,
       "fill": 0.75
     },
@@ -1921,7 +1921,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 229,
+      "decks": 230,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -1957,7 +1957,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 287,
+      "decks": 289,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2037,7 +2037,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 176,
+      "decks": 178,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2109,7 +2109,7 @@
           "title": "Tezmal"
         }
       ],
-      "decks": 169,
+      "decks": 170,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2161,7 +2161,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 138,
+      "decks": 139,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2274,7 +2274,8 @@
       "fill": 0.75
     },
     {
-      "name": "Shards",
+      "name": "Shard",
+      "description": "This deck contains the mysterious shards.",
       "confidence": "medium",
       "cards": [
         {
@@ -2308,7 +2309,8 @@
       ],
       "decks": 51,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "double": true
     },
     {
       "name": "Star Alliance Laws",
@@ -2331,7 +2333,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 247,
+      "decks": 248,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2366,7 +2368,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 171,
+      "decks": 173,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2444,7 +2446,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 283,
+      "decks": 286,
       "minScore": 1,
       "fill": 0.75,
       "pod": true
@@ -2618,7 +2620,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 160,
+      "decks": 161,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2664,7 +2666,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 222,
+      "decks": 224,
       "minScore": 1,
       "fill": 0.75
     },
@@ -2682,7 +2684,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 142,
+      "decks": 143,
       "titular": true,
       "minScore": 1,
       "fill": 0.75
@@ -2724,7 +2726,7 @@
           "title": "Groundbreaking Discovery"
         }
       ],
-      "decks": 72,
+      "decks": 74,
       "minScore": 1,
       "fill": 0.75
     }
@@ -2767,7 +2769,7 @@
     ],
     "1714f876-4888-43b0-ba71-4e0ee0429fd9": [
       "Keyraken",
-      "Leader"
+      "Leader: Kaloch Stonefather"
     ],
     "1c1c1dd5-4184-4c81-b45e-4f88c560054f": [
       "Cursed Relic",
@@ -2877,7 +2879,7 @@
       "Star Alliance Laws"
     ],
     "5659115d-7656-4ea0-aa6f-0df435c01255": [
-      "Leader",
+      "Leader: Witch Queen",
       "Verokter's Theorem"
     ],
     "56c065d2-cb14-4d24-8186-bd582b40ea21": [
@@ -3138,6 +3140,10 @@
     "c9c24d12-a17d-44bb-86f5-2c3e0f99a0cb": [
       "Data Forge",
       "Keyraken"
+    ],
+    "cb56138d-5d09-44f0-8692-f05a60c1be2e": [
+      "Shard",
+      "Shard"
     ],
     "cb8f3a38-3d09-43e1-b840-4c9e7387f949": [
       "Deusillus",

@@ -342,6 +342,52 @@ func TestDeckPacketsLast(t *testing.T) {
 	}
 }
 
+// TestDeckPacketsDouble checks step 4 of DeckPackets: a deck whose only
+// packet is Double has it twice, before a last-resort packet fills it.
+func TestDeckPacketsDouble(t *testing.T) {
+	ps := []Packet{
+		{
+			Name: "Capture Chaos", Confidence: "low", MinScore: 1, Fill: 0.75, Last: true,
+			Cards: []PacketCard{{Title: "Scrivener Favian", Weight: 0.75}},
+		},
+		{
+			Name: "Keyraken", Confidence: "high", MinScore: 1, Fill: 0.75,
+			Cards: []PacketCard{{Title: "Legendary Keyraken", Weight: 1}},
+		},
+		{
+			Name:       "Shard",
+			Confidence: "medium",
+			MinScore:   1,
+			Fill:       0.75,
+			Double:     true,
+			Cards: []PacketCard{
+				{AnyOf: []string{"Shard of Hope", "Shard of Pain"}, Min: 2, Weight: 1},
+			},
+		},
+	}
+	deck := func(titles ...string) PacketDeck {
+		var d PacketDeck
+		for _, c := range titles {
+			d.Add(c, nil)
+		}
+		return d
+	}
+	for _, tc := range []struct {
+		name string
+		deck PacketDeck
+		want []int
+	}{
+		{"alone", deck("Shard of Hope", "Shard of Pain"), []int{2, 2}},
+		{"before last resort", deck("Shard of Hope", "Shard of Pain", "Scrivener Favian"), []int{2, 2}},
+		{"with another packet", deck("Shard of Hope", "Shard of Pain", "Legendary Keyraken"), []int{1, 2}},
+		{"not double", deck("Legendary Keyraken", "Scrivener Favian"), []int{0, 1}},
+	} {
+		if got := DeckPackets(ps, tc.deck); !slices.Equal(got, tc.want) {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
 // TestDeckPacketsPod checks that the cards of a pod model count only in the
 // house where the model has its best score.
 func TestDeckPacketsPod(t *testing.T) {

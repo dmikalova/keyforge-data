@@ -4,6 +4,8 @@ import (
 	"encoding/hex"
 	"strings"
 	"testing"
+
+	"github.com/dmikalova/keyforge-data/card"
 )
 
 // TestWriteReviewMarkdown checks the heading link, the packet lines and
@@ -32,6 +34,18 @@ func TestWriteReviewMarkdown(t *testing.T) {
 	}
 	if !strings.Contains(b.String(), "- **Possible:** none\n") {
 		t.Errorf("no possible packet:\n%s", b.String())
+	}
+}
+
+// TestPacketListRequired checks that a packet with a Sure card in the deck
+// is marked required, and a packet without one is not.
+func TestPacketListRequired(t *testing.T) {
+	x := reviewDetection()
+	x.Models[1].Cards = []card.PacketCard{{Title: "q1", Weight: 1, Sure: true}}
+	x.Decks[1].Cards = []Copy{{Title: "q1"}}
+	want := "P (1.50); Q (1.00, **required**)"
+	if got := x.packetList(1); got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 

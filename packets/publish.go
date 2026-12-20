@@ -23,6 +23,7 @@ func (x *Detection) model(p *RulePacket) card.Packet {
 	m := card.Packet{
 		Name: p.Name, Description: p.Description, Titular: p.Titular,
 		Confidence: confidence(p), House: p.House, Max: p.Max, Last: p.Last, Pod: p.Pod,
+		Double: p.Double,
 	}
 	if m.Confidence == "none" {
 		return m

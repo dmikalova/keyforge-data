@@ -15,8 +15,8 @@ Updated 2026-12-06.
   the packets of a deck. The statistics only suggest changes to the rules. See "Rules".
 - **Decks:** 7,364 Menagerie decks in the deck index of 2026-12-05, with 1,096 distinct cards
   (token creatures included).
-- **Packets:** 59 packets in the rules, with 1 temporary name (Shards). Capture
-  Chaos has no rule rows yet. See "Review of the rules (2026-12-05)".
+- **Packets:** 59 packets in the rules. Shard got its name from a confirmed deck on
+  2026-12-20 (it was Shards, a temporary name). Capture Chaos has no rule rows yet. See "Review of the rules (2026-12-05)".
 - **One engine.** The rules become the published rule models (`card.Packet`), and
   `card.DeckPackets` decides the packets for `kfdata packets` and for the sites alike.
 - **Test:** the rules find 187 of the 198 confirmed labels (recall 0.944) and give 17 extra
@@ -88,6 +88,7 @@ command does not read it. The examples below show the tabs as spaces.
 | titular     | `yes` for a titular packet: a leader, Antiquities Dealer, a gigantic. |
 | house       | Optional. A card counts only if the deck has a copy in this house.    |
 | max         | Optional. The most times that a deck has the packet, once per house.  |
+| double      | Optional. `yes`: a deck with only this packet has it twice.           |
 | note        | Free text.                                                            |
 
 Example:
@@ -1062,3 +1063,29 @@ Changes:
 Result: precision 0.917 to 0.928, recall 0.942 to 0.950. Decks with Total Exhaustion and
 Tangaika go from 37 to 0, decks with 3 packets from 207 to 166, decks with 4 packets from 9
 to 8, and 54 decks change. The member rows change no packet of a deck.
+
+## Shard confirmed, and double packets (2026-12-20)
+
+The reference card of The Acidic Speaker Actor of Citilium
+(<https://decks.keyforge.cards/d/cb56138d-5d09-44f0-8692-f05a60c1be2e>) says only Shard: "This
+deck contains the mysterious shards." The deck has Shard of Pain (Dis) and Shard of Hate (Mars).
+The rules gave it Shards and Mars Abduction (0.75).
+
+- The temporary name Shards becomes Shard, with the description of the card.
+- `confirmed.tsv` has the deck twice with Shard, like the "Leader, Leader" deck.
+- Shard is the only packet on the card, so a deck with no other packet has Shard twice. The new
+  `double` column of `packet-list.tsv` marks it (`card.Packet.Double`, step 4 of
+  `DeckPackets`, before the last-resort packet).
+- The per-house `max` rule cannot do it. Every one of the 51 shard decks has 2 or 3 different
+  shards, each in its own house, so `max` 2 would give all of them Shard twice.
+
+Result on the deck index of 2026-12-20 (7,442 decks): 8 decks change. The 7 decks with only
+Shard get Shard twice. 5b9090c8 (Knottiimir of the Antagonizer’s Grounds) gets Shard twice in
+place of the last-resort Capture Chaos. Precision stays 0.931, recall 0.951 to 0.952.
+
+Open question: the confirmed deck had a weak second packet (Mars Abduction 0.75), and so do
+22 of the other shard decks (Bot Team 8, Brobnar Weapons 4, Mars Abduction 2, others 1 or 2).
+A Shard deck with only a 0.75 fill-in can be a double Shard deck too.
+
+The review pages (`docs/packets-review`) now mark a packet "required" when the deck has a sure
+anchor of it, such as Rocket Boots for Rocket Tezzy.

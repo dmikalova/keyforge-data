@@ -54,6 +54,10 @@ type Packet struct {
 	// its pool cards in the same house: Dark Æmber Vault brings the mutants
 	// of the house of the vault. A model with a House ignores Pod.
 	Pod bool `json:"pod,omitzero"`
+	// Double is true for a packet that comes twice in a deck without another
+	// packet: a deck whose only packet is Double has it twice. The confirmed
+	// Shard deck has "Shard" alone, with shards in 2 houses.
+	Double bool `json:"double,omitzero"`
 }
 
 // PacketCard is one feature of a packet model: a card, the token creature,
@@ -320,7 +324,8 @@ func (p Packet) claimed(d PacketDeck, out map[string]bool) {
 //     copies count as 2 cards of a list. The deck gets the result only if
 //     it has 2 packets. A packet often brings a second copy of its cards,
 //     such as a second Ceaseforge for Star Alliance Laws.
-//  4. If it still has 1 packet, a last-resort packet (Last) with a Score
+//  4. If its 1 packet is Double, the deck has it twice.
+//  5. If it still has 1 packet, a last-resort packet (Last) with a Score
 //     of Fill or more fills it. It does not count the cards of the packet
 //     of the deck.
 func DeckPackets(ps []Packet, d PacketDeck) []int {
@@ -336,13 +341,16 @@ func DeckPackets(ps []Packet, d PacketDeck) []int {
 		}
 		d.dup = false
 	}
+	if len(out) == 1 && ps[out[0]].Double {
+		return []int{out[0], out[0]}
+	}
 	if len(out) == 1 {
 		out = lastResort(ps, d, out)
 	}
 	return out
 }
 
-// lastResort is step 4 of DeckPackets: it adds the strongest last-resort
+// lastResort is step 5 of DeckPackets: it adds the strongest last-resort
 // packet that fills a deck with 1 packet.
 func lastResort(ps []Packet, d PacketDeck, out []int) []int {
 	claimed := map[string]bool{}
@@ -438,15 +446,21 @@ func PacketsOf(ps []Packet, confirmed []string, d PacketDeck) []int {
 func surePackets(ps []Packet, d PacketDeck) []int {
 	var out []int
 	for i, p := range ps {
-		home := p.home(d)
-		for _, c := range p.Cards {
-			if c.Sure && d.hasIn(c, home) {
-				out = append(out, i)
-				break
-			}
+		if p.Sure(d) {
+			out = append(out, i)
 		}
 	}
 	return out
+}
+
+// Sure reports whether a deck has a Sure card of the packet: an anchor
+// that only this packet brings, so the deck must have the packet.
+func (p Packet) Sure(d PacketDeck) bool {
+	home := p.home(d)
+	return slices.ContainsFunc(
+		p.Cards,
+		func(c PacketCard) bool { return c.Sure && d.hasIn(c, home) },
+	)
 }
 
 // yields reports whether packet i gives way to a pod packet of the deck:

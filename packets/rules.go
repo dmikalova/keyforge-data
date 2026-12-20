@@ -19,7 +19,7 @@ import (
 const (
 	// PacketListFile has one row per packet: the columns packet,
 	// description, pool_min, titular and note, and the optional columns
-	// house and max.
+	// house, max, last, pod and double.
 	PacketListFile = "packet-list.tsv"
 	// PacketCardsFile has one row per packet and card: the columns packet,
 	// card, role, legacy and note.
@@ -138,17 +138,20 @@ type RulePacket struct {
 	// House is the house of the cards of the packet: a card counts only in
 	// this house. Empty is any house.
 	House string
-	// Max is the most times that a deck has the packet, once per house (0
-	// is 1): 2 for Leader.
 	// Last marks a last-resort packet (card.Packet.Last): it fills a deck only
 	// if the other rules leave the deck with 1 packet.
 	Last bool
 	// Pod marks a packet whose cards count only in one house of the deck
 	// (card.Packet.Pod).
-	Pod  bool
-	Max  int
-	Note string
-	Rows []RuleRow
+	Pod bool
+	// Max is the most times that a deck has the packet, once per house (0
+	// is 1): 2 for Leader.
+	Max int
+	// Double marks a packet that a deck without another packet has twice
+	// (card.Packet.Double).
+	Double bool
+	Note   string
+	Rows   []RuleRow
 }
 
 // CardSource is one row of the card sources file.
@@ -325,6 +328,7 @@ func (r *Rules) parseList(list *table) error {
 			Titular:     flag(list.get(i, "titular")),
 			Last:        flag(list.get(i, "last")),
 			Pod:         flag(list.get(i, "pod")),
+			Double:      flag(list.get(i, "double")),
 			House:       strings.ToLower(list.get(i, "house")),
 			Note:        list.get(i, "note"),
 		}

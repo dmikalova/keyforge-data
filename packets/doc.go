@@ -45,6 +45,8 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Weak: the weak cards count only for a fill-in. They do not make the score of a third packet
   %.2f, and they do not win a slot from another fill-in packet. Weak cards are common in other
   decks too, such as Call of the Void for Total Exhaustion.
+- Double: a deck whose only packet is a double packet has it twice. The confirmed Shard deck
+  has only Shard on its reference card.
 - Last: a last-resort packet fills a deck only if all the other rules leave it with 1 packet.
   Capture Chaos is last: its only evidence is Scrivener Favian.
 - House: a card counts only if the deck has a copy in this house.
