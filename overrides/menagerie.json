@@ -787,9 +787,7 @@
     "786": "Liiga Smilshkalne",
     "787": "Konstantin Turovec"
   },
-  "greyFrame": [
-    "233"
-  ],
+  "greyFrame": ["233"],
   "unused": {
     "332": "Known: Menagerie has no card at 332."
   },

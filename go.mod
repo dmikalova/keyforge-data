@@ -9,7 +9,7 @@ require (
 	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/RoaringBitmap/roaring/v2 v2.30.0
 	github.com/dennwc/gotrace v1.0.3
-	github.com/dmikalova/project-standards v1.37.0
+	github.com/dmikalova/project-standards v1.53.0
 	github.com/gen2brain/webp v0.6.4
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/klauspost/compress v1.20.5

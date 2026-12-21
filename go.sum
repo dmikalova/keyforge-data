@@ -41,8 +41,8 @@ github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2/go.mod h1:qwXFYgsP6T7X
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/dennwc/gotrace v1.0.3 h1:QWx5DiSGI8V69mzih6A+AG8bYWNNWklWVN1mj2x2rKA=
 github.com/dennwc/gotrace v1.0.3/go.mod h1:1YPW1YlUOHmaRKV/g3ahcaQSXQCzIhEY2FYyzk0CA3A=
-github.com/dmikalova/project-standards v1.37.0 h1:ChCBRmjVGigh+XEhnrBfmyXOWgdih2ifdxxnvptxC2Q=
-github.com/dmikalova/project-standards v1.37.0/go.mod h1:vMyQZMZJDOLqw0CEPeE9aixdLzWmxB+GxGxPmtr/70s=
+github.com/dmikalova/project-standards v1.53.0 h1:zjmSWWjG/SABKcraKDoftuYpP/EvGYWoIHXATunmZ9U=
+github.com/dmikalova/project-standards v1.53.0/go.mod h1:6F+Zdbn5+SMwFeZa4B+vCsrqF3e2eDxnZmOujD54mTc=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/ebitengine/purego v0.10.1 h1:dewVBCBT2GaMu1SrNTYxQhgQBethzfhiwvZiLGP/qyY=

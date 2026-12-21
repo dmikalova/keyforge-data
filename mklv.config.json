@@ -4,30 +4,13 @@
   "entrypoint": "cmd/kfdata/main.go",
   "kind": "cloudrun",
   "ignore": {
-    "git": [
-      "/bin/",
-      "/tmp/",
-      "/raw/",
-      "/assets/icons/_refs/",
-      "/sources/rulings/rulebooks/"
-    ],
-    "docker": [
-      "/bin/",
-      "/raw/crawls/",
-      "/raw/linked/",
-      "/assets/icons/_refs/"
-    ]
+    "git": ["/bin/", "/tmp/", "/raw/", "/assets/icons/_refs/", "/sources/rulings/rulebooks/"],
+    "docker": ["/bin/", "/raw/crawls/", "/raw/linked/", "/assets/icons/_refs/"]
   },
   "tools": {
     "misspell": {
-      "exclude": [
-        "docs/packets-review/**",
-        "docs/packets.md"
-      ],
-      "ignore": [
-        "controling",
-        "generocity"
-      ]
+      "exclude": ["docs/packets-review/**", "docs/packets.md"],
+      "ignore": ["controling", "generocity"]
     }
   }
 }

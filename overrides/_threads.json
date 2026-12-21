@@ -12,11 +12,7 @@
     },
     {
       "label": "Key Imps",
-      "titles": [
-        "Bronze Key Imp",
-        "Gold Key Imp",
-        "Silver Key Imp"
-      ]
+      "titles": ["Bronze Key Imp", "Gold Key Imp", "Silver Key Imp"]
     },
     {
       "label": "Ambassadors",
@@ -31,19 +27,11 @@
     },
     {
       "label": "Master of 1, 2, and 3",
-      "titles": [
-        "Master of 1",
-        "Master of 2",
-        "Master of 3"
-      ]
+      "titles": ["Master of 1", "Master of 2", "Master of 3"]
     },
     {
       "label": "Mutations",
-      "titles": [
-        "Mutation of Cunning",
-        "Mutation of Fury",
-        "Mutation of Instinct"
-      ]
+      "titles": ["Mutation of Cunning", "Mutation of Fury", "Mutation of Instinct"]
     },
     {
       "label": "Banes",
@@ -97,36 +85,15 @@
     },
     {
       "label": "Dæmo mutants",
-      "titles": [
-        "Dæmo-Alien",
-        "Dæmo-Beast",
-        "Dæmo-Bot",
-        "Dæmo-Knight",
-        "Dæmo-Saurus",
-        "Dæmo-Thief"
-      ]
+      "titles": ["Dæmo-Alien", "Dæmo-Beast", "Dæmo-Bot", "Dæmo-Knight", "Dæmo-Saurus", "Dæmo-Thief"]
     },
     {
       "label": "Dino mutants",
-      "titles": [
-        "Dino-Alien",
-        "Dino-Beast",
-        "Dino-Bot",
-        "Dino-Fiend",
-        "Dino-Knight",
-        "Dino-Thief"
-      ]
+      "titles": ["Dino-Alien", "Dino-Beast", "Dino-Bot", "Dino-Fiend", "Dino-Knight", "Dino-Thief"]
     },
     {
       "label": "Lyco mutants",
-      "titles": [
-        "Lyco-Alien",
-        "Lyco-Bot",
-        "Lyco-Fiend",
-        "Lyco-Knight",
-        "Lyco-Saurus",
-        "Lyco-Thief"
-      ]
+      "titles": ["Lyco-Alien", "Lyco-Bot", "Lyco-Fiend", "Lyco-Knight", "Lyco-Saurus", "Lyco-Thief"]
     },
     {
       "label": "Sacro mutants",
@@ -163,14 +130,7 @@
     },
     {
       "label": "Xeno mutants",
-      "titles": [
-        "Xeno-Beast",
-        "Xeno-Bot",
-        "Xeno-Fiend",
-        "Xeno-Knight",
-        "Xeno-Saurus",
-        "Xeno-Thief"
-      ]
+      "titles": ["Xeno-Beast", "Xeno-Bot", "Xeno-Fiend", "Xeno-Knight", "Xeno-Saurus", "Xeno-Thief"]
     },
     {
       "label": "Fiend mutants",
@@ -218,14 +178,7 @@
     },
     {
       "label": "Bot mutants",
-      "titles": [
-        "Dæmo-Bot",
-        "Dino-Bot",
-        "Lyco-Bot",
-        "Sacro-Bot",
-        "Umbra-Bot",
-        "Xeno-Bot"
-      ]
+      "titles": ["Dæmo-Bot", "Dino-Bot", "Lyco-Bot", "Sacro-Bot", "Umbra-Bot", "Xeno-Bot"]
     },
     {
       "label": "Thief mutants",
@@ -251,284 +204,171 @@
     },
     {
       "label": "Gigantic tutors",
-      "titles": [
-        "Build Your Champion",
-        "Digging Up the Monster",
-        "Tomes Gigantica"
-      ]
+      "titles": ["Build Your Champion", "Digging Up the Monster", "Tomes Gigantica"]
     }
   ],
   "rules": [
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Faygin"
-      ],
-      "with": [
-        "Urchin"
-      ]
+      "cards": ["Faygin"],
+      "with": ["Urchin"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Bear Flute"
-      ],
-      "with": [
-        "Ancient Bear"
-      ]
+      "cards": ["Bear Flute"],
+      "with": ["Ancient Bear"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Niffle Queen"
-      ],
-      "with": [
-        "Niffle Ape"
-      ]
+      "cards": ["Niffle Queen"],
+      "with": ["Niffle Ape"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Troop Call"
-      ],
-      "with": [
-        "Niffle Ape"
-      ]
+      "cards": ["Troop Call"],
+      "with": ["Niffle Ape"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Ortannu the Chained"
-      ],
-      "with": [
-        "Ortannu’s Binding"
-      ]
+      "cards": ["Ortannu the Chained"],
+      "with": ["Ortannu’s Binding"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Ortannu’s Binding"
-      ],
-      "with": [
-        "Ortannu the Chained"
-      ]
+      "cards": ["Ortannu’s Binding"],
+      "with": ["Ortannu the Chained"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Grumpus Tamer"
-      ],
-      "with": [
-        "War Grumpus"
-      ]
+      "cards": ["Grumpus Tamer"],
+      "with": ["War Grumpus"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Project Z.Y.X."
-      ],
-      "with": [
-        "Z.Y.X. Researcher",
-        "Director of Z.Y.X."
-      ]
+      "cards": ["Project Z.Y.X."],
+      "with": ["Z.Y.X. Researcher", "Director of Z.Y.X."]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Chan’s Blaster"
-      ],
-      "with": [
-        "Commander Chan"
-      ]
+      "cards": ["Chan’s Blaster"],
+      "with": ["Commander Chan"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Frane’s Blaster"
-      ],
-      "with": [
-        "First Officer Frane"
-      ]
+      "cards": ["Frane’s Blaster"],
+      "with": ["First Officer Frane"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Garcia’s Blaster"
-      ],
-      "with": [
-        "Sensor Chief Garcia"
-      ]
+      "cards": ["Garcia’s Blaster"],
+      "with": ["Sensor Chief Garcia"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Ingram’s Blaster"
-      ],
-      "with": [
-        "Medic Ingram"
-      ]
+      "cards": ["Ingram’s Blaster"],
+      "with": ["Medic Ingram"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Khrkhar’s Blaster"
-      ],
-      "with": [
-        "Lieutenant Khrkhar"
-      ]
+      "cards": ["Khrkhar’s Blaster"],
+      "with": ["Lieutenant Khrkhar"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Kirby’s Blaster"
-      ],
-      "with": [
-        "Com. Officer Kirby"
-      ]
+      "cards": ["Kirby’s Blaster"],
+      "with": ["Com. Officer Kirby"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Molina’s Blaster"
-      ],
-      "with": [
-        "Armsmaster Molina"
-      ]
+      "cards": ["Molina’s Blaster"],
+      "with": ["Armsmaster Molina"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Qincan’s Blaster"
-      ],
-      "with": [
-        "Sci. Officer Qincan"
-      ]
+      "cards": ["Qincan’s Blaster"],
+      "with": ["Sci. Officer Qincan"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Walls’ Blaster"
-      ],
-      "with": [
-        "Chief Engineer Walls"
-      ]
+      "cards": ["Walls’ Blaster"],
+      "with": ["Chief Engineer Walls"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Chain Gang"
-      ],
-      "with": [
-        "Subtle Chain"
-      ]
+      "cards": ["Chain Gang"],
+      "with": ["Subtle Chain"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Monument to Ludo"
-      ],
-      "with": [
-        "Praefectus Ludo"
-      ]
+      "cards": ["Monument to Ludo"],
+      "with": ["Praefectus Ludo"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Monument to Shrix"
-      ],
-      "with": [
-        "Citizen Shrix"
-      ]
+      "cards": ["Monument to Shrix"],
+      "with": ["Citizen Shrix"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Monument to Faust"
-      ],
-      "with": [
-        "Faust the Great"
-      ]
+      "cards": ["Monument to Faust"],
+      "with": ["Faust the Great"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Monument to Primus"
-      ],
-      "with": [
-        "Consul Primus"
-      ]
+      "cards": ["Monument to Primus"],
+      "with": ["Consul Primus"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Monument to Octavia"
-      ],
-      "with": [
-        "Cornicen Octavia"
-      ]
+      "cards": ["Monument to Octavia"],
+      "with": ["Cornicen Octavia"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Mutation of Fury"
-      ],
-      "with": [
-        "Dark Harbinger"
-      ]
+      "cards": ["Mutation of Fury"],
+      "with": ["Dark Harbinger"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Mutation of Instinct"
-      ],
-      "with": [
-        "Dark Harbinger"
-      ]
+      "cards": ["Mutation of Instinct"],
+      "with": ["Dark Harbinger"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Mutation of Cunning"
-      ],
-      "with": [
-        "Dark Harbinger"
-      ]
+      "cards": ["Mutation of Cunning"],
+      "with": ["Dark Harbinger"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Dark Queen Gloriana"
-      ],
-      "with": [
-        "Gloriana’s Attendant"
-      ]
+      "cards": ["Dark Queen Gloriana"],
+      "with": ["Gloriana’s Attendant"]
     },
     {
       "kind": "fixed",
@@ -543,158 +383,96 @@
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Timetraveller",
-        "Help from Future Self"
-      ]
+      "with": ["Timetraveller", "Help from Future Self"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Hyde",
-        "Velum"
-      ]
+      "with": ["Hyde", "Velum"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Igon the Green",
-        "Igon the Terrible"
-      ]
+      "with": ["Igon the Green", "Igon the Terrible"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Xenos Bloodshadow",
-        "Toad"
-      ]
+      "with": ["Xenos Bloodshadow", "Toad"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Mega Alaka",
-        "Alaka’s Brew"
-      ]
+      "with": ["Mega Alaka", "Alaka’s Brew"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Mega Ganger Chieftain",
-        "Chieftain’s Brew"
-      ]
+      "with": ["Mega Ganger Chieftain", "Chieftain’s Brew"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Mega Cowfyne",
-        "Cowfyne’s Brew"
-      ]
+      "with": ["Mega Cowfyne", "Cowfyne’s Brew"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Mega Groke",
-        "Groke’s Brew"
-      ]
+      "with": ["Mega Groke", "Groke’s Brew"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Mega Gron Nine-Toes",
-        "Gron’s Brew"
-      ]
+      "with": ["Mega Gron Nine-Toes", "Gron’s Brew"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Mega Mogghunter",
-        "Mogghunter’s Brew"
-      ]
+      "with": ["Mega Mogghunter", "Mogghunter’s Brew"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Mega Narp",
-        "Narp’s Brew"
-      ]
+      "with": ["Mega Narp", "Narp’s Brew"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Mega Shorty",
-        "Shorty’s Brew"
-      ]
+      "with": ["Mega Shorty", "Shorty’s Brew"]
     },
     {
       "kind": "fixed",
       "label": "Always with one of",
-      "cards": [
-        "It’s Coming..."
-      ],
-      "with": [
-        "Deusillus",
-        "Ultra Gravitron",
-        "Niffle Kong"
-      ]
+      "cards": ["It’s Coming..."],
+      "with": ["Deusillus", "Ultra Gravitron", "Niffle Kong"]
     },
     {
       "kind": "fixed",
       "label": "Always with",
-      "cards": [
-        "Deusillus"
-      ],
-      "with": [
-        "It’s Coming..."
-      ]
+      "cards": ["Deusillus"],
+      "with": ["It’s Coming..."]
     },
     {
       "kind": "fixed",
       "label": "Always with",
-      "cards": [
-        "Ultra Gravitron"
-      ],
-      "with": [
-        "It’s Coming..."
-      ]
+      "cards": ["Ultra Gravitron"],
+      "with": ["It’s Coming..."]
     },
     {
       "kind": "fixed",
       "label": "Always with",
-      "cards": [
-        "Niffle Kong"
-      ],
-      "with": [
-        "It’s Coming..."
-      ]
+      "cards": ["Niffle Kong"],
+      "with": ["It’s Coming..."]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Z-Force Agent 14",
-        "Z-Particle Tracker",
-        "Z-Ray Blaster",
-        "Z-Wave Emitter"
-      ]
+      "with": ["Z-Force Agent 14", "Z-Particle Tracker", "Z-Ray Blaster", "Z-Wave Emitter"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Scylla",
-        "Charybdis"
-      ]
+      "with": ["Scylla", "Charybdis"]
     },
     {
       "kind": "others",
@@ -712,252 +490,142 @@
     {
       "kind": "others",
       "label": "Always with others",
-      "with": [
-        "Pride",
-        "Desire",
-        "Envy",
-        "Wrath",
-        "Sloth",
-        "Gluttony",
-        "Greed"
-      ]
+      "with": ["Pride", "Desire", "Envy", "Wrath", "Sloth", "Gluttony", "Greed"]
     },
     {
       "kind": "others",
       "label": "Always with one of",
-      "cards": [
-        "Dark Harbinger"
-      ],
-      "with": [
-        "Mutation of Fury",
-        "Mutation of Instinct",
-        "Mutation of Cunning"
-      ]
+      "cards": ["Dark Harbinger"],
+      "with": ["Mutation of Fury", "Mutation of Instinct", "Mutation of Cunning"]
     },
     {
       "kind": "others",
       "label": "Always with one of",
-      "cards": [
-        "Mercy, Malkin Queen"
-      ],
-      "with": [
-        "Floomf",
-        "Lumilu",
-        "Eunoia"
-      ]
+      "cards": ["Mercy, Malkin Queen"],
+      "with": ["Floomf", "Lumilu", "Eunoia"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Urchin"
-      ],
-      "with": [
-        "Faygin"
-      ]
+      "cards": ["Urchin"],
+      "with": ["Faygin"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Ancient Bear"
-      ],
-      "with": [
-        "Bear Flute"
-      ]
+      "cards": ["Ancient Bear"],
+      "with": ["Bear Flute"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "War Grumpus"
-      ],
-      "with": [
-        "Grumpus Tamer"
-      ]
+      "cards": ["War Grumpus"],
+      "with": ["Grumpus Tamer"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Commander Chan"
-      ],
-      "with": [
-        "Chan’s Blaster"
-      ]
+      "cards": ["Commander Chan"],
+      "with": ["Chan’s Blaster"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "First Officer Frane"
-      ],
-      "with": [
-        "Frane’s Blaster"
-      ]
+      "cards": ["First Officer Frane"],
+      "with": ["Frane’s Blaster"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Sensor Chief Garcia"
-      ],
-      "with": [
-        "Garcia’s Blaster"
-      ]
+      "cards": ["Sensor Chief Garcia"],
+      "with": ["Garcia’s Blaster"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Medic Ingram"
-      ],
-      "with": [
-        "Ingram’s Blaster"
-      ]
+      "cards": ["Medic Ingram"],
+      "with": ["Ingram’s Blaster"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Lieutenant Khrkhar"
-      ],
-      "with": [
-        "Khrkhar’s Blaster"
-      ]
+      "cards": ["Lieutenant Khrkhar"],
+      "with": ["Khrkhar’s Blaster"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Com. Officer Kirby"
-      ],
-      "with": [
-        "Kirby’s Blaster"
-      ]
+      "cards": ["Com. Officer Kirby"],
+      "with": ["Kirby’s Blaster"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Armsmaster Molina"
-      ],
-      "with": [
-        "Molina’s Blaster"
-      ]
+      "cards": ["Armsmaster Molina"],
+      "with": ["Molina’s Blaster"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Sci. Officer Qincan"
-      ],
-      "with": [
-        "Qincan’s Blaster"
-      ]
+      "cards": ["Sci. Officer Qincan"],
+      "with": ["Qincan’s Blaster"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Chief Engineer Walls"
-      ],
-      "with": [
-        "Walls’ Blaster"
-      ]
+      "cards": ["Chief Engineer Walls"],
+      "with": ["Walls’ Blaster"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Subtle Chain"
-      ],
-      "with": [
-        "Chain Gang"
-      ]
+      "cards": ["Subtle Chain"],
+      "with": ["Chain Gang"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Praefectus Ludo"
-      ],
-      "with": [
-        "Monument to Ludo"
-      ]
+      "cards": ["Praefectus Ludo"],
+      "with": ["Monument to Ludo"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Citizen Shrix"
-      ],
-      "with": [
-        "Monument to Shrix"
-      ]
+      "cards": ["Citizen Shrix"],
+      "with": ["Monument to Shrix"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Faust the Great"
-      ],
-      "with": [
-        "Monument to Faust"
-      ]
+      "cards": ["Faust the Great"],
+      "with": ["Monument to Faust"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Consul Primus"
-      ],
-      "with": [
-        "Monument to Primus"
-      ]
+      "cards": ["Consul Primus"],
+      "with": ["Monument to Primus"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Cornicen Octavia"
-      ],
-      "with": [
-        "Monument to Octavia"
-      ]
+      "cards": ["Cornicen Octavia"],
+      "with": ["Monument to Octavia"]
     },
     {
       "kind": "variant",
       "label": "Variants",
-      "with": [
-        "Master of 1",
-        "Master of 2",
-        "Master of 3"
-      ]
+      "with": ["Master of 1", "Master of 2", "Master of 3"]
     },
     {
       "kind": "variant",
       "label": "Dino variants",
-      "with": [
-        "Dino-Bot",
-        "Dino-Fiend",
-        "Dino-Thief",
-        "Dino-Knight",
-        "Dino-Beast",
-        "Dino-Alien"
-      ]
+      "with": ["Dino-Bot", "Dino-Fiend", "Dino-Thief", "Dino-Knight", "Dino-Beast", "Dino-Alien"]
     },
     {
       "kind": "variant",
       "label": "Bot variants",
-      "with": [
-        "Dino-Bot",
-        "Dæmo-Bot",
-        "Umbra-Bot",
-        "Lyco-Bot",
-        "Sacro-Bot",
-        "Xeno-Bot"
-      ]
+      "with": ["Dino-Bot", "Dæmo-Bot", "Umbra-Bot", "Lyco-Bot", "Sacro-Bot", "Xeno-Bot"]
     },
     {
       "kind": "variant",
@@ -974,14 +642,7 @@
     {
       "kind": "variant",
       "label": "Dæmo variants",
-      "with": [
-        "Dæmo-Thief",
-        "Dæmo-Saurus",
-        "Dæmo-Bot",
-        "Dæmo-Knight",
-        "Dæmo-Beast",
-        "Dæmo-Alien"
-      ]
+      "with": ["Dæmo-Thief", "Dæmo-Saurus", "Dæmo-Bot", "Dæmo-Knight", "Dæmo-Beast", "Dæmo-Alien"]
     },
     {
       "kind": "variant",
@@ -1034,26 +695,12 @@
     {
       "kind": "variant",
       "label": "Xeno variants",
-      "with": [
-        "Xeno-Knight",
-        "Xeno-Fiend",
-        "Xeno-Thief",
-        "Xeno-Bot",
-        "Xeno-Beast",
-        "Xeno-Saurus"
-      ]
+      "with": ["Xeno-Knight", "Xeno-Fiend", "Xeno-Thief", "Xeno-Bot", "Xeno-Beast", "Xeno-Saurus"]
     },
     {
       "kind": "variant",
       "label": "Lyco variants",
-      "with": [
-        "Lyco-Knight",
-        "Lyco-Fiend",
-        "Lyco-Saurus",
-        "Lyco-Bot",
-        "Lyco-Thief",
-        "Lyco-Alien"
-      ]
+      "with": ["Lyco-Knight", "Lyco-Fiend", "Lyco-Saurus", "Lyco-Bot", "Lyco-Thief", "Lyco-Alien"]
     },
     {
       "kind": "variant",
@@ -1106,11 +753,7 @@
     {
       "kind": "variant",
       "label": "Variants",
-      "with": [
-        "Bronze Key Imp",
-        "Silver Key Imp",
-        "Gold Key Imp"
-      ]
+      "with": ["Bronze Key Imp", "Silver Key Imp", "Gold Key Imp"]
     },
     {
       "kind": "variant",
@@ -1180,35 +823,22 @@
     {
       "kind": "variant",
       "label": "Variants",
-      "with": [
-        "Dexus",
-        "Sinestra"
-      ]
+      "with": ["Dexus", "Sinestra"]
     },
     {
       "kind": "variant",
       "label": "Variants",
-      "with": [
-        "Odd Clawde",
-        "Even Ivan"
-      ]
+      "with": ["Odd Clawde", "Even Ivan"]
     },
     {
       "kind": "variant",
       "label": "Variants",
-      "with": [
-        "Mutation of Fury",
-        "Mutation of Instinct",
-        "Mutation of Cunning"
-      ]
+      "with": ["Mutation of Fury", "Mutation of Instinct", "Mutation of Cunning"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Com. Officer Gross",
-        "Com. Officer Hings"
-      ]
+      "with": ["Com. Officer Gross", "Com. Officer Hings"]
     },
     {
       "kind": "fixed",
@@ -1223,657 +853,381 @@
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Dive Deep",
-        "Dark Discovery",
-        "Drawn Down"
-      ]
+      "with": ["Dive Deep", "Dark Discovery", "Drawn Down"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Orphion, Land’s Chosen",
-        "Orphiel, Sea’s Chosen"
-      ]
+      "with": ["Orphion, Land’s Chosen", "Orphiel, Sea’s Chosen"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Bombyx",
-        "Chenille",
-        "Fifalde"
-      ]
+      "with": ["Bombyx", "Chenille", "Fifalde"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Tentaclid"
-      ],
-      "with": [
-        "Omnipus"
-      ]
+      "cards": ["Tentaclid"],
+      "with": ["Omnipus"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Omnipus"
-      ],
-      "with": [
-        "Tentaclid"
-      ]
+      "cards": ["Omnipus"],
+      "with": ["Tentaclid"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Prof. Garwynne"
-      ],
-      "with": [
-        "Theory or Conjecture"
-      ]
+      "cards": ["Prof. Garwynne"],
+      "with": ["Theory or Conjecture"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Prof. Garwynne (Evil Twin)"
-      ],
-      "with": [
-        "Theory or Conjecture"
-      ]
+      "cards": ["Prof. Garwynne (Evil Twin)"],
+      "with": ["Theory or Conjecture"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Theory or Conjecture"
-      ],
-      "with": [
-        "Prof. Garwynne",
-        "Prof. Garwynne (Evil Twin)"
-      ]
+      "cards": ["Theory or Conjecture"],
+      "with": ["Prof. Garwynne", "Prof. Garwynne (Evil Twin)"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Revna Starsong"
-      ],
-      "with": [
-        "Berserker"
-      ]
+      "cards": ["Revna Starsong"],
+      "with": ["Berserker"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Berserker"
-      ],
-      "with": [
-        "Revna Starsong"
-      ]
+      "cards": ["Berserker"],
+      "with": ["Revna Starsong"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Molluscaller"
-      ],
-      "with": [
-        "Strange Shell"
-      ]
+      "cards": ["Molluscaller"],
+      "with": ["Strange Shell"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Strange Shell"
-      ],
-      "with": [
-        "Molluscaller"
-      ]
+      "cards": ["Strange Shell"],
+      "with": ["Molluscaller"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Blorb Hive"
-      ],
-      "with": [
-        "Blorb"
-      ]
+      "cards": ["Blorb Hive"],
+      "with": ["Blorb"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Blorb"
-      ],
-      "with": [
-        "Blorb Hive"
-      ]
+      "cards": ["Blorb"],
+      "with": ["Blorb Hive"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Training Costs"
-      ],
-      "with": [
-        "Bellatoran Warrior"
-      ]
+      "cards": ["Training Costs"],
+      "with": ["Bellatoran Warrior"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Bellatoran Warrior"
-      ],
-      "with": [
-        "Training Costs"
-      ]
+      "cards": ["Bellatoran Warrior"],
+      "with": ["Training Costs"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Norbyn’s Cavern"
-      ],
-      "with": [
-        "Æmberling"
-      ]
+      "cards": ["Norbyn’s Cavern"],
+      "with": ["Æmberling"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Æmberling"
-      ],
-      "with": [
-        "Norbyn’s Cavern"
-      ]
+      "cards": ["Æmberling"],
+      "with": ["Norbyn’s Cavern"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Tangaika"
-      ],
-      "with": [
-        "Cultist",
-        "Primordial Vault"
-      ]
+      "cards": ["Tangaika"],
+      "with": ["Cultist", "Primordial Vault"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Cultist"
-      ],
-      "with": [
-        "Tangaika",
-        "Primordial Vault"
-      ]
+      "cards": ["Cultist"],
+      "with": ["Tangaika", "Primordial Vault"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Primordial Vault"
-      ],
-      "with": [
-        "Tangaika",
-        "Cultist"
-      ]
+      "cards": ["Primordial Vault"],
+      "with": ["Tangaika", "Cultist"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Batariel of the Grey"
-      ],
-      "with": [
-        "Disciple"
-      ]
+      "cards": ["Batariel of the Grey"],
+      "with": ["Disciple"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Disciple"
-      ],
-      "with": [
-        "Batariel of the Grey"
-      ]
+      "cards": ["Disciple"],
+      "with": ["Batariel of the Grey"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Nautilixian",
-        "Green Aeronaut",
-        "Purple Aeronaut",
-        "Red Aeronaut",
-        "White Aeronaut"
-      ]
+      "with": ["Nautilixian", "Green Aeronaut", "Purple Aeronaut", "Red Aeronaut", "White Aeronaut"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Platopelta",
-        "Aristotlmimus",
-        "Socraterosaurus"
-      ]
+      "with": ["Platopelta", "Aristotlmimus", "Socraterosaurus"]
     },
     {
       "kind": "variant",
       "label": "Variants",
-      "with": [
-        "Soleft",
-        "Flounderight"
-      ]
+      "with": ["Soleft", "Flounderight"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Conductor Jărroyă",
-        "Shĭzyokŭ Buggy",
-        "Shĭgzisŏ Buggy",
-        "Shĭsnyasĭ Buggy"
-      ]
+      "with": ["Conductor Jărroyă", "Shĭzyokŭ Buggy", "Shĭgzisŏ Buggy", "Shĭsnyasĭ Buggy"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Hallafest"
-      ],
-      "with": [
-        "Brikk Nastee",
-        "Ged Hammer",
-        "Vulka",
-        "Harmal Atoon"
-      ]
+      "cards": ["Hallafest"],
+      "with": ["Brikk Nastee", "Ged Hammer", "Vulka", "Harmal Atoon"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Brikk Nastee"
-      ],
-      "with": [
-        "Hallafest"
-      ]
+      "cards": ["Brikk Nastee"],
+      "with": ["Hallafest"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Ged Hammer"
-      ],
-      "with": [
-        "Hallafest"
-      ]
+      "cards": ["Ged Hammer"],
+      "with": ["Hallafest"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Vulka"
-      ],
-      "with": [
-        "Hallafest"
-      ]
+      "cards": ["Vulka"],
+      "with": ["Hallafest"]
     },
     {
       "kind": "sometimes",
       "label": "Sometimes with",
-      "cards": [
-        "Harmal Atoon"
-      ],
-      "with": [
-        "Hallafest"
-      ]
+      "cards": ["Harmal Atoon"],
+      "with": ["Hallafest"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Memrox the Red"
-      ],
-      "with": [
-        "Scoop Up"
-      ]
+      "cards": ["Memrox the Red"],
+      "with": ["Scoop Up"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Shadys",
-        "Purse-a-phone"
-      ]
+      "with": ["Shadys", "Purse-a-phone"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Niffle Kong"
-      ],
-      "with": [
-        "Niffle Ape"
-      ]
+      "cards": ["Niffle Kong"],
+      "with": ["Niffle Ape"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Zealot"
-      ],
-      "with": [
-        "Vault of Redemption"
-      ]
+      "cards": ["Zealot"],
+      "with": ["Vault of Redemption"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Vault of Redemption"
-      ],
-      "with": [
-        "Zealot"
-      ]
+      "cards": ["Vault of Redemption"],
+      "with": ["Zealot"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Stooge"
-      ],
-      "with": [
-        "The Long Con"
-      ]
+      "cards": ["Stooge"],
+      "with": ["The Long Con"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "The Long Con"
-      ],
-      "with": [
-        "Stooge"
-      ]
+      "cards": ["The Long Con"],
+      "with": ["Stooge"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Alpha-Gamma"
-      ],
-      "with": [
-        "Beta-Forge"
-      ]
+      "cards": ["Alpha-Gamma"],
+      "with": ["Beta-Forge"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Beta-Forge"
-      ],
-      "with": [
-        "Alpha-Gamma"
-      ]
+      "cards": ["Beta-Forge"],
+      "with": ["Alpha-Gamma"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Catena Fiend"
-      ],
-      "with": [
-        "Codex of True Names"
-      ]
+      "cards": ["Catena Fiend"],
+      "with": ["Codex of True Names"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Codex of True Names"
-      ],
-      "with": [
-        "Catena Fiend"
-      ]
+      "cards": ["Codex of True Names"],
+      "with": ["Catena Fiend"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Wrangler"
-      ],
-      "with": [
-        "Balaenora"
-      ]
+      "cards": ["Wrangler"],
+      "with": ["Balaenora"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Balaenora"
-      ],
-      "with": [
-        "Wrangler"
-      ]
+      "cards": ["Balaenora"],
+      "with": ["Wrangler"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Minion"
-      ],
-      "with": [
-        "Suzerain"
-      ]
+      "cards": ["Minion"],
+      "with": ["Suzerain"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Suzerain"
-      ],
-      "with": [
-        "Minion"
-      ]
+      "cards": ["Suzerain"],
+      "with": ["Minion"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Niffle Brute"
-      ],
-      "with": [
-        "Niffle Sanctuary",
-        "Niffle Ape"
-      ]
+      "cards": ["Niffle Brute"],
+      "with": ["Niffle Sanctuary", "Niffle Ape"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Niffle Sanctuary"
-      ],
-      "with": [
-        "Niffle Brute",
-        "Niffle Ape"
-      ]
+      "cards": ["Niffle Sanctuary"],
+      "with": ["Niffle Brute", "Niffle Ape"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Eruption",
-        "Armored Spikes",
-        "Bigger Guns for Everyone"
-      ]
+      "with": ["Eruption", "Armored Spikes", "Bigger Guns for Everyone"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Talon of Invidius",
-        "Pendra’s Box",
-        "Tomb of Agony"
-      ]
+      "with": ["Talon of Invidius", "Pendra’s Box", "Tomb of Agony"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Æmberwind",
-        "Requisition Writ",
-        "Suggestion Box"
-      ]
+      "with": ["Æmberwind", "Requisition Writ", "Suggestion Box"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Helichopper",
-        "Banshee Suit",
-        "Ethereal Adaptor"
-      ]
+      "with": ["Helichopper", "Banshee Suit", "Ethereal Adaptor"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Nautilus",
-        "Holo-Camo",
-        "Reallocation Accessory",
-        "Void Shields"
-      ]
+      "with": ["Nautilus", "Holo-Camo", "Reallocation Accessory", "Void Shields"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Saucer 149",
-        "Gamma Blaster",
-        "Stealth Modifications"
-      ]
+      "with": ["Saucer 149", "Gamma Blaster", "Stealth Modifications"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Nantucket",
-        "Efficient Æmber Burner",
-        "Lateral Thrusters",
-        "Torpefying Harpoon"
-      ]
+      "with": ["Nantucket", "Efficient Æmber Burner", "Lateral Thrusters", "Torpefying Harpoon"]
     },
     {
       "kind": "variant",
       "label": "Variants",
-      "with": [
-        "Mender",
-        "Soultender"
-      ]
+      "with": ["Mender", "Soultender"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Empyrean Charge",
-        "Titan Sentry"
-      ]
+      "with": ["Empyrean Charge", "Titan Sentry"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Varad the Indulgent"
-      ],
-      "with": [
-        "Tribute Collector"
-      ]
+      "cards": ["Varad the Indulgent"],
+      "with": ["Tribute Collector"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Treasure Island",
-        "Flint’s Legend",
-        "Flint’s Stash",
-        "Flint’s Map"
-      ]
+      "with": ["Treasure Island", "Flint’s Legend", "Flint’s Stash", "Flint’s Map"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Narl Gibbus",
-        "Werewolf Curse"
-      ]
+      "with": ["Narl Gibbus", "Werewolf Curse"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Open the Seal",
-        "Thing from the Deep"
-      ]
+      "with": ["Open the Seal", "Thing from the Deep"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Kaspara",
-        "Precocious Fragment"
-      ]
+      "with": ["Kaspara", "Precocious Fragment"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Ancestral Timekeeper",
-        "Chronometer",
-        "Synchronizer",
-        "Tick-Tock"
-      ]
+      "with": ["Ancestral Timekeeper", "Chronometer", "Synchronizer", "Tick-Tock"]
     },
     {
       "kind": "always",
       "label": "Always with",
-      "cards": [
-        "Miss Chievous"
-      ],
-      "with": [
-        "Protective Playmate"
-      ]
+      "cards": ["Miss Chievous"],
+      "with": ["Protective Playmate"]
     },
     {
       "kind": "fixed",
       "label": "Always together",
-      "with": [
-        "Help From Another Self",
-        "Omega TT"
-      ]
+      "with": ["Help From Another Self", "Omega TT"]
     },
     {
       "kind": "others",
       "label": "Always with one of",
-      "cards": [
-        "Tranquil Reiner"
-      ],
-      "with": [
-        "Arcane Relief",
-        "Zartoo, the Swift"
-      ]
+      "cards": ["Tranquil Reiner"],
+      "with": ["Arcane Relief", "Zartoo, the Swift"]
     },
     {
       "kind": "sometimes",
@@ -1900,11 +1254,7 @@
         "Wretched Anathema",
         "Zomok"
       ],
-      "with": [
-        "Build Your Champion",
-        "Digging Up the Monster",
-        "Tomes Gigantica"
-      ]
+      "with": ["Build Your Champion", "Digging Up the Monster", "Tomes Gigantica"]
     }
   ],
   "notes": [
