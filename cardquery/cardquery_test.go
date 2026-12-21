@@ -138,3 +138,53 @@ func TestPrintings(t *testing.T) {
 		}
 	}
 }
+
+// TestArchitect checks that is:architect finds a card with an Architects of
+// the Crucible printing, also an architect who is not known.
+func TestArchitect(t *testing.T) {
+	t.Parallel()
+
+	napping := &card.Card{Title: "Caught You Napping", Printings: []card.Printing{
+		{Set: "aoa"},
+		{Set: "dm", Architect: &card.Architect{Kind: card.ArchitectPublic, Name: "dmikalova"}},
+	}}
+	dragons := &card.Card{Title: "DRAGONS!!!", Printings: []card.Printing{
+		{Set: "dm", Architect: &card.Architect{Kind: card.ArchitectUnknown}},
+	}}
+	anger := &card.Card{Title: "Anger", Printings: []card.Printing{{Set: "cota"}}}
+
+	var items []*Item
+
+	for _, c := range []*card.Card{napping, dragons, anger} {
+		it := &Item{Card: c}
+		for i := range c.Printings {
+			it.Printings = append(it.Printings, &c.Printings[i])
+		}
+
+		items = append(items, it)
+	}
+
+	reg, err := New(items, nil, func(string) []string { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	q, err := reg.Parse("is:architect")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	match := reg.Match(q)
+
+	var got []string
+
+	for _, it := range items {
+		if match(it) {
+			got = append(got, it.Card.Title)
+		}
+	}
+
+	if len(got) != 2 || got[0] != napping.Title || got[1] != dragons.Title {
+		t.Errorf("is:architect = %q, want the 2 architect cards", got)
+	}
+}

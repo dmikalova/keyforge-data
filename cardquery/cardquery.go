@@ -81,6 +81,9 @@ const (
 	// its printing (card.Printing.Errors), a maverick without a house, or a
 	// maverick in the house of its own printing.
 	FlagMVError = "mverror"
+	// FlagArchitect is a copy of an Architects of the Crucible printing
+	// (card.Printing.Architect): a card that a backer helped to make.
+	FlagArchitect = "architect"
 )
 
 // FieldDeckHouse is the field of the house that a copy is in.
@@ -315,10 +318,15 @@ func Flags(items []*Item) []query.Flag[*Item] {
 			return IsToken(it.Card)
 		}},
 		{Name: FlagMVError, Test: MVError},
+		{Name: FlagArchitect, Test: func(it *Item) bool {
+			return slices.ContainsFunc(it.Prints(), func(p *card.Printing) bool {
+				return p.Architect != nil
+			})
+		}},
 	}
 	known := []string{
 		FlagAnomaly, FlagReprint, FlagErrata, FlagChanged, FlagMaverick, FlagEnhanced, FlagToken,
-		FlagMVError,
+		FlagMVError, FlagArchitect,
 	}
 	for _, name := range card.HouselessGroups {
 		if !slices.Contains(known, name) {
