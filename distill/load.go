@@ -23,7 +23,8 @@ func LoadCards(store *raw.Store) ([][]byte, error) {
 }
 
 // LoadLocaleCards returns the newest stored version of each card object in
-// a language.
+// a language. In a language other than English, a translated version goes
+// before an English fallback (newestTranslated).
 func LoadLocaleCards(store *raw.Store, locale string) ([][]byte, error) {
 	versions, err := store.Linked("cards", locale)
 	if err != nil {
@@ -31,13 +32,36 @@ func LoadLocaleCards(store *raw.Store, locale string) ([][]byte, error) {
 	}
 	out := make([][]byte, 0, len(versions))
 	for _, vs := range versions {
-		v := slices.MaxFunc(
-			vs,
-			func(a, b raw.LinkedVersion) int { return a.ModTime.Compare(b.ModTime) },
-		)
-		out = append(out, v.Raw)
+		out = append(out, newestTranslated(vs, locale).Raw)
 	}
 	return out, nil
+}
+
+// newestTranslated returns the newest translated version, or the newest
+// version when none is translated. The modification time alone is not a
+// safe order: a copy through the bucket gives the versions of one object
+// the same time to the second. The locale crawl writes the English
+// fallback first and the image-only object after it, so the copy could
+// pick the fallback and lose the translated image.
+func newestTranslated(vs []raw.LinkedVersion, locale string) raw.LinkedVersion {
+	translated := make(map[string]bool, len(vs))
+	for _, v := range vs {
+		var o struct {
+			FrontImage string `json:"front_image"`
+		}
+		if json.Unmarshal(v.Raw, &o) == nil {
+			translated[v.Hash] = Translated(o.FrontImage, locale)
+		}
+	}
+	return slices.MaxFunc(vs, func(a, b raw.LinkedVersion) int {
+		switch {
+		case translated[a.Hash] && !translated[b.Hash]:
+			return 1
+		case translated[b.Hash] && !translated[a.Hash]:
+			return -1
+		}
+		return a.ModTime.Compare(b.ModTime)
+	})
 }
 
 // LoadOverrides reads overrides/<set>.json. A missing directory is not an
