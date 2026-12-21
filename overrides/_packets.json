@@ -67,7 +67,8 @@
       "decks": 273,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Auto-Frog",
@@ -145,7 +146,8 @@
       "decks": 181,
       "minScore": 1,
       "fill": 0.75,
-      "house": "untamed"
+      "house": "untamed",
+      "typical": 2.25
     },
     {
       "name": "Batariel the Grey",
@@ -221,7 +223,8 @@
       ],
       "decks": 156,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.75
     },
     {
       "name": "Blorb Hive",
@@ -269,7 +272,8 @@
       ],
       "decks": 308,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 2
     },
     {
       "name": "Bot Team",
@@ -289,7 +293,8 @@
       ],
       "decks": 368,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Brobnar Weapons",
@@ -347,7 +352,8 @@
       ],
       "decks": 448,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Bräkken",
@@ -375,7 +381,8 @@
       ],
       "decks": 255,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1
     },
     {
       "name": "Buggies",
@@ -401,7 +408,8 @@
       ],
       "decks": 322,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 2.25
     },
     {
       "name": "Capture Chaos",
@@ -416,7 +424,8 @@
       "decks": 81,
       "minScore": 1,
       "fill": 0.75,
-      "last": true
+      "last": true,
+      "typical": 0.75
     },
     {
       "name": "Clocks",
@@ -439,7 +448,8 @@
       ],
       "decks": 238,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.75
     },
     {
       "name": "Cursed Relic",
@@ -469,7 +479,8 @@
       ],
       "decks": 323,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Dark Discovery",
@@ -491,7 +502,8 @@
       ],
       "decks": 260,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.75
     },
     {
       "name": "Dark Æmber Vault",
@@ -639,7 +651,8 @@
       "decks": 1196,
       "minScore": 1,
       "fill": 0.75,
-      "pod": true
+      "pod": true,
+      "typical": 1.25
     },
     {
       "name": "Data Forge",
@@ -782,7 +795,8 @@
       ],
       "decks": 181,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.75
     },
     {
       "name": "Deusillus",
@@ -801,7 +815,8 @@
       "decks": 201,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.25
     },
     {
       "name": "Dino Piñata",
@@ -902,7 +917,8 @@
       ],
       "decks": 245,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Dis Damage",
@@ -928,7 +944,8 @@
       "decks": 157,
       "minScore": 1,
       "fill": 0.75,
-      "house": "dis"
+      "house": "dis",
+      "typical": 1.5
     },
     {
       "name": "Epic Quest",
@@ -1150,7 +1167,8 @@
       "decks": 157,
       "minScore": 1,
       "fill": 0.75,
-      "house": "sanctum"
+      "house": "sanctum",
+      "typical": 2.25
     },
     {
       "name": "Exchange Officer",
@@ -1164,7 +1182,8 @@
       ],
       "decks": 219,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "GenKA",
@@ -1182,7 +1201,8 @@
       ],
       "decks": 366,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1
     },
     {
       "name": "Gizelhart's Legacy",
@@ -1206,7 +1226,8 @@
       ],
       "decks": 171,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Hastatus Raptor",
@@ -1222,7 +1243,8 @@
       ],
       "decks": 166,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1
     },
     {
       "name": "Horseman",
@@ -1253,7 +1275,8 @@
       ],
       "decks": 166,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 3.5
     },
     {
       "name": "Kaspara",
@@ -1271,7 +1294,8 @@
       ],
       "decks": 238,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Kelifi Dragon",
@@ -1323,9 +1347,10 @@
           "packetOnly": true
         }
       ],
-      "decks": 233,
+      "decks": 232,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Keyraken",
@@ -1407,7 +1432,8 @@
       ],
       "decks": 728,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 3.75
     },
     {
       "name": "Leader: Captain Val Jericho",
@@ -1422,7 +1448,8 @@
       "decks": 199,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Leader: Eldest Bear",
@@ -1437,7 +1464,8 @@
       "decks": 146,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Leader: Kaloch Stonefather",
@@ -1452,7 +1480,8 @@
       "decks": 140,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Leader: Lord Invidius",
@@ -1467,7 +1496,8 @@
       "decks": 134,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Leader: Mad Prophet Gizelhart",
@@ -1482,7 +1512,8 @@
       "decks": 104,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Leader: Saurus Rex",
@@ -1497,7 +1528,8 @@
       "decks": 99,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Leader: The Shadow Council",
@@ -1512,7 +1544,8 @@
       "decks": 254,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Leader: Witch Queen",
@@ -1529,7 +1562,8 @@
       "decks": 144,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1
     },
     {
       "name": "Leader: Zenzizenzizenzic",
@@ -1544,7 +1578,8 @@
       "decks": 80,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Logos Draw-ma",
@@ -1573,7 +1608,8 @@
       ],
       "decks": 77,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Lycanthropy",
@@ -1600,7 +1636,8 @@
       ],
       "decks": 166,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 2
     },
     {
       "name": "Mars Abduction",
@@ -1641,9 +1678,10 @@
           "fillOnly": true
         }
       ],
-      "decks": 361,
+      "decks": 358,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1
     },
     {
       "name": "Miss Chievous",
@@ -1661,7 +1699,8 @@
       ],
       "decks": 205,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Molluscaller",
@@ -1735,7 +1774,8 @@
       ],
       "decks": 326,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 2.25
     },
     {
       "name": "Moor Wolves",
@@ -1749,7 +1789,8 @@
       ],
       "decks": 136,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Nautilixian",
@@ -1775,7 +1816,8 @@
       ],
       "decks": 216,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Niffle Kong",
@@ -1797,7 +1839,8 @@
       "decks": 171,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.25
     },
     {
       "name": "Norbyn's Cavern",
@@ -1857,7 +1900,8 @@
       ],
       "decks": 216,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 2.25
     },
     {
       "name": "Obsidian Forge",
@@ -1886,7 +1930,8 @@
       ],
       "decks": 190,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Omnipus",
@@ -1905,7 +1950,8 @@
       "decks": 230,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Pennys for Æmber",
@@ -1940,7 +1986,8 @@
       ],
       "decks": 289,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Precision Exploiters",
@@ -2018,9 +2065,10 @@
           "packetOnly": true
         }
       ],
-      "decks": 178,
+      "decks": 177,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.75
     },
     {
       "name": "Revna Starsong",
@@ -2068,7 +2116,8 @@
       ],
       "decks": 237,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Rocket Tezzy",
@@ -2087,7 +2136,8 @@
       ],
       "decks": 170,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1
     },
     {
       "name": "Sanctum Laws",
@@ -2116,7 +2166,8 @@
       ],
       "decks": 137,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1
     },
     {
       "name": "Saurian Laws",
@@ -2135,7 +2186,8 @@
       ],
       "decks": 139,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Saurian Philosophers",
@@ -2185,7 +2237,8 @@
       ],
       "decks": 156,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.25
     },
     {
       "name": "Shadows Weapons",
@@ -2221,7 +2274,8 @@
       "decks": 258,
       "minScore": 1,
       "fill": 0.75,
-      "house": "shadows"
+      "house": "shadows",
+      "typical": 1.25
     },
     {
       "name": "Shadys",
@@ -2238,7 +2292,8 @@
       ],
       "decks": 128,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Shard",
@@ -2277,7 +2332,8 @@
       "decks": 51,
       "minScore": 1,
       "fill": 0.75,
-      "double": true
+      "double": true,
+      "typical": 1
     },
     {
       "name": "Star Alliance Laws",
@@ -2302,7 +2358,8 @@
       ],
       "decks": 248,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.25
     },
     {
       "name": "Super Charged Infurnace",
@@ -2337,7 +2394,8 @@
       ],
       "decks": 173,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.75
     },
     {
       "name": "Tangaika",
@@ -2416,7 +2474,8 @@
       "decks": 286,
       "minScore": 1,
       "fill": 0.75,
-      "pod": true
+      "pod": true,
+      "typical": 2.25
     },
     {
       "name": "The Sins",
@@ -2454,7 +2513,8 @@
       ],
       "decks": 158,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Thing from the Deep",
@@ -2471,7 +2531,8 @@
       ],
       "decks": 158,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     },
     {
       "name": "Total Exhaustion",
@@ -2530,10 +2591,11 @@
           "packetOnly": true
         }
       ],
-      "decks": 216,
+      "decks": 215,
       "minScore": 1,
       "fill": 0.75,
-      "house": "unfathomable"
+      "house": "unfathomable",
+      "typical": 1.25
     },
     {
       "name": "Training Costs",
@@ -2589,7 +2651,8 @@
       ],
       "decks": 161,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Treachery",
@@ -2633,9 +2696,10 @@
           "weight": 0.5
         }
       ],
-      "decks": 224,
+      "decks": 223,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Ultra Gravitron",
@@ -2654,7 +2718,8 @@
       "decks": 143,
       "titular": true,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.25
     },
     {
       "name": "Varad",
@@ -2672,7 +2737,8 @@
       ],
       "decks": 239,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 1.5
     },
     {
       "name": "Verokter's Theorem",
@@ -2695,7 +2761,8 @@
       ],
       "decks": 74,
       "minScore": 1,
-      "fill": 0.75
+      "fill": 0.75,
+      "typical": 0.75
     }
   ],
   "confirmed": {

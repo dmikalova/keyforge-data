@@ -1083,9 +1083,40 @@ Result on the deck index of 2026-12-20 (7,442 decks): 8 decks change. The 7 deck
 Shard get Shard twice. 5b9090c8 (Knottiimir of the Antagonizer’s Grounds) gets Shard twice in
 place of the last-resort Capture Chaos. Precision stays 0.931, recall 0.951 to 0.952.
 
-Open question: the confirmed deck had a weak second packet (Mars Abduction 0.75), and so do
-22 of the other shard decks (Bot Team 8, Brobnar Weapons 4, Mars Abduction 2, others 1 or 2).
-A Shard deck with only a 0.75 fill-in can be a double Shard deck too.
+The confirmed deck had a weak second packet (Mars Abduction 0.75), and so do 22 of the other
+shard decks (Bot Team 8, Brobnar Weapons 4, Mars Abduction 2, others 1 or 2). See "Double Shard
+over a weak packet (2026-12-20)".
 
 The review pages (`docs/packets-review`) now mark a packet "required" when the deck has a sure
 anchor of it, such as Rocket Boots for Rocket Tezzy.
+
+## Double Shard over a weak packet (2026-12-20)
+
+Question: is a weak second packet in a shard deck real, or chance next to a double Shard?
+
+- **Not every Shard deck is double.** 17 of the 51 shard decks have a second packet with a
+  score of 1.5 or more (chance gives that in about 2% of decks). 3 have the Keyraken house and
+  1 has the sure anchor Hastatus Raptor.
+- **Chance packets.** In the 2,442 decks with 2 distinct packets of 1.5 or more and no Shard,
+  remove the cards of one packet and run `DeckPackets` again: 43.5% get a chance packet, and
+  89% of those score 0.75. If no shard deck had a real second packet, about 29 would have only
+  Shard. 8 have only Shard, so about 14 are Shard-only, and about 6 of them got a chance packet.
+- **The weak ones are weak for their packet.** Share of the other decks of the packet that score
+  as low as the shard deck: Treachery 0.75 2.3%, Kelifi Dragon 0.75 3.4%, Precision Exploiters
+  0.75 10.2%, Mars Abduction 0.75 20.7% (3 decks, the confirmed deck too), Total Exhaustion
+  1.00 20.6%. Bot Team and Brobnar Weapons have a median of 0.75, so 0.75 is normal for them.
+- **Bot Team is a Logos effect.** Its anchor Bot Bookton is in 38% of the Logos decks. All 9
+  shard decks with Bot Team have Shard of Knowledge (Logos). In Logos decks Bot Team is 39% of
+  shard decks against 21% of the others.
+- **No shard count signal.** The confirmed deck has 2 shards; the Shard-only decks have 2 (5)
+  or 3 (3). 10 of the 12 decks with 3 shards have Shard of Knowledge, against 13 of 39 with 2.
+- In the confirmed decks, 50 of 60 packets with a score of 0.75 are correct.
+
+Rule: each model has a Typical score, the 25th percentile (nearest rank) of the Score of the
+decks with the packet (`card.Packet.Typical`). A Double packet comes twice if the other packet
+of the deck scores below its Typical score and is not sure (step 4 of `DeckPackets`).
+`Detect` gives the decks their packets, takes the Typical scores from them, and runs again.
+
+Result: 7 decks get Shard twice in place of Mars Abduction (3), Precision Exploiters, Kelifi
+Dragon, Treachery and Total Exhaustion. The confirmed deck now matches its card. Precision
+0.931 and recall 0.952 stay; unconfirmed packets in confirmed decks go from 6 to 5.

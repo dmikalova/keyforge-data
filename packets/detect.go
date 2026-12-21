@@ -46,16 +46,46 @@ func Detect(decks []Deck, rules *Rules) *Detection {
 	for _, p := range rules.Packets {
 		x.Models = append(x.Models, x.model(p))
 	}
-	for _, d := range decks {
-		pd := d.PacketDeck()
+	pds := make([]card.PacketDeck, len(decks))
+	for d, dk := range decks {
+		pds[d] = dk.PacketDeck()
 		sc := make([]float64, len(x.Models))
 		for i, m := range x.Models {
-			sc[i] = m.Score(pd)
+			sc[i] = m.Score(pds[d])
 		}
 		x.Scores = append(x.Scores, sc)
-		x.Assigned = append(x.Assigned, card.DeckPackets(x.Models, pd))
+		x.Assigned = append(x.Assigned, card.DeckPackets(x.Models, pds[d]))
+	}
+	// The Typical scores come from the packets without them, and the decks
+	// get their packets again with them (card.Packet.Typical).
+	for i := range x.Models {
+		x.Models[i].Typical = x.typical(i)
+	}
+	for d := range decks {
+		x.Assigned[d] = card.DeckPackets(x.Models, pds[d])
 	}
 	return x
+}
+
+// typicalPercentile is the percentile of the Score of the decks with a
+// packet that is its Typical score.
+const typicalPercentile = 25
+
+// typical returns the Typical score of packet i: the typicalPercentile
+// percentile (nearest rank) of the Score of the decks with it, or 0 for a
+// packet without decks.
+func (x *Detection) typical(i int) float64 {
+	var s []float64
+	for d, a := range x.Assigned {
+		if slices.Contains(a, i) {
+			s = append(s, x.Scores[d][i])
+		}
+	}
+	if len(s) == 0 {
+		return 0
+	}
+	slices.Sort(s)
+	return s[(len(s)-1)*typicalPercentile/100]
 }
 
 // Count returns the number of decks that have packet i.

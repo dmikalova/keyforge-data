@@ -342,8 +342,9 @@ func TestDeckPacketsLast(t *testing.T) {
 	}
 }
 
-// TestDeckPacketsDouble checks step 4 of DeckPackets: a deck whose only
-// packet is Double has it twice, before a last-resort packet fills it.
+// TestDeckPacketsDouble checks step 4 of DeckPackets: a Double packet
+// comes twice if it is alone or if the other packet is weak for its Typical
+// score and not Sure, before a last-resort packet fills the deck.
 func TestDeckPacketsDouble(t *testing.T) {
 	ps := []Packet{
 		{
@@ -364,6 +365,21 @@ func TestDeckPacketsDouble(t *testing.T) {
 				{AnyOf: []string{"Shard of Hope", "Shard of Pain"}, Min: 2, Weight: 1},
 			},
 		},
+		{
+			Name:       "Mars Abduction",
+			Confidence: "high",
+			MinScore:   1,
+			Fill:       0.75,
+			Typical:    1.5,
+			Cards: []PacketCard{
+				{Title: "Memrox the Red", Weight: 0.75},
+				{Title: "Krrrzzzaaap", Weight: 0.75},
+			},
+		},
+		{
+			Name: "Rocket Tezzy", Confidence: "high", MinScore: 1, Fill: 0.75, Typical: 2,
+			Cards: []PacketCard{{Title: "Rocket Boots", Weight: 1, Sure: true}},
+		},
 	}
 	deck := func(titles ...string) PacketDeck {
 		var d PacketDeck
@@ -381,6 +397,13 @@ func TestDeckPacketsDouble(t *testing.T) {
 		{"before last resort", deck("Shard of Hope", "Shard of Pain", "Scrivener Favian"), []int{2, 2}},
 		{"with another packet", deck("Shard of Hope", "Shard of Pain", "Legendary Keyraken"), []int{1, 2}},
 		{"not double", deck("Legendary Keyraken", "Scrivener Favian"), []int{0, 1}},
+		{"weak other packet", deck("Shard of Hope", "Shard of Pain", "Memrox the Red"), []int{2, 2}},
+		{
+			"typical other packet",
+			deck("Shard of Hope", "Shard of Pain", "Memrox the Red", "Krrrzzzaaap"),
+			[]int{2, 3},
+		},
+		{"weak sure packet", deck("Shard of Hope", "Shard of Pain", "Rocket Boots"), []int{2, 4}},
 	} {
 		if got := DeckPackets(ps, tc.deck); !slices.Equal(got, tc.want) {
 			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)

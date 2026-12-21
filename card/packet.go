@@ -58,6 +58,10 @@ type Packet struct {
 	// packet: a deck whose only packet is Double has it twice. The confirmed
 	// Shard deck has "Shard" alone, with shards in 2 houses.
 	Double bool `json:"double,omitzero"`
+	// Typical is the 25th percentile of the Score of the decks with the
+	// packet. A Double packet wins over another packet that scores below
+	// its Typical score (DeckPackets). 0 is no Typical score.
+	Typical float64 `json:"typical,omitzero"`
 }
 
 // PacketCard is one feature of a packet model: a card, the token creature,
@@ -324,7 +328,9 @@ func (p Packet) claimed(d PacketDeck, out map[string]bool) {
 //     copies count as 2 cards of a list. The deck gets the result only if
 //     it has 2 packets. A packet often brings a second copy of its cards,
 //     such as a second Ceaseforge for Star Alliance Laws.
-//  4. If its 1 packet is Double, the deck has it twice.
+//  4. A Double packet comes twice if it is the only packet, or if the
+//     other packet scores below its Typical score and is not Sure: a weak
+//     instance of a packet is more likely chance than a real packet.
 //  5. If it still has 1 packet, a last-resort packet (Last) with a Score
 //     of Fill or more fills it. It does not count the cards of the packet
 //     of the deck.
@@ -337,17 +343,35 @@ func DeckPackets(ps []Packet, d PacketDeck) []int {
 	if len(out) == 1 && d.Copies != nil {
 		d.dup = true
 		if o := deckPackets(ps, d); len(o) == 2 {
-			return o
+			out = o
 		}
 		d.dup = false
 	}
-	if len(out) == 1 && ps[out[0]].Double {
-		return []int{out[0], out[0]}
+	if i, ok := doubled(ps, d, out); ok {
+		return []int{i, i}
 	}
 	if len(out) == 1 {
 		out = lastResort(ps, d, out)
 	}
 	return out
+}
+
+// doubled is step 4 of DeckPackets: it returns the Double packet of out
+// and true if the deck has it twice.
+func doubled(ps []Packet, d PacketDeck, out []int) (int, bool) {
+	switch {
+	case len(out) == 1:
+		return out[0], ps[out[0]].Double
+	case len(out) != 2 || out[0] == out[1]:
+		return 0, false
+	}
+	for k, i := range out {
+		o := ps[out[1-k]]
+		if ps[i].Double && o.Typical > 0 && !o.Sure(d) && o.Score(d) < o.Typical {
+			return i, true
+		}
+	}
+	return 0, false
 }
 
 // lastResort is step 5 of DeckPackets: it adds the strongest last-resort

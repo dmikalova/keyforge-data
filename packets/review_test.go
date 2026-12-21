@@ -105,3 +105,18 @@ func TestWritePacketsTSV(t *testing.T) {
 		t.Errorf("got\n%s\nwant\n%s", b.String(), want)
 	}
 }
+
+// TestTypical checks the nearest-rank 25th percentile of the scores of the
+// decks with a packet, and 0 for a packet without decks.
+func TestTypical(t *testing.T) {
+	x := &Detection{
+		Scores:   [][]float64{{0.75, 0}, {1.5, 0}, {2, 0}, {3, 0}, {9, 0}},
+		Assigned: [][]int{{0}, {0}, {0}, {0}, nil},
+	}
+	if got := x.typical(0); got != 0.75 {
+		t.Errorf("typical(0) = %v, want 0.75", got)
+	}
+	if got := x.typical(1); got != 0 {
+		t.Errorf("typical(1) = %v, want 0", got)
+	}
+}

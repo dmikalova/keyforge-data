@@ -31,8 +31,10 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Weak: the weak cards count only for a fill-in. They do not make the score of a third packet
   1.00, and they do not win a slot from another fill-in packet. Weak cards are common in other
   decks too, such as Call of the Void for Total Exhaustion.
-- Double: a deck whose only packet is a double packet has it twice. The confirmed Shard deck
-  has only Shard on its reference card.
+- Double: a double packet comes twice if it is the only packet of the deck, or if the other
+  packet scores below its typical score (the 25th percentile of its decks) and is not sure. A
+  weak instance of a packet is more often chance than real. The confirmed Shard deck has only
+  Shard on its reference card, and the rules gave it a weak Mars Abduction (0.75).
 - Last: a last-resort packet fills a deck only if all the other rules leave it with 1 packet.
   Capture Chaos is last: its only evidence is Scrivener Favian.
 - House: a card counts only if the deck has a copy in this house.
@@ -95,7 +97,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Hastatus Raptor](#hastatus-raptor) | 166 | | | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
 | [Horseman](#horseman) | 166 | | | | 3 | The Four Horseman will bring doom to your opponents. |
 | [Kaspara](#kaspara) | 238 | | | | 0 | Precocious Fragments try to buff Kaspara higher and higher! |
-| [Kelifi Dragon](#kelifi-dragon) | 233 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
+| [Kelifi Dragon](#kelifi-dragon) | 232 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
 | [Keyraken](#keyraken) | 728 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
 | [Leader: Captain Val Jericho](#leader-captain-val-jericho) | 199 | yes | | | 1 | A fearless house leader makes an appearance! |
 | [Leader: Eldest Bear](#leader-eldest-bear) | 146 | yes | | | 1 | A fearless house leader makes an appearance! |
@@ -108,7 +110,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Leader: Zenzizenzizenzic](#leader-zenzizenzizenzic) | 80 | yes | | | 1 | A fearless house leader makes an appearance! |
 | [Logos Draw-ma](#logos-draw-ma) | 77 | | | | 0 | Logos with a explosive draw power |
 | [Lycanthropy](#lycanthropy) | 166 | | | | 1 | The curse spreads when the moon is full. |
-| [Mars Abduction](#mars-abduction) | 361 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
+| [Mars Abduction](#mars-abduction) | 358 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
 | [Miss Chievous](#miss-chievous) | 205 | | | | 0 | Miss Chievous is up to no good along with her band of playmates |
 | [Molluscaller](#molluscaller) | 326 | | | | 1 | The Strange Shell appears. What do they contain? |
 | [Moor Wolves](#moor-wolves) | 136 | | | | 0 | The adorable pack animal blinks into existence. |
@@ -118,7 +120,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Obsidian Forge](#obsidian-forge) | 190 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
 | [Omnipus](#omnipus) | 230 | yes | | | 0 | A powerful and dynamic creature emerges from the sea |
 | [Pennys for Æmber](#pennys-for-æmber) | 289 | | | | 0 | Aember for sale. All it costs is a Penny. |
-| [Precision Exploiters](#precision-exploiters) | 178 | | | | 1 | A set of Anomaly Exploiters precision tuned to maximize destructive power! |
+| [Precision Exploiters](#precision-exploiters) | 177 | | | | 1 | A set of Anomaly Exploiters precision tuned to maximize destructive power! |
 | [Revna Starsong](#revna-starsong) | 237 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
 | [Rocket Tezzy](#rocket-tezzy) | 170 | | | | 0 | Lock your opponent out of the game. |
 | [Sanctum Laws](#sanctum-laws) | 137 | | | | 1 | The laws of Sanctum are numerous and fair. |
@@ -132,9 +134,9 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | [Tangaika](#tangaika) | 286 | | | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
 | [The Sins](#the-sins) | 158 | | | | 1 | The mighty team of Sins for house Dis. |
 | [Thing from the Deep](#thing-from-the-deep) | 158 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
-| [Total Exhaustion](#total-exhaustion) | 216 | | unfathomable | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
+| [Total Exhaustion](#total-exhaustion) | 215 | | unfathomable | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
 | [Training Costs](#training-costs) | 161 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
-| [Treachery](#treachery) | 224 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
+| [Treachery](#treachery) | 223 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
 | [Ultra Gravitron](#ultra-gravitron) | 143 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
 | [Varad](#varad) | 239 | | | | 0 | The mighty Varad will use Æmber to become stronger. |
 | [Verokter's Theorem](#verokters-theorem) | 74 | | | | 0 | The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams. |
@@ -611,7 +613,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Kelifi Dragon hordes it's epic treasure
 
-- **Decks:** 233
+- **Decks:** 232
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -827,7 +829,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Mars takes what it wants and capitalizes on the opportunity.
 
-- **Decks:** 361
+- **Decks:** 358
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -982,7 +984,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > A set of Anomaly Exploiters precision tuned to maximize destructive power!
 
-- **Decks:** 178
+- **Decks:** 177
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -1214,7 +1216,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Unfathomable will take advantage of an opponent caught sleeping.
 
-- **Decks:** 216
+- **Decks:** 215
 - **House:** unfathomable
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-09: Extrematode Infection is not in the pool. It is in 0% of the Total Exhaustion decks without Tangaika: it is a Tangaika card. Review 2026-12-12: house unfathomable, so the packet gives way to the Tangaika pod: Tangaika brings the same exhaust cards
@@ -1261,7 +1263,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 
 > Treat your opponent to a variety of cards featuring Treachery.
 
-- **Decks:** 224
+- **Decks:** 223
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
