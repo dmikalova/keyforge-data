@@ -444,6 +444,7 @@ func (s *dataService) run(ctx context.Context, tail bool) (int, int, error) {
 		s.crawl,
 		s.known,
 		s.feed.serve,
+		s.feed.queueProphecies,
 		1,
 		newestPages,
 	)
@@ -457,9 +458,15 @@ func (s *dataService) run(ctx context.Context, tail bool) (int, int, error) {
 	if s.backlog > 0 {
 		var more int
 		more, s.backlog, err = crawl.TailFrom(ctx, s.feed.client, s.crawl, s.known, s.feed.serve,
-			s.backlog, backlogPages)
+			s.feed.queueProphecies, s.backlog, backlogPages)
 		added += more
 		s.log.Info("backlog", "new", more, "next", s.backlog)
+	}
+	if err == nil {
+		// The tail queued its new Prophetic Visions decks: fetch them now.
+		var n int
+		n, err = s.feed.drain(ctx)
+		served += n
 	}
 	if serr := s.saveBacklog(); serr != nil {
 		err = errors.Join(err, serr)

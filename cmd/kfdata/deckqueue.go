@@ -12,6 +12,7 @@ import (
 	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/mv"
 	"github.com/dmikalova/keyforge-data/raw"
+	"github.com/dmikalova/keyforge-data/sets"
 )
 
 // queueBatch is the most refresh requests that one turn serves, so the
@@ -119,6 +120,44 @@ func (f *deckFeed) accoladesOf(ids []string) []deckindex.Accolade {
 			a = deckindex.Accolade{ID: id, Name: deckindex.UnknownAccolade}
 		}
 		out = append(out, a)
+	}
+	return out
+}
+
+// queueProphecies puts the new Prophetic Visions decks of a tail page in the
+// refresh queue. A feed page cannot show the order of the prophecies of a
+// deck, and a fetch of the deck alone can (mv.Deck.Prophecies), so a new
+// deck gets its order in the same run, not from the backfill on den. An
+// error only goes to the log, as in queueMissing.
+func (f *deckFeed) queueProphecies(ctx context.Context, decks []mv.Deck) error {
+	for _, id := range withoutProphecyOrder(decks) {
+		qctx, cancel := context.WithTimeout(ctx, dbTimeout)
+		_, err := f.db.Enqueue(qctx, id, deckdb.PriorityRefresh)
+		cancel()
+		switch {
+		case err == nil:
+			f.log.Info("queue: prophecies", "deck", id)
+		case errors.Is(err, deckdb.ErrTooSoon):
+		default:
+			f.log.Warn("queue: prophecies", "deck", id, "err", err)
+			return nil
+		}
+	}
+	return nil
+}
+
+// withoutProphecyOrder returns the IDs of the Prophetic Visions decks
+// without the order of their prophecies.
+func withoutProphecyOrder(decks []mv.Deck) []string {
+	set, ok := sets.BySlug(prophecySet)
+	if !ok {
+		return nil
+	}
+	var out []string
+	for _, d := range decks {
+		if d.Expansion == set.Expansion && len(d.Prophecies) == 0 {
+			out = append(out, d.ID)
+		}
 	}
 	return out
 }

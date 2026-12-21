@@ -45,6 +45,11 @@ type DecksConfig struct {
 	// Write stores a feed page. Nil stores every deck of the page (store).
 	// The order slices store only the decks that the crawls do not have.
 	Write func(c *raw.Crawl, q mv.FeedQuery, p *mv.Page) error
+	// Fresh gets the new decks of each tail page after the checkpoint.
+	// data.keyforge.cards queues the decks that need a fetch alone, such as
+	// the Prophetic Visions decks for the order of their prophecies. Nil
+	// does nothing.
+	Fresh func(ctx context.Context, decks []mv.Deck) error
 }
 
 // DecksState is the resume state of a Decks crawl.
@@ -392,9 +397,10 @@ func (k KnownMap) Add(id string) { k[id] = true }
 
 // TailFrom reads the feed pages newest first from page from into the crawl,
 // for at most maxPages pages. It stops at a page without a new deck, or at
-// the end of the feed. between runs before each page. It returns the new
-// decks, and the page to go on from: 0 when it stopped at a page without a
-// new deck or at the end. data.keyforge.cards runs it with the known decks of
+// the end of the feed. between runs before each page, and fresh gets the
+// new decks of each page (DecksConfig.Fresh). It returns the new decks, and
+// the page to go on from: 0 when it stopped at a page without a new deck or
+// at the end. data.keyforge.cards runs it with the known decks of
 // the deck catalog, and goes on from the returned page in its next run.
 func TailFrom(
 	ctx context.Context,
@@ -402,9 +408,11 @@ func TailFrom(
 	c *raw.Crawl,
 	known Known,
 	between func(context.Context) error,
+	fresh func(context.Context, []mv.Deck) error,
 	from, maxPages int,
 ) (int, int, error) {
-	return tailPages(ctx, client, c, known, DecksConfig{Between: between}, from, maxPages)
+	cfg := DecksConfig{Between: between, Fresh: fresh}
+	return tailPages(ctx, client, c, known, cfg, from, maxPages)
 }
 
 // tailRound reads the newest pages until a page has no new deck, or for
@@ -459,6 +467,11 @@ func tailPages(
 		}
 		if err := c.Checkpoint(nil); err != nil {
 			return added, page, err
+		}
+		if cfg.Fresh != nil && len(fresh) > 0 {
+			if err := cfg.Fresh(ctx, fresh); err != nil {
+				return added, page, err
+			}
 		}
 		added += len(fresh)
 		if len(fresh) == 0 || len(p.Decks) < mv.PageSize {

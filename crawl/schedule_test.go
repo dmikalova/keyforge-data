@@ -442,11 +442,16 @@ func TestTailFromResumes(t *testing.T) {
 	}
 	known := KnownMap{}
 	client := testClient(srv.URL)
-	added, next, err := TailFrom(context.Background(), client, c, known, nil, 1, 2)
-	if err != nil || added != 20 || next != 3 {
-		t.Fatalf("first: added %d next %d err %v, want 20, 3", added, next, err)
+	fresh := 0
+	count := func(_ context.Context, decks []mv.Deck) error {
+		fresh += len(decks)
+		return nil
 	}
-	added, next, err = TailFrom(context.Background(), client, c, known, nil, next, 10)
+	added, next, err := TailFrom(context.Background(), client, c, known, nil, count, 1, 2)
+	if err != nil || added != 20 || next != 3 || fresh != 20 {
+		t.Fatalf("first: added %d next %d fresh %d err %v, want 20, 3, 20", added, next, fresh, err)
+	}
+	added, next, err = TailFrom(context.Background(), client, c, known, nil, nil, next, 10)
 	if err != nil || added != 15 || next != 0 {
 		t.Errorf(
 			"second: added %d next %d err %v, want 15, 0 at the end of the feed",
