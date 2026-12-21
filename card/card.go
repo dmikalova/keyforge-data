@@ -135,7 +135,30 @@ type Printing struct {
 	// that differs from the other printings (overrides blankArt, greyFrame,
 	// artDiffers). The search flag is:mverror finds them.
 	Errors []string `json:"mv_errors,omitempty"`
+	// Architect is the backer of Architects of the Crucible behind the
+	// printing, from the "architects" section of overrides/<set>.json.
+	Architect *Architect `json:"architect,omitempty"`
 }
+
+// Architect is the backer of Architects of the Crucible behind a printing.
+type Architect struct {
+	// Kind is ArchitectPublic, ArchitectAnonymous or ArchitectUnknown.
+	Kind string `json:"kind"`
+	// Name is the name that a public architect chose to show. The other
+	// kinds have none: the data is public, so an anonymous name is never
+	// in it.
+	Name string `json:"name,omitempty"`
+}
+
+// The kinds of an architect.
+const (
+	// ArchitectPublic is a known architect who shows a name.
+	ArchitectPublic = "public"
+	// ArchitectAnonymous is a known architect who shows no name.
+	ArchitectAnonymous = "anonymous"
+	// ArchitectUnknown is an architect printing whose architect is not known.
+	ArchitectUnknown = "unknown"
+)
 
 // The errors of the Master Vault data of a printing (Printing.Errors). An
 // art difference adds the note of the override after ErrArtDiffers.

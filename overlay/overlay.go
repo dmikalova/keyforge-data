@@ -7,7 +7,7 @@
 // Every file in overrides/ is one File in JSON:
 //
 //   - <set>.json has the data of one set, by set slug: card fixes, artists,
-//     houseless kinds, and name aliases.
+//     architects, houseless kinds, and name aliases.
 //   - _threads.json has all the links of related cards: the curated
 //     threads, the deck rules, and the card notes. Distillation reads the
 //     links only from this file. People edit it. kfdata threads add adds a
@@ -67,6 +67,9 @@ type File struct {
 	// Artists maps a collector number to the artist of the printing. Master
 	// Vault has no artists. kfdata artists scan writes them. A set file.
 	Artists map[string]string `json:"artists,omitempty"`
+	// Architects maps a collector number to the architect of the printing
+	// (Architects of the Crucible). A set file.
+	Architects map[string]card.Architect `json:"architects,omitempty"`
 	// GreyFrame lists the collector numbers whose Master Vault image has the
 	// grey frame of a house-less maverick render although the card has a
 	// house, for example The Grim Reaper in Menagerie. Distillation treats

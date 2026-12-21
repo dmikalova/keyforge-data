@@ -133,3 +133,41 @@ func TestLintCreaturePower(t *testing.T) {
 		t.Errorf("Lint =\n%s\nwant\n%s", join(got), join(want))
 	}
 }
+
+// TestLintArchitects checks the kinds of the architects, and that only a
+// public architect has a name.
+func TestLintArchitects(t *testing.T) {
+	cards := []card.Card{{
+		Title: "Caught You Napping",
+		Printings: []card.Printing{
+			{Set: "draconianmeasures", Number: "138"},
+			{Set: "draconianmeasures", Number: "189"},
+			{Set: "draconianmeasures", Number: "190"},
+			{Set: "draconianmeasures", Number: "191"},
+			{Set: "draconianmeasures", Number: "192"},
+		},
+	}}
+	files := map[string]File{
+		"draconianmeasures": {Architects: map[string]card.Architect{
+			"138": {Kind: card.ArchitectUnknown},
+			"189": {Kind: card.ArchitectPublic, Name: "dmikalova"},
+			"190": {Kind: card.ArchitectPublic},
+			"191": {Kind: card.ArchitectAnonymous, Name: "Secret"},
+			"192": {Kind: "famous"},
+			"999": {Kind: card.ArchitectUnknown},
+		}},
+	}
+	var got []string
+	for _, f := range Lint(files, cards) {
+		got = append(got, f.String())
+	}
+	want := []string{
+		`error: draconianmeasures.json: architect of 190 is public but has no name`,
+		`error: draconianmeasures.json: architect of 191 is anonymous but has a name`,
+		`error: draconianmeasures.json: architect of 192 has the kind "famous"`,
+		`error: draconianmeasures.json: architect of 999: no printing has this number`,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Lint =\n%s\nwant\n%s", join(got), join(want))
+	}
+}

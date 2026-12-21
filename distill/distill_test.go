@@ -201,6 +201,9 @@ func TestRun(t *testing.T) {
 				KindPrefixes: map[string]string{"S": "Skybeast"},
 			},
 			"menagerie": {GreyFrame: []string{"090"}},
+			"callofthearchons": {Architects: map[string]card.Architect{
+				"046": {Kind: card.ArchitectPublic, Name: "dmikalova"},
+			}},
 		},
 		Decks:    map[string][]string{"b1": {"deck-1"}},
 		DeckSets: map[string][]int{"a1": {479, 452}, "a2": {452}, "q1": {452}, "c1": {600}},
@@ -215,6 +218,10 @@ func TestRun(t *testing.T) {
 	}
 	if img := troll.Printings[0].Image; img != "callofthearchons/046.webp?v=7" {
 		t.Errorf("troll image %q keeps the version", img)
+	}
+	if a := troll.Printings[0].Architect; a == nil || a.Name != "dmikalova" ||
+		troll.Printings[1].Architect != nil {
+		t.Errorf("troll architects: %+v %+v", a, troll.Printings[1].Architect)
 	}
 	if got := troll.Printings[0].MVIDs; !slices.Equal(got, []string{"t1", "t2"}) {
 		t.Errorf("troll MV IDs: %v (the maverick must not count)", got)

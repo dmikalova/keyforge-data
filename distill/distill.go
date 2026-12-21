@@ -319,6 +319,9 @@ func (r *run) add(cards map[string]*card.Card, k printingKey, objs []mvCard) {
 		Text: derive.Display(base.Text),
 	}
 	p.Errors = printingErrors(ov, k.number)
+	if a, ok := ov.Architects[k.number]; ok {
+		p.Architect = &a
+	}
 	if base.Flavor != nil {
 		p.Flavor = derive.Flavor(*base.Flavor)
 		if foreign(p.Flavor) {

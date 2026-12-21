@@ -126,6 +126,7 @@ func (l *linter) set(name string, f File, known map[string]bool, aliases map[str
 			}
 		}
 	}
+	l.architects(name, f.Architects)
 	for _, num := range f.GreyFrame {
 		if !l.numbers[name+"/"+num] {
 			l.add(name, false, "grey frame %s: no printing has this number", num)
@@ -261,5 +262,28 @@ func (l *linter) power(cards []card.Card) {
 		p := c.Printings[len(c.Printings)-1]
 		l.add(p.Set, true, "creature %q (%s) has no power: add a card fix with the power",
 			c.Title, p.Number)
+	}
+}
+
+// architects checks the kind of each architect, and that only a public
+// architect has a name.
+func (l *linter) architects(name string, as map[string]card.Architect) {
+	for _, num := range slices.Sorted(maps.Keys(as)) {
+		a := as[num]
+		if !l.numbers[name+"/"+num] {
+			l.add(name, true, "architect of %s: no printing has this number", num)
+		}
+		switch a.Kind {
+		case card.ArchitectPublic:
+			if strings.TrimSpace(a.Name) == "" {
+				l.add(name, true, "architect of %s is public but has no name", num)
+			}
+		case card.ArchitectAnonymous, card.ArchitectUnknown:
+			if a.Name != "" {
+				l.add(name, true, "architect of %s is %s but has a name", num, a.Kind)
+			}
+		default:
+			l.add(name, true, "architect of %s has the kind %q", num, a.Kind)
+		}
 	}
 }
