@@ -88,6 +88,11 @@ func (x *Detection) model(p *RulePacket) card.Packet {
 			AnyOf: weak, Min: weakMin, Weight: weakWeight, FillOnly: true,
 		})
 	}
+	if len(weak) >= weakManyMin {
+		m.Cards = append(m.Cards, card.PacketCard{
+			AnyOf: weak, Min: weakManyMin, Weight: coreWeight, FillOnly: true,
+		})
+	}
 	m.Cards = append(m.Cards, bonus...)
 	return m
 }

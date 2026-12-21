@@ -212,7 +212,7 @@ func (x *Detection) enrichGroups(
 		switch {
 		case in[d]:
 			group[0] = append(group[0], d)
-		case len(x.Assigned[d]) == 1:
+		case len(x.strict(d)) == 1:
 			group[1] = append(group[1], d)
 			group[2] = append(group[2], d)
 		default:
@@ -289,15 +289,15 @@ func (x *Detection) sharedChecks(
 		}
 		c := SharedCheck{Packet: q.Name}
 		for _, d := range pd {
-			if !slices.Contains(x.Assigned[d], j) {
+			if !slices.Contains(x.strict(d), j) {
 				c.Without.N++
 				if titles[d][title] {
 					c.Without.K++
 				}
 			}
 		}
-		for _, d := range x.DecksOf(j) {
-			if slices.Contains(x.Assigned[d], i) {
+		for _, d := range x.strictDecksOf(j) {
+			if slices.Contains(x.strict(d), i) {
 				continue
 			}
 			c.Other.N++

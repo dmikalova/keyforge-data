@@ -32,7 +32,7 @@ func writeKeyed(w io.Writer, page string) error {
 	return err
 }
 
-// WriteReviewMarkdown writes the decks with n packets as a Markdown page
+// WriteReviewMarkdown writes the decks with n packet candidates as a Markdown page
 // for a person to check: each deck has a heading with a link to its deck
 // page, its houses, its packets and possible packets, and its deck list
 // image. A Markdown preview shows the images. The decks are in the order of
@@ -40,7 +40,7 @@ func writeKeyed(w io.Writer, page string) error {
 func (x *Detection) WriteReviewMarkdown(w io.Writer, n int) error {
 	var decks []int
 	for d := range x.Decks {
-		if len(x.Assigned[d]) == n {
+		if len(x.candidates(d)) == n {
 			decks = append(decks, d)
 		}
 	}
@@ -51,7 +51,7 @@ func (x *Detection) WriteReviewMarkdown(w io.Writer, n int) error {
 	var b strings.Builder
 	if _, err := fmt.Fprintf(
 		&b,
-		"# Decks with %d packets\n\n%d decks.\n",
+		"# Decks with %d packet candidates\n\n%d decks.\n",
 		n,
 		len(decks),
 	); err != nil {
@@ -130,7 +130,8 @@ func (x *Detection) writeDeckMarkdown(w io.Writer, d int, lines []string) error 
 		b.WriteString(l + "\n")
 	}
 	fmt.Fprintf(&b, "- **Houses:** %s\n", strings.Join(dk.Houses, ", "))
-	fmt.Fprintf(&b, "- **Packets:** %s\n", x.packetList(d))
+	fmt.Fprintf(&b, "- **Candidates:** %s\n", x.packetList(d, x.candidates(d)))
+	fmt.Fprintf(&b, "- **Packets:** %s\n", x.packetList(d, x.Assigned[d]))
 	possible := x.scoreList(d, x.possible(d), "; ")
 	if possible == "" {
 		possible = "none"
@@ -146,17 +147,28 @@ func mdText(s string) string {
 	return strings.NewReplacer(`\`, `\\`, "[", `\[`, "]", `\]`, "\n", " ").Replace(s)
 }
 
-// packetList is the packet line of a deck on a review page: each packet
-// with its score, and "required" for a packet with a Sure card in the deck.
-func (x *Detection) packetList(d int) string {
+// packetList is a packet line of a deck on a review page: each packet of
+// idx with its score, "required" for a packet with a Sure card in the deck,
+// "dropped" for a candidate that the deck does not get (the 2 strongest
+// win), and "guess" for a packet that is not a candidate (the last step).
+func (x *Detection) packetList(d int, idx []int) string {
 	pd := x.Decks[d].PacketDeck()
-	parts := make([]string, 0, len(x.Assigned[d]))
-	for _, i := range x.Assigned[d] {
-		s := fmt.Sprintf("%s (%.2f)", x.Rules.Packets[i].Name, x.Scores[d][i])
+	parts := make([]string, 0, len(idx))
+	for _, i := range idx {
+		marks := []string{fmt.Sprintf("%.2f", x.Scores[d][i])}
 		if x.Models[i].Sure(pd) {
-			s = fmt.Sprintf("%s (%.2f, **required**)", x.Rules.Packets[i].Name, x.Scores[d][i])
+			marks = append(marks, "**required**")
 		}
-		parts = append(parts, s)
+		if !slices.Contains(x.Assigned[d], i) {
+			marks = append(marks, "**dropped**")
+		}
+		if !slices.Contains(x.candidates(d), i) {
+			marks = append(marks, "**guess**")
+		}
+		parts = append(
+			parts,
+			fmt.Sprintf("%s (%s)", x.Rules.Packets[i].Name, strings.Join(marks, ", ")),
+		)
 	}
 	return strings.Join(parts, "; ")
 }

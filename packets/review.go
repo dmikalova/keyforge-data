@@ -18,13 +18,13 @@ func SiteDeckURL(id string) string { return "https://decks.keyforge.cards/d/" + 
 // as possible: half of the evidence of a packet.
 const possibleScore = Enough / 2
 
-// ReviewCounts returns the numbers of packets of the decks that do not
+// ReviewCounts returns the numbers of packet candidates of the decks that do not
 // have exactly 2, smallest first. Each number has a review file
 // (WriteReviewTSV).
 func (x *Detection) ReviewCounts() []int {
 	var out []int
-	for _, a := range x.Assigned {
-		if n := len(a); n != 2 && !slices.Contains(out, n) {
+	for d := range x.Assigned {
+		if n := len(x.candidates(d)); n != 2 && !slices.Contains(out, n) {
 			out = append(out, n)
 		}
 	}
@@ -57,13 +57,14 @@ func (x *Detection) possible(d int) []int {
 	return out
 }
 
-// WriteReviewTSV writes the decks with n packets, for a person to check.
+// WriteReviewTSV writes the decks with n packet candidates, for a person to
+// check.
 // The file is for a spreadsheet: a paste or an import into Google Sheets
 // makes the deck name a link to the deck page. The columns are:
 //   - Notes: empty, for the notes of the person who checks the deck.
 //   - Deck: a HYPERLINK formula with the deck page and the deck name.
 //   - Houses: the houses of the deck.
-//   - Confident: the packets of the deck, with their scores.
+//   - Confident: the packet candidates of the deck, with their scores.
 //   - Possible: the other packets with a score of possibleScore or more.
 //     The deck must have more than one normal card of the packet (possible).
 //
@@ -72,14 +73,14 @@ func (x *Detection) WriteReviewTSV(w io.Writer, n int) error {
 	type row struct{ name, line string }
 	var rows []row
 	for d, dk := range x.Decks {
-		if len(x.Assigned[d]) != n {
+		if len(x.candidates(d)) != n {
 			continue
 		}
 		cols := []string{
 			"",
 			fmt.Sprintf(`=HYPERLINK("%s","%s")`, SiteDeckURL(dk.ID), sheetText(dk.Name)),
 			strings.Join(dk.Houses, ", "),
-			x.scoreList(d, x.Assigned[d], "; "),
+			x.scoreList(d, x.candidates(d), "; "),
 			x.scoreList(d, x.possible(d), "; "),
 		}
 		rows = append(rows, row{dk.Name, strings.Join(cols, "\t")})

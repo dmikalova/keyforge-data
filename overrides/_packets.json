@@ -64,7 +64,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 273,
+      "decks": 272,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -221,7 +221,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 156,
+      "decks": 148,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.75
@@ -268,12 +268,24 @@
           "min": 2,
           "weight": 0.25,
           "fillOnly": true
+        },
+        {
+          "anyOf": [
+            "Ironyx Banner",
+            "Nyyon Outpost",
+            "Ironyx Vatminder",
+            "Space Invaders",
+            "Clone Home"
+          ],
+          "min": 4,
+          "weight": 0.5,
+          "fillOnly": true
         }
       ],
-      "decks": 308,
+      "decks": 303,
       "minScore": 1,
       "fill": 0.75,
-      "typical": 2
+      "typical": 2.25
     },
     {
       "name": "Bot Team",
@@ -291,7 +303,7 @@
           "fillOnly": true
         }
       ],
-      "decks": 368,
+      "decks": 367,
       "minScore": 1,
       "fill": 0.75,
       "typical": 0.75
@@ -350,7 +362,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 448,
+      "decks": 445,
       "minScore": 1,
       "fill": 0.75,
       "typical": 0.75
@@ -406,7 +418,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 322,
+      "decks": 313,
       "minScore": 1,
       "fill": 0.75,
       "typical": 2.25
@@ -421,7 +433,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 81,
+      "decks": 79,
       "minScore": 1,
       "fill": 0.75,
       "last": true,
@@ -446,7 +458,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 238,
+      "decks": 235,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.75
@@ -500,7 +512,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 260,
+      "decks": 247,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.75
@@ -648,7 +660,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1196,
+      "decks": 1183,
       "minScore": 1,
       "fill": 0.75,
       "pod": true,
@@ -793,7 +805,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 181,
+      "decks": 176,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.75
@@ -941,7 +953,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 157,
+      "decks": 156,
       "minScore": 1,
       "fill": 0.75,
       "house": "dis",
@@ -1164,7 +1176,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 157,
+      "decks": 156,
       "minScore": 1,
       "fill": 0.75,
       "house": "sanctum",
@@ -1199,7 +1211,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 366,
+      "decks": 354,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1
@@ -1292,7 +1304,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 238,
+      "decks": 227,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -1430,7 +1442,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 728,
+      "decks": 727,
       "minScore": 1,
       "fill": 0.75,
       "typical": 3.75
@@ -1477,7 +1489,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 140,
+      "decks": 139,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1541,7 +1553,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 254,
+      "decks": 253,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1606,7 +1618,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 77,
+      "decks": 76,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -1697,7 +1709,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 205,
+      "decks": 192,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -1772,7 +1784,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 326,
+      "decks": 314,
       "minScore": 1,
       "fill": 0.75,
       "typical": 2.25
@@ -1898,7 +1910,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 216,
+      "decks": 208,
       "minScore": 1,
       "fill": 0.75,
       "typical": 2.25
@@ -2065,7 +2077,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 177,
+      "decks": 168,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.75
@@ -2114,7 +2126,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 237,
+      "decks": 231,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -2149,7 +2161,11 @@
           "weight": 0.75
         },
         {
-          "anyOf": ["Heavy Subsidies", "Proclamation 346E", "Book of Malefaction"],
+          "title": "Proclamation 346E",
+          "weight": 0.5
+        },
+        {
+          "anyOf": ["Heavy Subsidies", "Book of Malefaction"],
           "min": 1,
           "weight": 0.5
         },
@@ -2164,10 +2180,10 @@
           "packetOnly": true
         }
       ],
-      "decks": 137,
+      "decks": 144,
       "minScore": 1,
       "fill": 0.75,
-      "typical": 1
+      "typical": 1.25
     },
     {
       "name": "Saurian Laws",
@@ -2184,7 +2200,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 139,
+      "decks": 138,
       "minScore": 1,
       "fill": 0.75,
       "typical": 0.75
@@ -2235,7 +2251,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 156,
+      "decks": 153,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.25
@@ -2271,7 +2287,7 @@
           "fillOnly": true
         }
       ],
-      "decks": 258,
+      "decks": 256,
       "minScore": 1,
       "fill": 0.75,
       "house": "shadows",
@@ -2471,7 +2487,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 286,
+      "decks": 284,
       "minScore": 1,
       "fill": 0.75,
       "pod": true,
@@ -2586,12 +2602,25 @@
           "fillOnly": true
         },
         {
+          "anyOf": [
+            "Dirge of the Deep",
+            "Azure Basin Outpost",
+            "Sleep with the Fishes",
+            "Call of the Void",
+            "Hukaru Icefin",
+            "Giltspine Netcaster"
+          ],
+          "min": 4,
+          "weight": 0.5,
+          "fillOnly": true
+        },
+        {
           "title": "Frigorific Rod",
           "weight": 0.25,
           "packetOnly": true
         }
       ],
-      "decks": 215,
+      "decks": 209,
       "minScore": 1,
       "fill": 0.75,
       "house": "unfathomable",
@@ -2649,10 +2678,10 @@
           "packetOnly": true
         }
       ],
-      "decks": 161,
+      "decks": 151,
       "minScore": 1,
       "fill": 0.75,
-      "typical": 1.5
+      "typical": 2
     },
     {
       "name": "Treachery",
@@ -2696,10 +2725,10 @@
           "weight": 0.5
         }
       ],
-      "decks": 223,
+      "decks": 213,
       "minScore": 1,
       "fill": 0.75,
-      "typical": 1.5
+      "typical": 2
     },
     {
       "name": "Ultra Gravitron",
@@ -2715,7 +2744,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 143,
+      "decks": 142,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -2735,7 +2764,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 239,
+      "decks": 228,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5

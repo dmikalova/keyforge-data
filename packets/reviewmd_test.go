@@ -20,9 +20,9 @@ func TestWriteReviewMarkdown(t *testing.T) {
 	if i := strings.Index(got, "?v="); i >= 0 && len(got) >= i+13 {
 		key = got[i+3 : i+13]
 	}
-	want := "# Decks with 0 packets\n\n1 decks.\n" +
+	want := "# Decks with 0 packet candidates\n\n1 decks.\n" +
 		"\n## [Bob \"Big\" B](https://decks.keyforge.cards/d/id-b)\n\n" +
-		"- **Houses:** dis, mars\n- **Packets:** \n- **Possible:** P (0.50)\n" +
+		"- **Houses:** dis, mars\n- **Candidates:** \n- **Packets:** \n- **Possible:** P (0.50)\n" +
 		"\n[![Bob \"Big\" B](https://decks.keyforge.cards/d/id-b/decklist.jpg?v=" + key + ")]" +
 		"(https://decks.keyforge.cards/d/id-b)\n"
 	if got != want || !isHex(key) {
@@ -44,8 +44,25 @@ func TestPacketListRequired(t *testing.T) {
 	x.Models[1].Cards = []card.PacketCard{{Title: "q1", Weight: 1, Sure: true}}
 	x.Decks[1].Cards = []Copy{{Title: "q1"}}
 	want := "P (1.50); Q (1.00, **required**)"
-	if got := x.packetList(1); got != want {
+	if got := x.packetList(1, x.Assigned[1]); got != want {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+// TestPacketListMarks checks the dropped mark of a candidate that the deck
+// does not get and the guess mark of a packet that is not a candidate.
+func TestPacketListMarks(t *testing.T) {
+	x := reviewDetection()
+	x.Candidates = [][]int{nil, {0, 1, 2}, {0}}
+	x.Assigned = [][]int{nil, {0, 1}, {0, 1}}
+	if got, want := x.packetList(
+		1,
+		x.Candidates[1],
+	), "P (1.50); Q (1.00); R (0.00, **dropped**)"; got != want {
+		t.Errorf("dropped: got %q, want %q", got, want)
+	}
+	if got, want := x.packetList(2, x.Assigned[2]), "P (2.00); Q (1.50, **guess**)"; got != want {
+		t.Errorf("guess: got %q, want %q", got, want)
 	}
 }
 

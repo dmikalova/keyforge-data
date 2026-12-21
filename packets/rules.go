@@ -113,6 +113,10 @@ const (
 	weakWeight = 0.25
 	// weakMin is the least number of weak cards that count.
 	weakMin = 2
+	// weakManyMin is the number of weak cards that count as much as a core
+	// card more: 4 different Total Exhaustion weak cards are in 13% of its
+	// decks and in 1.7% of the other Unfathomable decks.
+	weakManyMin = 4
 	// strongWeight is the extra evidence of a core or pool card that is
 	// strong evidence (RuleRow.strong).
 	strongWeight = 0.25

@@ -381,13 +381,21 @@ func TestWeakRow(t *testing.T) {
 	if m := x.Models[te]; !slices.ContainsFunc(m.Cards, weak) {
 		t.Errorf("model: %+v", m.Cards)
 	}
+	// 1 weak card adds nothing to the score: the deck gets Total Exhaustion
+	// only from the guess of the last step, not from its rules.
+	if a, b := x.Scores[0][te], x.Scores[1][te]; a != 0.75 || b != 0.5 {
+		t.Errorf("scores: fill %v, one weak %v; want 0.75, 0.5", a, b)
+	}
 	for d, want := range [][]string{
 		{"Keyraken", "Total Exhaustion"},
-		{"Keyraken"},
+		{"Keyraken", "Total Exhaustion"},
 		{"Keyraken", "Varad"},
 	} {
 		if got := x.Names(d); !slices.Equal(got, want) {
 			t.Errorf("%s: got %v, want %v", x.Decks[d].ID, got, want)
 		}
+	}
+	if got := x.Strict[1]; len(got) != 1 {
+		t.Errorf("one weak: strict %v, want only Keyraken", got)
 	}
 }

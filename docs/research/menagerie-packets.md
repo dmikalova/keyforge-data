@@ -1120,3 +1120,47 @@ of the deck scores below its Typical score and is not sure (step 4 of `DeckPacke
 Result: 7 decks get Shard twice in place of Mars Abduction (3), Precision Exploiters, Kelifi
 Dragon, Treachery and Total Exhaustion. The confirmed deck now matches its card. Precision
 0.931 and recall 0.952 stay; unconfirmed packets in confirmed decks go from 6 to 5.
+
+## One-packet decks, a guess, and the 2 strongest (2026-12-20)
+
+The 5 decks with 1 packet had no hidden card set: in each deck, no pair of cards outside the
+packet rows comes together more than 1.4 times the chance rate (the packet anchors aside).
+
+Each deck had partial evidence of a second packet. The share of the evidence in the decks of
+the packet against the other decks with the house, and the packet's share of those decks:
+
+| Deck | Packet | Evidence | Packet decks | Other decks | Estimate |
+| ---- | ------ | -------- | -----------: | ----------: | -------: |
+| 7494af97 (Varad) | Brobnar Weapons | The Big One | 14.9% | 1.6% | 76% |
+| 8939882b (The Sins) | Sanctum Laws | Proclamation 346E | 51.1% | 2.1% | 67% |
+| 99272d55 (Dis Damage) | Bot Team | Doc Bookton | 58.7% | 32.9% | 33% |
+| caa4f784 (Molluscaller) | Total Exhaustion | 4 weak cards | 13.4% | 1.7% | 51% |
+| f893ab66 (Auto-Frog) | Sanctum Laws | Proclamation 346E | 51.1% | 2.1% | 67% |
+
+A double packet does not explain them. Draws with replacement give 2.17% of the decks the same
+packet twice: about 91 decks with 1 packet after the chance fill-ins, against 5. The packet
+cards of the 5 decks have normal copy counts (Varad 4, median 4; The Sins 3, median 4).
+
+Changes:
+
+- Proclamation 346E is a core row of Sanctum Laws, not a pool row. 11 decks change; the
+  confirmed decks do not. An anchor row changed 15.
+- 4 or more different weak cards of a packet add a core weight (`weakManyMin`, fill-in only).
+  3 decks change: Total Exhaustion or Blorb Hive in place of Capture Chaos, and caa4f784.
+- The Big One stays a pool row of Brobnar Weapons (an anchor row is a rejected idea).
+- Step 6 of `DeckPackets`: a deck with 1 packet gets the best other packet (a guess). A tie
+  goes to more evidence cards, so 1 weak card is enough. The statistics (enrichment,
+  suggestions) use `card.StrictPackets`, without the guess.
+- The 2 strongest: a deck with more than 2 candidates keeps 2 (`strongest`): a sure packet,
+  then the most score over the typical score, then the best score. The confirmed decks never
+  have more than 2 labels (128 have 2, 10 have 1). On the 5 confirmed decks with 3 or more
+  candidates, the raw score keeps 8 of 9 labels, the score over the typical score 9 of 9. A tie
+  by the typical score alone dropped Keyraken in af5a34e6 for Batariel the Grey, so the best
+  score breaks the tie.
+- The review pages show the decks by the number of candidates (`card.CandidatePackets`), with
+  the dropped candidates and the guess marked.
+
+Result: all 7,442 decks have 2 packets. Precision 0.931 to 0.948, recall 0.952 stays (extra 19
+to 14). All 5 one-packet decks get the packet of the table above. A doubtful drop: c93e3861
+(The Rajah of Gangadun) keeps Dark Æmber Vault and Logos Draw-ma and drops Molluscaller (2.00,
+typical 2.25).

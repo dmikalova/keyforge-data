@@ -290,7 +290,8 @@ func TestDeckPacketsCopies(t *testing.T) {
 		deck PacketDeck
 		want []int
 	}{
-		{"one copy", deck("Legendary Keyraken", "Ceaseforge"), []int{0}},
+		// Step 3 does not count 1 copy; step 6 fills the deck with it.
+		{"one copy", deck("Legendary Keyraken", "Ceaseforge"), []int{0, 1}},
 		{"two copies", deck("Legendary Keyraken", "Ceaseforge", "Ceaseforge"), []int{0, 1}},
 		{"two copies of a list card", deck("Legendary Keyraken", "Bad Penny", "Bad Penny"), []int{0, 2}},
 		{"no packet", deck("Ceaseforge", "Ceaseforge"), nil},
@@ -411,6 +412,43 @@ func TestDeckPacketsDouble(t *testing.T) {
 	}
 }
 
+// TestDeckPacketsWeakest checks step 6 of DeckPackets: a deck with 1 packet
+// gets the best other packet, a tie goes to more evidence cards, and the
+// cards of the packet of the deck do not count.
+func TestDeckPacketsWeakest(t *testing.T) {
+	rule := func(name string, cards ...PacketCard) Packet {
+		return Packet{Name: name, Confidence: "high", MinScore: 1, Fill: 0.75, Cards: cards}
+	}
+	ps := []Packet{
+		rule("Bot Team", PacketCard{
+			AnyOf: []string{"Doc Bookton", "Helper Bot"}, Min: 2, Weight: 0.25, FillOnly: true,
+		}),
+		rule("Dis Damage", PacketCard{Title: "Maleficorn", Weight: 1.5}),
+		rule("Vault", PacketCard{AnyOf: []string{"Maleficorn"}, Weight: 0.5}),
+		rule("Weapons", PacketCard{Title: "The Big One", Weight: 0.5}),
+	}
+	deck := func(titles ...string) PacketDeck {
+		var d PacketDeck
+		for _, c := range titles {
+			d.Add(c, nil)
+		}
+		return d
+	}
+	for _, tc := range []struct {
+		name string
+		deck PacketDeck
+		want []int
+	}{
+		{"best score", deck("Maleficorn", "The Big One", "Doc Bookton"), []int{1, 3}},
+		{"1 weak card", deck("Maleficorn", "Doc Bookton"), []int{0, 1}},
+		{"no evidence", deck("Maleficorn"), []int{1}},
+	} {
+		if got := DeckPackets(ps, tc.deck); !slices.Equal(got, tc.want) {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
 // TestDeckPacketsPod checks that the cards of a pod model count only in the
 // house where the model has its best score.
 func TestDeckPacketsPod(t *testing.T) {
@@ -460,9 +498,34 @@ func TestDeckPacketsSure(t *testing.T) {
 	if got := DeckPackets(ps, d); !slices.Equal(got, []int{0, 2}) {
 		t.Errorf("2 sure packets: got %v, want [0 2]", got)
 	}
+	// With 1 sure packet, the deck keeps it and the first of the 2 others
+	// that tie (step 3 keeps the 2 strongest).
 	ps[2].Cards[0].Sure = false
-	if got := DeckPackets(ps, d); !slices.Equal(got, []int{0, 1, 2}) {
-		t.Errorf("1 sure packet: got %v, want [0 1 2]", got)
+	if got := DeckPackets(ps, d); !slices.Equal(got, []int{0, 1}) {
+		t.Errorf("1 sure packet: got %v, want [0 1]", got)
+	}
+}
+
+// TestDeckPacketsStrongest checks that a deck with more than 2 packets keeps
+// the 2 with the most Score over their Typical score.
+func TestDeckPacketsStrongest(t *testing.T) {
+	rule := func(name, title string, w, typical float64) Packet {
+		return Packet{
+			Name: name, Confidence: "high", MinScore: 1, Fill: 0.75, Typical: typical,
+			Cards: []PacketCard{{Title: title, Weight: w}},
+		}
+	}
+	ps := []Packet{
+		rule("Logos Draw-ma", "Library Access", 2.75, 1.5),
+		rule("Miss Chievous", "Miss Chievous", 1.5, 1.5),
+		rule("Saurian Philosophers", "Philosophers", 1.5, 1.25),
+	}
+	var d PacketDeck
+	for _, c := range []string{"Library Access", "Miss Chievous", "Philosophers"} {
+		d.Add(c, nil)
+	}
+	if got := DeckPackets(ps, d); !slices.Equal(got, []int{0, 2}) {
+		t.Errorf("got %v, want [0 2]", got)
 	}
 }
 

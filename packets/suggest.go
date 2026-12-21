@@ -153,7 +153,7 @@ func (x *Detection) packetHouse(i, d int) string {
 // packetSet returns the decks of packet i: the decks of the rules and the
 // confirmed decks of the packet.
 func (x *Detection) packetSet(i int, seeds []Seed) []int {
-	set := x.DecksOf(i)
+	set := x.strictDecksOf(i)
 	for _, s := range seeds {
 		if s.Packet != x.Rules.Packets[i].Name {
 			continue
@@ -258,11 +258,11 @@ func (x *Detection) inTrait(p *RulePacket, title string) bool {
 func (x *Detection) suggestMissing(b *strings.Builder) {
 	fmt.Fprintln(b, "\n# 2. Cards of the decks with fewer than 2 packets")
 	fmt.Fprintln(b, "#    expected = the count at the rate of the decks with 2 packets, by house.")
-	two := x.newHouseIndex(func(d int) bool { return len(x.Assigned[d]) == 2 })
+	two := x.newHouseIndex(func(d int) bool { return len(x.strict(d)) == 2 })
 	ls := map[string]*lift{}
 	n := 0
 	for d, dk := range x.Decks {
-		if len(x.Assigned[d]) >= 2 {
+		if len(x.strict(d)) >= 2 {
 			continue
 		}
 		n++
@@ -303,7 +303,7 @@ func (x *Detection) Unexplained(d int) []string {
 
 // named reports whether a packet of deck d has a row for a card.
 func (x *Detection) named(d int, title string) bool {
-	for _, i := range x.Assigned[d] {
+	for _, i := range x.strict(d) {
 		if x.Rules.Packets[i].Has(title) {
 			return true
 		}
@@ -334,7 +334,7 @@ func (x *Detection) suggestUnexplained(b *strings.Builder) {
 			if len(c.ids) < 3 {
 				c.ids = append(c.ids, SiteDeckURL(dk.ID))
 			}
-			if len(x.Assigned[d]) == 0 {
+			if len(x.strict(d)) == 0 {
 				c.none++
 			}
 		}
@@ -351,7 +351,7 @@ func (x *Detection) suggestUnexplained(b *strings.Builder) {
 	}
 	var empty []int
 	for d := range x.Decks {
-		if len(x.Assigned[d]) == 0 {
+		if len(x.strict(d)) == 0 {
 			empty = append(empty, d)
 		}
 	}

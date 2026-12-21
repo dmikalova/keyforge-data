@@ -30,6 +30,7 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 | A core card                                                |  %.2f |
 | The pool minimum or more pool cards (at least 1), once     |  %.2f |
 | 2 or more weak cards, once                                 |  %.2f |
+| 4 or more weak cards, once more (fill-in only)             |  %.2f |
 | Strong evidence: a packet-only card, or a legacy copy      | +%.2f |
 
 - A deck has a packet if its score is %.2f or more.
@@ -45,6 +46,13 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 - Weak: the weak cards count only for a fill-in. They do not make the score of a third packet
   %.2f, and they do not win a slot from another fill-in packet. Weak cards are common in other
   decks too, such as Call of the Void for Total Exhaustion.
+- Strongest: a deck with more than 2 packet candidates keeps 2. A sure packet comes first, then
+  the packet with the most score over its typical score, then the best score. The review pages
+  show all the candidates and mark the dropped ones.
+- Guess: if a deck still has 1 packet, the packet with the best score fills it, without the
+  cards of the packet of the deck. A tie goes to the packet with more evidence cards, so 1 weak
+  card is enough. A real packet sometimes brings too few cards. The statistics do not count a
+  guess.
 - Double: a double packet comes twice if it is the only packet of the deck, or if the other
   packet scores below its typical score (the 25th percentile of its decks) and is not sure. A
   weak instance of a packet is more often chance than real. The confirmed Shard deck has only
@@ -90,8 +98,19 @@ The score of a packet in a deck is the sum of the evidence of its card rows:
 // an empty cell.
 func (r *Rules) WriteDoc(w io.Writer, decks map[string]int) error {
 	var b strings.Builder
-	fmt.Fprintf(&b, docIntro,
-		anchorWeight, coreWeight, poolWeight, weakWeight, strongWeight, Enough, Fill, Enough)
+	fmt.Fprintf(
+		&b,
+		docIntro,
+		anchorWeight,
+		coreWeight,
+		poolWeight,
+		weakWeight,
+		coreWeight,
+		strongWeight,
+		Enough,
+		Fill,
+		Enough,
+	)
 	b.WriteString("\n## Packets\n\n")
 	b.WriteString("| Packet | Decks | Titular | House | Max | Pool minimum | Description |\n")
 	b.WriteString("| ------ | ----: | ------- | ----- | --: | -----------: | ----------- |\n")

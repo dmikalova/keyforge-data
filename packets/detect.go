@@ -21,6 +21,13 @@ type Detection struct {
 	// Assigned[d] are the packets of deck d, in the order of Rules.Packets.
 	// A packet that the deck has twice (card.Packet.Max) is there twice.
 	Assigned [][]int
+	// Strict[d] are the packets of deck d without the guess of the last
+	// step (card.StrictPackets). The statistics use them.
+	Strict [][]int
+	// Candidates[d] are the packets that the rules find in deck d before
+	// the 2 strongest win (card.CandidatePackets). The review pages use
+	// them.
+	Candidates [][]int
 	// legacy are the titles with a legacy copy in any deck: the cards
 	// outside the Menagerie pool.
 	legacy map[string]bool
@@ -61,10 +68,43 @@ func Detect(decks []Deck, rules *Rules) *Detection {
 	for i := range x.Models {
 		x.Models[i].Typical = x.typical(i)
 	}
+	x.Strict = make([][]int, len(decks))
+	x.Candidates = make([][]int, len(decks))
 	for d := range decks {
 		x.Assigned[d] = card.DeckPackets(x.Models, pds[d])
+		x.Strict[d] = card.StrictPackets(x.Models, pds[d])
+		x.Candidates[d] = card.CandidatePackets(x.Models, pds[d])
 	}
 	return x
+}
+
+// strict returns the packets of deck d without the guess of the last step:
+// Strict, or Assigned for a Detection without Strict (a test fixture).
+func (x *Detection) strict(d int) []int {
+	if x.Strict == nil {
+		return x.Assigned[d]
+	}
+	return x.Strict[d]
+}
+
+// candidates returns the packet candidates of deck d: Candidates, or
+// Assigned for a Detection without Candidates (a test fixture).
+func (x *Detection) candidates(d int) []int {
+	if x.Candidates == nil {
+		return x.Assigned[d]
+	}
+	return x.Candidates[d]
+}
+
+// strictDecksOf returns the decks that have packet i by strict.
+func (x *Detection) strictDecksOf(i int) []int {
+	var out []int
+	for d := range x.Assigned {
+		if slices.Contains(x.strict(d), i) {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 // typicalPercentile is the percentile of the Score of the decks with a

@@ -2,6 +2,7 @@ package card
 
 import (
 	"cmp"
+	"math"
 	"slices"
 )
 
@@ -328,15 +329,67 @@ func (p Packet) claimed(d PacketDeck, out map[string]bool) {
 //     copies count as 2 cards of a list. The deck gets the result only if
 //     it has 2 packets. A packet often brings a second copy of its cards,
 //     such as a second Ceaseforge for Star Alliance Laws.
+//     A deck with more than 2 packets keeps the 2 strongest: a Sure
+//     packet first, then the most Score over the Typical score, then the
+//     best Score.
 //  4. A Double packet comes twice if it is the only packet, or if the
 //     other packet scores below its Typical score and is not Sure: a weak
 //     instance of a packet is more likely chance than a real packet.
 //  5. If it still has 1 packet, a last-resort packet (Last) with a Score
 //     of Fill or more fills it. It does not count the cards of the packet
 //     of the deck.
+//  6. If it still has 1 packet, the packet with the best Score fills it,
+//     also without the cards of the packet of the deck; a tie goes to more
+//     evidence cards, so 1 weak card is enough. A deck has 2 packets, and
+//     a real packet sometimes brings too few cards.
 func DeckPackets(ps []Packet, d PacketDeck) []int {
+	out := StrictPackets(ps, d)
+	if len(out) == 1 {
+		out = weakest(ps, d, out)
+	}
+	return out
+}
+
+// StrictPackets returns the packets of a deck by steps 1 to 5 of
+// DeckPackets: without the guess of step 6. The statistics of the packets
+// use it, so a guess is not evidence.
+func StrictPackets(ps []Packet, d PacketDeck) []int {
+	out, sure := basePackets(ps, d)
+	if sure {
+		return out
+	}
+	out = strongest(ps, d, out)
+	if i, ok := doubled(ps, d, out); ok {
+		return []int{i, i}
+	}
+	if len(out) == 1 {
+		out = lastResort(ps, d, out)
+	}
+	return out
+}
+
+// CandidatePackets returns the packets that the rules find in a deck: the
+// packets of StrictPackets before the 2 strongest win, so a deck can have
+// more than 2. The review pages show them.
+func CandidatePackets(ps []Packet, d PacketDeck) []int {
+	out, sure := basePackets(ps, d)
+	if sure {
+		return out
+	}
+	if i, ok := doubled(ps, d, out); ok {
+		return []int{i, i}
+	}
+	if len(out) == 1 {
+		out = lastResort(ps, d, out)
+	}
+	return out
+}
+
+// basePackets is steps 1 to 3 of DeckPackets, before the 2 strongest win.
+// It reports true for a deck with 2 or more sure packets: it has only them.
+func basePackets(ps []Packet, d PacketDeck) ([]int, bool) {
 	if sure := surePackets(ps, d); len(sure) >= 2 {
-		return sure
+		return sure, true
 	}
 	d.dup = false
 	out := deckPackets(ps, d)
@@ -347,13 +400,34 @@ func DeckPackets(ps []Packet, d PacketDeck) []int {
 		}
 		d.dup = false
 	}
-	if i, ok := doubled(ps, d, out); ok {
-		return []int{i, i}
+	return out, false
+}
+
+// strongest keeps the 2 strongest packets of a deck with more than 2: a
+// deck has 2 packets. A Sure packet comes first, then the packet with the
+// most Score over its Typical score, then the best Score, then the order
+// of ps.
+func strongest(ps []Packet, d PacketDeck, out []int) []int {
+	if len(out) <= 2 {
+		return out
 	}
-	if len(out) == 1 {
-		out = lastResort(ps, d, out)
-	}
-	return out
+	key := func(i int) float64 { return ps[i].Score(d) - ps[i].Typical }
+	ranked := slices.Clone(out)
+	slices.SortStableFunc(ranked, func(a, b int) int {
+		if sa, sb := ps[a].Sure(d), ps[b].Sure(d); sa != sb {
+			if sa {
+				return -1
+			}
+			return 1
+		}
+		if c := cmp.Compare(key(b), key(a)); c != 0 {
+			return c
+		}
+		return cmp.Compare(ps[b].Score(d), ps[a].Score(d))
+	})
+	ranked = ranked[:2]
+	slices.Sort(ranked)
+	return ranked
 }
 
 // doubled is step 4 of DeckPackets: it returns the Double packet of out
@@ -372,6 +446,54 @@ func doubled(ps []Packet, d PacketDeck, out []int) (int, bool) {
 		}
 	}
 	return 0, false
+}
+
+// scoreEps is the tolerance of a tie of 2 scores.
+const scoreEps = 1e-9
+
+// weakest is step 6 of DeckPackets: it adds the packet with the best Score
+// to a deck with 1 packet, without the cards of that packet. A tie goes to
+// the packet with more evidence cards (evidence), so 1 weak card counts.
+func weakest(ps []Packet, d PacketDeck, out []int) []int {
+	claimed := map[string]bool{}
+	ps[out[0]].claimed(d, claimed)
+	rest := d.without(claimed)
+	best, top, cards := -1, 0.0, 0
+	for i, p := range ps {
+		if i == out[0] || p.Confidence == "none" || len(p.Cards) == 0 || yields(ps, d, i) {
+			continue
+		}
+		s, n := p.Score(rest), p.evidence(rest)
+		// The scores are sums of quarters, so a tie is within scoreEps.
+		tie := math.Abs(s-top) < scoreEps
+		if n > 0 && (s > top && !tie || tie && n > cards) {
+			best, top, cards = i, s, n
+		}
+	}
+	if best < 0 {
+		return out
+	}
+	out = append(out, best)
+	slices.Sort(out)
+	return out
+}
+
+// evidence returns the number of card titles of a deck in the features of
+// a packet with a Weight, in its home house, without the Min of a list.
+func (p Packet) evidence(d PacketDeck) int {
+	home := p.home(d)
+	seen := map[string]bool{}
+	for _, c := range p.Cards {
+		if c.Weight == 0 || c.Token {
+			continue
+		}
+		for _, t := range append([]string{c.Title}, c.AnyOf...) {
+			if t != "" && d.in(t, home) {
+				seen[t] = true
+			}
+		}
+	}
+	return len(seen)
 }
 
 // lastResort is step 5 of DeckPackets: it adds the strongest last-resort
