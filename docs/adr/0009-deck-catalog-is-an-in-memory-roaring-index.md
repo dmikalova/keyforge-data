@@ -266,6 +266,16 @@ user wants fast queries and correct, durable data.
 - An instance reads a snapshot only at boot. Then it sets the cursor from
   the snapshot header and applies the newer rows. There is no reload while
   the instance runs. This keeps one copy of the index in memory.
+- Two paths bring newer data to a running service without a second copy.
+  The instance takes the card data of each new dataset into the index that
+  it has (`Index.RefreshCards`): a fixed text or a new architect needs no
+  snapshot. The deck counts that the build made from the cards, such as the
+  rarity totals, wait for the next snapshot.
+- `build-index -roll <service>` sets the template annotation
+  `mklv.tech/index-version` of the service after a new snapshot, at most
+  once per `-roll-every` (24 hours). Cloud Run then rolls a new revision,
+  and the old revision serves until the new one boots on the snapshot. The
+  infrastructure module ignores the annotation.
 - The build prunes the `deck_delta` rows that a snapshot has and that are
   older than 3 hours. An instance boots from the newest snapshot, so it
   needs only the rows after it. The Supabase free tier has 500 MB, and

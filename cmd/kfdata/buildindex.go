@@ -54,6 +54,13 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"",
 		"public bucket to copy the accolade images to, such as "+distill.PublicBucket,
 	)
+	roll := fs.String(
+		"roll",
+		"",
+		"Cloud Run service to roll a new revision of after a new index, such as "+
+			"projects/p/locations/us-west1/services/keyforge-decks",
+	)
+	rollEvery := fs.Duration("roll-every", 24*time.Hour, "the least time between two rolls")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -78,6 +85,13 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 			return err
 		}
 		src.live, src.pull = ls, p
+	}
+	if *roll != "" {
+		r, err := newReviser(ctx, *roll, *rollEvery)
+		if err != nil {
+			return err
+		}
+		src.roll = r
 	}
 	if *every <= 0 {
 		return buildOnce(ctx, log, src, *out, *dataset, *maxDecks)
@@ -107,6 +121,9 @@ type buildSource struct {
 	pull  *rawpush.Pusher
 	// images is the public bucket of the accolade image copies, or nil.
 	images accoladeSink
+	// roll rolls a new revision of the service that reads the index, or is
+	// nil.
+	roll *reviser
 }
 
 // stores returns the stores to read.
@@ -229,6 +246,7 @@ func buildOnce(
 	if err := publish(ctx, log, x, out); err != nil {
 		return err
 	}
+	src.roll.after(ctx, log, h.Version, time.Now())
 	if db != nil {
 		queueMissing(ctx, log, db, x)
 		n, err := db.PruneDelta(ctx, seq, deltaKeep)
