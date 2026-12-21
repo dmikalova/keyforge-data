@@ -64,7 +64,7 @@ func fixtureDataset() *card.Dataset {
 			{
 				ID: "pitlord", Title: "Pitlord", House: "dis", Type: "creature",
 				Power: power(9), Armor: 1, Keywords: map[string]int{"taunt": 0},
-				Traits: []string{"demon"},
+				Traits: []string{"demon"}, Counters: []string{"doom"},
 				Printings: []card.Printing{{
 					Set: "ageofascension", Number: "80", Rarity: "Rare",
 					MVIDs: []string{mvPit},
@@ -166,6 +166,11 @@ func TestSearch(t *testing.T) {
 		{`icons>=1`, []string{deckA}},
 		{`keyword:taunt>=2`, []string{deckB}},
 		{`trait:giant>=2`, []string{deckA}},
+		{`counter:doom>=2`, []string{deckB}},
+		{`counter:`, []string{deckB, deckA}},
+		{`counter:>=2`, []string{deckB}},
+		{`card(counter:doom)>=2`, []string{deckB}},
+		{`card(counter:)`, []string{deckB, deckA}},
 		{`is:maverick`, []string{deckB}},
 		{`is:legacy`, []string{deckB}},
 		{`is:enhanced`, []string{deckA}},

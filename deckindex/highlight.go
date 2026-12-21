@@ -13,7 +13,8 @@ import (
 // CardMatches returns, for each deck of ids, the slots (Copy.Slot) of the
 // copies that a card condition of the query matches. A card condition is a
 // card() subquery, a prophecy() group, or a deck term that counts cards: type:creature>=12,
-// keyword:elusive, trait:giant, rarity:rare, bonus:capture and is:maverick.
+// keyword:elusive, trait:giant, counter:doom, rarity:rare, bonus:capture and
+// is:maverick.
 // A condition under a NOT matches no copy. A deck without a matching copy,
 // or an unknown ID, has no entry.
 func (x *Index) CardMatches(
@@ -184,6 +185,9 @@ func cardCond(t *query.Term) query.Node {
 		}
 	case liftFields[t.Field] && t.Key != "":
 		return has(t.Field, "", query.Value{Text: t.Key})
+	case t.Field == FieldCounter && t.Op == query.OpHas && t.Value.Text == "":
+		// A bare counter: is card(counter:), any counter.
+		return has(FieldCounter, "", query.Value{})
 	case t.Field == FieldBonus && t.Key != "":
 		one := query.Value{Text: strconv.Itoa(1), Num: 1}
 

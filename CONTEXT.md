@@ -117,6 +117,13 @@ A card object that Master Vault makes for a card with Enhance icons in one
 deck. A deck needs the icons. The card gallery ignores enhanced copies: they
 are the same card as the base card.
 
+**Counter type**:
+A named counter that a card text puts on a card, such as a doom counter or a
+time counter. These counters have no official game component, and the card
+that makes them gives their rules. The counters with an official component
+(+1 power, ward, enrage, stun) are not counter types. The field is
+`counter:doom`, and `counter:` finds every card with a counter type.
+
 **Gigantic creature**:
 One card with two halves: the base half and the art half. The base half has the
 power, the armor, and the text. The image is a composite: the two halves side

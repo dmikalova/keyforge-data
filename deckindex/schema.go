@@ -22,6 +22,9 @@ const (
 	FieldBonus    = "bonus"
 	FieldKeyword  = "keyword"
 	FieldTrait    = "trait"
+	// FieldCounter counts the cards that name a counter type:
+	// counter:doom, or counter: for any counter (cardquery.FieldCounter).
+	FieldCounter = cardquery.FieldCounter
 	// FieldPod is the pod group (pod.go): pod(power>=40) is a deck with a
 	// pod of 40 or more power. A pod is the copies in one house.
 	FieldPod = "pod"
@@ -164,6 +167,20 @@ func (x *Index) icons() []string {
 	return append(icons, IconHouse)
 }
 
+// counters returns the counter types of the cards, sorted.
+func (x *Index) counters() []string {
+	var out []string
+	for _, it := range x.items {
+		for _, c := range it.Card.Counters {
+			if !slices.Contains(out, c) {
+				out = append(out, c)
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
 // deckSchema is the deck query language.
 type deckSchema struct {
 	fields []query.FieldInfo
@@ -219,6 +236,7 @@ func newDeckSchema(x *Index) *deckSchema {
 		},
 		{Name: FieldKeyword, Alias: "k", Kind: query.KindKeyed, Values: derive.KeywordNames()},
 		{Name: FieldTrait, Alias: "tr", Kind: query.KindKeyed},
+		{Name: FieldCounter, Kind: query.KindKeyed, Values: x.counters(), AnyValue: true},
 		{
 			Name: query.FlagField, Kind: query.KindFlag, Counted: true,
 			Values: []string{

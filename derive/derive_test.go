@@ -84,6 +84,30 @@ func TestCardAbilities(t *testing.T) {
 	}
 }
 
+func TestCounters(t *testing.T) {
+	cases := []struct {
+		text string
+		want []string
+	}{
+		{"Action: Put a doom counter on a creature.", []string{"doom"}},
+		{"Play: Put 3 hatch counters on Extrematode Infection.", []string{"hatch"}},
+		{"Reap: Put an ignorance counter on an enemy creature.", []string{"ignorance"}},
+		{
+			"Put a Yea or a Nay counter on Election. If Election has 6 Yea counters",
+			[]string{"nay", "yea"},
+		},
+		{"Move half the time counters (rounding up) to Synchronizer.", []string{"time"}},
+		{"Give a creature two +1 power counters. Ward a creature.", nil},
+		{"Remove each +1 power counter. If one or more counters are removed", nil},
+		{"Also swap all Æmber, damage, counters, and upgrades.", nil},
+	}
+	for _, c := range cases {
+		if got := Counters(c.text); !slices.Equal(got, c.want) {
+			t.Errorf("Counters(%q) = %v, want %v", c.text, got, c.want)
+		}
+	}
+}
+
 func TestDisplay(t *testing.T) {
 	for in, want := range map[string]string{
 		"Play: Gain 1A.":                                                   "Play: Gain 1 Æmber.",

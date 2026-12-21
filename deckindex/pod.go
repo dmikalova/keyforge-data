@@ -24,17 +24,18 @@ var podStats = map[string]bool{
 	FieldRarity:  true,
 	FieldKeyword: true,
 	FieldTrait:   true,
+	FieldCounter: true,
 }
 
 // podStat returns the canonical key of a pod stat of sort:pod(q).stat, or
 // an error: power, armor, amber, bonus, bonus:<icon>, type:<type>,
-// rarity:<rarity>, keyword:<keyword>, or trait:<trait>.
+// rarity:<rarity>, keyword:<keyword>, trait:<trait>, or counter:<counter>.
 func (s *deckSchema) podStat(key string) (string, error) {
 	name, value, keyed := strings.Cut(key, ":")
 	f, ok := s.Field(name)
 	if !ok || !podStats[f.Name] {
 		return "", fmt.Errorf("%q is not a pod stat: use power, armor, amber, bonus:<icon>, "+
-			"type:<type>, rarity:<rarity>, keyword:<keyword> or trait:<trait>", key)
+			"type:<type>, rarity:<rarity>, keyword:<keyword>, trait:<trait> or counter:<counter>", key)
 	}
 	field := f.Name
 	if field == "aember" {

@@ -79,6 +79,8 @@ func (x *Index) termValues(t *query.Term) ([]uint16, bool) {
 		if t.Key != "" {
 			return x.cardCounts(nil, t), true
 		}
+	case FieldCounter:
+		return x.cardCounts(nil, t), true
 	case FieldAccolade:
 		return x.statValues(statAccolades), true
 	}

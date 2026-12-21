@@ -299,6 +299,32 @@ func CardAbilities(text string) []string {
 	return out
 }
 
+// officialCounters are the counters with an official game component. They
+// are status counters with rules of their own, not a counter type of a card.
+var officialCounters = map[string]bool{"power": true, "ward": true, "enrage": true, "stun": true}
+
+// counterRe finds a named counter after an article or an amount: "a doom
+// counter", "3 hatch counters", "6 Yea counters". The article keeps out
+// "one or more counters" and "Æmber, damage, counters".
+var counterRe = regexp.MustCompile(
+	`(?i)\b(?:a|an|the|each|all|no|\d+)\s+([a-z]+)\s+counters?\b`,
+)
+
+// Counters returns the counter types of the card text in lowercase and in
+// order, or nil: the counters without an official component, such as
+// "doom" and "time".
+func Counters(text string) []string {
+	var out []string
+	for _, m := range counterRe.FindAllStringSubmatch(Text(text), -1) {
+		name := strings.ToLower(m[1])
+		if !officialCounters[name] && !slices.Contains(out, name) {
+			out = append(out, name)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
 // TideToken stands for the tide icon in Display text. The site replaces it
 // with the icon.
 const TideToken = "{tide}"

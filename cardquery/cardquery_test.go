@@ -1,6 +1,7 @@
 package cardquery
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
@@ -186,5 +187,54 @@ func TestArchitect(t *testing.T) {
 
 	if len(got) != 2 || got[0] != napping.Title || got[1] != dragons.Title {
 		t.Errorf("is:architect = %q, want the 2 architect cards", got)
+	}
+}
+
+// TestCounter checks that counter:<type> finds the cards that name the
+// counter, and that a bare counter: finds every card with a counter.
+func TestCounter(t *testing.T) {
+	t.Parallel()
+
+	items := []*Item{
+		{Card: &card.Card{Title: "Wretched Doll", Counters: []string{"doom"}}},
+		{Card: &card.Card{Title: "Election", Counters: []string{"nay", "yea"}}},
+		{Card: &card.Card{Title: "Anger"}},
+	}
+
+	reg, err := New(items, nil, func(string) []string { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for src, want := range map[string][]string{
+		"counter:doom": {"Wretched Doll"},
+		"counter:Yea":  {"Election"},
+		"counter:":     {"Wretched Doll", "Election"},
+		"-counter:":    {"Anger"},
+	} {
+		q, err := reg.Parse(src)
+		if err != nil {
+			t.Errorf("%s: %v", src, err)
+
+			continue
+		}
+
+		match := reg.Match(q)
+
+		var got []string
+
+		for _, it := range items {
+			if match(it) {
+				got = append(got, it.Card.Title)
+			}
+		}
+
+		if !slices.Equal(got, want) {
+			t.Errorf("%s = %q, want %q", src, got, want)
+		}
+	}
+
+	if _, err := reg.Parse("counter:bogus"); err == nil {
+		t.Error("counter:bogus parses, want an unknown value error")
 	}
 }

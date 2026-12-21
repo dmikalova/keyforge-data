@@ -56,6 +56,10 @@ type Card struct {
 	Abilities []string `json:"abilities,omitempty"`
 	// Enhance counts the icons that the card's Enhance keywords give.
 	Enhance map[string]int `json:"enhance,omitempty"`
+	// Counters are the counter types that the card text names, such as
+	// "doom": the counters without an official component. See
+	// derive.Counters.
+	Counters []string `json:"counters,omitempty"`
 	// Flags are the "is:" flags: reference, tokencreature, gigantic,
 	// eviltwin, the houseless kind labels, and the copies flags of the deck
 	// rules (copies2 for "Always 2+ copies", copies3 for "Always 3+ copies").

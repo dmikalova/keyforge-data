@@ -63,6 +63,7 @@ var liftFields = map[string]bool{
 	FieldRarity:  true,
 	FieldKeyword: true,
 	FieldTrait:   true,
+	FieldCounter: true,
 }
 
 // canonizer rewrites a deck query to its canonical form (ADR 0015) and
@@ -324,7 +325,9 @@ func (c *canonizer) lift(n *query.Sub) query.Node {
 			return n
 		}
 		f, ok := c.schema.Field(t.Field)
-		if !ok || len(f.Values) > 0 && !hasValue(f.Values, key) {
+		// A bare counter: has no key, and its field takes any value.
+		anyValue := key == "" && f.AnyValue
+		if !ok || len(f.Values) > 0 && !hasValue(f.Values, key) && !anyValue {
 			return n
 		}
 		out := &query.Term{Field: t.Field, Key: key, Op: query.OpHas, Pos: n.Pos}

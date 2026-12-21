@@ -36,6 +36,8 @@ func TestCardMatches(t *testing.T) {
 	}{
 		{"card(n:troll)", []string{"Troll", "Troll"}, []string{"Troll"}},
 		{"type:action", []string{"Library Access", "Library Access"}, []string{"Library Access"}},
+		{"counter:doom", []string{"Pitlord"}, []string{"Pitlord", "Pitlord"}},
+		{"counter:", []string{"Pitlord"}, []string{"Pitlord", "Pitlord"}},
 		{
 			"type:creature>=2 card(n:pitlord)",
 			[]string{"Pitlord", "Troll", "Troll"},

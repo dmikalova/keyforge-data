@@ -6,6 +6,7 @@ import (
 
 	"github.com/RoaringBitmap/roaring/v2"
 
+	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/query"
 )
@@ -121,7 +122,7 @@ func (x *Index) deckTerm(st *stop, t *query.Term) *roaring.Bitmap {
 		return counted(st, x.bonusCounts(st, t.Key), keyedPred(t))
 	case FieldPodBonus:
 		return counted(st, x.podBonusCounts(st, t.Key), keyedPred(t))
-	case FieldKeyword, FieldTrait:
+	case FieldKeyword, FieldTrait, FieldCounter:
 		return counted(st, x.cardCounts(st, t), keyedPred(t))
 	}
 	for _, f := range numberFields {
@@ -313,8 +314,8 @@ func (x *Index) bonusCounts(st *stop, icon string) []uint16 {
 	return counts
 }
 
-// cardCounts returns the number of cards of each deck with a keyword or a
-// trait. A card counts once, also with a keyword value ("assault 3") or
+// cardCounts returns the number of cards of each deck with a keyword, a
+// trait, or a counter type. A card counts once, also with a keyword value ("assault 3") or
 // with more than one matching keyword. Only the 36 cards count: the token
 // creature and the reference cards do not.
 func (x *Index) cardCounts(st *stop, t *query.Term) []uint16 {
@@ -325,26 +326,33 @@ func (x *Index) cardCounts(st *stop, t *query.Term) []uint16 {
 		if it.NonDeck || it.Card.HasFlag(cardquery.FlagReference) {
 			continue
 		}
-		if cardHas(it.Card.Keywords, it.Card.Traits, t.Field, want) {
+		if cardHas(it.Card, t.Field, want) {
 			addSlots(st, counts, x.printBM(i), 1)
 		}
 	}
 	return counts
 }
 
-// cardHas reports whether a card has a keyword (field keyword) or a trait
-// (field trait). An empty want matches any keyword or trait.
-func cardHas(keywords map[string]int, traits []string, field, want string) bool {
+// cardHas reports whether a card has a keyword (field keyword), a trait
+// (field trait), or a counter type (field counter). An empty want matches
+// any value.
+func cardHas(c *card.Card, field, want string) bool {
 	switch field {
 	case FieldKeyword:
-		for k := range keywords {
+		for k := range c.Keywords {
 			if want == "" || query.Normalize(k) == want {
 				return true
 			}
 		}
 	case FieldTrait:
-		for _, tr := range traits {
+		for _, tr := range c.Traits {
 			if want == "" || query.Normalize(tr) == want {
+				return true
+			}
+		}
+	case FieldCounter:
+		for _, v := range c.Counters {
+			if want == "" || query.Normalize(v) == want {
 				return true
 			}
 		}

@@ -89,6 +89,9 @@ const (
 // FieldDeckHouse is the field of the house that a copy is in.
 const FieldDeckHouse = "deckhouse"
 
+// FieldCounter is the field of the counter types of a card (card.Card.Counters).
+const FieldCounter = "counter"
+
 // HouseNone is the house value of a card without a house.
 const HouseNone = "none"
 
@@ -143,9 +146,12 @@ func fields(
 	setValues []string,
 	setNames func(string) []string,
 ) []query.Field[*Item] {
-	var houses, types, rarities []string
+	var houses, types, rarities, counters []string
 	for _, it := range items {
 		houses = appendNew(houses, HouseOf(it.Card))
+		for _, c := range it.Card.Counters {
+			counters = appendNew(counters, c)
+		}
 		houses = appendNew(houses, it.DeckHouse)
 		for _, t := range Types(it.Card) {
 			types = appendNew(types, t)
@@ -157,6 +163,7 @@ func fields(
 			houses = appendNew(houses, p.House)
 		}
 	}
+	slices.Sort(counters)
 	setCanon := SetCanon(setValues, setNames)
 	printing := func(get func(*card.Printing) []string) func(*Item) []string {
 		return func(it *Item) []string {
@@ -240,6 +247,12 @@ func fields(
 		{
 			Name: "trait", Alias: "tr", Kind: query.KindEnum,
 			Strings: func(it *Item) []string { return it.Card.Traits },
+		},
+		{
+			// The counter types of the card text: counter:doom. A bare
+			// "counter:" finds every card with one.
+			Name: FieldCounter, Kind: query.KindEnum, Values: counters,
+			Strings: func(it *Item) []string { return it.Card.Counters },
 		},
 		{
 			Name: query.NumberField, Kind: query.KindNumber,
