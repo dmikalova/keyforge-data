@@ -412,5 +412,34 @@
       "P21": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/zh-hant/886_P21_b0c5225fdf7c_zh-hant.png",
       "P22": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/zh-hant/886_P22_a6007d8162d9_zh-hant.png"
     }
+  },
+  "architects": {
+    "061": {
+      "kind": "unknown"
+    },
+    "074": {
+      "kind": "unknown"
+    },
+    "077": {
+      "kind": "unknown"
+    },
+    "079": {
+      "kind": "unknown"
+    },
+    "148": {
+      "kind": "unknown"
+    },
+    "269": {
+      "kind": "unknown"
+    },
+    "288": {
+      "kind": "unknown"
+    },
+    "291": {
+      "kind": "unknown"
+    },
+    "292": {
+      "kind": "unknown"
+    }
   }
 }

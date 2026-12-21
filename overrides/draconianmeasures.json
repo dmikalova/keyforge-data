@@ -280,12 +280,45 @@
     "278": "Marko Fiedler"
   },
   "architects": {
+    "026": {
+      "kind": "unknown"
+    },
+    "058": {
+      "kind": "unknown"
+    },
+    "062": {
+      "kind": "unknown"
+    },
+    "063": {
+      "kind": "unknown"
+    },
+    "125": {
+      "kind": "unknown"
+    },
+    "132": {
+      "kind": "unknown"
+    },
     "138": {
+      "kind": "unknown"
+    },
+    "167": {
+      "kind": "unknown"
+    },
+    "184": {
+      "kind": "unknown"
+    },
+    "187": {
       "kind": "unknown"
     },
     "189": {
       "kind": "public",
       "name": "dmikalova"
+    },
+    "191": {
+      "kind": "unknown"
+    },
+    "202": {
+      "kind": "unknown"
     }
   }
 }

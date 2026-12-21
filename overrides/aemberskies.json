@@ -332,5 +332,16 @@
     "S21": "Franklin Fernandes",
     "S22": "Kaion Luong",
     "S23": "Davey Baker"
+  },
+  "architects": {
+    "201": {
+      "kind": "unknown"
+    },
+    "205": {
+      "kind": "unknown"
+    },
+    "263": {
+      "kind": "unknown"
+    }
   }
 }
