@@ -4,9 +4,13 @@ import (
 	"context"
 	"log/slog"
 	"maps"
+	"os"
 	"time"
 
+	"google.golang.org/api/option"
 	runapi "google.golang.org/api/run/v2"
+
+	"github.com/dmikalova/keyforge-data/deckstore"
 )
 
 // indexAnnotation is the template annotation of the service that names the
@@ -24,9 +28,14 @@ type reviser struct {
 }
 
 // newReviser makes the reviser of service, such as
-// projects/p/locations/us-west1/services/keyforge-decks.
+// projects/p/locations/us-west1/services/keyforge-decks. It uses the key in
+// KFDATA_GCP_CREDENTIALS, or the default credentials.
 func newReviser(ctx context.Context, service string, every time.Duration) (*reviser, error) {
-	runs, err := runapi.NewService(ctx)
+	var opts []option.ClientOption
+	if key := os.Getenv(deckstore.CredentialsEnv); key != "" {
+		opts = append(opts, option.WithAuthCredentialsJSON(option.ServiceAccount, []byte(key)))
+	}
+	runs, err := runapi.NewService(ctx, opts...)
 	if err != nil {
 		return nil, err
 	}
