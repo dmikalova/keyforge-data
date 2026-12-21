@@ -1087,8 +1087,8 @@ The confirmed deck had a weak second packet (Mars Abduction 0.75), and so do 22 
 shard decks (Bot Team 8, Brobnar Weapons 4, Mars Abduction 2, others 1 or 2). See "Double Shard
 over a weak packet (2026-12-20)".
 
-The review pages (`docs/packets-review`) now mark a packet "required" when the deck has a sure
-anchor of it, such as Rocket Boots for Rocket Tezzy.
+The review pages (`tmp/packets/review-*-packets.md`) now mark a packet "required" when the deck
+has a sure anchor of it, such as Rocket Boots for Rocket Tezzy.
 
 ## Double Shard over a weak packet (2026-12-20)
 
@@ -1164,3 +1164,22 @@ Result: all 7,442 decks have 2 packets. Precision 0.931 to 0.948, recall 0.952 s
 to 14). All 5 one-packet decks get the packet of the table above. A doubtful drop: c93e3861
 (The Rajah of Gangadun) keeps Dark Æmber Vault and Logos Draw-ma and drops Molluscaller (2.00,
 typical 2.25).
+
+## Double Training Costs (2026-12-20)
+
+The owner of 320e3dd5 (N. Y. Rarirate of the Truculent Coliseum) confirmed Training Costs
+twice. The rules give Shard (1.00) and Training Costs (2.25).
+
+- The deck has 1 Training Costs and 1 Bellatoran Warrior, as all 163 decks with Training Costs
+  do. A double packet does not bring a second copy of its anchor.
+- The deck has 2 Inspiring Oration. Copies do not show a double: Carotruth, the She-wolf of
+  Computers has 2 Arm the Plebeians and a separate anchored packet.
+- The deck has 2 shards (Knowledge, Hope) without the Shard packet. The confirmed Shard deck
+  cb56138d also has 2 shards (Pain, Hate). So 2 shards do not tell Shard from chance.
+
+A test made Training Costs a double packet (`double=yes`). 12 decks changed to Training Costs
+twice, all with a weak second packet (0.50 to 1.25). 320e3dd5 did not change: Shard at 1.00 is
+not below its typical score. The precision and the recall did not change. The change stays out:
+it does not fix the confirmed deck, and nothing confirms the 12 decks. The confirmation is in
+`confirmed.tsv`. The statistics count Training Costs in 320e3dd5 as found and Shard as
+unconfirmed.

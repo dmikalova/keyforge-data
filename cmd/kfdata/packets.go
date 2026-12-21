@@ -47,7 +47,7 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 	out := fs.String("out", "tmp/packets", "output directory")
 	review := fs.String(
 		"review",
-		"docs/packets-review",
+		"tmp/packets",
 		"directory for the review pages of the decks with other than 2 packets",
 	)
 	overrides := fs.String("overrides", "overrides", "override directory for _packets.json")
@@ -331,9 +331,7 @@ func readCSV(file string) ([][]string, error) {
 
 // writeReview writes review-<n>-packets.tsv to dir and review-<n>-packets.md
 // to mdDir, for each number n of packets other than 2
-// (packets.Detection.WriteReviewTSV and WriteReviewMarkdown). The Markdown
-// pages are in the repository, so that a reviewer can read them on GitHub.
-// It removes the review files of an earlier run first, so that no old file
+// (packets.Detection.WriteReviewTSV and WriteReviewMarkdown). It removes the review files of an earlier run first, so that no old file
 // stays.
 func writeReview(dir, mdDir string, det *packets.Detection) error {
 	if err := os.MkdirAll(mdDir, 0o750); err != nil {
