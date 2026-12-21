@@ -82,7 +82,7 @@ const (
 	// maverick in the house of its own printing.
 	FlagMVError = "mverror"
 	// FlagArchitect is a copy of an Architects of the Crucible printing
-	// (card.Printing.Architect): a card that a backer helped to make.
+	// (card.Printing.Architect): a card featuring a community member.
 	FlagArchitect = "architect"
 )
 

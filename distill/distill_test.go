@@ -219,9 +219,11 @@ func TestRun(t *testing.T) {
 	if img := troll.Printings[0].Image; img != "callofthearchons/046.webp?v=7" {
 		t.Errorf("troll image %q keeps the version", img)
 	}
-	if a := troll.Printings[0].Architect; a == nil || a.Name != "dmikalova" ||
-		troll.Printings[1].Architect != nil {
-		t.Errorf("troll architects: %+v %+v", a, troll.Printings[1].Architect)
+	// A reprint of an architect card has the architect too.
+	for _, p := range troll.Printings {
+		if a := p.Architect; a == nil || a.Name != "dmikalova" {
+			t.Errorf("troll %s architect: %+v", p.Set, a)
+		}
 	}
 	if got := troll.Printings[0].MVIDs; !slices.Equal(got, []string{"t1", "t2"}) {
 		t.Errorf("troll MV IDs: %v (the maverick must not count)", got)

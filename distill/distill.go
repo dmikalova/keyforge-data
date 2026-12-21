@@ -192,6 +192,7 @@ func Run(in Input) (card.Dataset, []Problem) {
 	evilTwinRarities(cards)
 	mergeHouses(cards)
 	houselessAnomalies(cards)
+	architectReprints(cards)
 	maverickImages(cards)
 	missingImages(cards)
 	d := r.dataset(cards)
@@ -778,6 +779,31 @@ func mergeHouses(cards map[string]*card.Card) {
 		sortPrintings(target)
 	}
 	joinHouseless(cards)
+}
+
+// architectReprints gives the architect of a card to all its printings: a
+// reprint of an architect card still shows the community member.
+func architectReprints(cards map[string]*card.Card) {
+	rank := map[string]int{
+		card.ArchitectPublic: 3, card.ArchitectAnonymous: 2, card.ArchitectUnknown: 1,
+	}
+	for _, c := range cards {
+		var best *card.Architect
+		for _, p := range c.Printings {
+			if p.Architect != nil && (best == nil || rank[p.Architect.Kind] > rank[best.Kind]) {
+				best = p.Architect
+			}
+		}
+		if best == nil {
+			continue
+		}
+		for i := range c.Printings {
+			if c.Printings[i].Architect == nil {
+				a := *best
+				c.Printings[i].Architect = &a
+			}
+		}
+	}
 }
 
 // joinHouseless joins a plain houseless card into the card with the same

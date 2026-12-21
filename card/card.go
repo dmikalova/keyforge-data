@@ -136,7 +136,8 @@ type Printing struct {
 	// artDiffers). The search flag is:mverror finds them.
 	Errors []string `json:"mv_errors,omitempty"`
 	// Architect is the backer of Architects of the Crucible behind the
-	// printing, from the "architects" section of overrides/<set>.json.
+	// card, from the "architects" section of overrides/<set>.json. All the
+	// printings of an architect card have it.
 	Architect *Architect `json:"architect,omitempty"`
 }
 
