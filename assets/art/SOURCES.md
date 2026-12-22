@@ -18,6 +18,7 @@ were resized to it.
 | `vaultassault`    | 600 px      | 85      |
 | `certaindarkness` | 600 px      | 85      |
 | `card`            | 600 px      | 85      |
+| `rulings`         | none        | 85      |
 
 ## Logos
 
@@ -279,3 +280,15 @@ user gave an upscaled 600 x 840 px card image on 2026-12-20.
 | File                            | Card                                      | Use                     |
 | ------------------------------- | ----------------------------------------- | ----------------------- |
 | `card/codex-of-true-names.webp` | Codex of True Names, Arthur Magalhaes art | The Codex app previews. |
+
+## Ruling sources
+
+The `rulings` group holds the source files of the FFG rulings and the
+community commentary on Archon Arcana: screenshots of emails and posts, and
+one PDF. Each file has the Archon Arcana file name (`File:<name>`) with the
+extension `.webp`. The images were downloaded from Archon Arcana on
+2026-12-22 and converted to webp at full size.
+
+- `FFG_Rulings_16_December_2020.pdf` is the original PDF.
+- `FFG_Rulings_16_December_2020.webp` is its first page at 100 dpi, for the
+  thumbnail.
