@@ -388,6 +388,7 @@ Use the SVG files. The PNG files stay for the sites that draw raster icons, for 
 | `bonus/discard.svg` | `bonus/discard.png` | Traced, 2 colors, smoothed |
 | `bonus/draw.svg` | `bonus/draw.png` | Traced, 2 colors, smoothed |
 | `bonus/power.svg` | The +1 power counter of the KeyForge 1.1 punchboard (`token/power.png`, visual reference only) | Drawn on 2026-12-04: the power badge with a dark rim, a red face, and a white "+1" with a dark outline. The badge is a diamond (the straight points) on a square (the diagonal points), as on the counter. We measured the outline of the counter: the straight points are 61 px from the center, the diagonal points 57.8 px, and the notches 49.5 px, 31 degrees from the straight points. So the diagonal points are shorter and narrower than the straight points. The straight points are round, and the diagonal points are almost sharp. The old drawing was a regular eight-point star. |
+| `bonus/enhance-power.svg` | The +1 power enhance icon in the Enhance text of Draconian Measures cards, for example Colt Sleven (an 850 px image from the user, visual reference only) | Drawn on 2026-12-22: a red outline of a square and a diamond, with round diamond points. Use it only for a +1 power enhancement: the Enhance attribute and the Enhance text. Other uses of the +1 power counter keep `bonus/power.svg`. |
 
 ## References
 
