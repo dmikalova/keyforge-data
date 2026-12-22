@@ -137,7 +137,7 @@ When you play Opportunist, it enters play attached to Rad Penny, then Opportunis
 
 Source: <https://badpennypress.substack.com/p/issue-16>
 
-*My opponent has [Shadow Self](https://archonarcana.com/Shadow_Self)with 8 damage in their battleline with a neighbor on each side. I use [Cowfyne](https://archonarcana.com/Cowfyne) to attack Shadow Self. What happens?*
+*My opponent has [Shadow Self](https://archonarcana.com/Shadow_Self) with 8 damage in their battleline with a neighbor on each side. I use [Cowfyne](https://archonarcana.com/Cowfyne) to attack Shadow Self. What happens?*
 
 Shadow Self always presents some interesting challenges to damage resolution. In this case, Cowfyne exhausts, and chooses to [fight](https://archonarcana.com/Fight) Shadow Self. Cowfyne's Before Fight: ability resolves, setting 2 [pending damage](https://archonarcana.com/Damage) to each of Shadow Self's neighbors. As that damage processes, Shadow Self's [replacement effect](https://archonarcana.com/Replacement_Effects) resolves, and the damage gets put onto Shadow Self. Shadow Self is destroyed and leaves play. The creature Cowfyne attacked left play during the before fight window, so the rest of the fight doesn't happen.
 
@@ -199,7 +199,7 @@ Source: <https://badpennypress.substack.com/p/issue-23>
 
 *My opponent has [Autocannon](https://archonarcana.com/Autocannon) in play. If I play [Arm the Plebeians](https://archonarcana.com/Arm_the_Plebeians) and my token creature is a 1-power [Researcher](https://archonarcana.com/Researcher), will the Researcher be warded in time to protect it from being destroyed by Autocannon?*
 
-No. If resolving part of the instructions of a[card ability](https://archonarcana.com/Ability) causes other card effects to begin to resolve, resolve those other card effects before continuing to resolve the instructions of the first card. In this case, the 1-power token creature will enter play, which will cause Autocannon to resolve, dealing one damage and destroying Researcher. That destruction completes (and the Researcher is moved out of play) before finishing the resolution of the rest of Arm the Plebians' Play: ability.
+No. If resolving part of the instructions of a [card ability](https://archonarcana.com/Ability) causes other card effects to begin to resolve, resolve those other card effects before continuing to resolve the instructions of the first card. In this case, the 1-power token creature will enter play, which will cause Autocannon to resolve, dealing one damage and destroying Researcher. That destruction completes (and the Researcher is moved out of play) before finishing the resolution of the rest of Arm the Plebians' Play: ability.
 
 ## Issue #24 (2023-07-03)
 
@@ -935,7 +935,7 @@ A: In this case, there is no valid location for the upgrade to be played to, so 
 
 Source: <https://badpennypress.substack.com/p/issue-110>
 
-***Q: I have [Sabira the Medium](https://archonarcana.com/Sabira_the_Medium) in my battleline and play[Invigorating Shower](https://archonarcana.com/Invigorating_Shower)with an empty discard pile, do I still gain 3 Æmber?***
+***Q: I have [Sabira the Medium](https://archonarcana.com/Sabira_the_Medium) in my battleline and play [Invigorating Shower](https://archonarcana.com/Invigorating_Shower) with an empty discard pile, do I still gain 3 Æmber?***
 
 A: Yes. Based on the FAQ entry for Sabira the Medium, "Sabira the Medium's ability resolves anytime you shuffle any number of cards (including zero) from your discard pile into your deck and your discard pile is empty afterwards." So in this case, playing Invigorating Shower when your discard pile is empty would cause you to shuffle your deck, adding zero cards into it from the discard pile. Then you would gain 3 Æmber from the resolution of Sabira the Medium's ability.
 
@@ -1059,7 +1059,7 @@ A: Yes. Activating a prophecy does not count as playing or discarding a card, so
 
 Speaking of Prophecies…
 
-The team at Archon Arcana has built a [list of them along with specific notes](https://archonarcana.com/Essay:Prophecies_and_Their_Timing)to help players sort out the timing of when the prophecy’s will fulfill. You can also download [this handy player aid](https://geeb.us/kfpg) from Bad Penny Press.
+The team at Archon Arcana has built a [list of them along with specific notes](https://archonarcana.com/Essay:Prophecies_and_Their_Timing) to help players sort out the timing of when the prophecy’s will fulfill. You can also download [this handy player aid](https://geeb.us/kfpg) from Bad Penny Press.
 
 ## Issue #125 (2025-07-07)
 
@@ -1069,7 +1069,7 @@ Source: <https://badpennypress.substack.com/p/issue-125>
 
 A: No. While the Dis card is face up, the zone under Cauldron is considered out-of-play, and therefore will not contribute to the key cost reduction for Forging an Alliance.
 
-Just a reminder, the team at Archon Arcana has built a [list of prophecies along with specific notes](https://archonarcana.com/Essay:Prophecies_and_Their_Timing)to help players sort out the timing of when the prophecy’s will fulfill. You can also download [this handy player aid](https://geeb.us/kfpg) from Bad Penny Press.
+Just a reminder, the team at Archon Arcana has built a [list of prophecies along with specific notes](https://archonarcana.com/Essay:Prophecies_and_Their_Timing) to help players sort out the timing of when the prophecy’s will fulfill. You can also download [this handy player aid](https://geeb.us/kfpg) from Bad Penny Press.
 
 ## Issue #126 (2025-07-14)
 
