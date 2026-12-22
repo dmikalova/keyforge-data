@@ -19,9 +19,10 @@ const iconsDst = "gs://mklv-keyforge-cards-public/images/icons/"
 type Icons mg.Namespace
 
 // Publish converts the PNG icons to webp, copies the SVG and webp icons, and
-// uploads all icons to the public bucket at images/icons/<group>/<name>.<ext>.
-// Icons are immutable for a year (immutableSync): a redrawn icon gets a new
-// name.
+// uploads all icons to the public bucket at
+// images/icons/<group>/<name>.<hash>.<ext>, with images/icons/manifest.json
+// (hashedSync, ADR 0016). A redrawn icon keeps its name: its new hash gives
+// it a new address.
 func (Icons) Publish() error {
 	dir, err := os.MkdirTemp("tmp", "icons-")
 	if err != nil {
@@ -75,7 +76,7 @@ func (Icons) Publish() error {
 			}
 		}
 	}
-	return immutableSync(dir, iconsDst, nil)
+	return hashedSync(dir, iconsDst, nil)
 }
 
 // artDst is where the sites read the game art.
@@ -84,12 +85,12 @@ const artDst = "gs://mklv-keyforge-cards-public/images/art/"
 // Art holds the targets for the game art in assets/art (ADR 0010).
 type Art mg.Namespace
 
-// Publish uploads the webp files in assets/art to the public bucket at
-// images/art/<group>/<name>.webp. The files are already web size, so the
-// upload copies them as they are. Art is immutable for a year
-// (immutableSync): new art gets a new name.
+// Publish uploads the files in assets/art to the public bucket at
+// images/art/<group>/<name>.<hash>.<ext>, with images/art/manifest.json
+// (hashedSync, ADR 0016). The files are already web size, so the upload
+// copies them as they are.
 func (Art) Publish() error {
-	return immutableSync("assets/art", artDst, regexp.MustCompile(`.*\.md$`))
+	return hashedSync("assets/art", artDst, regexp.MustCompile(`.*\.md$`))
 }
 
 // fontsDst is where the sites read the fonts.
