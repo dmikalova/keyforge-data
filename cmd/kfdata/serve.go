@@ -92,8 +92,8 @@ func serveData(ctx context.Context, log *slog.Logger, args []string) error {
 	dir := fs.String("dir", "/tmp/raw", "local raw store")
 	public := fs.String(
 		"public",
-		"",
-		"public bucket to copy new accolade images to, such as "+distill.PublicBucket,
+		distill.PublicBucket,
+		"public bucket to copy new accolade images to; empty turns it off",
 	)
 	if err := fs.Parse(args); err != nil {
 		return err
