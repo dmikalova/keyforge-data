@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/dmikalova/keyforge-data/crawl"
+	"github.com/dmikalova/keyforge-data/distill"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/rawpush"
 	"github.com/dmikalova/keyforge-data/sources"
@@ -68,6 +69,11 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"",
 		"a copy of the records of data.keyforge.cards, for the prophecy plan; the crawl does not write it",
 	)
+	public := fs.String(
+		"public",
+		distill.PublicBucket,
+		"public bucket to copy new accolade images to; empty turns it off",
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -115,6 +121,13 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	}
 	if feed := openDeckFeed(ctx, log, store, client, c); feed != nil {
 		defer feed.db.Close()
+		if *public != "" {
+			sink, err := openGCSSink(ctx, *public)
+			if err != nil {
+				return errors.Join(err, c.Close(nil, false), closeLocales(locales))
+			}
+			feed.images = sink
+		}
 		c.Sink = feed.sink
 		if *queue {
 			sched.Queue = feed.serve

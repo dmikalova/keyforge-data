@@ -97,3 +97,40 @@ func (r rewrite) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 	return http.DefaultTransport.RoundTrip(out)
 }
+
+// TestFeedMirrorsNewAccolades checks that the deck feed copies the image of
+// a new accolade one time, before the hourly build, and skips it after.
+func TestFeedMirrorsNewAccolades(t *testing.T) {
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, image.NewNRGBA(image.Rect(0, 0, 4, 5))); err != nil {
+		t.Fatal(err)
+	}
+	fetches := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fetches++
+		_, _ = w.Write(buf.Bytes())
+	}))
+	defer srv.Close()
+	sink := &fakeAccoladeSink{have: map[string]bool{}, puts: map[string]string{}}
+	f := &deckFeed{
+		log:         slog.New(slog.DiscardHandler),
+		images:      sink,
+		imageClient: &http.Client{Timeout: time.Minute, Transport: rewrite{srv.URL}},
+	}
+	accs := []deckindex.Accolade{{ID: "a", Image: deckindex.AccoladeSource + "OT26-Champ.png"}}
+	f.mirrorNew(accs)
+	f.mirrorNew(accs)
+	if fetches != 1 || sink.puts[deckindex.AccoladeFolder+"OT26-Champ.webp"] != "image/webp" {
+		t.Errorf("fetches = %d, copies = %v, want one OT26-Champ.webp", fetches, sink.puts)
+	}
+}
+
+// TestFeedWithoutBucket checks that a feed without a public bucket copies
+// nothing.
+func TestFeedWithoutBucket(t *testing.T) {
+	f := &deckFeed{log: slog.New(slog.DiscardHandler)}
+	f.mirrorNew([]deckindex.Accolade{{Image: deckindex.AccoladeSource + "X.png"}})
+	if f.tried != nil {
+		t.Errorf("tried = %v, want nothing", f.tried)
+	}
+}

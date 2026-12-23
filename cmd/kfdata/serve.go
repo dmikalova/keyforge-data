@@ -24,6 +24,7 @@ import (
 	"github.com/dmikalova/keyforge-data/deckdb"
 	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/deckstore"
+	"github.com/dmikalova/keyforge-data/distill"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/rawpush"
 )
@@ -89,6 +90,11 @@ func serveData(ctx context.Context, log *slog.Logger, args []string) error {
 	accolades := fs.String("accolades", "gs://mklv-keyforge-cards/raw/mv/linked/accolades/en",
 		"bucket prefix of the stored accolades, for their names")
 	dir := fs.String("dir", "/tmp/raw", "local raw store")
+	public := fs.String(
+		"public",
+		"",
+		"public bucket to copy new accolade images to, such as "+distill.PublicBucket,
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -97,7 +103,7 @@ func serveData(ctx context.Context, log *slog.Logger, args []string) error {
 	}
 	app := newDataApp(log, splitList(os.Getenv(CallersEnv)))
 	go app.load(ctx, func(ctx context.Context) (*dataService, error) {
-		return newDataService(ctx, log, *live, *index, *accolades, *dir)
+		return newDataService(ctx, log, *live, *index, *accolades, *dir, *public)
 	})
 	defer app.close()
 	port := cmpOr(os.Getenv("PORT"), "8080")
@@ -254,7 +260,7 @@ type dataService struct {
 func newDataService(
 	ctx context.Context,
 	log *slog.Logger,
-	live, index, accolades, dir string,
+	live, index, accolades, dir, public string,
 ) (*dataService, error) {
 	start := time.Now()
 	store, err := raw.Open(dir)
@@ -303,6 +309,14 @@ func newDataService(
 	feed := openDeckFeed(ctx, log, accStore, client, nil)
 	if feed == nil {
 		return nil, errors.New("serve: the service needs the database (KFDATA_DATABASE_URL)")
+	}
+	if public != "" {
+		sink, err := openGCSSink(ctx, public)
+		if err != nil {
+			feed.db.Close()
+			return nil, err
+		}
+		feed.images = sink
 	}
 	s := &dataService{
 		log: log, store: store, feed: feed, push: push, index: ix, known: &catalogKnown{},

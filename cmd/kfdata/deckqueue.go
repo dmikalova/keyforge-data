@@ -5,6 +5,7 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"log/slog"
+	"net/http"
 	"os"
 	"time"
 
@@ -37,6 +38,12 @@ type deckFeed struct {
 	unknown   map[string]bool
 	// sent are the card objects that the feed wrote to the database.
 	sent map[string]bool
+	// images is the public bucket of the accolade image copies, or nil.
+	images accoladeSink
+	// imageClient fetches the Master Vault accolade images.
+	imageClient *http.Client
+	// tried are the accolade image copies that the feed made or tried.
+	tried map[string]bool
 }
 
 // sink writes the decks of a checkpoint to deck_delta.
@@ -57,10 +64,9 @@ func (f *deckFeed) sink(decks []raw.Written) {
 		}
 		cards, ids := f.cardsOf(d.Cards)
 		sent = append(sent, ids...)
-		rows = append(
-			rows,
-			deckindex.DeltaRow{Deck: d, Accolades: f.accoladesOf(names), Cards: cards},
-		)
+		accs := f.accoladesOf(names)
+		f.mirrorNew(accs)
+		rows = append(rows, deckindex.DeltaRow{Deck: d, Accolades: accs, Cards: cards})
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
@@ -70,6 +76,43 @@ func (f *deckFeed) sink(decks []raw.Written) {
 		for _, id := range sent {
 			delete(f.sent, id)
 		}
+	}
+}
+
+// mirrorNew copies the images of the accolades that the feed did not try yet.
+// A deck page shows a new accolade from its deck_delta row, so the copy must
+// be there before the row. A failed copy waits for the hourly index build.
+func (f *deckFeed) mirrorNew(accs []deckindex.Accolade) {
+	if f.images == nil {
+		return
+	}
+	var todo []deckindex.Accolade
+	for _, a := range accs {
+		path, ok := deckindex.AccoladeImagePath(a.Image)
+		if !ok || f.tried[path] {
+			continue
+		}
+		if f.tried == nil {
+			f.tried = map[string]bool{}
+		}
+		f.tried[path] = true
+		todo = append(todo, a)
+	}
+	if len(todo) == 0 {
+		return
+	}
+	client := f.imageClient
+	if client == nil {
+		client = &http.Client{Timeout: time.Minute}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	n, err := mirrorAccolades(ctx, f.log, f.images, client, todo)
+	if err != nil {
+		f.log.Error("delta: accolade images", "err", err)
+	}
+	if n > 0 {
+		f.log.Info("delta: accolade images copied", "images", n)
 	}
 }
 
