@@ -5,14 +5,14 @@ import (
 	"slices"
 
 	"github.com/dmikalova/keyforge-data/card"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // packets returns the packets of overrides/_packets.json, by name. A title
 // of a card feature or of a list feature (AnyOf) that no card has is a
 // problem. A trait feature has no title.
 func (r *run) packets(cards []card.Card) []card.Packet {
-	in := r.in.Overrides[overlay.PacketsFile].Packets
+	in := r.in.Overrides[overrides.PacketsFile].Packets
 	if len(in) == 0 {
 		return nil
 	}

@@ -8,7 +8,7 @@ import (
 )
 
 // community returns the Community cards of overrides/_community.json, by
-// number. The cards are overlay data only: no Master Vault card has them.
+// number. The cards are override data only: no Master Vault card has them.
 func community(in []card.CommunityCard) []card.CommunityCard {
 	if len(in) == 0 {
 		return nil

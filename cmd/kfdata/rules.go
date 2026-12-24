@@ -13,7 +13,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/distill"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // ruleKinds are the rule types of the Archon Arcana relationships_and_notes
@@ -187,7 +187,7 @@ func threadsRules(w io.Writer, in, dir string, cards []card.Card) error {
 	slices.Sort(missing)
 	missing = slices.Compact(missing)
 	var m merged
-	if err := overlay.Update(dir, overlay.ThreadsFile, func(o *overlay.File) {
+	if err := overrides.Update(dir, overrides.ThreadsFile, func(o *overrides.File) {
 		m = mergeSheet(o, rules, notes)
 	}); err != nil {
 		return err
@@ -214,7 +214,7 @@ type merged struct {
 
 // mergeSheet adds the sheet rules that the file does not have, and the
 // sheet notes of a card and kind that has no note in the file.
-func mergeSheet(o *overlay.File, rules []distill.Rule, notes []distill.NoteRule) merged {
+func mergeSheet(o *overrides.File, rules []distill.Rule, notes []distill.NoteRule) merged {
 	var m merged
 	same := func(a distill.Rule) func(distill.Rule) bool {
 		return func(b distill.Rule) bool {

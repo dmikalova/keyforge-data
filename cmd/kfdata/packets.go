@@ -18,7 +18,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/deckindex"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 	"github.com/dmikalova/keyforge-data/packets"
 )
 
@@ -50,7 +50,7 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		"tmp/packets",
 		"directory for the review pages of the decks with other than 2 packets",
 	)
-	overrides := fs.String("overrides", "overrides", "override directory for _packets.json")
+	overrideDir := fs.String("overrides", "overrides", "override directory for _packets.json")
 	ask := fs.String(
 		"ask",
 		"",
@@ -142,10 +142,10 @@ func packetsCmd(ctx context.Context, log *slog.Logger, args []string, stdout io.
 		}
 	}
 	pub := det.Published()
-	if err := overlay.Save(
-		*overrides,
-		overlay.PacketsFile,
-		overlay.File{Packets: pub, Confirmed: confirmedPackets(seeds)},
+	if err := overrides.Save(
+		*overrideDir,
+		overrides.PacketsFile,
+		overrides.File{Packets: pub, Confirmed: confirmedPackets(seeds)},
 	); err != nil {
 		return err
 	}
@@ -374,7 +374,7 @@ func writeReview(dir, mdDir string, det *packets.Detection) error {
 func packetsDocCmd(args []string) error {
 	fs := flag.NewFlagSet("packets-doc", flag.ContinueOnError)
 	seedDir := fs.String("seeds", "sources/packets", "directory with the rule files")
-	overrides := fs.String("overrides", "overrides", "override directory for _packets.json")
+	overrideDir := fs.String("overrides", "overrides", "override directory for _packets.json")
 	out := fs.String("out", packets.DocFile, "Markdown file")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -383,7 +383,7 @@ func packetsDocCmd(args []string) error {
 	if err != nil {
 		return err
 	}
-	pub, err := overlay.Load(*overrides, overlay.PacketsFile)
+	pub, err := overrides.Load(*overrideDir, overrides.PacketsFile)
 	if err != nil {
 		return err
 	}

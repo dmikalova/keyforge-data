@@ -6,7 +6,7 @@ package card
 // shows the logo of a community project (a site, a store, a podcast, or a
 // local group) and names it.
 //
-// The cards are not Master Vault cards. They are curated overlay data in
+// The cards are not Master Vault cards. They are curated override data in
 // overrides/_community.json (ADR 0008). The text has the icons spelled as
 // words, as Card.Text has them ("Gain 1 Æmber"). An icon without a word is
 // in square brackets ("[Tide]"). A new line separates two paragraphs or two

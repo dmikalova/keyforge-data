@@ -32,7 +32,7 @@ type StopRule struct {
 	// which the scan stops, gap or not.
 	MaxQuietPages int
 	// Unused are the card numbers that have no card, by set slug. They are
-	// not a gap. The overrides give them (overlay.File.Unused).
+	// not a gap. The overrides give them (overrides.File.Unused).
 	Unused map[string]map[string]bool
 }
 

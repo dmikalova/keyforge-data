@@ -7,7 +7,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // overridesCmd runs "kfdata overrides lint": it checks the override files
@@ -27,7 +27,7 @@ func overridesCmd(args []string, stdout io.Writer) error {
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
 	}
-	files, err := overlay.LoadAll(*dir)
+	files, err := overrides.LoadAll(*dir)
 	if err != nil {
 		return err
 	}
@@ -36,7 +36,7 @@ func overridesCmd(args []string, stdout io.Writer) error {
 		return err
 	}
 	errs, warnings := 0, 0
-	findings := append(overlay.Lint(files, cards), overlay.LintImages(files, os.DirFS(*art))...)
+	findings := append(overrides.Lint(files, cards), overrides.LintImages(files, os.DirFS(*art))...)
 	for _, f := range findings {
 		_, _ = fmt.Fprintln(stdout, f)
 		if f.Error {

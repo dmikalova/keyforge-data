@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 	"github.com/dmikalova/keyforge-data/raw"
 )
 
@@ -67,7 +67,7 @@ func newestTranslated(vs []raw.LinkedVersion, locale string) raw.LinkedVersion {
 // LoadOverrides reads overrides/<set>.json. A missing directory is not an
 // error.
 func LoadOverrides(dir string) (map[string]Override, error) {
-	return overlay.LoadAll(dir)
+	return overrides.LoadAll(dir)
 }
 
 // PublicBucket is the bucket that holds the card images and the dataset.

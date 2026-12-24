@@ -20,7 +20,7 @@ import (
 	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/deckstore"
 	"github.com/dmikalova/keyforge-data/distill"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 	"github.com/dmikalova/keyforge-data/sets"
 )
 
@@ -68,7 +68,7 @@ func mvReport(ctx context.Context, log *slog.Logger, args []string) error {
 	if err != nil {
 		return err
 	}
-	files, err := overlay.LoadAll(*dir)
+	files, err := overrides.LoadAll(*dir)
 	if err != nil {
 		return err
 	}
@@ -111,12 +111,12 @@ func openIndex(ctx context.Context, src string) (*deckindex.Index, error) {
 func imageOddities(
 	x *deckindex.Index,
 	ds *card.Dataset,
-	files map[string]overlay.File,
+	files map[string]overrides.File,
 	sample int,
 ) []deckindex.Oddity {
 	var out []deckindex.Oddity
 	for name, f := range files {
-		if !overlay.IsSet(name) {
+		if !overrides.IsSet(name) {
 			continue
 		}
 		set := strings.TrimSuffix(name, ".json")

@@ -11,21 +11,21 @@ import (
 	"unicode/utf8"
 
 	"github.com/dmikalova/keyforge-data/card"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
-// Thread is a curated thread of related cards (package overlay).
-type Thread = overlay.Thread
+// Thread is a curated thread of related cards (package overrides).
+type Thread = overrides.Thread
 
-// Rule is a deck rule of related cards (package overlay).
-type Rule = overlay.Rule
+// Rule is a deck rule of related cards (package overrides).
+type Rule = overrides.Rule
 
-// NoteRule is a note about one card (package overlay).
-type NoteRule = overlay.NoteRule
+// NoteRule is a note about one card (package overrides).
+type NoteRule = overrides.NoteRule
 
 // threadsKey is the override file of the threads, the deck rules, and the
 // card notes.
-const threadsKey = overlay.ThreadsFile
+const threadsKey = overrides.ThreadsFile
 
 // evilTwinSuffix marks the evil twin in a rule title: "Prof. Garwynne (Evil
 // Twin)".

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 var known = []string{
@@ -184,7 +184,7 @@ func TestSaveKeepsSections(t *testing.T) {
 	if err := Save(dir, "massmutation", map[string]string{"028": "Brolken"}); err != nil {
 		t.Fatal(err)
 	}
-	f, err := overlay.Load(dir, "massmutation")
+	f, err := overrides.Load(dir, "massmutation")
 	if err != nil {
 		t.Fatal(err)
 	}

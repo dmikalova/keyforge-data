@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // TestHousedPrintings checks that only the printings of cards with a house
@@ -47,7 +47,11 @@ func TestHousedPrintings(t *testing.T) {
 
 func TestWriteGreyFrames(t *testing.T) {
 	dir := t.TempDir()
-	if err := overlay.Save(dir, "menagerie", overlay.File{GreyFrame: []string{"500"}}); err != nil {
+	if err := overrides.Save(
+		dir,
+		"menagerie",
+		overrides.File{GreyFrame: []string{"500"}},
+	); err != nil {
 		t.Fatal(err)
 	}
 	grey := []string{"menagerie/233.webp The Grim Reaper", "menagerie/500.webp Other"}
@@ -55,7 +59,7 @@ func TestWriteGreyFrames(t *testing.T) {
 	if added, err := writeGreyFrames(dir, grey); err != nil || added != 1 {
 		t.Fatalf("added = %d, err = %v, want 1 and no error", added, err)
 	}
-	f, err := overlay.Load(dir, "menagerie")
+	f, err := overrides.Load(dir, "menagerie")
 	if err != nil {
 		t.Fatal(err)
 	}

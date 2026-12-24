@@ -8,7 +8,7 @@ import (
 )
 
 // vaultAssault returns the Vault Assault cards of
-// overrides/_vaultassault.json, by number. The cards are overlay data only:
+// overrides/_vaultassault.json, by number. The cards are override data only:
 // no Master Vault card has them.
 func vaultAssault(in []card.VaultAssaultCard) []card.VaultAssaultCard {
 	if len(in) == 0 {

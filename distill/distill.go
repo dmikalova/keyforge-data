@@ -24,7 +24,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/derive"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
 )
@@ -86,11 +86,11 @@ type Input struct {
 	Now time.Time
 }
 
-// Override is one override file (package overlay).
-type Override = overlay.File
+// Override is one override file (package overrides).
+type Override = overrides.File
 
 // CardFix corrects a Master Vault mistake.
-type CardFix = overlay.CardFix
+type CardFix = overrides.CardFix
 
 // Problem is a card that the rules do not recognize, or data that is
 // missing. The user fixes a problem with an override or new data.
@@ -305,7 +305,7 @@ func (r *run) add(cards map[string]*card.Card, k printingKey, objs []mvCard) {
 	c.Power, c.Armor = nil, 0
 	if typ == "creature" {
 		c.Power, c.Armor = r.stats(set, k, base, ov)
-		c.Overlay = overlaid(ov.Cards[k.number])
+		c.Overrides = overlaid(ov.Cards[k.number])
 	}
 
 	p := card.Printing{
@@ -571,11 +571,11 @@ func (r *run) dataset(cards map[string]*card.Card) card.Dataset {
 		ArtistAliases:    usedAliases(r.in.ArtistAliases, out),
 		Labels:           r.datasetLabels(),
 		Packets:          packets,
-		ConfirmedPackets: r.in.Overrides[overlay.PacketsFile].Confirmed,
-		Community:        community(r.in.Overrides[overlay.CommunityFile].Community),
-		VaultAssault:     vaultAssault(r.in.Overrides[overlay.VaultAssaultFile].VaultAssault),
+		ConfirmedPackets: r.in.Overrides[overrides.PacketsFile].Confirmed,
+		Community:        community(r.in.Overrides[overrides.CommunityFile].Community),
+		VaultAssault:     vaultAssault(r.in.Overrides[overrides.VaultAssaultFile].VaultAssault),
 		CertainDarkness: certainDarkness(
-			r.in.Overrides[overlay.CertainDarknessFile].CertainDarkness,
+			r.in.Overrides[overrides.CertainDarknessFile].CertainDarkness,
 		),
 	}
 	b, err := json.Marshal(struct {
@@ -1221,7 +1221,7 @@ func (r *run) datasetLabels() map[string]map[string]string {
 	for kind, m := range r.labels {
 		out[kind] = maps.Clone(m)
 	}
-	for kind, m := range r.in.Overrides[overlay.LabelsFile].Labels {
+	for kind, m := range r.in.Overrides[overrides.LabelsFile].Labels {
 		if out[kind] == nil {
 			out[kind] = map[string]string{}
 		}
@@ -1293,7 +1293,7 @@ func cardKeywords(text string) map[string]int {
 // printingErrors returns the errors of the Master Vault data of a printing
 // from the set overrides: a blank art box, a grey maverick frame, or art that
 // differs from the other printings.
-func printingErrors(ov overlay.File, number string) []string {
+func printingErrors(ov overrides.File, number string) []string {
 	var out []string
 	if slices.Contains(ov.BlankArt, number) {
 		out = append(out, card.ErrBlankArt)

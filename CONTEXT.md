@@ -175,7 +175,7 @@ links the members of one variant family.
 **Note**:
 A short fact about how a card appears in decks, for example "Always a
 Maverick". The notes come from the deck rules of the Archon Arcana sheet
-(docs/sources.md). They are overlay data, not Master Vault data. A copies
+(docs/sources.md). They are override data, not Master Vault data. A copies
 rule ("Always 3+ copies") is not a note: it is the flag `is:copies3`.
 
 ## Data pipeline
@@ -214,17 +214,18 @@ fetch. It runs again in seconds after a rule change.
 _Avoid_: import (for this step).
 
 **Overrides**:
-The files in overrides/. They are the overlay: the curated data that
+The files in overrides/. They hold the override data: the curated data that
 distillation puts over the Master Vault data (ADR 0008). All files have one
-format (package overlay). A set file has the card fixes, the artists, the
+format (package overrides). A set file has the card fixes, the artists, the
 houseless kind labels, and the name aliases of one set. The shared files
 start with "_": the curated threads and notes, the deck rules, and the
 artists. `mage overrides:lint` checks them.
 
-**Overlay**:
+**Override data**:
 The data that the overrides add to the Master Vault data, or put in its
-place. The dataset keeps the Master Vault data where it can. `Card.Overlay`
-names the card fields that an override set.
+place. The dataset keeps the Master Vault data where it can.
+`Card.Overrides` (JSON `overlay`) names the card fields that an override set.
+_Avoid_: overlay (the card art overlay is another thing).
 
 **Anomaly report**:
 The list of cards that the distillation rules do not recognize. Distillation

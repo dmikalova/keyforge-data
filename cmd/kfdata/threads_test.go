@@ -6,22 +6,26 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // TestThreadsAddKeepsNotes checks that adding a thread keeps the curated
 // notes of _threads.json.
 func TestThreadsAddKeepsNotes(t *testing.T) {
 	dir := t.TempDir()
-	note := overlay.NoteRule{Kind: "special", Title: "Exchange Officer", Text: "Always a Maverick"}
-	if err := overlay.Save(
+	note := overrides.NoteRule{
+		Kind:  "special",
+		Title: "Exchange Officer",
+		Text:  "Always a Maverick",
+	}
+	if err := overrides.Save(
 		dir,
-		overlay.ThreadsFile,
-		overlay.File{Notes: []overlay.NoteRule{note}},
+		overrides.ThreadsFile,
+		overrides.File{Notes: []overrides.NoteRule{note}},
 	); err != nil {
 		t.Fatal(err)
 	}
-	file := filepath.Join(dir, overlay.ThreadsFile+".json")
+	file := filepath.Join(dir, overrides.ThreadsFile+".json")
 	threads, err := readThreads(file)
 	if err != nil {
 		t.Fatal(err)
@@ -37,7 +41,7 @@ func TestThreadsAddKeepsNotes(t *testing.T) {
 	); err != nil {
 		t.Fatal(err)
 	}
-	f, err := overlay.Load(dir, overlay.ThreadsFile)
+	f, err := overrides.Load(dir, overrides.ThreadsFile)
 	if err != nil {
 		t.Fatal(err)
 	}

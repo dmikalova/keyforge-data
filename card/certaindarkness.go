@@ -4,7 +4,7 @@ package card
 // event set by Ghost Galaxy (2025). The event added a side deck of 7 fixed
 // Darkness cards, and a void pile that the purged cards feed.
 //
-// The cards are not Master Vault cards. They are curated overlay data in
+// The cards are not Master Vault cards. They are curated override data in
 // overrides/_certaindarkness.json (ADR 0008). Every card is in the Darkness
 // house (CertainDarknessHouse). The text has the icons spelled as words, as
 // Card.Text has them ("Gain 1 Æmber"). A new line separates two paragraphs.

@@ -47,7 +47,7 @@ import (
 	"github.com/dmikalova/keyforge-data/distill"
 	"github.com/dmikalova/keyforge-data/images"
 	"github.com/dmikalova/keyforge-data/inspect"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/sets"
 )
@@ -547,13 +547,13 @@ func fixArt(ctx context.Context, args []string) error {
 // set override files.
 func stopRule(dir string) (crawl.StopRule, error) {
 	stop := crawl.DefaultStop
-	files, err := overlay.LoadAll(dir)
+	files, err := overrides.LoadAll(dir)
 	if err != nil {
 		return stop, err
 	}
 	stop.Unused = map[string]map[string]bool{}
 	for name, f := range files {
-		if !overlay.IsSet(name) || len(f.Unused) == 0 {
+		if !overrides.IsSet(name) || len(f.Unused) == 0 {
 			continue
 		}
 		stop.Unused[name] = map[string]bool{}

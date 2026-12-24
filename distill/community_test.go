@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // TestCommunity checks that the dataset has the Community cards of the
@@ -17,7 +17,7 @@ func TestCommunity(t *testing.T) {
 		{Number: "061-1", Name: "KeyForge Bingo"},
 	}
 	r := &run{in: Input{Overrides: map[string]Override{
-		overlay.CommunityFile: {Community: in},
+		overrides.CommunityFile: {Community: in},
 	}}}
 	d := r.dataset(nil)
 	var got []string

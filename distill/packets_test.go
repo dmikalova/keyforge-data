@@ -4,14 +4,14 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // TestPackets checks that distillation sorts the packets by name and makes
 // a problem of a packet card that no card has.
 func TestPackets(t *testing.T) {
 	r := &run{in: Input{Overrides: map[string]Override{
-		overlay.PacketsFile: {Packets: []card.Packet{
+		overrides.PacketsFile: {Packets: []card.Packet{
 			{Name: "Zed", Confidence: "none"},
 			{Name: "Kaspara", Confidence: "high", MinScore: 1, Cards: []card.PacketCard{
 				{Title: "Kaspara", Weight: 1},

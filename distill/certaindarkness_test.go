@@ -5,18 +5,18 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // TestCertainDarkness checks that the dataset has the Certain Darkness cards
-// of the overlay, by number, and that the cards change the dataset version.
+// of the overrides, by number, and that the cards change the dataset version.
 func TestCertainDarkness(t *testing.T) {
 	in := []card.CertainDarknessCard{
 		{Number: "004", Name: "Crawling Chaos"},
 		{Number: "001", Name: "Seething Corruption"},
 	}
 	r := &run{in: Input{Overrides: map[string]Override{
-		overlay.CertainDarknessFile: {CertainDarkness: in},
+		overrides.CertainDarknessFile: {CertainDarkness: in},
 	}}}
 	d := r.dataset(nil)
 	var got []string

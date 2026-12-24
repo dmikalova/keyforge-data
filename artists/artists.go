@@ -1,7 +1,7 @@
 // Package artists matches the artist line of card images to the known
 // artists, and reads and writes the curated artist files.
 //
-// The data is in the override files (package overlay):
+// The data is in the override files (package overrides):
 //
 //   - overrides/_artists.json has the known artists and the aliases.
 //   - overrides/<set>.json maps each collector number of the set to its
@@ -19,7 +19,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"github.com/dmikalova/keyforge-data/editdist"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 	"github.com/dmikalova/keyforge-data/query"
 )
 
@@ -47,7 +47,7 @@ func (a Aliases) Canonical(name string) string {
 
 // LoadAliases reads the aliases from the overrides directory.
 func LoadAliases(dir string) (Aliases, error) {
-	f, err := overlay.Load(dir, overlay.ArtistsFile)
+	f, err := overrides.Load(dir, overrides.ArtistsFile)
 	if err != nil {
 		return nil, err
 	}
@@ -239,7 +239,7 @@ func similarity(a, b string) float64 {
 
 // LoadKnown reads the known artists from the overrides directory.
 func LoadKnown(dir string) ([]string, error) {
-	f, err := overlay.Load(dir, overlay.ArtistsFile)
+	f, err := overrides.Load(dir, overrides.ArtistsFile)
 	return f.KnownArtists, err
 }
 
@@ -252,23 +252,23 @@ func SaveKnown(dir string, names []string) error {
 		func(a, b string) int { return cmp.Compare(query.Fold(a), query.Fold(b)) },
 	)
 	names = slices.Compact(names)
-	return overlay.Update(
+	return overrides.Update(
 		dir,
-		overlay.ArtistsFile,
-		func(f *overlay.File) { f.KnownArtists = names },
+		overrides.ArtistsFile,
+		func(f *overrides.File) { f.KnownArtists = names },
 	)
 }
 
 // Load reads the artist of each printing, by set slug and collector number,
 // from the set files of the overrides directory.
 func Load(dir string) (map[string]map[string]string, error) {
-	files, err := overlay.LoadAll(dir)
+	files, err := overrides.LoadAll(dir)
 	if err != nil {
 		return nil, err
 	}
 	out := map[string]map[string]string{}
 	for name, f := range files {
-		if overlay.IsSet(name) && len(f.Artists) > 0 {
+		if overrides.IsSet(name) && len(f.Artists) > 0 {
 			out[name] = f.Artists
 		}
 	}
@@ -282,7 +282,7 @@ func Save(dir, set string, m map[string]string) error {
 	for num, name := range m {
 		m[num] = norm.NFC.String(name)
 	}
-	return overlay.Update(dir, set, func(f *overlay.File) { f.Artists = m })
+	return overrides.Update(dir, set, func(f *overrides.File) { f.Artists = m })
 }
 
 // nfcAll returns a copy of names in Unicode NFC form. A decomposed name looks

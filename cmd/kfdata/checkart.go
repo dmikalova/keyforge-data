@@ -19,7 +19,7 @@ import (
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/distill"
 	"github.com/dmikalova/keyforge-data/images"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // artCheck is the check result of one image generation.
@@ -189,7 +189,7 @@ func writeGreyFrames(dir string, grey []string) (int, error) {
 	}
 	added := 0
 	for set, nums := range bySet {
-		f, err := overlay.Load(dir, set)
+		f, err := overrides.Load(dir, set)
 		if err != nil {
 			return added, err
 		}
@@ -202,7 +202,7 @@ func writeGreyFrames(dir string, grey []string) (int, error) {
 		if len(fresh) == 0 {
 			continue
 		}
-		if err := overlay.Update(dir, set, func(f *overlay.File) {
+		if err := overrides.Update(dir, set, func(f *overrides.File) {
 			f.GreyFrame = append(f.GreyFrame, fresh...)
 			slices.Sort(f.GreyFrame)
 		}); err != nil {

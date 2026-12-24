@@ -66,13 +66,13 @@ type Card struct {
 	Flags []string `json:"flags,omitempty"`
 	// Notes are short facts about how the card appears in decks, for example
 	// "Always a Maverick" or "Always in a deck with Dis". They come from the deck
-	// rules (overlay data), not from Master Vault.
+	// rules (override data), not from Master Vault.
 	Notes []Note `json:"notes,omitempty"`
-	// Overlay names the fields of this card that an override sets in place
+	// Overrides names the fields of this card that an override sets in place
 	// of the Master Vault value, for example "power" for a creature that
-	// Master Vault gives no power. The fields that are always overlay data
+	// Master Vault gives no power. The fields that are always override data
 	// are in the Dataset comment.
-	Overlay []string `json:"overlay,omitempty"`
+	Overrides []string `json:"overlay,omitempty"`
 	// Mentions are the other cards that the text or the flavor text of a
 	// printing names. The site links each title in the text to the card.
 	Mentions []Mention `json:"mentions,omitempty"`
@@ -298,7 +298,7 @@ func (c *Card) HasFlag(flag string) bool {
 // bucket and reloads it when it changes, so a new card or set needs no
 // deploy.
 //
-// Most fields come from Master Vault. Some fields are overlay data from
+// Most fields come from Master Vault. Some fields are override data from
 // the override files (ADR 0008), never from Master Vault:
 //
 //   - Printing.Artist and ArtistAliases.
@@ -306,7 +306,7 @@ func (c *Card) HasFlag(flag string) bool {
 //   - The Related entries other than "Evil twin", "Mega creature", and
 //     "Mentioned by", which distillation derives.
 //   - The Card.Aliases from the set files.
-//   - The fields that Card.Overlay names.
+//   - The fields that Card.Overrides names.
 //   - Community: the cards of the unofficial Community variant.
 //   - VaultAssault: the cards of the Vault Assault variant.
 //   - CertainDarkness: the cards of the Certain Darkness event set.

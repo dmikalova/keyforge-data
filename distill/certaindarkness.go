@@ -8,7 +8,7 @@ import (
 )
 
 // certainDarkness returns the Certain Darkness cards of
-// overrides/_certaindarkness.json, by number. The cards are overlay data
+// overrides/_certaindarkness.json, by number. The cards are override data
 // only: no Master Vault card has them.
 func certainDarkness(in []card.CertainDarknessCard) []card.CertainDarknessCard {
 	if len(in) == 0 {

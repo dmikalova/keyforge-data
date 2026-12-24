@@ -5,18 +5,18 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 // TestVaultAssault checks that the dataset has the Vault Assault cards of
-// the overlay, by number, and that the cards change the dataset version.
+// the overrides, by number, and that the cards change the dataset version.
 func TestVaultAssault(t *testing.T) {
 	in := []card.VaultAssaultCard{
 		{Number: "VA04", Name: "Destruction"},
 		{Number: "VA01", Name: "First Player"},
 	}
 	r := &run{in: Input{Overrides: map[string]Override{
-		overlay.VaultAssaultFile: {VaultAssault: in},
+		overrides.VaultAssaultFile: {VaultAssault: in},
 	}}}
 	d := r.dataset(nil)
 	var got []string

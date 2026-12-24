@@ -22,8 +22,7 @@ Conventions for this repository. The vocabulary is in
 | `sources/mv`        | Committed crawl outputs, for example the cover deck lists   |
 | `artists`           | The match of OCR readings to the known artists              |
 | `tools/artistocr`   | The Swift OCR tool (macOS Vision) for the artist line       |
-| `overlay`           | The format of the override files, and their lint            |
-| `overrides`         | The override files: the overlay over the Master Vault data  |
+| `overrides`         | The override files, their format and their lint             |
 | `query`             | The query language that the gallery and the decks share     |
 | `cardquery`         | The card fields of one Master Vault card object             |
 | `deckindex`         | The in-memory deck catalog: slot bitmaps, build, search     |

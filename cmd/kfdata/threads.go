@@ -13,7 +13,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/distill"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 const threadsUsage = `usage: kfdata threads <todo|add|rules> [flags]
@@ -216,7 +216,7 @@ func threadsAdd(
 	}
 	// Keep the other sections of the file, such as the curated notes.
 	name := strings.TrimSuffix(filepath.Base(file), ".json")
-	if err := overlay.Update(filepath.Dir(file), name, func(f *overlay.File) {
+	if err := overrides.Update(filepath.Dir(file), name, func(f *overrides.File) {
 		f.Threads = threads
 	}); err != nil {
 		return err

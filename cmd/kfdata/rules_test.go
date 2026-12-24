@@ -6,7 +6,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/distill"
-	"github.com/dmikalova/keyforge-data/overlay"
+	"github.com/dmikalova/keyforge-data/overrides"
 )
 
 func TestRuleLabel(t *testing.T) {
@@ -153,7 +153,7 @@ func TestMergeSheet(t *testing.T) {
 		Cards: []string{"E"},
 		With:  []string{"F"},
 	}
-	o := overlay.File{
+	o := overrides.File{
 		Rules: []distill.Rule{kept, curated},
 		Notes: []distill.NoteRule{{Kind: "special", Title: "G", Text: "Edited note"}},
 	}
