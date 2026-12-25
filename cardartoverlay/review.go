@@ -208,7 +208,7 @@ const NL = String.fromCharCode(10);
 
 // draw composes a stack and returns the strip of the column as a PNG URL.
 async function draw(s) {
-  const c = await KFEnhance.compose({card: s.mv, house: s.house, amber: s.amber, icons: s.icons, scale: S, redraw: true});
+  const c = await KFCardartOverlay.compose({card: s.mv, house: s.house, amber: s.amber, icons: s.icons, scale: S, redraw: true});
   const out = document.createElement('canvas');
   out.width = sw * S;
   out.height = sh * S;
@@ -243,7 +243,7 @@ async function main() {
   }
   if (prevSprites) {
     status.innerText = 'Drawing the stacks of ' + {{.Prev}} + '…';
-    KFEnhance.configure({sprites: prevSprites});
+    KFCardartOverlay.configure({sprites: prevSprites});
     for (const [s, img] of imgs) {
       try {
         img.dataset.prev = await draw(s);
