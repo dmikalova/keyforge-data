@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmikalova/keyforge-data/enhance"
+	"github.com/dmikalova/keyforge-data/cardartoverlay"
 	"github.com/dmikalova/keyforge-data/icondraft"
 )
 
@@ -85,7 +85,7 @@ func drawIdeas(ctx context.Context, out, refPath, currentPath, model, name, brie
 			return err
 		}
 	}
-	g := &enhance.Gemini{
+	g := &cardartoverlay.Gemini{
 		Key:   key,
 		Model: model,
 		Size:  "1K",

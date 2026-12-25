@@ -85,7 +85,7 @@ commands:
                                         find, identify, align and clean the cards of bed scans
   scan-sprites [-manifest f] [-upload gs://bucket/prefix]
                                         cut the enhancement sprites and the layout from the scans
-  enhance -run tag [-houses a,b] stage...
+  cardart-overlay -run tag [-houses a,b] stage...
                                         make the enhancement layers: prepare generate resume cut compose review publish serve
   icon-draft [-out dir] [-compare g/n,...] [name brief]
                                         draw 4 ideas for a new icon in our style, and the review page
@@ -231,8 +231,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return scanCards(ctx, log, rest, stdout)
 	case "scan-sprites":
 		return scanSprites(ctx, log, rest, stdout)
-	case "enhance":
-		return enhanceCmd(ctx, log, rest)
+	case "cardart-overlay":
+		return cardartOverlayCmd(ctx, log, rest)
 	case "icon-draft":
 		return iconDraftCmd(ctx, log, rest)
 	case "threads":

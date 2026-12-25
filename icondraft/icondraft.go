@@ -21,7 +21,7 @@ import (
 
 	"github.com/dennwc/gotrace"
 
-	"github.com/dmikalova/keyforge-data/enhance"
+	"github.com/dmikalova/keyforge-data/cardartoverlay"
 )
 
 // Ideas is the number of ideas on one sheet.
@@ -57,11 +57,11 @@ func Prompt(brief string) string { return fmt.Sprintf(prompt, strings.TrimSpace(
 // redraw, or nil for a new icon.
 func Sheet(
 	ctx context.Context,
-	g *enhance.Gemini,
+	g *cardartoverlay.Gemini,
 	name, brief string,
 	ref, current []byte,
 ) ([]byte, error) {
-	req := enhance.Request{Key: name, Prompt: Prompt(brief), Images: [][]byte{ref}}
+	req := cardartoverlay.Request{Key: name, Prompt: Prompt(brief), Images: [][]byte{ref}}
 	if current != nil {
 		req.Prompt += redraw
 		req.Images = append(req.Images, current)

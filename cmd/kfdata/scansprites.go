@@ -177,7 +177,7 @@ func scanSprites(ctx context.Context, log *slog.Logger, args []string, stdout io
 	cache := fs.String("cache", "tmp/scans", "cache of decks and card images")
 	out := fs.String("out", "tmp/scans/sprites", "directory for the sprites")
 	upload := fs.String("upload", "", "gs://bucket/prefix for the sprites, for example "+
-		"gs://mklv-keyforge-cards-public/images/enhance/v1")
+		"gs://mklv-keyforge-cards-public/images/cardart-overlay/v1")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
