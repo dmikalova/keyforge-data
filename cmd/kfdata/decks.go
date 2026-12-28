@@ -56,8 +56,8 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 	)
 	langs := fs.String(
 		"locales",
-		strings.Join(crawl.BackfillLangs, ","),
-		"languages of the cover decks to fetch before the feed backfill; empty turns it off",
+		"",
+		"languages of the cover decks to fetch before the feed backfill, for example de,fr, or all; empty turns it off",
 	)
 	prophecies := fs.Bool(
 		"prophecies",
@@ -156,6 +156,9 @@ func openLocales(
 ) (*crawl.Locales, error) {
 	if langs == "" {
 		return nil, nil
+	}
+	if langs == "all" {
+		langs = strings.Join(crawl.BackfillLangs, ",")
 	}
 	lc, err := store.OpenCrawl("locales", crawl.ModeLocales)
 	if err != nil {

@@ -431,6 +431,16 @@
     "428": "Natalie Russo"
   },
   "brokenImage": {
+    "ko": {
+      "335": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_335_M9WRJJC79MM6_ko.png",
+      "336": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_336_JXG77PHX383P_ko.png",
+      "337": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_337_P2F5XVG6856M_ko.png",
+      "338": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_338_766FMQPXV33X_ko.png",
+      "339": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_339_5WP2QR4RP555_ko.png",
+      "340": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_340_39FJH9R6779P_ko.png",
+      "341": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_341_R2R7W9H82XMQ_ko.png",
+      "342": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_342_8VGRHP6GP4XR_ko.png"
+    },
     "pl": {
       "285": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_285_3MPXW4G7WG54_pl.png",
       "286": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_286_J553R7V9R7QR_pl.png",
@@ -442,6 +452,17 @@
       "292": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_292_JM3V26CF782F_pl.png",
       "293": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_293_3XFGMJCJCXP8_pl.png",
       "294": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_294_69CW329HPWF8_pl.png"
+    },
+    "pt": {
+      "413": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_413_53V5G5FVHQ7_pt.png",
+      "414": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_414_3FWM93V39F8G_pt.png",
+      "415": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_415_3GM3Q5VPPWHH_pt.png",
+      "416": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_416_QWFVMGH3WC9_pt.png",
+      "417": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_417_MWQWHJ42758C_pt.png",
+      "418": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_418_6QVMX7M24QM6_pt.png",
+      "419": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_419_67VF7669QVVX_pt.png",
+      "420": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_420_RRX5P3VPR5MG_pt.png",
+      "421": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_421_FMVV2XFWHGJF_pt.png"
     }
   }
 }

@@ -383,5 +383,10 @@
     "381": "Vladimir Zyrianov",
     "382": "Maria Poliakova",
     "383": "Andreas Zafiratos"
+  },
+  "brokenImage": {
+    "vi": {
+      "383": "https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/vi/907_383_ed92d4a7fc86_vi.png"
+    }
   }
 }

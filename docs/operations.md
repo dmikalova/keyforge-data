@@ -12,7 +12,17 @@ cannot come from the crawl.
 
 ### The crawl
 
-`crawl-decks` fetches the translated cards into the crawl `locales`
+The language crawl is off by default. The translated cards of a released set
+do not change. Run it only after a new release or a new language:
+
+- Add `-locales all`, or a list such as `-locales de,fr`, to the
+  `crawl-decks` command on den.
+- Remove the flag when the log shows `left=0` for the last language.
+
+Do not start a second `crawl-decks` for it. Two Master Vault clients on one
+IP address share the rate limit.
+
+`crawl-decks -locales all` fetches the translated cards into the crawl `locales`
 (`crawl.Locales`). The Master Vault image URL of a card has its language:
 `card_front/de/..._de.png`. The image of a language exists exactly when
 Master Vault has the card in that language.
@@ -28,7 +38,7 @@ Master Vault has the card in that language.
    translated text. If 3 decks in a row send no planned card in the
    language, the crawler stops that language until the next plan.
 
-The store is the state, so a restart plans again and continues. A new plan
+The store is the state, so a restart with the flag plans again and continues. A new plan
 runs 7 days after the last one (`crawl.LocalesEvery`), for the cards of a
 new release.
 

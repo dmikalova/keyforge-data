@@ -15,7 +15,7 @@ These are errors in the Master Vault data, for a report to Ghost Galaxy. Each ro
 | flavor text not in English | 2 | 2,939 |
 | art differs | 5 | 14,749 |
 | grey maverick frame | 1 | 579 |
-| image link does not work | 53 | 0 |
+| image link does not work | 71 | 0 |
 
 ## copy outside the deck's houses (24)
 
@@ -338,7 +338,7 @@ The Master Vault image has the grey frame of a maverick render, although the car
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | The Grim Reaper | Men | 233 | — | `a1adf91c-87ed-482d-9c98-5f47c69356f6` | — | 579 | [deck](https://www.keyforgegame.com/deck-details/98bc91c7-51ee-4c8f-956b-6db715603bee) [deck](https://www.keyforgegame.com/deck-details/a469ff5f-8c03-4278-a63b-755af8bd3207) [deck](https://www.keyforgegame.com/deck-details/c56e0c9b-a1f0-4719-bdfc-ec0d2f1f4070) +576 |
 
-## image link does not work (53)
+## image link does not work (71)
 
 Master Vault lists an image of the card in a language, but the link does not answer (403). The card gallery shows the English image in that language. The error is in the image, not in the decks, so the report does not count decks.
 
@@ -354,6 +354,24 @@ Master Vault lists an image of the card in a language, but the link does not ans
 | C.R. Officer Hawkins | DT | 292 | — | `75c86b95-af33-4b7c-a7eb-efe96bf5845b` | pl: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_292_JM3V26CF782F_pl.png) | 0 | — |
 | Diplomat Agung | DT | 293 | — | `040fe2b5-e6c7-459f-b882-d4414310d277` | pl: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_293_3XFGMJCJCXP8_pl.png) | 0 | — |
 | Grand Alliance Council | DT | 294 | — | `77094e6a-5e15-4e4b-95d5-752dc5a1b7a4` | pl: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pl/496_294_69CW329HPWF8_pl.png) | 0 | — |
+| Whirlpool | DT | 335 | — | `88f764a3-0bf7-4151-ae57-0fda41b23a62` | ko: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_335_M9WRJJC79MM6_ko.png) | 0 | — |
+| Abandon Ship | DT | 336 | — | `a100db55-3de6-4756-8d95-66c64cc9aca0` | ko: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_336_JXG77PHX383P_ko.png) | 0 | — |
+| Abyssal Zealot | DT | 337 | — | `02bfae64-2a96-424e-bfd1-5366b5edb32c` | ko: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_337_P2F5XVG6856M_ko.png) | 0 | — |
+| Allusions of Grandeur | DT | 338 | — | `ac45dd9c-5f53-4c71-a9bd-60faf671841f` | ko: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_338_766FMQPXV33X_ko.png) | 0 | — |
+| Echo Pearl | DT | 339 | — | `48aa14c4-453d-4159-b009-98220b2ccaa4` | ko: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_339_5WP2QR4RP555_ko.png) | 0 | — |
+| Fuguru | DT | 340 | — | `33fdd06e-d028-4373-a456-61b42dafd437` | ko: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_340_39FJH9R6779P_ko.png) | 0 | — |
+| Kaupe | DT | 341 | — | `2230d8a9-11e3-4783-827b-3a3cf34042db` | ko: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_341_R2R7W9H82XMQ_ko.png) | 0 | — |
+| Kiri Giltspine | DT | 342 | — | `0f0ea91b-0b8f-4b08-b798-167a86165375` | ko: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/ko/496_342_8VGRHP6GP4XR_ko.png) | 0 | — |
+| All Tide Up | DT | 413 | — | `0d4a4aad-12b7-4a7d-9050-75d693520096` | pt: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_413_53V5G5FVHQ7_pt.png) | 0 | — |
+| Assert Dominance | DT | 414 | — | `639a7406-9b31-4c41-9935-df7ac27a8d65` | pt: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_414_3FWM93V39F8G_pt.png) | 0 | — |
+| Chelonia | DT | 415 | — | `23d7be1f-1830-4ad7-b8d5-99a2263e10bf` | pt: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_415_3GM3Q5VPPWHH_pt.png) | 0 | — |
+| Deepwater Gruen | DT | 416 | — | `162c110f-41e7-4f7a-a6ce-0a01f2c40394` | pt: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_416_QWFVMGH3WC9_pt.png) | 0 | — |
+| Floomf | DT | 417 | — | `5b684085-105f-455e-a5e4-78b76c49bf6f` | pt: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_417_MWQWHJ42758C_pt.png) | 0 | — |
+| Infighting | DT | 418 | — | `00479357-6345-401c-b591-f8c00d3efd8d` | pt: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_418_6QVMX7M24QM6_pt.png) | 0 | — |
+| Keyfrog | DT | 419 | — | `80897b67-9e56-461b-9c21-1c5f867945c7` | pt: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_419_67VF7669QVVX_pt.png) | 0 | — |
+| Mollymawk | DT | 420 | — | `69575b2d-98da-48d2-b91b-ec6f23c3e2b4` | pt: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_420_RRX5P3VPR5MG_pt.png) | 0 | — |
+| Mookling | DT | 421 | — | `61c10285-139f-4481-9c4b-35dbf7159262` | pt: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/pt/496_421_FMVV2XFWHGJF_pt.png) | 0 | — |
+| Shard of Life | Disc | 383 | — | `03a033b3-90e6-43bf-827b-f576aa86f871` | vi: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/vi/907_383_ed92d4a7fc86_vi.png) | 0 | — |
 | Ask Again Later | PV | P01 | — | `857fe91d-aaac-4a75-ae79-ddc2c5bdfbf9` | zhhant: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/zh-hant/886_P01_a239b18356ce_zh-hant.png) | 0 | — |
 | Bad Omen | PV | P02 | — | `6f2d8b55-3dbf-43dd-98b6-a8dcd5953030` | zhhans: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/zh-hans/886_P02_d8703213c4af_zh-hans.png) | 0 | — |
 | Bad Omen | PV | P02 | — | `6f2d8b55-3dbf-43dd-98b6-a8dcd5953030` | zhhant: [image](https://mastervault-storage-prod.s3.amazonaws.com/media/card_front/zh-hant/886_P02_d8703213c4af_zh-hant.png) | 0 | — |

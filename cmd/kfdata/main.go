@@ -17,7 +17,8 @@
 //
 // crawl-sets scans the deck feed of each set and keeps the decks that add a
 // card. cover writes sources/mv/cover/<set>.json from a crawl-sets crawl.
-// crawl-decks fetches the cover decks in each language (crawl.Locales). A
+// crawl-decks -locales all fetches the cover decks in each language
+// (crawl.Locales). A
 // stopped crawl continues when you run the same command with the same crawl
 // ID.
 package main
