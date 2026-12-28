@@ -5,6 +5,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/dmikalova/keyforge-data/crawl"
 	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/rawpush"
@@ -35,6 +37,43 @@ func TestCatalogKnown(t *testing.T) {
 	k.Add(c)
 	if !k.Has(c) || k.len() != 3 {
 		t.Errorf("after Add: has c %v, len %d", k.Has(c), k.len())
+	}
+}
+
+// TestOwnDecks checks which decks of the store have a feed place: from the
+// record, from a place row, or none.
+func TestOwnDecks(t *testing.T) {
+	store, err := raw.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.OpenCrawl("live-1", liveMode)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, pos := range map[string]*raw.FeedPos{
+		"feed": {Ordering: "-date", Page: 1}, "rowed": nil, "single": nil,
+	} {
+		rec := raw.Record{Locale: "en", Deck: []byte(`{"id":"` + id + `"}`), Feed: pos}
+		if err := c.WriteRecord(rec); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := c.Checkpoint(nil); err != nil {
+		t.Fatal(err)
+	}
+	row := `{"deck":"rowed","fetched":"2026-12-28T00:00:00Z","feed":{"ordering":"-date","page":1,"index":2,"count":9}}`
+	path := filepath.Join(c.Dir(), crawl.FeedOrderFile)
+	if err := os.WriteFile(path, []byte(row+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := ownDecks(store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{"feed": true, "rowed": true, "single": false}
+	if !maps.Equal(got, want) {
+		t.Errorf("ownDecks = %v, want %v", got, want)
 	}
 }
 

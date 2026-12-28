@@ -318,6 +318,9 @@ user wants fast queries and correct, durable data.
 - The known decks of the tail are the deck IDs of the current snapshot
   (`deckindex.LoadIDs`, about 60 MB, with the dump) and the `deck_delta`
   decks after it.
+- A deck that a person asks for can be in the catalog before the tail reads
+  its feed page. The tail then writes its feed place to `feed-order.jsonl` in
+  the live crawl, so each new deck has a place and a fetch time.
 - Each instance writes a crawl `live-<time>-<revision>` in a local store and
   pushes it after each run to `gs://mklv-keyforge-cards/raw/mv-live`, with
   the new linked objects and its own `pacer.json`. The service is a second

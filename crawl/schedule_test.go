@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"maps"
 	"net/http/httptest"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -447,11 +448,19 @@ func TestTailFromResumes(t *testing.T) {
 		fresh += len(decks)
 		return nil
 	}
-	added, next, err := TailFrom(context.Background(), client, c, known, nil, count, 1, 2)
+	added, next, err := TailFrom(
+		context.Background(),
+		client,
+		c,
+		known,
+		DecksConfig{Fresh: count},
+		1,
+		2,
+	)
 	if err != nil || added != 20 || next != 3 || fresh != 20 {
 		t.Fatalf("first: added %d next %d fresh %d err %v, want 20, 3, 20", added, next, fresh, err)
 	}
-	added, next, err = TailFrom(context.Background(), client, c, known, nil, nil, next, 10)
+	added, next, err = TailFrom(context.Background(), client, c, known, DecksConfig{}, next, 10)
 	if err != nil || added != 15 || next != 0 {
 		t.Errorf(
 			"second: added %d next %d err %v, want 15, 0 at the end of the feed",
@@ -459,6 +468,62 @@ func TestTailFromResumes(t *testing.T) {
 			next,
 			err,
 		)
+	}
+}
+
+// TestTailFromPlacesKnownDeck checks that a known deck without a feed place
+// gets one place row and no second record, and that the tail reads on past
+// a page that gives only places.
+func TestTailFromPlacesKnownDeck(t *testing.T) {
+	f := &fakeMV{}
+	for range 15 {
+		f.decks = append(f.decks, []string{"c1"})
+	}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	client := testClient(srv.URL)
+	first, err := client.Feed(context.Background(), mv.FeedQuery{Page: 1, Ordering: "-date"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	known := KnownMap{}
+	for _, d := range first.Decks {
+		known.Add(d.ID)
+	}
+	want := first.Decks[3].ID
+	unplaced := map[string]bool{want: true}
+	cfg := DecksConfig{TakeUnplaced: func(id string) bool {
+		ok := unplaced[id]
+		delete(unplaced, id)
+		return ok
+	}}
+	store, err := raw.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.OpenCrawl("live", "live")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for run, wantAdded := range []int{5, 0} {
+		added, _, err := TailFrom(context.Background(), client, c, known, cfg, 1, 5)
+		if err != nil || added != wantAdded {
+			t.Fatalf("run %d: added %d err %v, want %d", run, added, err, wantAdded)
+		}
+	}
+	var rows []FeedOrder
+	for r, err := range ReadFeedOrder(filepath.Join(c.Dir(), FeedOrderFile)) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows = append(rows, r)
+	}
+	if len(rows) != 1 || rows[0].Deck != want || rows[0].Feed.Page != 1 ||
+		rows[0].Feed.Index != 3 || rows[0].Feed.Ordering != "-date" {
+		t.Errorf("place rows = %+v, want one row of %s at page 1 index 3", rows, want)
+	}
+	if c.Manifest.Decks != 5 {
+		t.Errorf("records = %d, want only the 5 new decks", c.Manifest.Decks)
 	}
 }
 

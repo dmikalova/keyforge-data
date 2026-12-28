@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -45,6 +46,11 @@ type DecksConfig struct {
 	// Write stores a feed page. Nil stores every deck of the page (store).
 	// The order slices store only the decks that the crawls do not have.
 	Write func(c *raw.Crawl, q mv.FeedQuery, p *mv.Page) error
+	// TakeUnplaced reports whether a known deck has no feed place, one time
+	// for each deck. The tail writes the place to FeedOrderFile: a deck that
+	// a person asks for before the tail reads its page has only a
+	// single-deck record. Nil writes no places.
+	TakeUnplaced func(id string) bool
 	// Fresh gets the new decks of each tail page after the checkpoint.
 	// data.keyforge.cards queues the decks that need a fetch alone, such as
 	// the Prophetic Visions decks for the order of their prophecies. Nil
@@ -395,26 +401,6 @@ func (k KnownMap) Has(id string) bool { return k[id] }
 // Add adds a deck.
 func (k KnownMap) Add(id string) { k[id] = true }
 
-// TailFrom reads the feed pages newest first from page from into the crawl,
-// for at most maxPages pages. It stops at a page without a new deck, or at
-// the end of the feed. between runs before each page, and fresh gets the
-// new decks of each page (DecksConfig.Fresh). It returns the new decks, and
-// the page to go on from: 0 when it stopped at a page without a new deck or
-// at the end. data.keyforge.cards runs it with the known decks of
-// the deck catalog, and goes on from the returned page in its next run.
-func TailFrom(
-	ctx context.Context,
-	client *mv.Client,
-	c *raw.Crawl,
-	known Known,
-	between func(context.Context) error,
-	fresh func(context.Context, []mv.Deck) error,
-	from, maxPages int,
-) (int, int, error) {
-	cfg := DecksConfig{Between: between, Fresh: fresh}
-	return tailPages(ctx, client, c, known, cfg, from, maxPages)
-}
-
 // tailRound reads the newest pages until a page has no new deck, or for
 // tailMaxPages pages. It returns the number of new decks.
 func tailRound(
@@ -424,11 +410,17 @@ func tailRound(
 	known Known,
 	cfg DecksConfig,
 ) (int, error) {
-	added, _, err := tailPages(ctx, client, c, known, cfg, 1, tailMaxPages)
+	added, _, err := TailFrom(ctx, client, c, known, cfg, 1, tailMaxPages)
 	return added, err
 }
 
-func tailPages(
+// TailFrom reads the feed pages newest first from page from into the crawl,
+// for at most maxPages pages. It stops at a page that gives no new deck and
+// no new place (DecksConfig.TakeUnplaced), or at the end of the feed. It
+// returns the new decks, and the page to go on from: 0 when it stopped
+// before the page limit. data.keyforge.cards runs it with the known decks of
+// the deck catalog, and goes on from the returned page in its next run.
+func TailFrom(
 	ctx context.Context,
 	client *mv.Client,
 	c *raw.Crawl,
@@ -449,17 +441,8 @@ func tailPages(
 		if err != nil {
 			return added, page, err
 		}
-		isNew := make([]bool, len(p.Decks))
-		var fresh []mv.Deck
-		for i, d := range p.Decks {
-			if !known.Has(d.ID) {
-				known.Add(d.ID)
-				isNew[i] = true
-				fresh = append(fresh, d)
-			}
-		}
-		keep := func(i int) bool { return isNew[i] }
-		if err := c.WriteFeed("en", feedPos(q, p), p.Decks, keep); err != nil {
+		fresh, places, err := writeTailPage(c, q, p, known, cfg)
+		if err != nil {
 			return added, page, err
 		}
 		if _, err := c.PutLinked("en", p.Linked); err != nil {
@@ -474,11 +457,44 @@ func tailPages(
 			}
 		}
 		added += len(fresh)
-		if len(fresh) == 0 || len(p.Decks) < mv.PageSize {
+		if len(fresh)+len(places) == 0 || len(p.Decks) < mv.PageSize {
 			return added, 0, nil
 		}
 	}
 	return added, from + maxPages, nil
+}
+
+// writeTailPage writes the new decks of a tail page as feed records, and a
+// place row for each known deck without a feed place. It returns both.
+func writeTailPage(
+	c *raw.Crawl,
+	q mv.FeedQuery,
+	p *mv.Page,
+	known Known,
+	cfg DecksConfig,
+) ([]mv.Deck, []FeedOrder, error) {
+	isNew := make([]bool, len(p.Decks))
+	var fresh []mv.Deck
+	var places []FeedOrder
+	pos, at := feedPos(q, p), time.Now().UTC()
+	for i, d := range p.Decks {
+		switch {
+		case !known.Has(d.ID):
+			known.Add(d.ID)
+			isNew[i] = true
+			fresh = append(fresh, d)
+		case cfg.TakeUnplaced != nil && cfg.TakeUnplaced(d.ID):
+			fp := pos
+			fp.Index = i
+			places = append(places, FeedOrder{Deck: d.ID, Fetched: at, Feed: fp})
+		}
+	}
+	keep := func(i int) bool { return isNew[i] }
+	if err := c.WriteFeed("en", pos, p.Decks, keep); err != nil {
+		return nil, nil, err
+	}
+	err := appendRows(filepath.Join(c.Dir(), FeedOrderFile), places)
+	return fresh, places, err
 }
 
 func (cfg DecksConfig) write(c *raw.Crawl, q mv.FeedQuery, p *mv.Page) error {

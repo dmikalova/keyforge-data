@@ -246,15 +246,18 @@ func (a *dataApp) close() {
 
 // dataService is the state of one instance.
 type dataService struct {
-	log     *slog.Logger
-	store   *raw.Store
-	crawl   *raw.Crawl
-	feed    *deckFeed
-	push    *rawpush.Pusher
-	index   *deckstore.Store
-	known   *catalogKnown
-	backlog int
-	mu      sync.Mutex
+	log   *slog.Logger
+	store *raw.Store
+	crawl *raw.Crawl
+	feed  *deckFeed
+	push  *rawpush.Pusher
+	index *deckstore.Store
+	known *catalogKnown
+	// unplaced are the decks of the service's own records without a feed
+	// place (takeUnplaced).
+	unplaced map[string]bool
+	backlog  int
+	mu       sync.Mutex
 }
 
 func newDataService(
@@ -452,16 +455,12 @@ func (s *dataService) run(ctx context.Context, tail bool) (int, int, error) {
 			s.log.Warn("backlog", "err", err)
 		}
 	}
-	added, next, err := crawl.TailFrom(
-		ctx,
-		s.feed.client,
-		s.crawl,
-		s.known,
-		s.feed.serve,
-		s.feed.queueProphecies,
-		1,
-		newestPages,
-	)
+	cfg := crawl.DecksConfig{
+		Between:      s.feed.serve,
+		Fresh:        s.feed.queueProphecies,
+		TakeUnplaced: s.takeUnplaced,
+	}
+	added, next, err := crawl.TailFrom(ctx, s.feed.client, s.crawl, s.known, cfg, 1, newestPages)
 	if err != nil {
 		return served, added, err
 	}
@@ -471,8 +470,8 @@ func (s *dataService) run(ctx context.Context, tail bool) (int, int, error) {
 	}
 	if s.backlog > 0 {
 		var more int
-		more, s.backlog, err = crawl.TailFrom(ctx, s.feed.client, s.crawl, s.known, s.feed.serve,
-			s.feed.queueProphecies, s.backlog, backlogPages)
+		more, s.backlog, err = crawl.TailFrom(ctx, s.feed.client, s.crawl, s.known, cfg,
+			s.backlog, backlogPages)
 		added += more
 		s.log.Info("backlog", "new", more, "next", s.backlog)
 	}
@@ -578,16 +577,63 @@ func (s *dataService) refreshKnown(ctx context.Context) error {
 	// pulled, and the runs since. deck_delta is not enough: a run that
 	// ended before its push wrote deck_delta rows without records, and those
 	// decks must be read again.
-	return eachDeck(s.store, true, func(rec raw.Record) error {
+	own, err := ownDecks(s.store)
+	if err != nil {
+		return err
+	}
+	s.unplaced = map[string]bool{}
+	for id, placed := range own {
+		s.known.Add(id)
+		if !placed {
+			s.unplaced[id] = true
+		}
+	}
+	return nil
+}
+
+// takeUnplaced reports whether a deck of the service's own records has no
+// feed place, and forgets the deck. After a failed write, the next
+// refreshKnown finds the deck again.
+func (s *dataService) takeUnplaced(id string) bool {
+	ok := s.unplaced[id]
+	delete(s.unplaced, id)
+	return ok
+}
+
+// ownDecks returns the decks of the stored crawls. The value is true when
+// the deck has a feed place: a record with raw.Record.Feed, or a row of
+// crawl.FeedOrderFile.
+func ownDecks(store *raw.Store) (map[string]bool, error) {
+	out := map[string]bool{}
+	err := eachDeck(store, true, func(rec raw.Record) error {
 		var d struct {
 			ID string `json:"id"`
 		}
 		if err := json.Unmarshal(rec.Deck, &d); err != nil {
 			return err
 		}
-		s.known.Add(d.ID)
+		out[d.ID] = out[d.ID] || rec.Feed != nil
 		return nil
 	})
+	if err != nil {
+		return nil, err
+	}
+	ids, err := store.Crawls()
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range ids {
+		path := filepath.Join(store.Root, "crawls", id, crawl.FeedOrderFile)
+		for row, err := range crawl.ReadFeedOrder(path) {
+			if err != nil {
+				return nil, err
+			}
+			if _, ok := out[row.Deck]; ok {
+				out[row.Deck] = true
+			}
+		}
+	}
+	return out, nil
 }
 
 // catalogKnown is the known decks of the tail: the deck IDs of a snapshot,

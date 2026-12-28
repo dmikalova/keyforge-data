@@ -7,8 +7,9 @@ import (
 )
 
 // FeedOrderFile is the file in a crawl directory that holds the feed places
-// of the records from before raw.Record.Feed. A one-time recovery from the
-// crawl logs wrote it (ADR 0003). ReadFeedOrder reads it.
+// of records without raw.Record.Feed. A one-time recovery from the crawl
+// logs wrote it for the records from before Feed (ADR 0003). The tail writes
+// it for the decks that have only a single-deck record (TailFrom).
 const FeedOrderFile = "feed-order.jsonl"
 
 // FeedOrder is the feed place of one record. Deck and Fetched name the

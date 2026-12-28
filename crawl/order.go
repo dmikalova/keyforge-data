@@ -235,7 +235,14 @@ func appendOrder(dir string, at time.Time, rows []FeedOrder) error {
 	if err := os.MkdirAll(filepath.Join(dir, OrderDir), 0o750); err != nil {
 		return err
 	}
-	path := filepath.Join(dir, OrderDir, at.Format(time.DateOnly)+".jsonl")
+	return appendRows(filepath.Join(dir, OrderDir, at.Format(time.DateOnly)+".jsonl"), rows)
+}
+
+// appendRows appends rows to a JSON Lines file. No rows make no file.
+func appendRows(path string, rows []FeedOrder) error {
+	if len(rows) == 0 {
+		return nil
+	}
 	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o640)
 	if err != nil {
 		return err
