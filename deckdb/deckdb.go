@@ -2,6 +2,10 @@
 // deck_delta table of the decks that a writer fetched after the snapshot,
 // and the deck_refresh queue of the decks that people ask for.
 //
+// A deck_delta row has only the sequence number of a deck. The deck itself
+// is in a segment object in the bucket (segments.go), because the database
+// bills the bytes that a reader takes from it.
+//
 // The tables are in the keyforge_data schema. The queries name the schema:
 // the transaction pooler does not keep the search path of the URL.
 // data.keyforge.cards does not exist yet, so Migrate makes the tables, and
@@ -13,6 +17,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -63,6 +68,7 @@ var ErrTooSoon = errors.New("deckdb: the deck was refreshed in the last 24 hours
 // DB is a connection pool to the keyforge_data schema.
 type DB struct {
 	pool *pgxpool.Pool
+	seg  segmentState
 }
 
 // Open connects to the database. It uses the simple query protocol, so the
@@ -94,6 +100,9 @@ CREATE TABLE IF NOT EXISTS keyforge_data.deck_delta (
 	created   timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS deck_delta_deck_id ON keyforge_data.deck_delta (deck_id);
+ALTER TABLE keyforge_data.deck_delta ALTER COLUMN deck DROP NOT NULL;
+ALTER TABLE keyforge_data.deck_delta ADD COLUMN IF NOT EXISTS segment text;
+ALTER TABLE keyforge_data.deck_delta ADD COLUMN IF NOT EXISTS idx integer;
 CREATE TABLE IF NOT EXISTS keyforge_data.deck_delta_card (
 	mvid text PRIMARY KEY,
 	seq  bigint NOT NULL,
@@ -127,10 +136,49 @@ func (db *DB) Migrate(ctx context.Context) error {
 
 // PutDelta adds deck rows. The writer is the crawler, and it is the only
 // writer, so a lower seq never commits after a higher seq.
+//
+// It writes the decks as one segment to the bucket, and then one row for
+// each deck with the name of the segment and the place of the deck in it.
+// A writer with SegmentsInline keeps the decks in the rows.
 func (db *DB) PutDelta(ctx context.Context, rows []deckindex.DeltaRow) error {
 	if len(rows) == 0 {
 		return nil
 	}
+	if !writesSegments(os.Getenv(SegmentsEnv)) {
+		return db.putInline(ctx, rows)
+	}
+	store, err := db.segments(ctx)
+	if err != nil {
+		return err
+	}
+	b, err := encodeSegment(rows)
+	if err != nil {
+		return fmt.Errorf("deckdb: encode segment: %w", err)
+	}
+	name := segmentName(time.Now())
+	if err := store.Put(ctx, name, b); err != nil {
+		return fmt.Errorf("deckdb: write segment: %w", err)
+	}
+	batch := &pgx.Batch{}
+	for i, r := range rows {
+		batch.Queue(
+			`INSERT INTO keyforge_data.deck_delta (deck_id, fetched, segment, idx)
+			 VALUES ($1, $2, $3, $4)`,
+			r.Deck.ID, r.Deck.Fetched, name, i)
+	}
+	if err := db.pool.SendBatch(ctx, batch).Close(); err != nil {
+		// No row names the segment. The context of the failed write can be
+		// over, so the delete has its own.
+		dctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+		defer cancel()
+		_ = store.Delete(dctx, name)
+		return fmt.Errorf("deckdb: put delta: %w", err)
+	}
+	return nil
+}
+
+// putInline adds deck rows that hold the decks.
+func (db *DB) putInline(ctx context.Context, rows []deckindex.DeltaRow) error {
 	batch := &pgx.Batch{}
 	for _, r := range rows {
 		deck, err := json.Marshal(r.Deck)
@@ -234,49 +282,105 @@ func buildCursor(maxSeq int64, unpushedSince *int64) int64 {
 	return min(maxSeq, *unpushedSince)
 }
 
+// deltaRef is one deck_delta row as the database has it: the deck is in the
+// row, or in a segment.
+type deltaRef struct {
+	seq     int64
+	segment string
+	idx     int
+	deck    string
+	acc     string
+	cards   string
+}
+
 // DeltaAfter returns at most limit rows after a sequence number, in order.
+// It reads the decks of the rows from their segments.
 func (db *DB) DeltaAfter(ctx context.Context, seq int64, limit int) ([]deckindex.DeltaRow, error) {
 	rows, err := db.pool.Query(ctx,
-		`SELECT d.seq, d.deck::text, coalesce(d.accolades::text, ''),
-			coalesce((SELECT jsonb_agg(c.card)::text FROM keyforge_data.deck_delta_card c
-				WHERE c.seq = d.seq), '')
+		`SELECT d.seq, coalesce(d.segment, ''), coalesce(d.idx, 0),
+			CASE WHEN d.segment IS NULL THEN coalesce(d.deck::text, '') ELSE '' END,
+			CASE WHEN d.segment IS NULL THEN coalesce(d.accolades::text, '') ELSE '' END,
+			CASE WHEN d.segment IS NULL THEN coalesce((SELECT jsonb_agg(c.card)::text
+				FROM keyforge_data.deck_delta_card c WHERE c.seq = d.seq), '') ELSE '' END
 		 FROM keyforge_data.deck_delta d
 		 WHERE d.seq > $1 ORDER BY d.seq LIMIT $2`, seq, limit)
 	if err != nil {
 		return nil, fmt.Errorf("deckdb: delta: %w", err)
 	}
-	defer rows.Close()
-	var out []deckindex.DeltaRow
-	for rows.Next() {
-		var r deckindex.DeltaRow
-		var deck, acc, cards string
-		if err := rows.Scan(&r.Seq, &deck, &acc, &cards); err != nil {
+	refs, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (deltaRef, error) {
+		var r deltaRef
+		err := row.Scan(&r.seq, &r.segment, &r.idx, &r.deck, &r.acc, &r.cards)
+		return r, err
+	})
+	if err != nil {
+		return nil, fmt.Errorf("deckdb: delta: %w", err)
+	}
+	var names []string
+	seen := map[string]bool{}
+	for _, r := range refs {
+		if r.segment != "" && !seen[r.segment] {
+			seen[r.segment] = true
+			names = append(names, r.segment)
+		}
+	}
+	segments, err := db.loadSegments(ctx, names)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]deckindex.DeltaRow, 0, len(refs))
+	for _, r := range refs {
+		row, err := deltaRow(r, segments[r.segment])
+		if err != nil {
 			return nil, err
 		}
-		if cards != "" {
-			if err := json.Unmarshal([]byte(cards), &r.Cards); err != nil {
-				return nil, fmt.Errorf("deckdb: decode cards %d: %w", r.Seq, err)
-			}
-		}
-		if err := json.Unmarshal([]byte(deck), &r.Deck); err != nil {
-			return nil, fmt.Errorf("deckdb: decode delta %d: %w", r.Seq, err)
-		}
-		if acc != "" {
-			if err := json.Unmarshal([]byte(acc), &r.Accolades); err != nil {
-				return nil, fmt.Errorf("deckdb: decode accolades %d: %w", r.Seq, err)
-			}
-		}
-		out = append(out, r)
+		out = append(out, row)
 	}
-	return out, rows.Err()
+	return out, nil
+}
+
+// deltaRow makes the row of a reference. A row whose segment or deck is
+// gone has only its sequence number: the reader moves its cursor past the
+// row, and the next snapshot has the deck.
+func deltaRow(r deltaRef, segment []segmentRow) (deckindex.DeltaRow, error) {
+	out := deckindex.DeltaRow{Seq: r.seq}
+	if r.segment != "" {
+		if r.idx >= 0 && r.idx < len(segment) {
+			s := segment[r.idx]
+			out.Deck, out.Accolades, out.Cards = s.Deck, s.Accolades, s.Cards
+		}
+		return out, nil
+	}
+	if r.deck == "" {
+		return out, nil
+	}
+	if r.cards != "" {
+		if err := json.Unmarshal([]byte(r.cards), &out.Cards); err != nil {
+			return out, fmt.Errorf("deckdb: decode cards %d: %w", r.seq, err)
+		}
+	}
+	if err := json.Unmarshal([]byte(r.deck), &out.Deck); err != nil {
+		return out, fmt.Errorf("deckdb: decode delta %d: %w", r.seq, err)
+	}
+	if r.acc != "" {
+		if err := json.Unmarshal([]byte(r.acc), &out.Accolades); err != nil {
+			return out, fmt.Errorf("deckdb: decode accolades %d: %w", r.seq, err)
+		}
+	}
+	return out, nil
 }
 
 // PruneDelta deletes the rows that a snapshot has (seq <= upTo) and that
-// are older than keep. It returns the number of rows that it deleted.
+// are older than keep, and then the segments that no row names. It returns
+// the number of rows that it deleted.
 func (db *DB) PruneDelta(ctx context.Context, upTo int64, keep time.Duration) (int64, error) {
-	tag, err := db.pool.Exec(ctx,
-		`DELETE FROM keyforge_data.deck_delta WHERE seq <= $1 AND created < now() - $2::interval`,
+	rows, err := db.pool.Query(ctx,
+		`DELETE FROM keyforge_data.deck_delta WHERE seq <= $1 AND created < now() - $2::interval
+		 RETURNING coalesce(segment, '')`,
 		upTo, fmt.Sprintf("%d seconds", int(keep.Seconds())))
+	if err != nil {
+		return 0, fmt.Errorf("deckdb: prune: %w", err)
+	}
+	deleted, err := pgx.CollectRows(rows, pgx.RowTo[string])
 	if err != nil {
 		return 0, fmt.Errorf("deckdb: prune: %w", err)
 	}
@@ -287,7 +391,66 @@ func (db *DB) PruneDelta(ctx context.Context, upTo int64, keep time.Duration) (i
 		 WHERE NOT EXISTS (SELECT 1 FROM keyforge_data.deck_delta d WHERE d.seq = c.seq)`); err != nil {
 		return 0, fmt.Errorf("deckdb: prune cards: %w", err)
 	}
-	return tag.RowsAffected(), nil
+	if err := db.pruneSegments(ctx, deleted); err != nil {
+		return 0, err
+	}
+	return int64(len(deleted)), nil
+}
+
+// pruneSegments deletes the segments of the deleted rows, and the old
+// segments of the store, that no row names.
+func (db *DB) pruneSegments(ctx context.Context, deleted []string) error {
+	store, err := db.segments(ctx)
+	if err != nil {
+		return err
+	}
+	list, err := store.List(ctx)
+	if err != nil {
+		return fmt.Errorf("deckdb: list segments: %w", err)
+	}
+	now := time.Now()
+	var old []SegmentInfo
+	gone := map[string]bool{}
+	for _, name := range deleted {
+		gone[name] = true
+	}
+	for _, s := range list {
+		switch {
+		case gone[s.Name]:
+			// A segment of the deleted rows goes at any age.
+			old = append(old, SegmentInfo{Name: s.Name})
+		case now.Sub(s.Created) >= orphanAge:
+			old = append(old, s)
+		}
+	}
+	if len(old) == 0 {
+		return nil
+	}
+	names := make([]string, 0, len(old))
+	for _, s := range old {
+		names = append(names, s.Name)
+	}
+	// The delete can take a part of the rows of a segment, and an old
+	// segment can have rows that no snapshot has yet.
+	rows, err := db.pool.Query(ctx,
+		`SELECT DISTINCT segment FROM keyforge_data.deck_delta WHERE segment = ANY($1)`, names)
+	if err != nil {
+		return fmt.Errorf("deckdb: named segments: %w", err)
+	}
+	still, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return fmt.Errorf("deckdb: named segments: %w", err)
+	}
+	named := map[string]bool{}
+	for _, name := range still {
+		named[name] = true
+	}
+	for _, name := range unnamed(old, named, now) {
+		if err := store.Delete(ctx, name); err != nil {
+			return fmt.Errorf("deckdb: delete segment %s: %w", name, err)
+		}
+	}
+	return nil
 }
 
 // Request is the state of one refresh request.

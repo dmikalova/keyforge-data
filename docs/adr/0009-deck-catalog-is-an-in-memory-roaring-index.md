@@ -276,6 +276,22 @@ user wants fast queries and correct, durable data.
   once per `-roll-every` (24 hours). Cloud Run then rolls a new revision,
   and the old revision serves until the new one boots on the snapshot. The
   infrastructure module ignores the annotation.
+- A `deck_delta` row has only the sequence number (amended 2026-12-28).
+  The decks of one write are one segment object in
+  `gs://mklv-keyforge-data/decks/delta`: the decks, their accolades and
+  their new card objects, as JSON with zstd.
+  - The writer uploads the segment, and then writes one row for each deck
+    with the name of the segment and the place of the deck in it.
+  - A reader takes the rows after its cursor from the database, and the
+    segments from the bucket. Supabase bills the egress of the database, and
+    the decks were about 75 MB of it each day. The rows are about 2 MB.
+  - `KFDATA_DELTA_URL` names the prefix. A writer without it, or with the
+    value `inline`, keeps the decks in the rows, as before. A reader reads
+    both.
+  - A row whose segment is gone moves the cursor and adds no deck. The next
+    snapshot has the deck.
+  - The build deletes a segment when it prunes its last row. It also deletes
+    a segment that no row names after 24 hours: a failed write can leave one.
 - The build prunes the `deck_delta` rows that a snapshot has and that are
   older than 3 hours. An instance boots from the newest snapshot, so it
   needs only the rows after it. The Supabase free tier has 500 MB, and
