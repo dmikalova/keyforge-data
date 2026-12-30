@@ -32,8 +32,9 @@ type artCheck struct {
 // images whose art box is blank (images.BlankArt), and the images of cards
 // with a house that have the grey frame of a maverick render
 // (images.GreyFrame). The cache keeps the result of each image generation,
-// so a run downloads only new images. With -write, it adds the grey frames
-// to the greyFrame list of the set override files.
+// so a run downloads only new images. With -english, it skips the images of
+// the other languages, which never give a grey frame. With -write, it adds
+// the grey frames to the greyFrame list of the set override files.
 func checkArt(ctx context.Context, args []string, stdout io.Writer) error {
 	flags := flag.NewFlagSet("check-art", flag.ContinueOnError)
 	workers := flags.Int("workers", 8, "parallel downloads")
@@ -48,6 +49,7 @@ func checkArt(ctx context.Context, args []string, stdout io.Writer) error {
 		"results of the images checked before",
 	)
 	dir := flags.String("overrides", "overrides", "overrides directory")
+	english := flags.Bool("english", false, "check only the English images")
 	write := flags.Bool("write", false, "add the grey frames to the overrides")
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -64,6 +66,9 @@ func checkArt(ctx context.Context, args []string, stdout io.Writer) error {
 	names, err := distill.ListImages(ctx, client)
 	if err != nil {
 		return err
+	}
+	if *english {
+		names = englishImages(names)
 	}
 	var todo []string
 	for _, n := range names {
@@ -109,6 +114,18 @@ func checkArt(ctx context.Context, args []string, stdout io.Writer) error {
 		"checked %d images (%d new): %d blank, %d grey frames, %d failed\n",
 		len(names), len(todo), len(blank), len(grey), len(failed))
 	return err
+}
+
+// englishImages returns the images at <set>/<file>. The image of another
+// language is at <locale>/<set>/<file>.
+func englishImages(names []string) []string {
+	var out []string
+	for _, n := range names {
+		if strings.Count(n, "/") == 1 {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // runArtChecks downloads and checks the images, and adds the results to the

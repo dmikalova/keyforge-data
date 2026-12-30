@@ -45,6 +45,16 @@ func TestHousedPrintings(t *testing.T) {
 	}
 }
 
+func TestEnglishImages(t *testing.T) {
+	got := englishImages([]string{
+		"menagerie/233.webp?v=1", "de/menagerie/233.webp?v=2", "massmutation/125-gigantic.webp?v=3",
+	})
+	want := []string{"menagerie/233.webp?v=1", "massmutation/125-gigantic.webp?v=3"}
+	if !slices.Equal(got, want) {
+		t.Errorf("English images = %v, want %v", got, want)
+	}
+}
+
 func TestWriteGreyFrames(t *testing.T) {
 	dir := t.TempDir()
 	if err := overrides.Save(

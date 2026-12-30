@@ -79,7 +79,7 @@ commands:
                                         write a gigantic composite image
   fix-art -out file <blank URL> <art URL>
                                         put another printing's art under a blank image
-  check-art [-workers n] [-write]      print the card images with a blank art box or a grey frame
+  check-art [-workers n] [-english] [-write]  print the card images with a blank art box or a grey frame
   mv-report [-index src] [-out file]   write the Master Vault data errors for Ghost Galaxy
   same-cards [-index src] [-out file]  write the decks with the same cards (twin finder)
   serve [-live gs://...] [-index gs://...]

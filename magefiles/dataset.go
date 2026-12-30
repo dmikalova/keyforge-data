@@ -28,7 +28,9 @@ const (
 	problemsJSON = "tmp/problems.json"
 	// notifiedFile is the problems file of the last Discord post.
 	notifiedFile = "tmp/dataset-problems.notified.md"
-	repo         = "dmikalova/keyforge-data"
+	// artChecksFile is the cache of kfdata check-art.
+	artChecksFile = "tmp/art-checks.json"
+	repo          = "dmikalova/keyforge-data"
 	// discordSecrets holds the maintenance channel webhook. The path is
 	// relative to the main checkout (discordSecretsPath).
 	discordSecrets = "../infrastructure/secrets/discord.sops.json"
@@ -167,8 +169,11 @@ func publishedVersion() (string, int) {
 
 // notifyProblems posts the problems summary to the maintenance Discord
 // channel when the problems differ from the last problems that it posted
-// (tmp/dataset-problems.notified.md).
+// (tmp/dataset-problems.notified.md, which stateBucket keeps).
 func notifyProblems() error {
+	if err := pullState(notifiedFile); err != nil {
+		return err
+	}
 	body, err := os.ReadFile(problemsFile)
 	if err != nil {
 		return err
@@ -210,7 +215,10 @@ func notifyProblems() error {
 		return fmt.Errorf("discord: %s", resp.Status)
 	}
 	fmt.Println("posted the dataset problems to Discord")
-	return os.WriteFile(notifiedFile, body, 0o600)
+	if err := os.WriteFile(notifiedFile, body, 0o600); err != nil {
+		return err
+	}
+	return pushState(notifiedFile)
 }
 
 // withoutVersion drops the line with the dataset version, which changes on
@@ -407,15 +415,22 @@ func pruneVersions(current string) error {
 	return nil
 }
 
-// checkGreyFrames runs kfdata check-art -write: it checks the new card
-// images for the grey frame of a maverick render and adds the hits to the
-// greyFrame lists of the set override files. The check keeps its results in
-// tmp/art-checks.json, so it downloads only new images. It returns the
-// number of new grey frames.
+// checkGreyFrames runs kfdata check-art -english -write: it checks the new
+// English card images for the grey frame of a maverick render and adds the
+// hits to the greyFrame lists of the set override files. The check keeps its
+// results in artChecksFile, which stateBucket keeps, so it downloads only new
+// images. It returns the number of new grey frames.
 func checkGreyFrames() (int, error) {
-	out, err := sh.Output("go", "run", "./cmd/kfdata", "check-art", "-write")
+	if err := pullState(artChecksFile); err != nil {
+		return 0, err
+	}
+	out, err := sh.Output("go", "run", "./cmd/kfdata", "check-art",
+		"-english", "-write", "-cache", artChecksFile)
 	fmt.Println(out)
 	if err != nil {
+		return 0, err
+	}
+	if err := pushState(artChecksFile); err != nil {
 		return 0, err
 	}
 	n := 0
