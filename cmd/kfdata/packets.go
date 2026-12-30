@@ -345,8 +345,10 @@ func writeReview(dir, mdDir string, det *packets.Detection) error {
 	if err != nil {
 		return err
 	}
+	// The two directories can be the same, and then both lists have the pages.
 	old = append(old, oldMD...)
-	for _, f := range old {
+	slices.Sort(old)
+	for _, f := range slices.Compact(old) {
 		if err := os.Remove(f); err != nil {
 			return err
 		}
