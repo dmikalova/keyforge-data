@@ -97,6 +97,10 @@ func FieldKey(name string) string {
 // and a number compare (my.wins>=3).
 func customField(name string) (query.FieldInfo, bool) {
 	rest, ok := strings.CutPrefix(name, MyPrefix)
+	if ok && rest == query.MyLocation+query.MyStatus {
+		// The status of the copies of the Location field: text, no count.
+		return query.FieldInfo{Name: name, Kind: query.KindText}, true
+	}
 	if !ok || !CustomFieldName(rest) {
 		return query.FieldInfo{}, false
 	}

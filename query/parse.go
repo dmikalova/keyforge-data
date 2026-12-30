@@ -702,6 +702,13 @@ func readOp(s string) (Op, int) {
 // person names a field in their own language or with an emoji.
 const MyPrefix = "my."
 
+// MyLocation is the key of the Location field of a person, and MyStatus is
+// the sub-field of its copies: "my.location.status=claimed".
+const (
+	MyLocation = "location"
+	MyStatus   = ".status"
+)
+
 // NameRune reports whether r can be in the name of a my. field: a letter,
 // a digit, a mark, a symbol such as an emoji, or _. A space, a punctuation
 // mark and the operator characters end the name.
@@ -720,6 +727,19 @@ func myNameEnd(t token, at int) int {
 			break
 		}
 		end += n
+	}
+	// my.location.status: the one my. field with a sub-field. A key never has a
+	// dot (FieldKey), so a dot after the name is free to use.
+	if strings.EqualFold(t.text[at:end], MyLocation) && end+len(MyStatus) <= len(t.text) &&
+		strings.EqualFold(t.text[end:end+len(MyStatus)], MyStatus) &&
+		!slices.Contains(t.quoted[end:end+len(MyStatus)], true) {
+		next := end + len(MyStatus)
+		if next == len(t.text) {
+			return next
+		}
+		if r, _ := utf8.DecodeRuneInString(t.text[next:]); !NameRune(r) {
+			return next
+		}
 	}
 	return end
 }

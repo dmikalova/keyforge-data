@@ -132,6 +132,27 @@ func TestCanonUserTerms(t *testing.T) {
 			UserTerm{Field: "my.🏠box", Op: query.OpGe, Value: "1", Num: 1, Count: true},
 		},
 		{"my.wins2:", "my.wins2:", UserTerm{Field: "my.wins2", Op: query.OpHas}},
+		{
+			"my.location.status=claimed", "my.location.status=claimed",
+			UserTerm{Field: "my.location.status", Op: query.OpEq, Value: "claimed"},
+		},
+		{
+			"My.Location.Status!=owned", "my.location.status!=owned",
+			UserTerm{Field: "my.location.status", Op: query.OpNe, Value: "owned"},
+		},
+		{
+			"my.location.status:", "my.location.status:",
+			UserTerm{Field: "my.location.status", Op: query.OpHas},
+		},
+		{
+			`my.location.status="clone"`, `my.location.status="clone"`,
+			UserTerm{Field: "my.location.status", Op: query.OpEq, Value: "clone"},
+		},
+		{
+			"my.location=B215",
+			"my.location=B215",
+			UserTerm{Field: "my.location", Op: query.OpEq, Value: "B215"},
+		},
 	}
 	for _, c := range cases {
 		q, err := x.Parse(c.in)
@@ -250,6 +271,23 @@ func TestFieldKey(t *testing.T) {
 	for _, bad := range []string{"", "Wins", "a b", "tag", "a:b"} {
 		if CustomFieldName(bad) {
 			t.Errorf("CustomFieldName(%q) is true", bad)
+		}
+	}
+}
+
+// TestLocationStatusKey checks that only my.location has a status sub-field,
+// and that no custom field can take a key with a dot.
+func TestLocationStatusKey(t *testing.T) {
+	x := fixture(t)
+	for _, key := range []string{"location.status", "wins.status", "a.b", "."} {
+		if CustomFieldName(key) {
+			t.Errorf("CustomFieldName(%q) = true, want false", key)
+		}
+	}
+	for _, in := range []string{"my.wins.status=1", "my.location.statusx=1", "my.location.stat=1"} {
+		q, err := x.Parse(in)
+		if err == nil && len(UserTerms(q)) > 0 && UserTerms(q)[0].Field == "my.location.status" {
+			t.Errorf("Parse(%q) made a my.location.status term", in)
 		}
 	}
 }
