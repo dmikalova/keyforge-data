@@ -52,6 +52,10 @@ type Record struct {
 	// Master Vault order, when the response shows it (mv.Deck.Prophecies):
 	// a single-deck response. Records from before 2026-12-10 have none.
 	Prophecies []string `json:"prophecies,omitempty"`
+	// ProphecySorts are the sort_override values of Prophecies, in the same
+	// order (mv.Deck.ProphecySorts). The linked objects do not keep them
+	// (linkedHash). Records from before 2026-12-31 have none.
+	ProphecySorts []int `json:"prophecySorts,omitempty"`
 	// Feed is the place of the deck in the feed query that returned it, for
 	// a "feed" record. The deck object has no date, so the place in a query
 	// in date order is the only record of the order that decks were added.
@@ -132,7 +136,8 @@ var sortOverride = regexp.MustCompile(`"sort_override"\s*:\s*-?[0-9]+`)
 // SHA-256 of its bytes. A prophecy card object has a sort_override that is
 // different in each deck. The hash does not count it, so the store keeps one
 // version of the card and not one for each deck. The deck record keeps the
-// order (Record.Prophecies). The stored bytes stay as received.
+// order and the values (Record.Prophecies, Record.ProphecySorts). The stored
+// bytes stay as received.
 func linkedHash(b []byte) string {
 	sum := sha256.Sum256(sortOverride.ReplaceAll(b, []byte(`"sort_override":null`)))
 	return hex.EncodeToString(sum[:8])

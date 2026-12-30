@@ -568,3 +568,8 @@ Only the decks of `ProphecyPairs` can match.**
   the order is whole.
 - The record keeps a partial order as received. The index build and the
   `deck_delta` rows drop it, so it does not replace a whole order.
+- A new record of a single-deck fetch also keeps the `sort_override` values
+  (`raw.Record.ProphecySorts`). The values do not come from the card or the
+  deck: each prophecy of each deck has its own number between 100,000 and
+  999,999. An old record has only the order, and only a new fetch can add the
+  values.

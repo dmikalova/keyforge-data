@@ -434,6 +434,10 @@ func TestProphecyOrder(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("prophecies %v, want %v", got, want)
 	}
+	sorts := p.Decks[0].ProphecySorts
+	if len(sorts) != len(want) || !slices.IsSorted(sorts) {
+		t.Errorf("prophecy sorts %v, want %d values in order", sorts, len(want))
+	}
 }
 
 // TestFeedPageHasNoProphecyOrder checks that a feed page gives no deck a

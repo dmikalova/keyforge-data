@@ -117,7 +117,7 @@ func TestProphecyOrderInDeck(t *testing.T) {
 	t.Parallel()
 
 	ds, cards, ids, linked := prophecyFixture()
-	order, err := mv.ProphecyOrder(ids, linked)
+	order, _, err := mv.ProphecyOrder(ids, linked)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestProphecyOrderFromAnOlderFetch(t *testing.T) {
 	t.Parallel()
 
 	ds, cards, ids, linked := prophecyFixture()
-	order, err := mv.ProphecyOrder(ids, linked)
+	order, _, err := mv.ProphecyOrder(ids, linked)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +201,7 @@ func TestProphecyOrderWithoutOrder(t *testing.T) {
 func pairIndex(t *testing.T) (*Index, []string) {
 	t.Helper()
 	ds, cards, ids, linked := prophecyFixture()
-	order, err := mv.ProphecyOrder(ids, linked)
+	order, _, err := mv.ProphecyOrder(ids, linked)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,7 +260,7 @@ func TestProphecyPairDelta(t *testing.T) {
 
 	x, mvids := pairIndex(t)
 	_, _, _, linked := prophecyFixture()
-	order, err := mv.ProphecyOrder(mvids, linked)
+	order, _, err := mv.ProphecyOrder(mvids, linked)
 	if err != nil {
 		t.Fatal(err)
 	}

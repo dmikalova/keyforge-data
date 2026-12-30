@@ -38,6 +38,9 @@ type Deck struct {
 	// page shares its card objects between its decks, so it cannot show the
 	// order of one deck.
 	Prophecies []string
+	// ProphecySorts are the sort_override values of Prophecies, in the same
+	// order. Master Vault gives each prophecy of each deck its own number.
+	ProphecySorts []int
 	// Raw is the deck object as received.
 	Raw jsontext.Value
 }
@@ -126,7 +129,8 @@ func ParseDeck(body []byte) (*Page, error) {
 	if _, ok := onlyAccoladed([]jsontext.Value{rd.Data}); ok {
 		deck.Accolades = objectIDs(linked["accolades"])
 	}
-	if deck.Prophecies, err = ProphecyOrder(deck.CardIDs, linked["cards"]); err != nil {
+	deck.Prophecies, deck.ProphecySorts, err = ProphecyOrder(deck.CardIDs, linked["cards"])
+	if err != nil {
 		return nil, err
 	}
 	return &Page{Decks: []Deck{deck}, Linked: linked}, nil
@@ -215,12 +219,12 @@ func WholeOrder(order []string) []string {
 	return order
 }
 
-// ProphecyOrder returns the IDs of the deck's card objects that have a
-// sort_override, from the lowest value to the highest. Only the prophecies
+// ProphecyOrder returns the IDs and the sort_override values of the deck's
+// card objects that have one, from the lowest value to the highest. Only the prophecies
 // have one. The first two prophecies are the two sides of one prophecy
 // card, and the last two the sides of the other (keyteki DeckService). It
 // returns nil when no card object has a sort_override.
-func ProphecyOrder(cardIDs []string, cards []Object) ([]string, error) {
+func ProphecyOrder(cardIDs []string, cards []Object) (ids []string, sorts []int, err error) {
 	type sorted struct {
 		id  string
 		key int
@@ -236,7 +240,7 @@ func ProphecyOrder(cardIDs []string, cards []Object) ([]string, error) {
 			Sort *int   `json:"sort_override"`
 		}
 		if err := json.Unmarshal(o.Raw, &c); err != nil {
-			return nil, fmt.Errorf("mv: decode card sort: %w", err)
+			return nil, nil, fmt.Errorf("mv: decode card sort: %w", err)
 		}
 		if c.Sort == nil || !inDeck[c.ID] || slices.ContainsFunc(out, func(s sorted) bool {
 			return s.id == c.ID
@@ -248,12 +252,9 @@ func ProphecyOrder(cardIDs []string, cards []Object) ([]string, error) {
 	slices.SortFunc(out, func(a, b sorted) int {
 		return cmp.Or(cmp.Compare(a.key, b.key), cmp.Compare(a.id, b.id))
 	})
-	ids := make([]string, 0, len(out))
 	for _, s := range out {
 		ids = append(ids, s.id)
+		sorts = append(sorts, s.key)
 	}
-	if len(ids) == 0 {
-		return nil, nil
-	}
-	return ids, nil
+	return ids, sorts, nil
 }

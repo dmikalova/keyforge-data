@@ -248,7 +248,7 @@ func TestPutLinkedIgnoresTheSortOverride(t *testing.T) {
 }
 
 // TestRecordKeepsTheProphecyOrder checks that a deck record keeps the
-// prophecy order of the deck.
+// prophecy order of the deck and its sort_override values.
 func TestRecordKeepsTheProphecyOrder(t *testing.T) {
 	s, err := Open(t.TempDir())
 	if err != nil {
@@ -258,7 +258,12 @@ func TestRecordKeepsTheProphecyOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d := mv.Deck{ID: "d1", Raw: jsontext.Value(`{"id":"d1"}`), Prophecies: []string{"p2", "p1"}}
+	d := mv.Deck{
+		ID:            "d1",
+		Raw:           jsontext.Value(`{"id":"d1"}`),
+		Prophecies:    []string{"p2", "p1"},
+		ProphecySorts: []int{125616, 328150},
+	}
 	if err := c.WriteDecks("en", "deck", []mv.Deck{d}); err != nil {
 		t.Fatal(err)
 	}
@@ -268,6 +273,9 @@ func TestRecordKeepsTheProphecyOrder(t *testing.T) {
 	for rec, err := range s.Records("x") {
 		if err != nil {
 			t.Fatal(err)
+		}
+		if !slices.Equal(rec.ProphecySorts, d.ProphecySorts) {
+			t.Errorf("prophecy sorts %v, want %v", rec.ProphecySorts, d.ProphecySorts)
 		}
 		if !slices.Equal(rec.Prophecies, d.Prophecies) {
 			t.Errorf("record prophecies %v, want %v", rec.Prophecies, d.Prophecies)
