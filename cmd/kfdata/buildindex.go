@@ -20,6 +20,7 @@ import (
 	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/deckstore"
 	"github.com/dmikalova/keyforge-data/distill"
+	"github.com/dmikalova/keyforge-data/mv"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/rawpush"
 )
@@ -190,7 +191,7 @@ func buildOnce(
 			return err
 		}
 		d.AccoladeNames = rec.Accolades
-		d.Prophecies = rec.Prophecies
+		d.Prophecies = mv.WholeOrder(rec.Prophecies)
 		d.Rebuilt = rec.Source == raw.SourceDump
 		b.Add(d)
 		records++

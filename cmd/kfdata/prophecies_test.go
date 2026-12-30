@@ -11,7 +11,7 @@ import (
 
 // TestProphecyPlan checks that the plan has the Prophetic Visions decks of
 // every store, the dumps too, without the decks that have a record with
-// the order.
+// the whole order.
 func TestProphecyPlan(t *testing.T) {
 	put := func(store *raw.Store, crawl, mode string, recs ...raw.Record) {
 		t.Helper()
@@ -53,7 +53,8 @@ func TestProphecyPlan(t *testing.T) {
 		),
 		deck("pv-open", 886),
 		deck("other", 341),
-		deck("pv-done", 886, "a", "b"),
+		deck("pv-done", 886, "a", "b", "c", "d"),
+		deck("pv-part", 886, "a", "b", "c"),
 	)
 	put(store, "dump-20261118", raw.ModeDump, deck("pv-dump", 886))
 	put(live, "live-1", "live", deck("pv-live", 886))
@@ -61,7 +62,7 @@ func TestProphecyPlan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"pv-dump", "pv-live", "pv-open"}; !slices.Equal(got, want) {
+	if want := []string{"pv-dump", "pv-live", "pv-open", "pv-part"}; !slices.Equal(got, want) {
 		t.Errorf("plan %v, want %v", got, want)
 	}
 }

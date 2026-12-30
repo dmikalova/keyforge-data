@@ -17,7 +17,7 @@ import (
 )
 
 // prophecyMV serves single-deck responses: "with" has a prophecy order,
-// "without" has none, and any other deck is not found.
+// "part" has a part of one, "without" has none, and any other deck is not found.
 type prophecyMV struct {
 	requests []string
 }
@@ -25,15 +25,27 @@ type prophecyMV struct {
 func (f *prophecyMV) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	id := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/decks/"), "/")
 	f.requests = append(f.requests, id)
-	sorts := map[string][2]string{"with": {"2", "1"}, "without": {"null", "null"}}
+	sorts := map[string][4]string{
+		"with":    {"2", "1", "4", "3"},
+		"part":    {"2", "1", "null", "3"},
+		"without": {"null", "null", "null", "null"},
+	}
 	s, ok := sorts[id]
 	if !ok {
 		http.NotFound(w, r)
 		return
 	}
-	_, _ = fmt.Fprintf(w, `{"data":{"id":%q,"expansion":886,"_links":{"cards":["p1","p2"]}},
-		"_linked":{"cards":[{"id":"p1","sort_override":%s},{"id":"p2","sort_override":%s}]}}`,
-		id, s[0], s[1])
+	_, _ = fmt.Fprintf(
+		w,
+		`{"data":{"id":%q,"expansion":886,"_links":{"cards":["p1","p2","p3","p4"]}},
+		"_linked":{"cards":[{"id":"p1","sort_override":%s},{"id":"p2","sort_override":%s},
+		{"id":"p3","sort_override":%s},{"id":"p4","sort_override":%s}]}}`,
+		id,
+		s[0],
+		s[1],
+		s[2],
+		s[3],
+	)
 }
 
 // TestPropheciesFetchesThePlan checks that the prophecy backfill fetches
@@ -58,7 +70,7 @@ func TestPropheciesFetchesThePlan(t *testing.T) {
 		Crawl: c,
 		Plan: func(context.Context) ([]string, error) {
 			plans++
-			return []string{"gone", "with", "without"}, nil
+			return []string{"gone", "part", "with", "without"}, nil
 		},
 		Now: func() time.Time { return now },
 	}
@@ -76,8 +88,8 @@ func TestPropheciesFetchesThePlan(t *testing.T) {
 		}
 		steps++
 	}
-	if steps != 3 || plans != 1 {
-		t.Errorf("steps %d, plans %d, want 3 and 1", steps, plans)
+	if steps != 4 || plans != 1 {
+		t.Errorf("steps %d, plans %d, want 4 and 1", steps, plans)
 	}
 	got := map[string][]string{}
 	for rec, err := range store.Records("decks") {
@@ -93,11 +105,13 @@ func TestPropheciesFetchesThePlan(t *testing.T) {
 		}
 		got[d.ID] = rec.Prophecies
 	}
-	if len(got) != 2 || !slices.Equal(got["with"], []string{"p2", "p1"}) || got["without"] != nil {
+	if len(got) != 3 || !slices.Equal(got["with"], []string{"p2", "p1", "p4", "p3"}) ||
+		!slices.Equal(got["part"], []string{"p2", "p1", "p4"}) || got["without"] != nil {
 		t.Errorf("records %v", got)
 	}
 
-	// The next plan is after PropheciesEvery, without "without".
+	// The next plan is after PropheciesEvery, with "part" again and without
+	// "without".
 	now = now.Add(PropheciesEvery)
 	f.requests = nil
 	for {
@@ -109,7 +123,7 @@ func TestPropheciesFetchesThePlan(t *testing.T) {
 			break
 		}
 	}
-	if want := []string{"gone", "with"}; plans != 2 || !slices.Equal(f.requests, want) {
+	if want := []string{"gone", "part", "with"}; plans != 2 || !slices.Equal(f.requests, want) {
 		t.Errorf("plans %d, requests %v, want 2 and %v", plans, f.requests, want)
 	}
 	if err := c.Close(nil, false); err != nil {

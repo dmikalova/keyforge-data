@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/dmikalova/keyforge-data/mv"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/sets"
 )
@@ -15,7 +16,7 @@ const prophecySet = "propheticvisions"
 
 // prophecyPlan returns the plan of the prophecy backfill
 // (crawl.Prophecies): the decks of prophecySet in the stores, the dumps
-// too, without a record with the prophecy order. The IDs are sorted.
+// too, without a record with the whole prophecy order. The IDs are sorted.
 func prophecyPlan(stores []*raw.Store) func(context.Context) ([]string, error) {
 	return func(context.Context) ([]string, error) {
 		set, _ := sets.BySlug(prophecySet)
@@ -32,7 +33,7 @@ func prophecyPlan(stores []*raw.Store) func(context.Context) ([]string, error) {
 				if d.Expansion != set.Expansion {
 					return nil
 				}
-				if len(rec.Prophecies) > 0 {
+				if mv.WholeOrder(rec.Prophecies) != nil {
 					want[d.ID] = false
 				} else if _, seen := want[d.ID]; !seen {
 					want[d.ID] = true

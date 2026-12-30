@@ -82,6 +82,7 @@ _Avoid_: CD card, Darkness card.
 The Master Vault order of the 4 prophecies of a Prophetic Visions deck. The
 first two are the sides of one prophecy card, and the last two the sides of
 the other. Only a single-deck fetch shows it (`raw.Record.Prophecies`).
+An order counts only if it has all 4 prophecies (`mv.WholeOrder`).
 The deck index keeps the decks with the order in `ProphecyPairs`, and
 `card(pair:<name>)` searches the other side of a prophecy card.
 

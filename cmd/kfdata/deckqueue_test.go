@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -47,15 +48,16 @@ func TestFetchMarksABadDeckIDMissing(t *testing.T) {
 }
 
 // TestWithoutProphecyOrder checks that only the Prophetic Visions decks
-// without a prophecy order go to the queue.
+// without a whole prophecy order go to the queue.
 func TestWithoutProphecyOrder(t *testing.T) {
 	got := withoutProphecyOrder([]mv.Deck{
 		{ID: "pv", Expansion: 886},
-		{ID: "pv-ordered", Expansion: 886, Prophecies: []string{"p1"}},
+		{ID: "pv-ordered", Expansion: 886, Prophecies: []string{"p1", "p2", "p3", "p4"}},
+		{ID: "pv-part", Expansion: 886, Prophecies: []string{"p1"}},
 		{ID: "cota", Expansion: 341},
 	})
-	if len(got) != 1 || got[0] != "pv" {
-		t.Errorf("got %v, want [pv]", got)
+	if want := []string{"pv", "pv-part"}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
 	}
 }
 

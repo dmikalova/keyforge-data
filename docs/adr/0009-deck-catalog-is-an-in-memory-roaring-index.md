@@ -555,3 +555,16 @@ Only the decks of `ProphecyPairs` can match.**
   snapshot before format 5 loads with no pairs. Deploy the readers (the
   decks site and data.keyforge.cards) before the build on den writes
   format 5.
+
+## Amendment (2026-12-30): a partial prophecy order does not count
+
+**A prophecy order counts only if it has all 4 prophecies
+(`mv.WholeOrder`).**
+
+- The records of 53 decks have an order with only 1 to 3 prophecies. The
+  current Master Vault responses of 3 of these decks have all 4 values.
+- The plan of the prophecy backfill has the decks with a partial order. The
+  backfill fetches such a deck again at most one time each 24 hours, until
+  the order is whole.
+- The record keeps a partial order as received. The index build and the
+  `deck_delta` rows drop it, so it does not replace a whole order.

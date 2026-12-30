@@ -200,6 +200,21 @@ func objectIDs(objs []Object) []string {
 	return out
 }
 
+// prophecySides is the number of prophecies of a Prophetic Visions deck: two
+// cards with two sides.
+const prophecySides = 4
+
+// WholeOrder returns a prophecy order (Deck.Prophecies) that has every
+// prophecy of the deck, or nil. Master Vault can send a deck with a
+// sort_override on only some of its prophecies, and a part of the order does
+// not show the pairs.
+func WholeOrder(order []string) []string {
+	if len(order) != prophecySides {
+		return nil
+	}
+	return order
+}
+
 // ProphecyOrder returns the IDs of the deck's card objects that have a
 // sort_override, from the lowest value to the highest. Only the prophecies
 // have one. The first two prophecies are the two sides of one prophecy

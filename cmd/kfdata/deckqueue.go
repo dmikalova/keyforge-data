@@ -57,7 +57,7 @@ func (f *deckFeed) sink(decks []raw.Written) {
 			continue
 		}
 		d.AccoladeNames = w.Deck.Accolades
-		d.Prophecies = w.Deck.Prophecies
+		d.Prophecies = mv.WholeOrder(w.Deck.Prophecies)
 		names := d.AccoladeNames
 		if len(names) == 0 {
 			names = d.Accolades
@@ -190,7 +190,7 @@ func (f *deckFeed) queueProphecies(ctx context.Context, decks []mv.Deck) error {
 }
 
 // withoutProphecyOrder returns the IDs of the Prophetic Visions decks
-// without the order of their prophecies.
+// without the whole order of their prophecies.
 func withoutProphecyOrder(decks []mv.Deck) []string {
 	set, ok := sets.BySlug(prophecySet)
 	if !ok {
@@ -198,7 +198,7 @@ func withoutProphecyOrder(decks []mv.Deck) []string {
 	}
 	var out []string
 	for _, d := range decks {
-		if d.Expansion == set.Expansion && len(d.Prophecies) == 0 {
+		if d.Expansion == set.Expansion && mv.WholeOrder(d.Prophecies) == nil {
 			out = append(out, d.ID)
 		}
 	}

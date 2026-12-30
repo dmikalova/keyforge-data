@@ -18,7 +18,7 @@ const PropheciesEvery = 24 * time.Hour
 // deck alone, so the record keeps the Master Vault order of its prophecies
 // (mv.Deck.Prophecies). A feed page cannot show the order.
 //
-//  1. Plan: the decks without a record with the order (Plan).
+//  1. Plan: the decks without a record with the whole order (Plan).
 //  2. Step: fetch the next deck into the deck crawl. The checkpoint writes
 //     its deck_delta row (raw.Crawl.Sink).
 //
@@ -75,6 +75,12 @@ func (p *Prophecies) Step(ctx context.Context, log *slog.Logger, client *mv.Clie
 		}
 		p.noOrder[id] = true
 		log.Warn("prophecy deck without an order", "deck", id, "left", len(p.left))
+		return true, nil
+	}
+	if order := page.Decks[0].Prophecies; mv.WholeOrder(order) == nil {
+		// Master Vault can send the rest later, so the next plan keeps the deck.
+		log.Warn("prophecy deck with a part of the order",
+			"deck", id, "prophecies", len(order), "left", len(p.left))
 		return true, nil
 	}
 	log.Info("prophecy deck", "deck", id, "left", len(p.left), "eta", p.eta())
