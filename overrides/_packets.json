@@ -362,7 +362,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 445,
+      "decks": 447,
       "minScore": 1,
       "fill": 0.75,
       "typical": 0.75
@@ -391,7 +391,7 @@
           "title": "Brikk Nastee"
         }
       ],
-      "decks": 255,
+      "decks": 256,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1
@@ -418,7 +418,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 313,
+      "decks": 314,
       "minScore": 1,
       "fill": 0.75,
       "typical": 2.25
@@ -433,7 +433,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 79,
+      "decks": 80,
       "minScore": 1,
       "fill": 0.75,
       "last": true,
@@ -489,7 +489,7 @@
           "title": "Trade Secrets"
         }
       ],
-      "decks": 323,
+      "decks": 324,
       "minScore": 1,
       "fill": 0.75,
       "typical": 0.75
@@ -512,7 +512,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 247,
+      "decks": 248,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.75
@@ -660,7 +660,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 1183,
+      "decks": 1187,
       "minScore": 1,
       "fill": 0.75,
       "pod": true,
@@ -805,7 +805,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 176,
+      "decks": 177,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.75
@@ -1176,7 +1176,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 156,
+      "decks": 157,
       "minScore": 1,
       "fill": 0.75,
       "house": "sanctum",
@@ -1211,7 +1211,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 354,
+      "decks": 356,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1
@@ -1236,7 +1236,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 171,
+      "decks": 172,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -1304,7 +1304,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 227,
+      "decks": 229,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -1442,7 +1442,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 727,
+      "decks": 728,
       "minScore": 1,
       "fill": 0.75,
       "typical": 3.75
@@ -1473,7 +1473,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 146,
+      "decks": 147,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1489,7 +1489,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 139,
+      "decks": 140,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1505,7 +1505,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 134,
+      "decks": 135,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1571,7 +1571,7 @@
           "sure": true
         }
       ],
-      "decks": 144,
+      "decks": 145,
       "titular": true,
       "minScore": 1,
       "fill": 0.75,
@@ -1646,7 +1646,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 166,
+      "decks": 167,
       "minScore": 1,
       "fill": 0.75,
       "typical": 2
@@ -1826,7 +1826,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 216,
+      "decks": 217,
       "minScore": 1,
       "fill": 0.75,
       "typical": 0.75
@@ -1910,7 +1910,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 208,
+      "decks": 211,
       "minScore": 1,
       "fill": 0.75,
       "typical": 2.25
@@ -1940,7 +1940,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 190,
+      "decks": 192,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -1996,7 +1996,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 289,
+      "decks": 291,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -2126,7 +2126,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 231,
+      "decks": 232,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -2287,7 +2287,7 @@
           "fillOnly": true
         }
       ],
-      "decks": 256,
+      "decks": 257,
       "minScore": 1,
       "fill": 0.75,
       "house": "shadows",
@@ -2372,7 +2372,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 248,
+      "decks": 249,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.25
@@ -2527,7 +2527,7 @@
           "weight": 0.5
         }
       ],
-      "decks": 158,
+      "decks": 159,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -2620,7 +2620,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 209,
+      "decks": 210,
       "minScore": 1,
       "fill": 0.75,
       "house": "unfathomable",
@@ -2678,7 +2678,7 @@
           "packetOnly": true
         }
       ],
-      "decks": 151,
+      "decks": 153,
       "minScore": 1,
       "fill": 0.75,
       "typical": 2
@@ -2764,7 +2764,7 @@
           "weight": 0.75
         }
       ],
-      "decks": 228,
+      "decks": 229,
       "minScore": 1,
       "fill": 0.75,
       "typical": 1.5
@@ -2828,6 +2828,7 @@
     "4976bf67-0d27-4fb8-a57d-d084b09ca249": ["Mars Abduction", "Varad"],
     "49b7a844-51f5-4842-bb10-264b86f16758": ["Logos Draw-ma"],
     "4a715815-fa0b-4549-8566-09cea5a67946": ["Gizelhart's Legacy", "Omnipus"],
+    "4c43a59c-64fd-4d32-8150-10518f6abdcc": ["Shard", "Shard"],
     "4f95bfc1-1eac-489e-ad78-8d50b9442301": ["Auto-Frog", "Revna Starsong"],
     "50a15d79-592f-4ec5-8e26-e211b562bb91": ["Antiquities Dealer", "Shadows Weapons"],
     "5108e37d-19b1-4715-8279-989bd0e8cbf9": ["Clocks", "Thing from the Deep"],
@@ -2936,6 +2937,7 @@
     "fab1e9df-947d-4380-b635-b1677c371263": ["Moor Wolves"],
     "fb02885a-78b0-46b2-ad33-6287478acb36": ["Nautilixian", "Revna Starsong"],
     "fb2c6e0f-ce89-496d-82a3-ffe73e74eb5e": ["Clocks", "Saurian Laws"],
-    "fe24f51f-3e7d-4a30-8fac-3ca04cd70bb9": ["Buggies", "Pennys for Æmber"]
+    "fe24f51f-3e7d-4a30-8fac-3ca04cd70bb9": ["Buggies", "Pennys for Æmber"],
+    "ff0cff81-c7ba-44c1-8e06-5f881ffa6fc1": ["Shard", "Shard"]
   }
 }

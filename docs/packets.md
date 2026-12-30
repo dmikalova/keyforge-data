@@ -30,67 +30,67 @@ from their token creature cards. The research and the method are in
 | [Batariel the Grey](#batariel-the-grey) | 148 | | | | 1 | Monks as far as the eye can see. |
 | [Blorb Hive](#blorb-hive) | 303 | | | | 0 | A hive for you and as many Blorbs as you can make. |
 | [Bot Team](#bot-team) | 367 | | | | 0 | Momo and Bookton appear in force! |
-| [Brobnar Weapons](#brobnar-weapons) | 445 | | | | 1 | You can never have too many weapons. |
-| [Bräkken](#bräkken) | 255 | | | | 3 | The entire Brobnar band touring in this deck. |
-| [Buggies](#buggies) | 313 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
-| [Capture Chaos](#capture-chaos) | 79 | | | | 0 | All your opponent's Aember will captured. |
+| [Brobnar Weapons](#brobnar-weapons) | 447 | | | | 1 | You can never have too many weapons. |
+| [Bräkken](#bräkken) | 256 | | | | 3 | The entire Brobnar band touring in this deck. |
+| [Buggies](#buggies) | 314 | | | | 0 | Conductor Jãrroyã has arrived and brings all the buggies. |
+| [Capture Chaos](#capture-chaos) | 80 | | | | 0 | All your opponent's Aember will captured. |
 | [Clocks](#clocks) | 235 | | | | 3 | Geistoid Clocks and Synchronizer have appeared in this deck. |
-| [Cursed Relic](#cursed-relic) | 323 | | | | 0 | A relic stops by along with the tools to make it leave. |
-| [Dark Discovery](#dark-discovery) | 247 | | | | 0 | A classic Unfathomable combo to forge a free key. |
-| [Dark Æmber Vault](#dark-æmber-vault) | 1183 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
-| [Data Forge](#data-forge) | 176 | | | | 2 | Logos capitalizing on drawing by forging a key. |
+| [Cursed Relic](#cursed-relic) | 324 | | | | 0 | A relic stops by along with the tools to make it leave. |
+| [Dark Discovery](#dark-discovery) | 248 | | | | 0 | A classic Unfathomable combo to forge a free key. |
+| [Dark Æmber Vault](#dark-æmber-vault) | 1187 | | | | 1 | The Dark Æmber Vault has opened and mutants have gathered. |
+| [Data Forge](#data-forge) | 177 | | | | 2 | Logos capitalizing on drawing by forging a key. |
 | [Deusillus](#deusillus) | 201 | yes | | | 1 | A gigantic Saurian creature! |
 | [Dino Piñata](#dino-piñata) | 245 | | | | 1 | Pile Æmber onto your creatures and exile them! |
 | [Dis Damage](#dis-damage) | 156 | | dis | | 1 | Maleficorn has stacked the deck with damage enhancements. |
-| [Epic Quest](#epic-quest) | 156 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
+| [Epic Quest](#epic-quest) | 157 | | sanctum | | 2 | The knights of Sanctum embark of the most Epic Quest. |
 | [Exchange Officer](#exchange-officer) | 219 | | | | 0 | Star Alliance has assigned the Exchange Officer to this deck. |
-| [GenKA](#genka) | 354 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
-| [Gizelhart's Legacy](#gizelharts-legacy) | 171 | | | | 3 | The entire Gizelhart cadre makes an appearance. |
+| [GenKA](#genka) | 356 | | | | 0 | The Iconic Mars combo of Martian Generocity and Key Abduction. |
+| [Gizelhart's Legacy](#gizelharts-legacy) | 172 | | | | 3 | The entire Gizelhart cadre makes an appearance. |
 | [Hastatus Raptor](#hastatus-raptor) | 166 | | | | 0 | Raptors hunt in packs. Eons of evolution haven't changed that. |
 | [Horseman](#horseman) | 166 | | | | 3 | The Four Horseman will bring doom to your opponents. |
-| [Kaspara](#kaspara) | 227 | | | | 0 | Precocious Fragments try to buff Kaspara higher and higher! |
+| [Kaspara](#kaspara) | 229 | | | | 0 | Precocious Fragments try to buff Kaspara higher and higher! |
 | [Kelifi Dragon](#kelifi-dragon) | 232 | | | | 1 | Kelifi Dragon hordes it's epic treasure |
-| [Keyraken](#keyraken) | 727 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
+| [Keyraken](#keyraken) | 728 | | | | 1 | The Keyraken emerges to join its power with the Archons. |
 | [Leader: Captain Val Jericho](#leader-captain-val-jericho) | 199 | yes | | | 1 | A fearless house leader makes an appearance! |
-| [Leader: Eldest Bear](#leader-eldest-bear) | 146 | yes | | | 1 | A fearless house leader makes an appearance! |
-| [Leader: Kaloch Stonefather](#leader-kaloch-stonefather) | 139 | yes | | | 1 | A fearless house leader makes an appearance! |
-| [Leader: Lord Invidius](#leader-lord-invidius) | 134 | yes | | | 1 | A fearless house leader makes an appearance! |
+| [Leader: Eldest Bear](#leader-eldest-bear) | 147 | yes | | | 1 | A fearless house leader makes an appearance! |
+| [Leader: Kaloch Stonefather](#leader-kaloch-stonefather) | 140 | yes | | | 1 | A fearless house leader makes an appearance! |
+| [Leader: Lord Invidius](#leader-lord-invidius) | 135 | yes | | | 1 | A fearless house leader makes an appearance! |
 | [Leader: Mad Prophet Gizelhart](#leader-mad-prophet-gizelhart) | 104 | yes | | | 1 | A fearless house leader makes an appearance! |
 | [Leader: Saurus Rex](#leader-saurus-rex) | 99 | yes | | | 1 | A fearless house leader makes an appearance! |
 | [Leader: The Shadow Council](#leader-the-shadow-council) | 253 | yes | | | 1 | A fearless house leader makes an appearance! |
-| [Leader: Witch Queen](#leader-witch-queen) | 144 | yes | | | 1 | A fearless house leader makes an appearance! |
+| [Leader: Witch Queen](#leader-witch-queen) | 145 | yes | | | 1 | A fearless house leader makes an appearance! |
 | [Leader: Zenzizenzizenzic](#leader-zenzizenzizenzic) | 80 | yes | | | 1 | A fearless house leader makes an appearance! |
 | [Logos Draw-ma](#logos-draw-ma) | 76 | | | | 0 | Logos with a explosive draw power |
-| [Lycanthropy](#lycanthropy) | 166 | | | | 1 | The curse spreads when the moon is full. |
+| [Lycanthropy](#lycanthropy) | 167 | | | | 1 | The curse spreads when the moon is full. |
 | [Mars Abduction](#mars-abduction) | 358 | | | | 0 | Mars takes what it wants and capitalizes on the opportunity. |
 | [Miss Chievous](#miss-chievous) | 192 | | | | 0 | Miss Chievous is up to no good along with her band of playmates |
 | [Molluscaller](#molluscaller) | 314 | | | | 1 | The Strange Shell appears. What do they contain? |
 | [Moor Wolves](#moor-wolves) | 136 | | | | 0 | The adorable pack animal blinks into existence. |
-| [Nautilixian](#nautilixian) | 216 | | | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
+| [Nautilixian](#nautilixian) | 217 | | | | 0 | The Aeronauts combine their powerful robots into the ultimate weapon! |
 | [Niffle Kong](#niffle-kong) | 171 | yes | | | 0 | The colossal Niffle wrecks havoc downtown! |
-| [Norbyn's Cavern](#norbyns-cavern) | 208 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
-| [Obsidian Forge](#obsidian-forge) | 190 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
+| [Norbyn's Cavern](#norbyns-cavern) | 211 | | | | 1 | The Rare Star Alliance token turns your team into Aember-like creatures |
+| [Obsidian Forge](#obsidian-forge) | 192 | | | | 0 | A fearsome forge of Dis gets a boost from some additional abilities. |
 | [Omnipus](#omnipus) | 230 | yes | | | 0 | A powerful and dynamic creature emerges from the sea |
-| [Pennys for Æmber](#pennys-for-æmber) | 289 | | | | 0 | Aember for sale. All it costs is a Penny. |
+| [Pennys for Æmber](#pennys-for-æmber) | 291 | | | | 0 | Aember for sale. All it costs is a Penny. |
 | [Precision Exploiters](#precision-exploiters) | 168 | | | | 1 | A set of Anomaly Exploiters precision tuned to maximize destructive power! |
-| [Revna Starsong](#revna-starsong) | 231 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
+| [Revna Starsong](#revna-starsong) | 232 | | | | 1 | Revna brings her horde of Berserkers to the battlefield |
 | [Rocket Tezzy](#rocket-tezzy) | 170 | | | | 0 | Lock your opponent out of the game. |
 | [Sanctum Laws](#sanctum-laws) | 144 | | | | 1 | The laws of Sanctum are numerous and fair. |
 | [Saurian Laws](#saurian-laws) | 138 | | | | 0 | The laws of Saurian have been debated and enforced for ages. |
 | [Saurian Philosophers](#saurian-philosophers) | 153 | | | | 1 | Philosophers gather to debate in the Saurian battleline. |
-| [Shadows Weapons](#shadows-weapons) | 256 | | shadows | | 0 | Weapons are a fun and effective last resort. |
+| [Shadows Weapons](#shadows-weapons) | 257 | | shadows | | 0 | Weapons are a fun and effective last resort. |
 | [Shadys](#shadys) | 128 | | | | 0 | Shadys and Pursaphone interact to bring each other back. |
 | [Shard](#shard) | 51 | | | | 0 | This deck contains the mysterious shards. |
-| [Star Alliance Laws](#star-alliance-laws) | 248 | | | | 0 | The laws of Star Alliance are available to all. |
+| [Star Alliance Laws](#star-alliance-laws) | 249 | | | | 0 | The laws of Star Alliance are available to all. |
 | [Super Charged Infurnace](#super-charged-infurnace) | 173 | | | | 0 | A feared demon gets a boost |
 | [Tangaika](#tangaika) | 284 | | | | 1 | A group of Unfathomable cultists have summoned a creature with immense power. |
-| [The Sins](#the-sins) | 158 | | | | 1 | The mighty team of Sins for house Dis. |
+| [The Sins](#the-sins) | 159 | | | | 1 | The mighty team of Sins for house Dis. |
 | [Thing from the Deep](#thing-from-the-deep) | 158 | | | | 0 | A group of Unfathomable zealots have released that which had been locked away. |
-| [Total Exhaustion](#total-exhaustion) | 209 | | unfathomable | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
-| [Training Costs](#training-costs) | 151 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
+| [Total Exhaustion](#total-exhaustion) | 210 | | unfathomable | | 1 | Unfathomable will take advantage of an opponent caught sleeping. |
+| [Training Costs](#training-costs) | 153 | | | | 1 | Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results. |
 | [Treachery](#treachery) | 213 | | | | 0 | Treat your opponent to a variety of cards featuring Treachery. |
 | [Ultra Gravitron](#ultra-gravitron) | 142 | yes | | | 0 | The gigantic Logos Robot will crush your opponent. |
-| [Varad](#varad) | 228 | | | | 0 | The mighty Varad will use Æmber to become stronger. |
+| [Varad](#varad) | 229 | | | | 0 | The mighty Varad will use Æmber to become stronger. |
 | [Verokter's Theorem](#verokters-theorem) | 74 | | | | 0 | The Reckless Experimentation of Dr. Verokter will yield results beyond his wildest dreams. |
 
 ## How the rules find the packets
@@ -269,7 +269,7 @@ The rules do these steps in this order:
 
 > You can never have too many weapons.
 
-- **Decks:** 445
+- **Decks:** 447
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -289,7 +289,7 @@ The rules do these steps in this order:
 
 > The entire Brobnar band touring in this deck.
 
-- **Decks:** 255
+- **Decks:** 256
 - **Pool minimum:** 3
 
 | Card | Role | Packet only | Legacy | Note |
@@ -304,7 +304,7 @@ The rules do these steps in this order:
 
 > Conductor Jãrroyã has arrived and brings all the buggies.
 
-- **Decks:** 313
+- **Decks:** 314
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -318,7 +318,7 @@ The rules do these steps in this order:
 
 > All your opponent's Aember will captured.
 
-- **Decks:** 79
+- **Decks:** 80
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -342,7 +342,7 @@ The rules do these steps in this order:
 
 > A relic stops by along with the tools to make it leave.
 
-- **Decks:** 323
+- **Decks:** 324
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -357,7 +357,7 @@ The rules do these steps in this order:
 
 > A classic Unfathomable combo to forge a free key.
 
-- **Decks:** 247
+- **Decks:** 248
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -370,7 +370,7 @@ The rules do these steps in this order:
 
 > The Dark Æmber Vault has opened and mutants have gathered.
 
-- **Decks:** 1183
+- **Decks:** 1187
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-05: the vault is only in the 7 houses of Mass Mutation (Dis, Logos, Sanctum, Saurian, Shadows, Star Alliance, Untamed)
 
@@ -409,7 +409,7 @@ The rules do these steps in this order:
 
 > Logos capitalizing on drawing by forging a key.
 
-- **Decks:** 176
+- **Decks:** 177
 - **Pool minimum:** 2
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -507,7 +507,7 @@ The rules do these steps in this order:
 
 > The knights of Sanctum embark of the most Epic Quest.
 
-- **Decks:** 156
+- **Decks:** 157
 - **House:** sanctum
 - **Pool minimum:** 2
 - **Note:** review 2026-12-05: house sanctum; Siphonapterian and The Terror are knights of other houses that the packet brings to Sanctum
@@ -569,7 +569,7 @@ The rules do these steps in this order:
 
 > The Iconic Mars combo of Martian Generocity and Key Abduction.
 
-- **Decks:** 354
+- **Decks:** 356
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -581,7 +581,7 @@ The rules do these steps in this order:
 
 > The entire Gizelhart cadre makes an appearance.
 
-- **Decks:** 171
+- **Decks:** 172
 - **Pool minimum:** 3
 - **Note:** review 2026-12-05: the packet brings all 4 cards: Fangs of Gizelhart and the 3 others
 
@@ -623,7 +623,7 @@ The rules do these steps in this order:
 
 > Precocious Fragments try to buff Kaspara higher and higher!
 
-- **Decks:** 227
+- **Decks:** 229
 - **Pool minimum:** 0
 - **Note:** description from a deck owner 2026-12-07
 
@@ -655,7 +655,7 @@ The rules do these steps in this order:
 
 > The Keyraken emerges to join its power with the Archons.
 
-- **Decks:** 727
+- **Decks:** 728
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -706,7 +706,7 @@ The rules do these steps in this order:
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 146
+- **Decks:** 147
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** group Leader: a real deck says only Leader. Always 2 different leaders in a deck with 2 (89 decks)
@@ -719,7 +719,7 @@ The rules do these steps in this order:
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 139
+- **Decks:** 140
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** group Leader: a real deck says only Leader. Always 2 different leaders in a deck with 2 (89 decks)
@@ -732,7 +732,7 @@ The rules do these steps in this order:
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 134
+- **Decks:** 135
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** group Leader: a real deck says only Leader. Always 2 different leaders in a deck with 2 (89 decks)
@@ -784,7 +784,7 @@ The rules do these steps in this order:
 
 > A fearless house leader makes an appearance!
 
-- **Decks:** 144
+- **Decks:** 145
 - **Titular:** yes
 - **Pool minimum:** 1
 - **Note:** group Leader: a real deck says only Leader. Always 2 different leaders in a deck with 2 (89 decks); the witches come with Witch Queen and count for nothing
@@ -838,7 +838,7 @@ The rules do these steps in this order:
 
 > The curse spreads when the moon is full.
 
-- **Decks:** 166
+- **Decks:** 167
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -916,7 +916,7 @@ The rules do these steps in this order:
 
 > The Aeronauts combine their powerful robots into the ultimate weapon!
 
-- **Decks:** 216
+- **Decks:** 217
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -945,7 +945,7 @@ The rules do these steps in this order:
 
 > The Rare Star Alliance token turns your team into Aember-like creatures
 
-- **Decks:** 208
+- **Decks:** 211
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -964,7 +964,7 @@ The rules do these steps in this order:
 
 > A fearsome forge of Dis gets a boost from some additional abilities.
 
-- **Decks:** 190
+- **Decks:** 192
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -992,7 +992,7 @@ The rules do these steps in this order:
 
 > Aember for sale. All it costs is a Penny.
 
-- **Decks:** 289
+- **Decks:** 291
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -1030,7 +1030,7 @@ The rules do these steps in this order:
 
 > Revna brings her horde of Berserkers to the battlefield
 
-- **Decks:** 231
+- **Decks:** 232
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -1106,7 +1106,7 @@ The rules do these steps in this order:
 
 > Weapons are a fun and effective last resort.
 
-- **Decks:** 256
+- **Decks:** 257
 - **House:** shadows
 - **Pool minimum:** 0
 - **Note:** Review 2026-12-09: house shadows. Only 2 of the 309 decks with the vault in Shadows have Miasma Bomb, Longfused Mines or Spike Trap, against 17% of the Shadows decks without the vault: the packet gives way to the vault
@@ -1155,7 +1155,7 @@ The rules do these steps in this order:
 
 > The laws of Star Alliance are available to all.
 
-- **Decks:** 248
+- **Decks:** 249
 - **Pool minimum:** 0
 
 | Card | Role | Packet only | Legacy | Note |
@@ -1209,7 +1209,7 @@ The rules do these steps in this order:
 
 > The mighty team of Sins for house Dis.
 
-- **Decks:** 158
+- **Decks:** 159
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -1239,7 +1239,7 @@ The rules do these steps in this order:
 
 > Unfathomable will take advantage of an opponent caught sleeping.
 
-- **Decks:** 209
+- **Decks:** 210
 - **House:** unfathomable
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks. Review 2026-12-09: Extrematode Infection is not in the pool. It is in 0% of the Total Exhaustion decks without Tangaika: it is a Tangaika card. Review 2026-12-12: house unfathomable, so the packet gives way to the Tangaika pod: Tangaika brings the same exhaust cards
@@ -1267,7 +1267,7 @@ The rules do these steps in this order:
 
 > Bellatoran Warriors spend their entire lives paying Training Costs. Only their opponents have complained about the results.
 
-- **Decks:** 151
+- **Decks:** 153
 - **Pool minimum:** 1
 - **Note:** pool_min is the 25th percentile of the pool cards in the packet decks
 
@@ -1317,7 +1317,7 @@ The rules do these steps in this order:
 
 > The mighty Varad will use Æmber to become stronger.
 
-- **Decks:** 228
+- **Decks:** 229
 - **Pool minimum:** 0
 - **Note:** review 2026-12-05: not titular; the confirmed decks e9253f93 and 8080327d have the packet with 2 other packets that the rules find
 
