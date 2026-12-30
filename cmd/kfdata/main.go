@@ -68,6 +68,8 @@ commands:
                                         write the decks of a deck dump as records
   cover -crawl id <set...|all>          write the cover decks of each set
   deck-ids [-index url] -out file       write the deck IDs of the index as gzip JSON
+  deck-prophecies [-index url] -out file
+                                        write the prophecies of each deck as gzip JSON
   variant-stats -in file [-sample n] [-top n] [-json file]
                                         print the card variant counts of the decks
   status [-crawl id]                    print the state of the crawls
@@ -216,6 +218,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return diffIndex(rest)
 	case "deck-ids":
 		return deckIDsCmd(ctx, log, rest)
+	case "deck-prophecies":
+		return deckPropheciesCmd(ctx, log, rest)
 	case "cover":
 		return cover(log, store, rest)
 	case "status":

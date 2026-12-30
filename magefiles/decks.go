@@ -12,14 +12,11 @@ import (
 	"github.com/magefile/mage/sh"
 )
 
-// deckIDsDst is the public download of the deck ID list.
-const deckIDsDst = "gs://mklv-keyforge-cards-public/data/decks/deck-ids.json.gz"
+// decksDst is the public folder of the deck downloads.
+const decksDst = "gs://mklv-keyforge-cards-public/data/decks/"
 
 // snapshotURL is the bucket prefix of the deck index snapshots.
 const snapshotURL = "gs://mklv-keyforge-data/decks/index"
-
-// deckIDsFile is the local copy of the deck ID list.
-const deckIDsFile = "tmp/deck-ids.json.gz"
 
 // Decks holds the targets for the deck catalog.
 type Decks mg.Namespace
@@ -27,24 +24,39 @@ type Decks mg.Namespace
 // IDs writes the deck IDs of the current deck index as a gzip JSON array and
 // uploads it to the public bucket.
 func (Decks) IDs() error {
+	return publishDecks("deck-ids")
+}
+
+// Prophecies writes the prophecies of each Prophetic Visions deck of the
+// current deck index, in the Master Vault order, as a gzip JSON array and
+// uploads it to the public bucket.
+func (Decks) Prophecies() error {
+	return publishDecks("deck-prophecies")
+}
+
+// publishDecks runs a kfdata command that writes a gzip JSON file of the same
+// name, and uploads the file to decksDst.
+func publishDecks(cmd string) error {
 	if err := os.MkdirAll("tmp", 0o750); err != nil {
 		return err
 	}
-	if err := kfdata("deck-ids", "-out", deckIDsFile); err != nil {
+	name := cmd + ".json.gz"
+	file := filepath.Join("tmp", name)
+	if err := kfdata(cmd, "-out", file); err != nil {
 		return err
 	}
 	if err := sh.RunV("gcloud", "storage", "cp",
 		"--cache-control=public, max-age=3600",
 		"--content-type=application/gzip",
-		deckIDsFile, deckIDsDst); err != nil {
+		file, decksDst+name); err != nil {
 		return err
 	}
-	st, err := os.Stat(deckIDsFile)
+	st, err := os.Stat(file)
 	if err != nil {
 		return err
 	}
 	fmt.Printf("%.1f MB at https://storage.googleapis.com/%s\n",
-		float64(st.Size())/1e6, deckIDsDst[len("gs://"):])
+		float64(st.Size())/1e6, (decksDst + name)[len("gs://"):])
 	return nil
 }
 

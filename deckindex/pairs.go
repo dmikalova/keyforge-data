@@ -36,10 +36,7 @@ func (x *Index) pairSlots(st *stop, t *query.Term) *roaring.Bitmap {
 // eachPair calls f with the two slots of each prophecy card of the decks
 // of ProphecyPairs.
 func (x *Index) eachPair(st *stop, f func(a, b uint32)) {
-	prophecy := make([]bool, len(x.s.Prints))
-	for i, p := range x.s.Prints {
-		prophecy[i] = int(p.Card) < len(x.s.Cards) && x.s.Cards[p.Card].Group == groupProphecy
-	}
+	prophecy := x.prophecyPrints()
 	var slots [Stride]uint32
 	it := x.s.ProphecyPairs.Iterator()
 	for it.HasNext() {
