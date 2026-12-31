@@ -257,7 +257,7 @@ below. The data: the raw store of den, the records of data.keyforge.cards,
 the DoK file of 2026-12-30 and the sheets.
 
 - 3,631,150 decks. 483,880 have a feed place and 520,999 have a Master
-  Vault record. 68.1% have a bound of one hour or less.
+  Vault record. 68.2% have a bound of one hour or less.
 - The sheets, with every second row held out. A held-out row says that the
   deck at the rank of its count is from after the row before and not after
   the row. The estimate is inside that interval for 37% to 65% of the rows of
@@ -272,7 +272,7 @@ the DoK file of 2026-12-30 and the sheets.
   about -9 to +7 hours in the large sets).
 - The feed. Without the feed places, the DoK order puts 95.9% of the
   neighbour pairs of the feed queries in order. The place of a deck in a
-  query moves 76,243 decks by more than an hour and 60,017 by more than a day
+  query moves 78,013 decks by more than an hour and 61,848 by more than a day
   when the model uses them. With them, 1 pair of neighbours is not in order.
 
 ### den
