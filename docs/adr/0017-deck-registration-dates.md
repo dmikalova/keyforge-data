@@ -153,6 +153,20 @@ before 2019-06-01, is a model and not a fact.
 - After a fail, such a deck without a feed place has the bound of the
   whole time without dates, until den gives it a place.
 
+**Result: pass (2026-12-31).** den read the slices `341/arch` and
+`341/agge` in full.
+
+| Slice | Decks | Compared | In order | Longest reverse run |
+| --- | --- | --- | --- | --- |
+| `341/arch` (the gate) | without a date | 13,095 | 13,019 (99.42%) | 3 |
+| `341/arch` | with a date | 5,354 | 5,259 (98.23%) | 4 |
+| `341/agge` | without a date | 1,324 | 1,324 (100%) | 1 |
+| `341/agge` | with a date | 614 | 609 (99.19%) | 2 |
+
+DoK does not have 4 of the 18,453 decks of `341/arch`. In 99% of the decks
+without a date, the place in the slice differs by 1 or less, and the most
+is 6. Thus the DoK order is the base for the decks without a date.
+
 ### The DoK import
 
 - Import the export one time. The crawler does not read DoK again. From

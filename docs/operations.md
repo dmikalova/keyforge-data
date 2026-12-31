@@ -167,3 +167,6 @@ first look) and `341/arch` (18,449 decks, the gate) before the feed backfill:
    is the result for the decks that the gate is about.
 4. Write the result in ADR 0017 and in the tracker.
 5. Remove `-slices` from the den quadlet.
+
+The gate passed on 2026-12-31. ADR 0017 has the result. Use the same steps to
+compare another slice.
