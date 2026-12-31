@@ -54,20 +54,25 @@ func (f *datesFlags) input(
 	store *raw.Store,
 ) (*dates.Input, error) {
 	stores := []*raw.Store{store}
-	if f.live != "" {
+	if f.live != "" && f.liveDir == "" {
+		return nil, errors.New("-live needs -live-dir")
+	}
+	if f.liveDir != "" {
 		ls, err := raw.Open(f.liveDir)
 		if err != nil {
 			return nil, err
 		}
-		p, err := rawpush.New(ctx, f.live, f.liveDir, log)
-		if err != nil {
-			return nil, err
+		if f.live != "" {
+			p, err := rawpush.New(ctx, f.live, f.liveDir, log)
+			if err != nil {
+				return nil, err
+			}
+			n, err := p.Pull(ctx)
+			if err != nil {
+				log.Error("pull the records of data.keyforge.cards", "err", err)
+			}
+			log.Info("live pulled", "files", n)
 		}
-		n, err := p.Pull(ctx)
-		if err != nil {
-			log.Error("pull the records of data.keyforge.cards", "err", err)
-		}
-		log.Info("live pulled", "files", n)
 		stores = append(stores, ls)
 	}
 	l := dates.NewLoader()
@@ -125,7 +130,7 @@ func deckDates(ctx context.Context, log *slog.Logger, store *raw.Store, args []s
 		rows, err := readProgress(ctx, *progress)
 		if err == nil && (len(rows) == 0 || rows[len(rows)-1].Date < yesterday) {
 			// A failed run is logged. The next wake-up tries again.
-			if err := once(yesterday); err != nil {
+			if err = once(yesterday); err != nil {
 				log.Error("deck-dates", "err", err)
 			}
 		} else if err != nil {
@@ -167,9 +172,16 @@ func datesOnce(
 		return err
 	}
 	row := dates.Summarize(in, res, day)
-	if days, err := readRequestStats(filepath.Join(store.Root, requestsFile)); err == nil {
-		if d := days[day]; d != nil {
-			row.Requests, row.Throttles = d.Requests, d.Throttles
+	// The crawler of den and data.keyforge.cards each count their own requests.
+	for _, dir := range []string{store.Root, f.liveDir} {
+		if dir == "" {
+			continue
+		}
+		if days, err := readRequestStats(filepath.Join(dir, requestsFile)); err == nil {
+			if d := days[day]; d != nil {
+				row.Requests += d.Requests
+				row.Throttles += d.Throttles
+			}
 		}
 	}
 	rows, err := readProgress(ctx, progress)

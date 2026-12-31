@@ -78,7 +78,9 @@ func computeLimits(in *Input, set int, seq []int32, anchors []Anchor) limits {
 	}
 	for _, a := range anchors {
 		c := min(a.Count, n)
-		if c > 0 {
+		// A count above the decks that we hold says that we lack decks, so the
+		// rank of the count is not known: it caps nothing.
+		if c > 0 && a.Count <= n {
 			capAt[c-1] = min(capAt[c-1], a.At.Unix())
 		}
 		if c < n {

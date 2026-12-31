@@ -382,7 +382,8 @@ func resumeObjects(objs []rawpush.Object, cutoff time.Time) []rawpush.Object {
 	var out []rawpush.Object
 	for _, o := range objs {
 		id, isCrawl := crawlOf(o.Rel)
-		if o.Rel == pacerFile || o.Rel == tailFile || isCrawl && recent[id] {
+		if o.Rel == pacerFile || o.Rel == requestsFile || o.Rel == tailFile ||
+			isCrawl && recent[id] {
 			out = append(out, o)
 		}
 	}

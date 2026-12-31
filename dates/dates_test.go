@@ -242,3 +242,35 @@ func TestReadCountsAndProgress(t *testing.T) {
 		t.Fatalf("end = %v, %v", end, ok)
 	}
 }
+
+func TestNewDecksOfAFeedQueryGoToTheEndOfTheSet(t *testing.T) {
+	x, y := deck("x", 0, -1), deck("y", 0, -1)
+	x.Fetch = time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)
+	y.Fetch = x.Fetch
+	a, b := deck("a", 1000, 0), deck("b", 2000, 1)
+	in := &Input{Decks: []Deck{a, b, x, y}, Queries: [][]int32{{2, 3}}}
+	res := Run(in)
+	got := ""
+	for _, i := range res.Sets[341] {
+		got += in.Decks[i].ID
+	}
+	if got != "abxy" {
+		t.Fatalf("sequence = %s, want abxy", got)
+	}
+	if d := res.Dates[2]; d.Estimate < res.Dates[1].Estimate || d.Latest != x.Fetch.Unix() {
+		t.Errorf("x = %+v, want after b and at most the first fetch", d)
+	}
+}
+
+func TestACountAboveOurDecksCapsNothing(t *testing.T) {
+	in := &Input{
+		Decks:   []Deck{deck("a", 1, 0), deck("b", 2, 1)},
+		Anchors: []Anchor{{At: t0.AddDate(-4, 0, 0), Set: 341, Count: 5000}},
+	}
+	res := Run(in)
+	for i, d := range res.Dates {
+		if d.Latest != in.Decks[i].DoK.Unix() {
+			t.Errorf("deck %d latest = %v, want its DoK date", i, time.Unix(d.Latest, 0))
+		}
+	}
+}

@@ -19,10 +19,11 @@ func sequences(in *Input) (map[int][]int32, int) {
 			key[i] = float64(d.Seq)
 		}
 	}
+	pl := newPlacer(in, key)
 	for range maxPasses {
 		moved := false
 		for _, q := range in.Queries {
-			if applyQuery(in, q, key) {
+			if applyQuery(in, q, key, pl) {
 				moved = true
 			}
 		}
@@ -79,17 +80,17 @@ func splitBySet(in *Input, q []int32) [][]int32 {
 // applyQuery makes the keys of the decks of a query follow the order of the
 // query. The decks of the longest increasing run of keys stay. The others
 // get keys between their fixed neighbours.
-func applyQuery(in *Input, q []int32, key []float64) bool {
+func applyQuery(in *Input, q []int32, key []float64, pl *placer) bool {
 	moved := false
 	for _, part := range splitBySet(in, q) {
-		if applyPart(part, key) {
+		if applyPart(in, part, key, pl) {
 			moved = true
 		}
 	}
 	return moved
 }
 
-func applyPart(part []int32, key []float64) bool {
+func applyPart(in *Input, part []int32, key []float64, pl *placer) bool {
 	fixed := longestIncreasing(part, key)
 	moved := false
 	for i := 0; i < len(part); {
@@ -112,18 +113,27 @@ func applyPart(part []int32, key []float64) bool {
 			hi = key[part[j]]
 		}
 		for k := range m {
+			d := part[i+k]
 			var v float64
 			switch {
 			case hasLo && hasHi:
 				v = lo + (hi-lo)*float64(k+1)/float64(m+1)
-			case hasLo:
-				v = lo + float64(k+1)
 			case hasHi:
-				v = hi - float64(m-k)
+				// No deck of the query before it: by the first fetch, but before the
+				// deck after it.
+				v = min(pl.key(in, d), hi-gapStep*float64(m-k))
 			default:
-				v = float64(k + 1)
+				// No fixed deck of the query before it: by the first fetch, and after
+				// the deck before it. A deck that DoK does not know (a new deck) goes
+				// to the end of its set this way.
+				v = pl.key(in, d)
+				if hasLo {
+					v = max(v, lo+gapStep)
+				}
+				if k > 0 {
+					v = max(v, key[part[i+k-1]]+gapStep)
+				}
 			}
-			d := part[i+k]
 			if cmp.Compare(key[d], v) != 0 {
 				key[d], moved = v, true
 			}
@@ -183,32 +193,13 @@ func orderSets(in *Input, key []float64) map[int][]int32 {
 		sortByKey(in, s, key)
 	}
 	if len(loose) > 0 {
-		byLoose := map[int][]int32{}
+		pl := newPlacer(in, key)
 		for _, d := range loose {
-			byLoose[in.Decks[d].Set] = append(byLoose[in.Decks[d].Set], d)
+			key[d] = pl.key(in, d)
+			bySet[in.Decks[d].Set] = append(bySet[in.Decks[d].Set], d)
 		}
-		for set, ds := range byLoose {
-			seq := bySet[set]
-			late := latestTimes(in, seq)
-			for _, d := range ds {
-				f := in.Decks[d].Fetch.Unix()
-				at, _ := slices.BinarySearchFunc(late, f, func(l int64, v int64) int {
-					if l <= v {
-						return -1
-					}
-					return 1
-				})
-				switch {
-				case len(seq) == 0:
-					key[d] = 0
-				case at == 0:
-					key[d] = key[seq[0]] - 0.5
-				default:
-					key[d] = key[seq[at-1]] + 0.5
-				}
-			}
-			bySet[set] = append(seq, ds...)
-			sortByKey(in, bySet[set], key)
+		for _, s := range bySet {
+			sortByKey(in, s, key)
 		}
 	}
 	return bySet
@@ -240,4 +231,57 @@ func latestTimes(in *Input, seq []int32) []int64 {
 		out[i] = cur
 	}
 	return out
+}
+
+// gapStep is the least distance between two keys that are placed by a rule.
+const gapStep = 1e-6
+
+// placer gives a key to a deck that has none, by its first fetch: the place
+// after the last deck of its set whose latest time is not after the fetch.
+type placer struct {
+	sets map[int]*placerSet
+}
+
+type placerSet struct {
+	keys []float64
+	late []int64
+}
+
+// newPlacer reads the decks that have a key now.
+func newPlacer(in *Input, key []float64) *placer {
+	by := map[int][]int32{}
+	for i, d := range in.Decks {
+		if !math.IsNaN(key[i]) {
+			by[d.Set] = append(by[d.Set], int32(i))
+		}
+	}
+	p := &placer{sets: map[int]*placerSet{}}
+	for set, seq := range by {
+		sortByKey(in, seq, key)
+		ps := &placerSet{late: latestTimes(in, seq)}
+		for _, d := range seq {
+			ps.keys = append(ps.keys, key[d])
+		}
+		p.sets[set] = ps
+	}
+	return p
+}
+
+// key returns the key of a deck by its first fetch.
+func (p *placer) key(in *Input, d int32) float64 {
+	ps := p.sets[in.Decks[d].Set]
+	if ps == nil || len(ps.keys) == 0 {
+		return 0
+	}
+	f := in.Decks[d].Fetch.Unix()
+	at, _ := slices.BinarySearchFunc(ps.late, f, func(l, v int64) int {
+		if l <= v {
+			return -1
+		}
+		return 1
+	})
+	if at == 0 {
+		return ps.keys[0] - 0.5
+	}
+	return ps.keys[at-1] + 0.5
 }
