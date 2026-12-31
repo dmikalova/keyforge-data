@@ -22,6 +22,9 @@ const (
 	FieldBonus    = "bonus"
 	FieldKeyword  = "keyword"
 	FieldTrait    = "trait"
+	// FieldRegistered compares the registration time of a deck, a UTC date:
+	// registered>=2019-06 (query.KindDate).
+	FieldRegistered = "registered"
 	// FieldCounter counts the cards that name a counter type:
 	// counter:doom, or counter: for any counter (cardquery.FieldCounter).
 	FieldCounter = cardquery.FieldCounter
@@ -106,7 +109,7 @@ func (x *Index) SortKeys() []string {
 // a key (sort:pod(q).power), and the old podbonus:<icon> is an alias of
 // sort:pod().bonus:<icon>.
 func (x *Index) sortValues() []string {
-	keys := []string{"seen", "name", "set", "random"}
+	keys := []string{sortRegistered, "name", "set", "random"}
 	for _, f := range numberFields {
 		keys = append(keys, f.name)
 	}
@@ -218,6 +221,7 @@ func newDeckSchema(x *Index) *deckSchema {
 			Canon: cardquery.SetCanon(x.setValues(), x.setNames),
 		},
 		{Name: FieldHouse, Alias: "h", Kind: query.KindEnum, Values: houses},
+		{Name: FieldRegistered, Kind: query.KindDate},
 		{Name: FieldPacket, Kind: query.KindEnum, Values: x.packetNames()},
 		{Name: FieldAccolade, Alias: "acc", Kind: query.KindText, Counted: true},
 		{Name: FieldCard, Alias: "c", Kind: query.KindSub, Sub: sub},
@@ -253,7 +257,9 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: fieldMyNotes, Kind: query.KindText, Hidden: true},
 		{Name: FieldUser, Kind: query.KindText},
 		{
-			Name: DirSort, Kind: query.KindDirective, Values: x.sortValues(),
+			Name: DirSort, Kind: query.KindDirective,
+			Values: append(x.sortValues(), sortSeen),
+			Canon:  query.CanonOf([]string{sortRegistered, sortSeen}),
 			Signed: true, Args: []string{sortRandom},
 		},
 		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}, Hidden: true},

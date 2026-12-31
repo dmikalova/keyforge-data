@@ -94,6 +94,8 @@ func (x *Index) deckTerm(st *stop, t *query.Term) *roaring.Bitmap {
 		return x.negate(t, st.userDecks(ut))
 	}
 	switch t.Field {
+	case FieldRegistered:
+		return x.registeredDecks(t)
 	case FieldName:
 		return x.names(st, t.Op, t.Value.Text)
 	case FieldSet:
@@ -595,4 +597,16 @@ func hasSub(flag string) *query.Sub {
 		Field: FieldCard,
 		Child: &query.Term{Field: query.FlagField, Op: query.OpHas, Value: query.Value{Text: flag}},
 	}
+}
+
+// registeredDecks returns the decks whose registration time meets a date
+// term. The column is in Unix seconds.
+func (x *Index) registeredDecks(t *query.Term) *roaring.Bitmap {
+	out := roaring.New()
+	for d, n := range x.s.Seen {
+		if query.DateMatch(int64(n), t) {
+			out.Add(uint32(d))
+		}
+	}
+	return out
 }

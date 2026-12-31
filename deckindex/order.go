@@ -64,7 +64,7 @@ func LimitOf(q *query.Query) int {
 // defaultDesc reports whether a sort key puts the largest value first when
 // it has no minus: the default order and every number sort.
 func defaultDesc(key string) bool {
-	return key == "" || key == "seen" || isStatSort(key)
+	return key == "" || key == sortRegistered || isStatSort(key)
 }
 
 // directives rewrites the order directives to the canonical sort: order:
@@ -157,7 +157,7 @@ func withOrder(sort *query.Directive, order string) *query.Directive {
 		if order != "asc" {
 			return nil
 		}
-		return &query.Directive{Name: DirSort, Value: "-seen"}
+		return &query.Directive{Name: DirSort, Value: "-" + sortRegistered}
 	}
 	key := strings.TrimPrefix(sort.Value, "-")
 	sort.Value = key
@@ -183,3 +183,10 @@ func newSeed(seed string, ok bool) string {
 	}
 	return n.String()
 }
+
+// The sort key of the registration time, newest first. The old key seen is
+// an alias of it (ADR 0009, amendment of 2026-12-31).
+const (
+	sortRegistered = "registered"
+	sortSeen       = "seen"
+)

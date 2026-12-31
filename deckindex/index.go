@@ -41,8 +41,11 @@ const Stride = 40
 // Format 6 adds the word keys of the deck names with punctuation (nameKeys).
 // Format 7 adds the slot bitmap of the unique copies (snapshot.Unique).
 // Format 8 drops the print slots: the load makes them from the slot prints.
+// Format 9 has the same layout. The Seen column holds the estimated
+// registration time of ADR 0017 and not the first fetch, and the decks are
+// in the order of that time.
 const (
-	format    = 8
+	format    = 9
 	minFormat = 1
 )
 
@@ -135,7 +138,9 @@ type snapshot struct {
 	Expansion []uint16
 	// DeckHouses has 3 house indexes per deck.
 	DeckHouses []uint8
-	// Seen is the first fetch of each deck, in Unix seconds.
+	// Seen is the registration time of each deck, in Unix seconds: the
+	// estimate of the deck-dates file, or the first fetch (format 8 and
+	// before: always the first fetch). The query calls it registered.
 	Seen []uint32
 	// Fetched is the newest fetch of each deck, in Unix seconds.
 	Fetched []uint32

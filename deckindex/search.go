@@ -22,8 +22,9 @@ type Summary struct {
 	Set       sets.Set
 	Houses    []string
 	Accolades int
-	Seen      time.Time
-	Fetched   time.Time
+	// Registered is the estimated registration time of the deck (ADR 0017).
+	Registered time.Time
+	Fetched    time.Time
 	// Stats are the counts and totals of the deck by stat key.
 	Stats map[string]int
 }
@@ -108,7 +109,7 @@ func (x *Index) page(st *stop, q *query.Query, bm *roaring.Bitmap, offset, limit
 		}
 		limit = min(limit, n-offset)
 	}
-	if o.Key == "" || o.Key == "seen" {
+	if o.Key == "" || o.Key == sortRegistered {
 		return walk(bm, offset, limit, o.Desc)
 	}
 	if o.Key == "name" && x.byName.ok() {
@@ -148,9 +149,9 @@ func walk(bm *roaring.Bitmap, offset, limit int, desc bool) []uint32 {
 }
 
 // isStatSort reports whether a sort key sorts by a number: every key but
-// seen, name, set, and random. A number sort puts the largest first.
+// registered, name, set, and random. A number sort puts the largest first.
 func isStatSort(key string) bool {
-	return !slices.Contains([]string{"", "seen", "name", "set", "random"}, key)
+	return !slices.Contains([]string{"", sortRegistered, "name", "set", "random"}, key)
 }
 
 // sortColumn returns the number of each deck for a sort key: a deck
@@ -296,11 +297,11 @@ func (x *Index) facets(bm *roaring.Bitmap) ([]Count, []Count) {
 
 func (x *Index) summary(d uint32) Summary {
 	s := Summary{
-		ID:      FormatID(x.s.DeckIDs[d]),
-		Name:    x.s.NameCol.Get(int(d)),
-		Seen:    time.Unix(int64(x.s.Seen[d]), 0).UTC(),
-		Fetched: time.Unix(int64(x.s.Fetched[d]), 0).UTC(),
-		Stats:   map[string]int{},
+		ID:         FormatID(x.s.DeckIDs[d]),
+		Name:       x.s.NameCol.Get(int(d)),
+		Registered: time.Unix(int64(x.s.Seen[d]), 0).UTC(),
+		Fetched:    time.Unix(int64(x.s.Fetched[d]), 0).UTC(),
+		Stats:      map[string]int{},
 	}
 	s.Set, _ = x.SetOfExpansion(int(x.s.Expansion[d]))
 	for _, h := range x.s.DeckHouses[d*3 : d*3+3] {
