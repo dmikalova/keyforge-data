@@ -336,6 +336,38 @@ func TestClientReportsLearned(t *testing.T) {
 	}
 }
 
+// TestClientCountsEveryAnswer checks that Counted gets each answer, and which
+// ones are throttles.
+func TestClientCountsEveryAnswer(t *testing.T) {
+	n := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		n++
+		if n <= 2 {
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		_, _ = io.WriteString(w, `{"data":[],"_linked":{}}`)
+	}))
+	defer srv.Close()
+	c := New(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	c.BaseURL = srv.URL + "/"
+	c.Pacer.Pace = time.Millisecond
+	c.Pacer.FirstBackoff = time.Millisecond
+	requests, throttles := 0, 0
+	c.Counted = func(throttled bool) {
+		requests++
+		if throttled {
+			throttles++
+		}
+	}
+	if _, err := c.Feed(context.Background(), FeedQuery{Page: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if requests != 3 || throttles != 2 {
+		t.Errorf("counted %d requests and %d throttles, want 3 and 2", requests, throttles)
+	}
+}
+
 // TestPacerCountsABurstOnce checks that the throttles of one block slow the
 // pace and add a strike one time, and that a throttle after BurstWindow
 // counts again. On 2026-12-04, 5 throttles in 3 minutes took the pace from

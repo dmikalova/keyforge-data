@@ -71,6 +71,9 @@ type Client struct {
 	// Learned, if set, gets the pacer state after each change of the pace:
 	// a faster pace or a throttle. The crawler saves it for a restart.
 	Learned func(PacerState)
+	// Counted, if set, gets each answer of Master Vault: throttled is true for
+	// a 429. It is the source of the daily request counts (ADR 0017).
+	Counted func(throttled bool)
 
 	last time.Time
 }
@@ -158,6 +161,9 @@ func (c *Client) get(ctx context.Context, reqURL, locale string) ([]byte, error)
 		// next, so the time of the response is part of the pace.
 		c.last = time.Now()
 		body, status, err := c.do(ctx, reqURL, locale)
+		if err == nil && c.Counted != nil {
+			c.Counted(status == http.StatusTooManyRequests)
+		}
 		switch {
 		case err != nil && ctx.Err() != nil:
 			return nil, ctx.Err()

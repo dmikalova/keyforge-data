@@ -30,6 +30,7 @@ Conventions for this repository. The vocabulary is in
 | `deckdb`                  | The deck_delta rows, their segments, the deck_refresh queue |
 | `dump`                    | The import of a friend's deck dump (SQLite) as raw records  |
 | `dok`                     | The deck order and dates of the Decks of KeyForge export    |
+| `dates`                   | The registration dates model, its file, and the checks      |
 | `groups`                  | The local groups file: checks, wiki import, geocode         |
 | `groups/qr`               | The QR reader of the Community card images                  |
 | `rulingsfeed`             | The reader of the published rulings that learn writes       |

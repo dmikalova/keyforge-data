@@ -1,0 +1,302 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/dmikalova/keyforge-data/dates"
+	"github.com/dmikalova/keyforge-data/raw"
+	"github.com/dmikalova/keyforge-data/rawpush"
+	"github.com/dmikalova/keyforge-data/sources"
+)
+
+const (
+	// defaultDates is the file of the registration dates (ADR 0017). Its
+	// format is in the ADR, "The dates artifact".
+	defaultDates = "gs://mklv-keyforge-data/dates/deck-dates.tsv.zst"
+	// defaultProgress is progress.csv, one row for each day.
+	defaultProgress = "gs://mklv-keyforge-data/dates/progress.csv"
+	// datesAt is the time of day (UTC) when the daily job runs, so that the
+	// row of the day before is complete.
+	datesAt = 30 * time.Minute
+)
+
+// datesFlags are the flags that the deck-dates and dates-check commands share.
+type datesFlags struct {
+	dok, counts, live, liveDir string
+}
+
+func (f *datesFlags) register(fs *flag.FlagSet) {
+	fs.StringVar(&f.dok, "dok", defaultDoK, "file or gs:// URL of the imported DoK decks")
+	fs.StringVar(&f.counts, "counts", "", "registration counts file (default: the embedded file)")
+	fs.StringVar(
+		&f.live,
+		"live",
+		"",
+		"bucket prefix of the records of data.keyforge.cards, to pull",
+	)
+	fs.StringVar(&f.liveDir, "live-dir", "/data/live", "local copy of -live")
+}
+
+// datesInput reads the model input: the raw stores, the DoK file and the
+// anchors.
+func (f *datesFlags) input(
+	ctx context.Context,
+	log *slog.Logger,
+	store *raw.Store,
+) (*dates.Input, error) {
+	stores := []*raw.Store{store}
+	if f.live != "" {
+		ls, err := raw.Open(f.liveDir)
+		if err != nil {
+			return nil, err
+		}
+		p, err := rawpush.New(ctx, f.live, f.liveDir, log)
+		if err != nil {
+			return nil, err
+		}
+		n, err := p.Pull(ctx)
+		if err != nil {
+			log.Error("pull the records of data.keyforge.cards", "err", err)
+		}
+		log.Info("live pulled", "files", n)
+		stores = append(stores, ls)
+	}
+	l := dates.NewLoader()
+	for _, s := range stores {
+		if err := l.AddStore(s); err != nil {
+			return nil, err
+		}
+	}
+	b, err := readObject(ctx, f.dok)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", f.dok, err)
+	}
+	matched, total, err := l.AddDoK(bytes.NewReader(b))
+	if err != nil {
+		return nil, err
+	}
+	log.Info("dok read", "decks", total, "ours", matched)
+	counts := sources.RegistrationCounts()
+	if f.counts != "" {
+		if counts, err = os.ReadFile(f.counts); err != nil {
+			return nil, err
+		}
+	}
+	anchors, err := dates.ReadCounts(bytes.NewReader(counts))
+	if err != nil {
+		return nil, err
+	}
+	return l.Input(anchors), nil
+}
+
+// deckDates runs the daily dates job (ADR 0017): the dates of all decks, and
+// a row in progress.csv.
+func deckDates(ctx context.Context, log *slog.Logger, store *raw.Store, args []string) error {
+	fs := flag.NewFlagSet("deck-dates", flag.ContinueOnError)
+	var f datesFlags
+	f.register(fs)
+	out := fs.String("out", defaultDates, "file or gs:// URL of the dates")
+	progress := fs.String("progress", defaultProgress, "file or gs:// URL of progress.csv")
+	daily := fs.Bool(
+		"daily",
+		false,
+		"run each day at 00:30 UTC, and now if the row of yesterday is missing",
+	)
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	once := func(day string) error {
+		return datesOnce(ctx, log, store, &f, *out, *progress, day)
+	}
+	if !*daily {
+		return once(time.Now().UTC().Format(time.DateOnly))
+	}
+	for {
+		yesterday := time.Now().UTC().AddDate(0, 0, -1).Format(time.DateOnly)
+		rows, err := readProgress(ctx, *progress)
+		if err == nil && (len(rows) == 0 || rows[len(rows)-1].Date < yesterday) {
+			// A failed run is logged. The next wake-up tries again.
+			if err := once(yesterday); err != nil {
+				log.Error("deck-dates", "err", err)
+			}
+		} else if err != nil {
+			log.Error("deck-dates: read progress", "err", err)
+		}
+		now := time.Now().UTC()
+		next := now.Truncate(24 * time.Hour).Add(24*time.Hour + datesAt)
+		if err != nil {
+			next = now.Add(15 * time.Minute)
+		}
+		t := time.NewTimer(next.Sub(now))
+		select {
+		case <-ctx.Done():
+			t.Stop()
+			return nil
+		case <-t.C:
+		}
+	}
+}
+
+func datesOnce(
+	ctx context.Context,
+	log *slog.Logger,
+	store *raw.Store,
+	f *datesFlags,
+	out, progress, day string,
+) error {
+	start := time.Now()
+	in, err := f.input(ctx, log, store)
+	if err != nil {
+		return err
+	}
+	res := dates.Run(in)
+	var buf bytes.Buffer
+	if err := dates.Write(&buf, in, res); err != nil {
+		return err
+	}
+	if err := writeObject(ctx, out, buf.Bytes()); err != nil {
+		return err
+	}
+	row := dates.Summarize(in, res, day)
+	if days, err := readRequestStats(filepath.Join(store.Root, requestsFile)); err == nil {
+		if d := days[day]; d != nil {
+			row.Requests, row.Throttles = d.Requests, d.Throttles
+		}
+	}
+	rows, err := readProgress(ctx, progress)
+	if err != nil {
+		return err
+	}
+	var pb bytes.Buffer
+	if err := dates.WriteProgress(&pb, dates.AddProgress(rows, row)); err != nil {
+		return err
+	}
+	if err := writeObjectType(ctx, progress, pb.Bytes(), "text/csv"); err != nil {
+		return err
+	}
+	log.Info("deck-dates", "decks", row.Decks, "feed places", row.FeedPlaces,
+		"records", row.Records, "short bound", row.ShortBound, "bound hours", row.BoundHours,
+		"violations", res.Violations, "overruled anchors", res.Conflicts,
+		"bytes", buf.Len(), "took", time.Since(start).Round(time.Second))
+	return nil
+}
+
+// readProgress reads progress.csv. A file that is not there has no rows.
+func readProgress(ctx context.Context, src string) ([]dates.Progress, error) {
+	b, err := readObject(ctx, src)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return dates.ReadProgress(bytes.NewReader(b))
+}
+
+// printProgress prints the last rows of progress.csv and the estimate of the
+// end date.
+func printProgress(ctx context.Context, src string, stdout io.Writer) {
+	rows, err := readProgress(ctx, src)
+	if err != nil {
+		_, _ = fmt.Fprintf(stdout, "progress: not read: %v\n", err)
+		return
+	}
+	if len(rows) == 0 {
+		_, _ = fmt.Fprintln(stdout, "progress: no rows")
+		return
+	}
+	_, _ = fmt.Fprintf(stdout, "progress (%s):\n", src)
+	_, _ = fmt.Fprintf(stdout, "  %-10s %9s %9s %9s %9s %11s %8s %9s\n",
+		"date", "decks", "places", "records", "short", "bound h", "requests", "throttles")
+	for _, p := range rows[max(0, len(rows)-7):] {
+		_, _ = fmt.Fprintf(stdout, "  %-10s %9d %9d %9d %9d %11d %8d %9d\n",
+			p.Date, p.Decks, p.FeedPlaces, p.Records, p.ShortBound, p.BoundHours,
+			p.Requests, p.Throttles)
+	}
+	if end, ok := dates.EndDate(rows, 7); ok {
+		_, _ = fmt.Fprintf(
+			stdout,
+			"  end: every deck has a place and a record by %s (the last 7 days)\n",
+			end.Format(time.DateOnly),
+		)
+	} else {
+		_, _ = fmt.Fprintln(stdout, "  end: not known yet")
+	}
+}
+
+// datesCheck checks the model against the real data: the sheet rows and the
+// feed places (ADR 0017).
+func datesCheck(
+	ctx context.Context,
+	log *slog.Logger,
+	store *raw.Store,
+	args []string,
+	stdout io.Writer,
+) error {
+	fs := flag.NewFlagSet("dates-check", flag.ContinueOnError)
+	var f datesFlags
+	f.register(fs)
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	in, err := f.input(ctx, log, store)
+	if err != nil {
+		return err
+	}
+	res := dates.Run(in)
+	row := dates.Summarize(in, res, "-")
+	_, _ = fmt.Fprintf(
+		stdout,
+		"decks %d, feed places %d, records %d, bound <= 1h %d (%.1f%%), bound sum %d h\n",
+		row.Decks,
+		row.FeedPlaces,
+		row.Records,
+		row.ShortBound,
+		100*float64(row.ShortBound)/float64(row.Decks),
+		row.BoundHours,
+	)
+	_, _ = fmt.Fprintf(
+		stdout,
+		"feed neighbours out of order after the model: %d; anchors overruled by a DoK date: %d\n",
+		res.Violations,
+		res.Conflicts,
+	)
+	_, _ = fmt.Fprintln(
+		stdout,
+		"sheet rows, every second row held out; error = distance of the estimate from the interval between the row before and the row:",
+	)
+	for _, s := range dates.CheckSheets(in) {
+		_, _ = fmt.Fprintf(
+			stdout,
+			"  set %-4d rows %-4d error median %-8v p90 %-10v estimate inside %5.1f%%, bound meets %5.1f%%\n",
+			s.Set,
+			s.Rows,
+			s.Median.Round(time.Minute),
+			s.P90.Round(time.Minute),
+			100*s.Inside,
+			100*s.Overlap,
+		)
+	}
+	fd := dates.CheckFeed(in)
+	_, _ = fmt.Fprintf(
+		stdout,
+		"feed places, model without them: %d neighbour pairs, %d in order (%.2f%%); "+
+			"%d decks with a place, %d move more than 1h and %d more than 1d with them\n",
+		fd.Pairs,
+		fd.InOrder,
+		100*float64(fd.InOrder)/float64(max(fd.Pairs, 1)),
+		fd.Decks,
+		fd.Moved,
+		fd.Moved24,
+	)
+	return nil
+}

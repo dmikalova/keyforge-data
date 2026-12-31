@@ -37,3 +37,10 @@ func Covers() ([]string, error) {
 	}
 	return out, nil
 }
+
+//go:embed registrations/counts.csv
+var registrationCounts []byte
+
+// RegistrationCounts returns sources/registrations/counts.csv: the deck count
+// of each set at a time, for the dates model (ADR 0017).
+func RegistrationCounts() []byte { return registrationCounts }

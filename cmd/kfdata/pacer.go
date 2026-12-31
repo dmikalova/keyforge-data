@@ -43,6 +43,7 @@ func pacedClient(log *slog.Logger, root string) *mv.Client {
 		log.Info("pacer state restored", "pace", c.Pacer.Pace, "floor", c.Pacer.Floor(),
 			"strikes", c.Pacer.Strikes())
 	}
+	c.Counted = openRequestStats(root).add
 	c.Learned = func(s mv.PacerState) {
 		if err := savePacer(path, s); err != nil {
 			log.Warn("pacer state not saved", "err", err)
