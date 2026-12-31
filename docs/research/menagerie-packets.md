@@ -509,8 +509,8 @@ leaves out the user's labelled decks.
   Piñata. <https://decksofkeyforge.com/decks/b17d2b56-63ca-4517-b40f-72b4b7339ad1>
 - **Moron, Easterwood's Logician** (token Squire): Dark Æmber Vault.
   <https://decksofkeyforge.com/decks/d4272bee-5433-44e2-b42a-aca15b0ac581>
-- **Crocag Khawla Weiwnag** (token Æmberling): Norbyn's Cavern; suspicious Edict of Nerotaurus,
-  Election. <https://decksofkeyforge.com/decks/779bded1-6c87-4f95-8f94-1baba4009ae7>
+- **Crocag Khawla Weiwnag** (token Æmberling): answered 2026-12-31: Leader (Captain Val Jericho)
+  and Saurian Laws. <https://decksofkeyforge.com/decks/779bded1-6c87-4f95-8f94-1baba4009ae7>
 - **Rustihammer of the Crony's Alleyway** (token Fish): Super Charged Infurnace.
   <https://decksofkeyforge.com/decks/b3b6090a-5e2b-4d2a-a9f5-e238fa249971>
 - **Maric of Dowtunnel Amphitheater** (token Warrior): Treachery.
@@ -525,7 +525,8 @@ leaves out the user's labelled decks.
   <https://decksofkeyforge.com/decks/57856acc-ff78-4bdc-b7ac-8842b8fc0438>
 - **The Counterfeit Distiller** (token Senator): Dark Æmber Vault.
   <https://decksofkeyforge.com/decks/ada39e03-024e-4eca-9302-be6269174178>
-- **R. Wren, the Marketplace Spiritcaller** (token Senator): Precision Exploiters.
+- **R. Wren, the Marketplace Spiritcaller** (token Senator): answered 2026-12-31:
+  Leader (Saurus Rex) and Precision Exploiters.
   <https://decksofkeyforge.com/decks/439c340c-0384-4d39-806c-8f3765238deb>
 - **"No-Fingers" Ynez, Gridiron Viceroy** (no token): Leader; suspicious General Order 24,
   Ceaseforge. <https://decksofkeyforge.com/decks/b7d6a871-91a8-4bdd-84d9-ddc4c9f47726>
