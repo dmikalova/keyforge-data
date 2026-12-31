@@ -146,9 +146,8 @@ The rulings and the FAQs, for a later card-data field. Nothing reads them yet.
 
 Two sheets that a friend kept by hand. Each row is the deck count of each set
 on the Master Vault page at one time. The registration date estimate of each
-deck uses them as the curve of each set (the "deck registration dates"
-proposal in Notion, Projects / KeyForge). Remove these files when the crawl
-has its own counts for the full history.
+deck uses them as the curve of each set (ADR 0017). Keep these files: the
+crawl cannot get the counts of the past.
 
 | File | Content |
 | --- | --- |
@@ -185,5 +184,25 @@ Known differences in the data. The conversion did not change them:
   the sets (2024-05-18, 2024-06-02, 2024-08-18, 2024-08-19).
 - The meaning of `Margin` is not known. It is 0 in most rows, and it is not
   `TOTAL` minus the sum of the sets.
-- Compare the curves with the Decks of KeyForge `dateAdded` of each deck
-  before you use them.
+- The count of Decks of KeyForge decks at the time of each row differs from
+  the row by a median of 0.00% in most sets (checked 2026-12-31, ADR 0017).
+  The worst set is Grim Reminders, with 1.15%.
+
+## Deck dates of Decks of KeyForge
+
+The data export of Decks of KeyForge of 2026-12-30 (`decks.ndjson`, one deck
+for each line, 3,629,337 decks). The registration date of each deck uses it
+(ADR 0017). It is one import, and nothing reads Decks of KeyForge again.
+
+| Field | Content | Use |
+| --- | --- | --- |
+| `keyforgeId` | The Master Vault deck ID | The key |
+| `id` | The number of the deck in the import sequence, with gaps | The order of the decks |
+| `importDateTime` | The time of the import, in UTC. Empty for the ids 1 to 895,061 | The latest time of the registration |
+
+- Keep only these three fields, as one file in the private bucket. Do not
+  keep the SAS values, the scores, or the card data.
+- The export allows a share with a credit and a link to
+  decksofkeyforge.com. The about page of the decks site has the credit.
+- A date is the time that Decks of KeyForge got the deck. It can be late,
+  and it is never early.

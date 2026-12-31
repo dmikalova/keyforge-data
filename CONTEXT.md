@@ -197,13 +197,32 @@ _Avoid_: cache.
 **Feed place**:
 The place of a deck in one feed query in date order: the query, the page,
 the index in the page, and the deck count (`raw.FeedPos`). The deck object
-has no date, so the feed place is the only record of when a deck was added.
+has no date, so the feed place is the only Master Vault record of the order
+of the decks. It gives an order, and never a time.
 
-**Order slice**:
-A feed query of one set with a name filter (`search`) that matches at most
-20,000 decks, so both orders read all of it. The order crawl reads order
-slices to give a feed place to the decks that the backfill could not reach
-(ADR 0003).
+**Slice**:
+A feed query of one set, with or without houses, with or without a name
+filter (`search`), that matches at most 20,000 decks, so both orders read
+all of it. den reads slices to give every deck a feed place (ADR 0017).
+_Avoid_: order slice.
+
+**Registration date**:
+The time that a person registered a deck in Master Vault. It is an estimate
+with a bound (ADR 0017).
+_Avoid_: scan date. A scan is a card scan or a deck scan of Amasser.
+
+**Bound**:
+The time between the earliest and the latest possible registration of a
+deck. A site shows the hour of a deck with a bound of one hour or less, and
+only the day of each other deck.
+
+**Anchor**:
+A time with a deck count of a set: a row of the registration sheets or the
+count of a feed query. The decks up to that rank are from before the time.
+
+**DoK order**:
+The order of the decks by the `id` of the Decks of KeyForge export. It
+places a deck that has no feed place yet.
 
 **Cover decks**:
 The smallest list of decks that together contain every card object of a set.

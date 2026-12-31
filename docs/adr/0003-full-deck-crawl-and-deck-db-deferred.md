@@ -67,9 +67,8 @@ gives it a second IP address.
   of a query read 20,000. Thus the middle of each large house slice has no
   feed place, and the decks that only the dump has have none.
 - The deck registration date estimate needs the rank of each deck in its
-  set (the "Deck registration dates" proposal in Notion, Projects /
-  KeyForge). The registration counts in `sources/registrations/` give the
-  curve of each set.
+  set (ADR 0017). The registration counts in `sources/registrations/`
+  give the curve of each set.
 - The Master Vault feed takes a `search` filter. It matches the text
   anywhere in the deck name.
 - Deck names are random in a set. Thus the decks of a name filter are a
@@ -115,3 +114,46 @@ gives it a second IP address.
   20,000 decks is short, and the crawl logs it. The next plan covers its
   middle decks again.
 - The decks in `left.txt` need a single lookup, or no place.
+
+## Amendment (2026-12-31): the crawl follows the registration dates
+
+ADR 0017 gives every deck a registration date with a bound. The user
+decided that den works on the decks with the largest bounds first.
+
+### Context (2026-12-31)
+
+- den gets about 2,400 Master Vault requests each day, not one page each
+  15 seconds: Master Vault throttles about each second request. One
+  cover of all decks takes about 150 days.
+- A house slice of a large set has more than 20,000 decks, so its middle
+  has no feed place. The house slices do not overlap, so they give no
+  order between them.
+- The `search` filter is checked (2026-12-17): it matches a part of the
+  name, ignores the case, and gives an exact count.
+- The Decks of KeyForge export gives an order of all decks that den can
+  check (ADR 0017).
+
+### Decision (2026-12-31)
+
+- The goal of den is a feed place and a Master Vault record for every
+  deck. The work takes 6 months or more.
+- A slice is a feed query of one set, with or without houses, with or
+  without a part of the deck name, that gives 20,000 decks or fewer.
+- The daily dates job writes the list of slices by score (ADR 0017). The
+  crawler takes the next slice from the list. The list replaces the
+  house slices of the `Decks` backfill, the greedy plan of
+  `crawl.OrderSlices`, and the "Call of the Archons and Age of Ascension
+  first" rule.
+- The first slice is the gate of ADR 0017.
+- Each slice read has the linked cards, so a deck gets its record and
+  its place in one read.
+- The refresh queue, the tail, the prophecy backfill and the language
+  backfill still go first.
+- den runs alone. Relays are a very low priority option (ADR 0017).
+
+### Consequences (2026-12-31)
+
+- The estimate "about 35 days" for one cover of two sets is wrong. Use
+  about 2,400 requests each day.
+- `progress.csv` shows the progress of each day (ADR 0017). Check it and
+  the den journal each month.

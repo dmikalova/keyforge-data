@@ -1,8 +1,9 @@
 # Operations
 
 The recurring tasks of keyforge-data. The vocabulary is in
-[../CONTEXT.md](../CONTEXT.md). The open work is in Notion, on the
-"Projects / KeyForge" page.
+[../CONTEXT.md](../CONTEXT.md). The open work is in the tracker at tasks.mklv.tech (the project
+`keyforge/data`). The older items are in Notion, on the "Projects /
+KeyForge" page.
 
 ## Card languages
 
@@ -135,3 +136,24 @@ The research on the sources is in
 [research/community-and-local-groups.md](research/community-and-local-groups.md).
 No source allows a script now. Do not build a fetcher before a source owner
 says yes.
+
+## Registration dates
+
+The design is ADR 0017. The work is in the tracker (the project
+`keyforge/data`). Most of it is not built yet.
+
+Check the crawl on den each month:
+
+1. Read the last lines of the den journal:
+   `ssh den journalctl --user -u keyforge-data -n 200`. Look for a long
+   throttle and for a slice that does not end.
+2. Run `kfdata status` for the state of each crawl.
+3. Read `progress.csv` in the private data bucket, when the dates job
+   writes it. Compare the decks with a feed place, and the sum of the
+   bounds, with the rows of the month before.
+4. Write the numbers as a note on the check item in the tracker. Add a
+   new item if the progress stops.
+
+The source file of the Decks of KeyForge import is
+`dok-data-export-2026-12-30.zip`. Keep it until the import puts its three
+fields in the private bucket (docs/sources.md).

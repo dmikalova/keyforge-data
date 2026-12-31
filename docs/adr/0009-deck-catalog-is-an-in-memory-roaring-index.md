@@ -578,3 +578,28 @@ Only the decks of `ProphecyPairs` can match.**
   deck: each prophecy of each deck has its own number between 100,000 and
   999,999. An old record has only the order, and only a new fetch can add the
   values.
+
+## Amendment (2026-12-31): the registration date and a daily build
+
+ADR 0017 gives every deck a registration date. The user also decided
+that the hourly jobs of den become daily jobs.
+
+**The index has a registration date for each deck, from the daily
+`deck-dates` file. `build-index` and `publish-locales` run one time each
+day.**
+
+- The snapshot gets two columns: the estimate and the bound. The build
+  reads them from the `deck-dates` file and does not compute them. A
+  deck that the file does not have uses its first fetch.
+- `sort:registered` is the default order, the newest deck first. `seen`
+  is an alias of it. `registered>=2019-06` is a range filter.
+- A deck of `deck_delta` uses its fetch time until the next dates file
+  has it.
+- The build runs each day. The `deck_delta` rows keep the sites current
+  between two builds, so an instance applies the rows of one day or less
+  at boot.
+- The language publish runs each day: the language crawl is off.
+- The copy of the raw store to the bucket stays hourly. It is the backup
+  of the source of truth.
+- The build reads only the raw store of den after den copies the records
+  of data.keyforge.cards into it (amendment of 2026-12-31 in ADR 0002).

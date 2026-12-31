@@ -43,7 +43,9 @@ Conventions for this repository. The vocabulary is in
 ## Rules
 
 - **Keep raw data raw.** The crawler stores each deck and each linked object
-  as Master Vault sent it. Do not decode and re-encode raw objects. Rules
+  as Master Vault sent it. Do not decode and re-encode raw objects. The
+  compaction of ADR 0002 can remove a repeat of a deck object and can change
+  the other fields of a record, and nothing else can. Rules
   that interpret cards belong in distillation, not in the crawler.
 - **Use one Master Vault client for a run.** The pacer learns the throttle
   limits, and a second client would start over and get throttled again.

@@ -56,3 +56,32 @@ each 429 response. Its base URL is a setting.
   4M decks are about 1–2 GB with zstd. About 87% of a page with `links=cards`
   is card objects, and the card store removes this repetition.
 - A shard is the smallest unit to read. To get one deck, read its shard.
+
+## Amendment (2026-12-31): one copy of each deck object
+
+The raw store has most decks two times or more: a record of the deck
+dump, the records of our fetches, and the records of data.keyforge.cards
+in a second prefix with one crawl for each run. The user decided to
+clean the store. It must still let us make all derived data again from
+the Master Vault responses.
+
+**The store keeps each different deck object one time, as received. A
+compaction on den removes the repeats.**
+
+- A deck object that is the same, byte for byte, as a stored object of
+  the deck is a repeat. The compaction removes it. Its fetch time and
+  its feed place go to the places log.
+- A deck object that differs stays, so the history of a deck stays.
+- The places log of a crawl has each feed place of each fetch: the deck,
+  the fetch time and the place. It replaces `feed-order.jsonl` and the
+  order rows. The order data does not depend on the deck records.
+- The accolades and the prophecy order of an older record go to the
+  newest record of the deck, if the newest fetch did not give them.
+- A record of the deck dump goes when the deck has a Master Vault
+  record. The dump crawl goes when den has a record of every deck
+  (ADR 0017).
+- den copies the records of data.keyforge.cards into its raw store each
+  day, and then deletes them from `raw/mv-live`.
+- This changes the rule "keep raw data raw" in AGENTS.md: the deck
+  object stays as received, and the compaction can change the other
+  fields of a record.

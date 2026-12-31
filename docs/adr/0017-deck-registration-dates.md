@@ -1,0 +1,253 @@
+# 0017: Deck registration dates
+
+Status: accepted (2026-12-31). This ADR amends ADR 0001, 0002, 0003 and
+1. It replaces the Notion pages "Deck registration dates — proposal"
+and "Deck scan order".
+
+## Context
+
+A Master Vault deck object has no date. The index has only `seen`, the
+time of our first fetch. The user wants the registration date of every
+deck: the time that a person registered the deck in Master Vault.
+
+The word "scan" is not used for this. A scan is a card scan
+(`package scan`) or a deck scan of Amasser.
+
+### What each source gives
+
+| Source | Gives | Limit |
+| --- | --- | --- |
+| A feed place (`raw.FeedPos`) | The exact order of the decks of one query | A query gives 10,000 decks in each order, so 20,000 decks at most |
+| A feed count (`raw.FeedPos.Count`) | The deck count of a query at the time of our fetch | Only from 2026-11 |
+| Decks of KeyForge (DoK) `id` | One order of all decks | The order of the DoK import, not of Master Vault |
+| DoK `importDateTime` | The time that DoK got the deck | Only from 2019-06-01. It is not the registration time |
+| The registration sheets (`sources/registrations`) | The deck count of each set at a time | Each week to 2024-04-28, then about each day |
+
+Master Vault gives the order of decks, and never a time. Thus more
+requests to Master Vault cannot give a time to a deck from before
+2019-06-01. Only the weekly counts do that.
+
+### The DoK export of 2026-12-30
+
+The export has 3,629,337 decks. The checks:
+
+- **`id` is a counter with gaps.** The ids go from 1 to 25,978,598. In
+  2019 each deck used one id. In 2021 the decks used about 38 ids each,
+  and in 2023 about 14. The cause is not known. Thus the `id` gives an
+  order, and the rank of a deck is its place among the ids of the export.
+- **`id` follows the import time.** Of the 2,747,936 decks with a date,
+  2,108 are before an earlier deck, each by less than one minute.
+- **No date before 2019-06-01.** 859,250 Call of the Archons decks (66%
+  of the set) and 22,151 Age of Ascension decks (3%) have no date. They
+  are the ids 1 to 895,061.
+- **The DoK source explains the order.** The old import read the feed
+  with `ordering=date` from page 1, and the `id` comes from a sequence.
+  A deck that a person looked up before the import reached it has an
+  early `id`. The import of today reads the newest 50 decks each 30
+  seconds, and the order in one batch is not exact.
+- **The start of the old sets agrees with Master Vault.** The crawl
+  `sets-20261126` read the feed of each set from the oldest deck. Its 87
+  Call of the Archons decks have the DoK ids 1 to 197, all in order. Of
+  its 235 Age of Ascension decks, 230 of 234 neighbours are in order,
+  and the last deck is the 5,923rd Age of Ascension deck of DoK, after
+  about 6,190 feed places. The ids 200 to 860,000 have no check yet.
+- **The totals agree with the sheets.** The count of DoK decks at the
+  time of each sheet row differs from the sheet by a median of 0.00% in
+  most sets, and by 1.15% in the worst set (Grim Reminders).
+- **Most dates agree with the feed.** In most feed queries of our crawl,
+  more than 90% of the decks have a date within 24 hours of their feed
+  neighbours. The worst query has 76%.
+- **A date can be late.** DoK got a set some time after Master Vault did.
+  All earlier decks of the set have a date on that day or later: about
+  6,400 Winds of Exchange decks, about 7,300 Grim Reminders decks, and
+  about 18,000 Worlds Collide decks. Also, at least 8,664 decks have a
+  DoK date after the day of our first fetch.
+- **A date is never early.** DoK cannot import a deck before its
+  registration.
+- **The rate changes in a day.** The hour with the most imports has 2 to
+  4 times the imports of the hour with the least. The low is 05:00 to
+  08:00 UTC, and the high is 17:00 to 21:00 UTC, in each year.
+- **The stores differ by few decks.** We have 1,625 decks that DoK does
+  not have. DoK has one deck that Master Vault removed
+  (`af676498-0141-4160-ae11-fc58f9f80fba`).
+
+### The crawl rate
+
+Master Vault limits the requests of one IP address. den gets about 2,400
+requests each day. One cover of all decks is 362,000 requests or more,
+about 150 days. The `search` filter of the feed matches a part of the
+deck name, ignores the case, and gives an exact count (checked
+2026-12-17).
+
+## Decision
+
+### The claim
+
+- Each deck has one registration date: an estimate and a bound.
+- The bound is the time between the earliest and the latest possible
+  registration, by the model below.
+- The sites show the year, the month, the day and the hour, and nothing
+  smaller. If the bound is one hour or less, they show the hour. If not,
+  they show only the day, also when the bound is more than a day.
+- The sites show the date in the time zone of the person, with no mark
+  for an estimate.
+- The registration dates are only in the sites for now. A data export is
+  a later feature.
+
+### Order
+
+Each set has one sequence of its decks.
+
+1. The base is the order of the DoK `id`.
+2. A feed place of a fully read query is a hard rule: two decks of one
+   query keep the order of the query. If the base disagrees, the deck
+   moves.
+3. Overlapping queries link their decks, so the order of one query also
+   places the decks of another.
+4. A deck without a DoK row gets its place from its feed places. Without
+   a feed place, it goes by our first fetch.
+
+### Time
+
+1. **A DoK date is a latest time.** The latest time of a deck is the
+   earliest of these: its DoK date, our first fetch, and the latest time
+   of each deck after it in the sequence. This rule corrects a late
+   import and the pile-up at the start of a set.
+2. **A count is an anchor on both sides.** A sheet row or a feed count
+   gives a time and a count. The decks up to that rank are from before
+   the time, and the other decks are from after it.
+3. **A DoK date is also an earliest time while DoK kept up.** Then a
+   deck is from after the import of the deck before it. DoK did not keep
+   up in these cases:
+   - A burst of imports comes after a time with no imports.
+   - The Master Vault order contradicts the date.
+   - The deck has no date.
+
+   In these cases the earliest time is the last anchor at or below the
+   rank of the deck.
+4. **The estimate.** A deck with a bound of one hour or less takes its
+   latest time. The other decks go between their two limits by rank,
+   with the rate profile.
+5. **The rate profile** is the share of registrations in each hour of
+   the week, from the DoK dates. The decks from before 2019-06-01 use
+   the dates of 2019 only, because the pandemic changed 2020. A later
+   gap uses the 12 months around it.
+
+About 76% of the decks have a DoK date. Most of them get a bound of one
+hour or less. A deck in a pile-up, and each deck from before 2019-06-01,
+shows a day.
+
+### The gate for the old DoK order
+
+- den reads one name slice of Call of the Archons first: about 20,000
+  decks from all the time of the set, about 2,000 pages, about one day.
+- The DoK order passes if 99% or more of the slice is in the order of
+  the DoK `id`, and no block is in the reverse order.
+- After a pass, the DoK order is the base for the decks without a date.
+- After a fail, such a deck without a feed place has the bound of the
+  whole time without dates, until den gives it a place.
+
+### The DoK import
+
+- Import the export one time. The crawler does not read DoK again. From
+  2026-12-02 the tail of data.keyforge.cards reads the new decks each 10
+  minutes, and its fetch time is the date of a new deck.
+- Keep only `keyforgeId`, `id` and `importDateTime`, as one file in the
+  private bucket. Do not keep the SAS values, the scores, or the card
+  data of DoK.
+- The export allows a share with a credit and a link. The about page of
+  the decks site credits Decks of KeyForge and Archon Arcana for the
+  deck dates.
+
+### The dates artifact
+
+- A daily job on den makes the `deck-dates` file from the raw store, the
+  DoK file, the sheets and the anchors. It has, for each deck: the
+  estimate, the bound, the rule that gave the date, and the model
+  version.
+- `build-index` reads the file into a column. It does not compute the
+  dates.
+- A deck of `deck_delta` that the file does not have uses its fetch
+  time.
+- `sort:registered` is the default order, the newest deck first. `seen`
+  stays as an alias. `registered>=2019-06` is a range filter.
+- The job adds one row each day to `progress.csv` in the private data
+  bucket: the decks, the decks with a feed place, the decks with a
+  Master Vault record, the decks with a bound of one hour or less, the
+  sum of the bounds in hours, and the requests and the throttles of den
+  on that day. `kfdata status` prints the last rows and an estimate of
+  the end date.
+
+### den
+
+- The goal of den is a feed place and a Master Vault record for every
+  deck. This takes 6 months or more.
+- Run den alone. Relays in other regions are a very low priority option
+  (see "Later work").
+- A slice is a feed query of one set, with or without houses, with or
+  without a part of the deck name, that gives 20,000 decks or fewer. We
+  have the name and the houses of every deck, so the plan has the decks
+  of each slice before a request.
+- The dates job writes the list of slices in the order of their score.
+  The score of a slice is the hours of bound that its feed places can
+  remove, for each page. The next key is the decks without a feed place
+  for each page. The decks from before 2019-06-01 have a bound that a
+  feed place cannot change, so only the second key orders them.
+- The crawler takes the next slice from the list. It reads the slice in
+  both orders with the linked cards, so the record and the place come
+  together. The list replaces the house slices of the `Decks` backfill
+  and the greedy plan of `crawl.OrderSlices`.
+- A deck is complete when it has a place in one fully read query or
+  more, and agrees with its neighbours there. A proof of one order of
+  all decks is not possible: a query gives 20,000 decks at most.
+- It is not known if Master Vault accepts a filter of two houses. den
+  tries it. If it does, such a query links house slices.
+- About 600 decks from 2026-11-30 to 2026-12-03 have no exact place.
+  They are on the list.
+
+## Later work
+
+### The model of a set start
+
+The pile-up decks show a day now. A better estimate needs the real start
+of each set and the usual rate of a new set. Do not build the model now.
+Make these parts now:
+
+1. An anchors file in git, next to the sheets: the start time of a set,
+   and other counts, each with its source (a post, a notice, a sheet).
+   Search the public posts, such as "set X is in Master Vault", for the
+   start times.
+2. The rule of each date and the model version, in the dates file.
+3. The first weeks of each set that DoK read from its first deck, for
+   example Mass Mutation, Dark Tidings, Æmber Skies and Prophetic
+   Visions, as data.
+
+The trigger is a test on those sets: hide the dates of the first weeks,
+estimate them from the counts and a start model, and compare with the
+dates. Use the model when it gives half the median error of the plain
+rule, or less, on 5 sets or more. Run the test again when den completes
+the start of a set, or when the anchors file gets a row.
+
+### Other items
+
+- **A statistics page for the registration rates** is a new site. Its
+  notes are in the tracker (tasks.mklv.tech), not here.
+- **Relays.** About 10 small Cloud Run services in different regions,
+  with den as the only coordinator and one pacer for each exit, can make
+  one cover in about 2 weeks for about $5 to $10 a month. The risk is
+  that Master Vault blocks the Google ranges, and then the tail of
+  data.keyforge.cards also stops. The design notes are in the tracker.
+- **The DoK API** is not necessary: the export has the dates.
+
+## Consequences
+
+- Every deck gets a date after the DoK import, before den has more
+  order.
+- The bound of each deck is the measure of the work that is left. The
+  sum goes down as den reads slices.
+- The dates of the decks from before 2019-06-01 are a model. Their bound
+  is the time between two sheet rows, and den cannot make it smaller.
+- The registration date of a deck can change from one day to the next,
+  until the deck is complete.
+- The index build depends on the dates file. With no file, a deck uses
+  its first fetch, as before.
