@@ -184,6 +184,97 @@ before 2019-06-01, is a model and not a fact.
   on that day. `kfdata status` prints the last rows and an estimate of
   the end date.
 
+#### The dates file, model 1 (2026-12-31)
+
+`kfdata deck-dates` (package `dates`) writes
+`gs://mklv-keyforge-data/dates/deck-dates.tsv.zst`. The index build (T-108)
+reads it.
+
+- The file is zstd. Each line is a deck, with five tab-separated fields.
+  The first line starts with `#` and names the fields. A reader skips
+  every line that starts with `#`. `dates.Read` reads the file.
+- The fields: `id` (the Master Vault deck ID, lower case), `estimate`
+  (Unix seconds, UTC), `bound` (seconds from the earliest to the latest
+  possible time), `rule`, and `model` (the model version, 1).
+- The rule is `dok` (the DoK date is the latest time, and the bound is
+  short), `fetch` (our first fetch), `order` (the latest time comes from a
+  deck after it in the sequence), `anchor` (a sheet or feed count), or
+  `rank` (a long bound: the estimate is a place between the limits).
+- Every deck of the raw stores has one line, and a deck has one line only.
+  The lines are in the order of the sequence of each set, set by set. The
+  estimates of a set do not decrease along the lines, and each estimate is
+  between its earliest and its latest time. The sites show the hour of the
+  estimate. A reader must not depend on the line order.
+- The job reads the raw store, the records of data.keyforge.cards, the DoK
+  file and `sources/registrations/counts.csv`. It runs each day at 00:30
+  UTC, and at start if the row of yesterday is not in `progress.csv`.
+
+The constants of model 1 (`dates/limits.go`):
+
+- The DoK order is the base of the sequence. For each feed query of any
+  size, in all orderings, the decks of one set keep the order of the query:
+  the longest run of the DoK order stays, and the other decks of the query
+  move to a place between their neighbours. Four passes over the queries
+  at most.
+- A deck without a DoK number and without a feed place goes after the last
+  deck whose latest time is not after its first fetch.
+- Anchors: the rows of `counts.csv`, and the deck count of each feed
+  query of one whole set (an hour has one anchor, the largest count). A row
+  that has a lower count than the row before it is dropped.
+- The earliest time of a deck that DoK kept up with is the later of the
+  DoK date of the deck before it and its own DoK date minus 30 minutes. A
+  gap of more than 30 minutes in the imports, followed by more than twice
+  the usual number of imports in the next 10 minutes, is a burst: the
+  decks of the burst have the date before the gap as their earliest time.
+  The burst has as many decks as the rate of the 6 hours before the gap
+  gives for the gap (and the imports of the first 10 minutes at least).
+- A sheet or feed anchor that disagrees with a DoK date (the deck at the
+  rank of the count has a DoK date before the time of the row) loses: the
+  earliest time is cut to the latest time, and the deck takes its DoK date.
+- A run of decks with the same earliest time and a long bound shares the
+  time from that earliest time to the latest time of the last deck by rank.
+  The share of each hour of the week is the profile of the DoK dates of 12
+  months around the run, or of 2019 for a run before 2019-06-01.
+- A deck that has no earlier anchor has the earliest time 14 days before the
+  release of its set, and not before 2018-11-01.
+
+`progress.csv` is `gs://mklv-keyforge-data/dates/progress.csv`. Its columns
+are `date` (the UTC day), `decks`, `feed_places`, `records`, `short_bound`,
+`bound_hours`, `requests`, `throttles`. The row of a day has the state at
+00:30 UTC of the next day. The crawler counts its requests and the 429
+answers of Master Vault in `requests.json` in the raw store root, and the
+job reads the day from it. Rows before the first release of the crawler with
+the counter have 0.
+
+`sources/registrations/anchors.csv` is for the start model (later work). It
+has the header `set,at,count,source,note` and no rows. The dates job does not
+read it.
+
+#### The check of model 1 (2026-12-31)
+
+`kfdata dates-check` runs the model on the real data and prints the numbers
+below. The data: the raw store of den, the records of data.keyforge.cards,
+the DoK file of 2026-12-30 and the sheets.
+
+- 3,631,150 decks. 483,880 have a feed place and 520,999 have a Master
+  Vault record. 68.2% have a bound of one hour or less.
+- The sheets, with every second row held out. A held-out row says that the
+  deck at the rank of its count is from after the row before and not after
+  the row. The estimate is inside that interval for 37% to 65% of the rows of
+  the large sets (Call of the Archons 37%, Age of Ascension 33%, Worlds
+  Collide 52%, Mass Mutation 53%, Dark Tidings 65%, Winds of Exchange 58%),
+  and for 62% to 89% of the rows of 10 small sets. Five sets are worse:
+  Draconian Measures (0%), Prophetic Visions (23%), Tokens of Change (25%),
+  Grim Reminders (40%) and Æmber Skies (46%). The median error is 0 to 1h49m for the large sets, and
+  the 90th percentile is 24 to 77 hours. The
+  rows themselves are not exact: the sheet time and the DoK date of the deck
+  at the same rank differ by several hours (the 25th to 75th percentile is
+  about -9 to +7 hours in the large sets).
+- The feed. Without the feed places, the DoK order puts 95.9% of the
+  neighbour pairs of the feed queries in order. The place of a deck in a
+  query moves 78,013 decks by more than an hour and 61,848 by more than a day
+  when the model uses them. With them, 1 pair of neighbours is not in order.
+
 ### den
 
 - The goal of den is a feed place and a Master Vault record for every

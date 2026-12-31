@@ -82,6 +82,11 @@ func dokImport(ctx context.Context, log *slog.Logger, args []string) error {
 }
 
 func writeObject(ctx context.Context, out string, b []byte) error {
+	return writeObjectType(ctx, out, b, "application/zstd")
+}
+
+// writeObjectType writes a file or a gs:// object with a content type.
+func writeObjectType(ctx context.Context, out string, b []byte, typ string) error {
 	bucket, name, ok := splitObject(out)
 	if !ok {
 		return os.WriteFile(out, b, 0o600)
@@ -90,7 +95,7 @@ func writeObject(ctx context.Context, out string, b []byte) error {
 	if err != nil {
 		return err
 	}
-	_, err = sink.put(ctx, name, b, "application/zstd", "no-cache", false)
+	_, err = sink.put(ctx, name, b, typ, "no-cache", false)
 	return err
 }
 

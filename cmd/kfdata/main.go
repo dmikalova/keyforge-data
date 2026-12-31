@@ -66,6 +66,10 @@ commands:
                                         read every deck of the feed, then the new decks
   import-dump -db file -crawl id [-ids file]
                                         write the decks of a deck dump as records
+  deck-dates [-daily] [-out file|gs://...] [-progress file|gs://...] [-live gs://...]
+                                        make the registration dates of every deck (ADR 0017)
+  dates-check [-dok file|gs://...] [-live gs://...]
+                                        check the dates model against the sheets and the feed
   dok import -zip file [-out file|gs://...]
                                         keep the order and the dates of the DoK export
   dok check -slice 341/arch [-crawl id] [-dok file|gs://...]
@@ -210,6 +214,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return mvReport(ctx, log, rest)
 	case "same-cards":
 		return sameCards(ctx, log, rest)
+	case "deck-dates":
+		return deckDates(ctx, log, store, rest)
+	case "dates-check":
+		return datesCheck(ctx, log, store, rest, stdout)
 	case "dok":
 		return dokCmd(ctx, log, store, rest, stdout)
 	case "import-dump":
@@ -229,7 +237,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	case "cover":
 		return cover(log, store, rest)
 	case "status":
-		return status(store, rest, stdout)
+		return status(ctx, store, rest, stdout)
 	case "report":
 		return report(store, rest)
 	case "gigantic":
@@ -346,9 +354,14 @@ func cover(log *slog.Logger, store *raw.Store, args []string) error {
 	return nil
 }
 
-func status(store *raw.Store, args []string, stdout io.Writer) error {
+func status(ctx context.Context, store *raw.Store, args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("status", flag.ContinueOnError)
 	id := fs.String("crawl", "", "crawl ID; empty lists every crawl")
+	progress := fs.String(
+		"progress",
+		defaultProgress,
+		"progress.csv of the dates job, or empty for none",
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -383,6 +396,11 @@ func status(store *raw.Store, args []string, stdout io.Writer) error {
 					s.Slug, x.Page, x.Kept, len(x.Seen), x.Done, x.Reason)
 			}
 		}
+	}
+	if *progress != "" {
+		ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		defer cancel()
+		printProgress(ctx, *progress, stdout)
 	}
 	return nil
 }
