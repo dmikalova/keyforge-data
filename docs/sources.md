@@ -200,8 +200,10 @@ for each line, 3,629,337 decks). The registration date of each deck uses it
 | `id` | The number of the deck in the import sequence, with gaps | The order of the decks |
 | `importDateTime` | The time of the import, in UTC. Empty for the ids 1 to 895,061 | The latest time of the registration |
 
-- Keep only these three fields, as one file in the private bucket. Do not
-  keep the SAS values, the scores, or the card data.
+- `kfdata dok import -zip <export>` keeps only these three fields. The file
+  is `gs://mklv-keyforge-cards/raw/dok/decks-20261230.tsv.zst`: one line for
+  each deck, in the order of `id`. The package `dok` reads it. Do not keep
+  the SAS values, the scores, or the card data.
 - The export allows a share with a credit and a link to
   decksofkeyforge.com. The about page of the decks site has the credit.
 - A date is the time that Decks of KeyForge got the deck. It can be late,

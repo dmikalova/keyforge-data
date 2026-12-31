@@ -69,7 +69,7 @@ func TestOrderDecksPlaces(t *testing.T) {
 	write(filepath.Join(dir, "decks", crawl.FeedOrderFile), row("recovered"))
 	write(filepath.Join(dir, "order", crawl.OrderDir, "2026-12-06.jsonl"), row("rowed"))
 
-	bySet, err := orderDecks(store, "order")
+	bySet, err := orderDecks(store)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -78,6 +78,17 @@ type FeedPos struct {
 	Count    int    `json:"count"`
 }
 
+// Rank returns the number of decks of the query that are older than the
+// deck, for a query with pageSize decks on each page. A new deck goes to the
+// newest end, so the rank stays the same while the feed grows.
+func (p FeedPos) Rank(pageSize int) int {
+	at := (p.Page-1)*pageSize + p.Index
+	if p.Ordering == "-date" {
+		return p.Count - 1 - at
+	}
+	return at
+}
+
 // SourceDump is the source of a record that the import made from a deck
 // dump of another crawler (package dump). Its deck object is rebuilt from
 // the dump: it has the fields that the dump kept, and not set_era_cards or

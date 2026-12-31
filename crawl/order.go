@@ -2,6 +2,7 @@ package crawl
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -9,8 +10,10 @@ import (
 	"io/fs"
 	"iter"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -181,7 +184,7 @@ func nextRound(
 	st.Order = nil
 	st.Slices = map[string]*SliceState{}
 	for _, s := range plan.Slices {
-		key := fmt.Sprintf("%d/%s", s.Expansion, s.Search)
+		key := s.key()
 		st.Order = append(st.Order, key)
 		st.Slices[key] = &SliceState{Expansion: s.Expansion, Search: s.Search, Count: s.Count}
 	}
@@ -290,6 +293,46 @@ func OrderRows(dir string) iter.Seq2[FeedOrder, error] {
 			}
 		}
 	}
+}
+
+// SliceOrder returns the deck IDs of one slice of an order crawl, the oldest
+// first, from its order rows and its feed records. A deck that both orders
+// of the query gave is in the result one time.
+func SliceOrder(store *raw.Store, id string, sl OrderSlice) ([]string, error) {
+	ranks := map[string]int{}
+	see := func(deck string, pos raw.FeedPos) {
+		if pos.Expansion == sl.Expansion && pos.Search == sl.Search && len(pos.Houses) == 0 {
+			if _, ok := ranks[deck]; !ok {
+				ranks[deck] = pos.Rank(mv.PageSize)
+			}
+		}
+	}
+	for r, err := range OrderRows(filepath.Join(store.Root, "crawls", id)) {
+		if err != nil {
+			return nil, err
+		}
+		see(r.Deck, r.Feed)
+	}
+	for rec, err := range store.Records(id) {
+		if err != nil {
+			return nil, err
+		}
+		if rec.Feed == nil {
+			continue
+		}
+		var d struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(rec.Deck, &d); err != nil {
+			return nil, err
+		}
+		see(d.ID, *rec.Feed)
+	}
+	out := slices.Collect(maps.Keys(ranks))
+	slices.SortFunc(out, func(a, b string) int {
+		return cmp.Or(cmp.Compare(ranks[a], ranks[b]), strings.Compare(a, b))
+	})
+	return out, nil
 }
 
 // ReadFeedOrder returns the rows of a FeedOrderFile. A missing file has no

@@ -66,6 +66,10 @@ commands:
                                         read every deck of the feed, then the new decks
   import-dump -db file -crawl id [-ids file]
                                         write the decks of a deck dump as records
+  dok import -zip file [-out file|gs://...]
+                                        keep the order and the dates of the DoK export
+  dok check -slice 341/arch [-crawl id] [-dok file|gs://...]
+                                        compare the order of a slice with the DoK order
   cover -crawl id <set...|all>          write the cover decks of each set
   deck-ids [-index url] -out file       write the deck IDs of the index as gzip JSON
   deck-prophecies [-index url] -out file
@@ -73,7 +77,7 @@ commands:
   variant-stats -in file [-sample n] [-top n] [-json file]
                                         print the card variant counts of the decks
   status [-crawl id]                    print the state of the crawls
-  plan-order [-crawl id]                print the next order plan of each set
+  plan-order                            print the next order plan of each set
   report [-out file] [crawl...]         write the raw data report
   gigantic -out file <base URL> <art URL>
                                         write a gigantic composite image
@@ -206,6 +210,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return mvReport(ctx, log, rest)
 	case "same-cards":
 		return sameCards(ctx, log, rest)
+	case "dok":
+		return dokCmd(ctx, log, store, rest, stdout)
 	case "import-dump":
 		return importDump(ctx, log, store, rest)
 	case "build-index":

@@ -23,8 +23,9 @@ import (
 // One client serves the jobs in the order of crawl.Scheduler: the refresh
 // queue, the new decks every -tail interval, the Prophetic Visions decks
 // without the prophecy order (-prophecies), the cover decks in each
-// language (-locales), the full feed backfill (crawl.Decks), and then the
-// order slices (crawl.OrderSlices, -order).
+// language (-locales), the given name slices (crawl.ReadSlices, -slices),
+// the full feed backfill (crawl.Decks), and then the order slices
+// (crawl.OrderSlices, -order).
 func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []string) error {
 	fs := flag.NewFlagSet("crawl-decks", flag.ContinueOnError)
 	id := fs.String("crawl", "decks", "crawl ID")
@@ -54,6 +55,12 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"order",
 		"crawl ID of the order slices after the feed backfill; empty turns them off",
 	)
+	first := fs.String(
+		"slices",
+		"",
+		"name slices to read before the feed backfill, for example 341/arch,435/tion",
+	)
+	firstID := fs.String("slices-crawl", "slices", "crawl ID of the -slices")
 	langs := fs.String(
 		"locales",
 		"",
@@ -75,6 +82,10 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"public bucket to copy new accolade images to; empty turns it off",
 	)
 	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	firstSlices, err := crawl.ParseSlices(*first)
+	if err != nil {
 		return err
 	}
 	if *push != "" {
@@ -134,8 +145,15 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		}
 	}
 	log.Info("tail", "known", len(scan.known), "every", *tail)
-	cfg := crawl.DecksConfig{Houses: scan.houses, Seed: seeds, Between: sched.Between}
-	err = crawl.Decks(ctx, log, client, c, cfg)
+	if len(firstSlices) > 0 {
+		err = readSlices(ctx, log, store, client, *firstID, firstSlices, crawl.OrderConfig{
+			Between: sched.Between, Known: crawl.KnownMap(scan.known),
+		})
+	}
+	if err == nil {
+		cfg := crawl.DecksConfig{Houses: scan.houses, Seed: seeds, Between: sched.Between}
+		err = crawl.Decks(ctx, log, client, c, cfg)
+	}
 	if err == nil && *order != "" {
 		err = runOrder(ctx, log, store, client, *order, scan.known, sched.Between)
 	}

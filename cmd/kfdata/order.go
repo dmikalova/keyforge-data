@@ -47,10 +47,29 @@ func runOrder(
 		Between: between,
 		Known:   crawl.KnownMap(known),
 		Plan: func(context.Context) (crawl.OrderPlan, error) {
-			return orderPlan(store, id)
+			return orderPlan(store)
 		},
 	}
 	err = crawl.OrderSlices(ctx, log, client, c, cfg)
+	return errors.Join(err, c.Close(nil, false))
+}
+
+// readSlices reads the given name slices (crawl.ReadSlices) in the crawl id
+// with the shared client.
+func readSlices(
+	ctx context.Context,
+	log *slog.Logger,
+	store *raw.Store,
+	client *mv.Client,
+	id string,
+	slices []crawl.OrderSlice,
+	cfg crawl.OrderConfig,
+) error {
+	c, err := store.OpenCrawl(id, crawl.ModeOrder)
+	if err != nil {
+		return err
+	}
+	err = crawl.ReadSlices(ctx, log, client, c, slices, cfg)
 	return errors.Join(err, c.Close(nil, false))
 }
 
@@ -58,11 +77,10 @@ func runOrder(
 // Master Vault.
 func planOrder(store *raw.Store, args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("plan-order", flag.ContinueOnError)
-	id := fs.String("crawl", "order", "order crawl ID")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	bySet, err := orderDecks(store, *id)
+	bySet, err := orderDecks(store)
 	if err != nil {
 		return err
 	}
@@ -95,8 +113,8 @@ func planOrder(store *raw.Store, args []string, stdout io.Writer) error {
 
 // orderPlan makes the next round of the order crawl: the fragments of each
 // set, in the order of orderSets.
-func orderPlan(store *raw.Store, id string) (crawl.OrderPlan, error) {
-	bySet, err := orderDecks(store, id)
+func orderPlan(store *raw.Store) (crawl.OrderPlan, error) {
+	bySet, err := orderDecks(store)
 	if err != nil {
 		return crawl.OrderPlan{}, err
 	}
@@ -138,7 +156,7 @@ func orderSets() []sets.Set {
 // orderDecks returns every stored deck by expansion, with its name and
 // whether it has a place in a feed query. The dump crawls give the names of
 // the decks that the crawls did not fetch yet.
-func orderDecks(store *raw.Store, orderID string) (map[int][]crawl.OrderDeck, error) {
+func orderDecks(store *raw.Store) (map[int][]crawl.OrderDeck, error) {
 	type info struct {
 		exp    int
 		name   string
@@ -188,9 +206,9 @@ func orderDecks(store *raw.Store, orderID string) (map[int][]crawl.OrderDeck, er
 		if err := place(crawl.ReadFeedOrder(filepath.Join(dir, crawl.FeedOrderFile))); err != nil {
 			return nil, err
 		}
-	}
-	if err := place(crawl.OrderRows(filepath.Join(store.Root, "crawls", orderID))); err != nil {
-		return nil, err
+		if err := place(crawl.OrderRows(dir)); err != nil {
+			return nil, err
+		}
 	}
 	out := map[int][]crawl.OrderDeck{}
 	for id, in := range decks {

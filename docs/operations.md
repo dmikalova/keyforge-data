@@ -154,6 +154,16 @@ Check the crawl on den each month:
 4. Write the numbers as a note on the check item in the tracker. Add a
    new item if the progress stops.
 
-The source file of the Decks of KeyForge import is
-`dok-data-export-2026-12-30.zip`. Keep it until the import puts its three
-fields in the private bucket (docs/sources.md).
+### The gate slice
+
+The gate of ADR 0017 compares one Call of the Archons name slice with the
+Decks of KeyForge order. den reads the slices `341/agge` (1,938 decks, a
+first look) and `341/arch` (18,449 decks, the gate) before the feed backfill:
+`crawl-decks -slices 341/agge,341/arch`. The crawl `slices` keeps them.
+
+1. Wait until the den journal has `msg="slices done"`.
+2. Run `mage raw:pull`.
+3. Run `go run ./cmd/kfdata dok check -slice 341/arch`. The line `undated`
+   is the result for the decks that the gate is about.
+4. Write the result in ADR 0017 and in the tracker.
+5. Remove `-slices` from the den quadlet.
