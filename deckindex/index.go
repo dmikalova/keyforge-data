@@ -178,6 +178,9 @@ type snapshot struct {
 	// snapshot (meta4.Variants). newIndex moves them to variantCounts.
 	variants   []variantRow
 	iconOrders []string
+	// packets is the packet model of the meta (meta4.Packets). newIndex
+	// moves it to Index.packets.
+	packets *packetRows
 }
 
 // Index is a loaded deck catalog. It is safe for concurrent use.
@@ -283,6 +286,8 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	}
 	x.s.Names = nil
 	x.s.Header.Format = format
+	// The packets come first: rebuildCards makes the schema with their names.
+	x.loadPackets()
 	if err := x.rebuildCards(); err != nil {
 		return nil, err
 	}

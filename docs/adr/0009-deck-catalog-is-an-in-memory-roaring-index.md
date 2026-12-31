@@ -271,6 +271,11 @@ user wants fast queries and correct, durable data.
   it has (`Index.RefreshCards`): a fixed text or a new architect needs no
   snapshot. The deck counts that the build made from the cards, such as the
   rarity totals, wait for the next snapshot.
+- The snapshot holds the Menagerie packets of the decks (amended 2026-12-31).
+  The build finds them with the packet models of its dataset. An instance
+  has the packets when it boots, and does not wait for the dataset. When a
+  dataset has other packet models, the instance finds the packets again
+  (`Index.SetPackets`).
 - `build-index -roll <service>` sets the template annotation
   `mklv.tech/index-version` of the service after a new snapshot, at most
   once per `-roll-every` (24 hours). Cloud Run then rolls a new revision,

@@ -106,6 +106,8 @@ type meta4 struct {
 	// too: TrackUnique counts the variants.
 	Variants   []variantRow
 	IconOrders []string
+	// Packets are the Menagerie packets of the decks (packetRows).
+	Packets *packetRows
 	// PrintSlots is the number of print slot bitmaps, from slotsFormat.
 	PrintSlots int
 }
@@ -249,6 +251,7 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 		SetKeys:     slices.Sorted(maps.Keys(x.setBM)),
 	}
 	m.Variants, m.IconOrders = x.variantRows()
+	m.Packets = x.packetRows()
 	m.Header.Format = version
 	m.PrintSlots = len(s.PrintSlots)
 	for _, k := range slices.Sorted(maps.Keys(x.s.stats)) {
@@ -461,6 +464,7 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 		Bonus:       map[string][]*roaring.Bitmap{},
 		variants:    m.Variants,
 		iconOrders:  m.IconOrders,
+		packets:     m.Packets,
 	}
 	for _, st := range m.Stats {
 		s.stats[st.Name] = &column{}

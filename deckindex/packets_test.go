@@ -1,6 +1,7 @@
 package deckindex
 
 import (
+	"bytes"
 	"slices"
 	"testing"
 	"time"
@@ -119,5 +120,78 @@ func TestPacketDeck(t *testing.T) {
 	}
 	if pd.Copies["Troll"] != 2 || pd.Traits["giant"] != 1 || pd.Cards["No Such Card"] {
 		t.Errorf("packet deck = %+v", pd)
+	}
+}
+
+// TestPacketsInTheSnapshot checks that a build finds the packets of its
+// dataset, that a write and a load keep them, and that the same packets do
+// not change the loaded index.
+func TestPacketsInTheSnapshot(t *testing.T) {
+	t.Parallel()
+	ds := fixtureDataset()
+	men, _ := sets.BySlug(packetSet)
+	ds.Sets = append(ds.Sets, men)
+	ds.Packets = []card.Packet{
+		{Name: "Capture Chaos", Description: "Capture.", Cards: []card.PacketCard{}},
+		{Name: "Leader: Saurus Rex"},
+	}
+	ds.ConfirmedPackets = map[string][]string{
+		deckMen1: {"Capture Chaos", "Leader: Saurus Rex", "Leader: Saurus Rex"},
+		deckMen3: {"Capture Chaos"},
+	}
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	deck := func(id string) Deck {
+		return Deck{
+			ID: id, Name: "Men", Expansion: men.Expansion, Cards: []string{mvTroll},
+			Houses: []string{"Brobnar", "Dis", "Logos"}, Fetched: day,
+		}
+	}
+	b := NewBuilder(ds, fixtureMVCards(), nil)
+	b.Add(deck(deckMen1))
+	b.Add(deck(deckMen2))
+	x, err := b.Build(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if err := x.Write(&buf); err != nil {
+		t.Fatal(err)
+	}
+	y, err := Load(&buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{deckMen1, deckMen2} {
+		var a, b []string
+		for _, p := range x.DeckPackets(id) {
+			a = append(a, p.Name)
+		}
+		for _, p := range y.DeckPackets(id) {
+			b = append(b, p.Name)
+		}
+		if !slices.Equal(a, b) {
+			t.Errorf("%s: the load has the packets %v, want %v", id, b, a)
+		}
+	}
+	if got := y.DeckPackets(deckMen1); len(got) != 3 || got[0].Description != "Capture." {
+		t.Errorf("packets = %+v, want 3", got)
+	}
+	if got := ids(t, y, `packet:leader`); !slices.Equal(got, []string{deckMen1}) {
+		t.Errorf("packet:leader = %v", got)
+	}
+	m := y.packets
+	y.SetPackets(ds.Packets, ds.ConfirmedPackets)
+	if y.packets != m {
+		t.Error("the same packets made a new model")
+	}
+	// A new deck of a delta gets its packets without SetPackets.
+	d := deck(deckMen3)
+	y.Apply([]DeltaRow{{Seq: 2, Deck: d}})
+	if got := y.DeckPackets(deckMen3); len(got) != 1 {
+		t.Errorf("packets of the new deck = %+v, want 1", got)
+	}
+	y.SetPackets(ds.Packets[1:], ds.ConfirmedPackets)
+	if got := y.DeckPackets(deckMen3); y.packets == m || got != nil {
+		t.Errorf("other packets did not replace the model: %+v", got)
 	}
 }
