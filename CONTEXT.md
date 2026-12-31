@@ -213,8 +213,8 @@ _Avoid_: scan date. A scan is a card scan or a deck scan of Amasser.
 
 **Bound**:
 The time between the earliest and the latest possible registration of a
-deck. A site shows the hour of a deck with a bound of one hour or less, and
-only the day of each other deck.
+deck. It tells den which decks to read next. A site does not show it: a site
+shows the hour of the estimate of every deck.
 
 **Anchor**:
 A time with a deck count of a set: a row of the registration sheets or the

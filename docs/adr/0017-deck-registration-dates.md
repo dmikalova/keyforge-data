@@ -86,9 +86,11 @@ deck name, ignores the case, and gives an exact count (checked
 - Each deck has one registration date: an estimate and a bound.
 - The bound is the time between the earliest and the latest possible
   registration, by the model below.
-- The sites show the year, the month, the day and the hour, and nothing
-  smaller. If the bound is one hour or less, they show the hour. If not,
-  they show only the day, also when the bound is more than a day.
+- The sites always show the year, the month, the day and the hour of the
+  estimate, and nothing smaller (changed 2026-12-31). The bound does not
+  change what they show. The bound of many old decks can never be one
+  hour or less, so a rule that waits for it hides their hour for all
+  time. The estimate gets better as den reads more slices.
 - The sites show the date in the time zone of the person, with no mark
   for an estimate.
 - The registration dates are only in the sites for now. A data export is
@@ -134,8 +136,8 @@ Each set has one sequence of its decks.
    gap uses the 12 months around it.
 
 About 76% of the decks have a DoK date. Most of them get a bound of one
-hour or less. A deck in a pile-up, and each deck from before 2019-06-01,
-shows a day.
+hour or less. The hour of a deck in a pile-up, and of each deck from
+before 2019-06-01, is a model and not a fact.
 
 ### The gate for the old DoK order
 
@@ -213,9 +215,9 @@ shows a day.
 
 ### The model of a set start
 
-The pile-up decks show a day now. A better estimate needs the real start
-of each set and the usual rate of a new set. Do not build the model now.
-Make these parts now:
+The hour of a pile-up deck is a weak estimate now. A better estimate
+needs the real start of each set and the usual rate of a new set. Do not
+build the model now. Make these parts now:
 
 1. An anchors file in git, next to the sheets: the start time of a set,
    and other counts, each with its source (a post, a notice, a sheet).
