@@ -141,7 +141,11 @@ shows a day.
 
 - den reads one name slice of Call of the Archons first: about 20,000
   decks from all the time of the set, about 2,000 pages, about one day.
-- The DoK order passes if 99% or more of the slice is in the order of
+- The gate uses only the decks of the slice without a DoK date, because
+  only those decks use the DoK order in place of a date (decided
+  2026-12-31). A deck with a date can be out of order because DoK
+  imported it late. The "Order" and "Time" rules correct such a deck.
+- The DoK order passes if 99% or more of these decks are in the order of
   the DoK `id`, and no block is in the reverse order.
 - After a pass, the DoK order is the base for the decks without a date.
 - After a fail, such a deck without a feed place has the bound of the
