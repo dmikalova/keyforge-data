@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -16,6 +17,7 @@ import (
 	"time"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/dates"
 	"github.com/dmikalova/keyforge-data/deckdb"
 	"github.com/dmikalova/keyforge-data/deckindex"
 	"github.com/dmikalova/keyforge-data/deckstore"
@@ -62,13 +64,18 @@ func buildIndex(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 			"projects/p/locations/us-west1/services/keyforge-decks",
 	)
 	rollEvery := fs.Duration("roll-every", 24*time.Hour, "the least time between two rolls")
+	datesFile := fs.String(
+		"dates",
+		defaultDates,
+		"file or gs:// URL of the deck-dates file (ADR 0017), or empty for the first fetch of each deck",
+	)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if *out == "" {
 		return errors.New("build-index needs -out")
 	}
-	src := buildSource{store: store}
+	src := buildSource{store: store, dates: *datesFile}
 	if *public != "" {
 		sink, err := openGCSSink(ctx, *public)
 		if err != nil {
@@ -122,6 +129,8 @@ type buildSource struct {
 	pull  *rawpush.Pusher
 	// images is the public bucket of the accolade image copies, or nil.
 	images accoladeSink
+	// dates is the deck-dates file, or empty.
+	dates string
 	// roll rolls a new revision of the service that reads the index, or is
 	// nil.
 	roll *reviser
@@ -208,6 +217,9 @@ func buildOnce(
 	}
 	log.Info("records read", "records", records, "decks", b.Len(), "heapMiB", liveHeapMiB(),
 		"took", time.Since(start).Round(time.Millisecond))
+	if err := applyDates(ctx, log, b, src.dates); err != nil {
+		return err
+	}
 	x, err := b.Build(seq)
 	if err != nil {
 		return err
@@ -478,4 +490,36 @@ func (t *mvTotal) see(rec raw.Record) {
 	if rec.Fetched.After(t.at) {
 		t.count, t.at = f.Count, rec.Fetched
 	}
+}
+
+// applyDates sets the registration time of each deck of the builder to the
+// estimate of the deck-dates file (ADR 0017). A deck that the file does not
+// have keeps its first fetch. Without the file the build is as before: a
+// file that is not there is logged, and any other error stops the build, so
+// the index never has a mix of two models by accident.
+func applyDates(ctx context.Context, log *slog.Logger, b *deckindex.Builder, src string) error {
+	if src == "" {
+		return nil
+	}
+	data, err := readObject(ctx, src)
+	if errors.Is(err, os.ErrNotExist) {
+		log.Warn("no deck-dates file: decks use their first fetch", "src", src)
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("read the deck-dates file: %w", err)
+	}
+	set, rows := 0, 0
+	for r, err := range dates.Read(bytes.NewReader(data)) {
+		if err != nil {
+			return fmt.Errorf("read the deck-dates file: %w", err)
+		}
+		rows++
+		if b.SetRegistered(r.ID, time.Unix(r.Estimate, 0)) {
+			set++
+		}
+	}
+	log.Info("registration dates applied", "src", src, "rows", rows, "decks", set,
+		"without", b.Len()-set)
+	return nil
 }

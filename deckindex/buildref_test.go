@@ -151,6 +151,8 @@ func (b *refBuilder) Build(deltaSeq int64) (*Index, error) {
 		var ts [8]byte
 		binary.LittleEndian.PutUint64(ts[:], uint64(d.Fetched.Unix()))
 		hash.Write(ts[:])
+		binary.LittleEndian.PutUint64(ts[:], uint64(d.seen.Unix()))
+		hash.Write(ts[:])
 		x.appendDeck(id, d.Deck, d.seen, pb, b.accolades)
 	}
 	x.s.Cards, x.s.Prints = pb.cards, pb.prints

@@ -250,8 +250,8 @@ func TestDeck(t *testing.T) {
 	if v.Name != "Alpha the Bold" || len(v.Cards) != 5 {
 		t.Fatalf("deck A = %q with %d cards", v.Name, len(v.Cards))
 	}
-	if v.Seen.After(v.Fetched) || v.Seen.Equal(v.Fetched) {
-		t.Errorf("seen %v must be before fetched %v", v.Seen, v.Fetched)
+	if v.Registered.After(v.Fetched) || v.Registered.Equal(v.Fetched) {
+		t.Errorf("seen %v must be before fetched %v", v.Registered, v.Fetched)
 	}
 	// The cards are in the order of the deck's houses: Brobnar, Dis, Logos.
 	var titles []string
@@ -684,8 +684,8 @@ func TestRebuiltDecks(t *testing.T) {
 			t.Errorf("deck %s name = %q, want %q", id, v.Name, want)
 		}
 	}
-	if v, _ := x.Deck(deckA); !v.Seen.Equal(day) {
-		t.Errorf("deck A seen = %s, want %s", v.Seen, day)
+	if v, _ := x.Deck(deckA); !v.Registered.Equal(day) {
+		t.Errorf("deck A seen = %s, want %s", v.Registered, day)
 	}
 }
 

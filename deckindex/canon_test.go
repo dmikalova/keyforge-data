@@ -196,7 +196,7 @@ func TestCanonOrder(t *testing.T) {
 		{"sort:power order:desc", "sort:power", []string{DirOrder}},
 		{"sort:name order:desc", "sort:-name", []string{DirOrder}},
 		{"sort:-name order:asc", "sort:name", []string{DirOrder}},
-		{"order:asc", "sort:-seen", []string{DirOrder}},
+		{"order:asc", "sort:-registered", []string{DirOrder}},
 		{"order:desc", "", []string{DirOrder}},
 		{"sort:random seed:42", "sort:random(42)", []string{DirSeed}},
 		{"seed:42 sort:random", "sort:random(42)", []string{DirSeed}},

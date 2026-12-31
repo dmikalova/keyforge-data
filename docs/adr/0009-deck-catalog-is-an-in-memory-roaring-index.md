@@ -588,9 +588,28 @@ that the hourly jobs of den become daily jobs.
 `deck-dates` file. `build-index` and `publish-locales` run one time each
 day.**
 
-- The snapshot gets two columns: the estimate and the bound. The build
-  reads them from the `deck-dates` file and does not compute them. A
-  deck that the file does not have uses its first fetch.
+- The snapshot has one registration column: the estimate. The sites do not
+  show the bound, so the index does not have it. The build reads the
+  estimate from the `deck-dates` file (`build-index -dates`, default
+  `gs://mklv-keyforge-data/dates/deck-dates.tsv.zst`) and does not compute
+  it. A deck that the file does not have uses its first fetch. With no file
+  the build works as before, and logs it.
+- This is snapshot format 9. The layout is the one of format 8: the `seen`
+  column holds the estimate and not the first fetch, and the deck index is
+  the order of that time, so the newest deck has the highest index. A reader
+  of format 8 refuses format 9. Deploy the readers (the decks site and
+  data.keyforge.cards) before the build on den writes format 9. A reader of
+  format 9 loads format 8 too, and then the column is the first fetch.
+- The query language: `sort:registered` (newest first, `sort:-registered`
+  for the oldest first) is the default order. `sort:seen` is an alias, and
+  the canonical form writes `registered`. The field `registered` is a date
+  (`query.KindDate`), in UTC: `2019`, `2019-06`, `2019-06-15`, or
+  `2019-06-15T08` (an hour). A value is a period. `registered>=2019-06` is
+  from the start of June 2019, `registered>2019-06` is from July,
+  `registered<=2019-06` is to the end of June, `registered:2019-06` (or
+  `=`) is the month, and `registered:2019-05..2019-08` runs from the start
+  of May to the end of August. `Summary.Registered` and `View.Registered`
+  have the time.
 - `sort:registered` is the default order, the newest deck first. `seen`
   is an alias of it. `registered>=2019-06` is a range filter.
 - A deck of `deck_delta` uses its fetch time until the next dates file

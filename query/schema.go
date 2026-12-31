@@ -23,6 +23,12 @@ const (
 	KindFlag
 	// KindDirective changes the display and does not filter.
 	KindDirective
+	// KindDate compares a UTC date or hour: "2019", "2019-06", "2019-06-15",
+	// or "2019-06-15T08". A single value is a period, and a range
+	// "2019-06..2019-08" runs from the start of the first period to the end
+	// of the last. The value has the start of the period in Num and the
+	// start of the next period in Hi, both in Unix seconds (DateMatch).
+	KindDate
 )
 
 // FieldInfo describes a field to the parser.

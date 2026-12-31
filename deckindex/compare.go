@@ -38,7 +38,7 @@ func Diff(a, b *Index) string {
 		{"names", names(sa), names(sb)},
 		{"expansions", sa.Expansion, sb.Expansion},
 		{"deck houses", sa.DeckHouses, sb.DeckHouses},
-		{"seen", sa.Seen, sb.Seen},
+		{"registered", sa.Seen, sb.Seen},
 		{"fetched", sa.Fetched, sb.Fetched},
 		{"stats", statValues(sa), statValues(sb)},
 		{"slot prints", sa.SlotPrint, sb.SlotPrint},

@@ -9,7 +9,7 @@ import (
 // KindSub is a subquery field: "card(<card query>)>=2". The field's Sub
 // schema names the fields inside the parentheses. A deck query uses it to
 // ask for the cards of a deck with the card query language.
-const KindSub Kind = KindDirective + 1
+const KindSub Kind = KindDate + 1
 
 // Sub is a subquery term: a field, a query in the field's own schema, and
 // an optional count. "card(h:dis t:creature)>=8" has the field "card", the

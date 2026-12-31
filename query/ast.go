@@ -329,6 +329,9 @@ func formatList(children []Node) (string, bool) {
 
 func formatValue(v Value) string {
 	switch {
+	case v.Range && v.Text != "":
+		// A date range keeps its text: the numbers are Unix seconds.
+		return v.Text
 	case v.Range:
 		return strconv.Itoa(v.Num) + ".." + strconv.Itoa(v.Hi)
 	case v.Quoted:

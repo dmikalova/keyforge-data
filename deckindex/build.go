@@ -336,6 +336,8 @@ func (b *Builder) Build(deltaSeq int64) (*Index, error) {
 		var ts [8]byte
 		binary.LittleEndian.PutUint64(ts[:], uint64(d.Fetched.Unix()))
 		hash.Write(ts[:])
+		binary.LittleEndian.PutUint64(ts[:], uint64(p.seen))
+		hash.Write(ts[:])
 		x.appendDeck(id, d, p.seenTime(), pb, b.accolades)
 	}
 	x.s.Cards, x.s.Prints = pb.cards, pb.prints
@@ -943,5 +945,23 @@ func (pb *printBuilder) pairsKnown(d Deck, copies []deckCopy) bool {
 			return false
 		}
 	}
+	return true
+}
+
+// SetRegistered sets the registration time of a deck that the builder has
+// (ADR 0017), and reports whether it has the deck. Call it after the Add of
+// all fetches: Add keeps the earliest fetch as the time of a deck, and this
+// replaces it with the estimate. The index order is the order of this time.
+func (b *Builder) SetRegistered(id string, t time.Time) bool {
+	key, ok := ParseID(id)
+	if !ok {
+		return false
+	}
+	p, ok := b.decks[key]
+	if !ok {
+		return false
+	}
+	p.setSeen(t)
+	b.decks[key] = p
 	return true
 }

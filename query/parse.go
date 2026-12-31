@@ -381,6 +381,12 @@ func value(t token, f FieldInfo, op Op, text string, quoted bool) (*Term, error)
 		if f.AtLeast {
 			term.Op = atLeast(op, v)
 		}
+	case KindDate:
+		v, err := dateValue(t, f, op, text)
+		if err != nil {
+			return nil, err
+		}
+		term.Value = v
 	case KindKeyed:
 		if err := keyedValue(t, f, op, text, term); err != nil {
 			return nil, err
