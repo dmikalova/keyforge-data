@@ -138,10 +138,18 @@ func deckDates(ctx context.Context, log *slog.Logger, store *raw.Store, args []s
 	if !*daily {
 		return once(time.Now().UTC().Format(time.DateOnly))
 	}
+	// At start, a missing slice list is a reason to run now: the crawler of den
+	// waits for it.
+	missing := *slices != ""
+	if missing {
+		_, err := readObject(ctx, *slices)
+		missing = errors.Is(err, os.ErrNotExist)
+	}
 	for {
 		yesterday := time.Now().UTC().AddDate(0, 0, -1).Format(time.DateOnly)
 		rows, err := readProgress(ctx, *progress)
-		if err == nil && (len(rows) == 0 || rows[len(rows)-1].Date < yesterday) {
+		if err == nil && (missing || len(rows) == 0 || rows[len(rows)-1].Date < yesterday) {
+			missing = false
 			// A failed run is logged. The next wake-up tries again.
 			if err = once(yesterday); err != nil {
 				log.Error("deck-dates", "err", err)
