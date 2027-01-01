@@ -812,8 +812,8 @@ func TestOddities(t *testing.T) {
 }
 
 // TestHouseAndIconTerms checks bonus:house, which matches a house icon of
-// any house, and icons:, which counts the printed Æmber with the bonus
-// icons of a copy.
+// any house, and amber:, which counts the printed Æmber with the bonus
+// Æmber. amber:printed counts only the printed Æmber.
 func TestHouseAndIconTerms(t *testing.T) {
 	b := NewBuilder(fixtureDataset(), fixtureMVCards(), nil)
 	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
@@ -842,10 +842,25 @@ func TestHouseAndIconTerms(t *testing.T) {
 		{`bonus:house>=1`, []string{deckA}},
 		{`podbonus:house>=1`, []string{deckA}},
 		{`card(n:"library access" bonus:amber>=2)`, nil},
-		{`card(n:"library access" icons:amber>=2)`, []string{deckA}},
-		{`card(n:"library access" icons:amber=1)`, []string{deckB}},
-		{`card(icons>=2)`, []string{deckA}},
-		{`card(n:troll icons:amber)`, nil},
+		{`card(n:"library access" amber>=2)`, []string{deckA}},
+		{`card(n:"library access" amber=1)`, []string{deckB}},
+		{`card(n:"library access" amber:printed>=2)`, nil},
+		{`card(amber:printed)`, []string{deckB, deckA}},
+		{`card(n:troll amber>=1)`, nil},
+		{`card(icons:amber>=2)`, []string{deckA}},
+		{`amber>=2`, []string{deckA}},
+		{`amber:1`, []string{deckB}},
+		{`amber:printed>=2`, nil},
+		{`amber:printed=1`, []string{deckB, deckA}},
+		{`amber:printed`, []string{deckB, deckA}},
+		{`bonus:amber>=1`, []string{deckA}},
+		{`pod(amber>=2)`, []string{deckA}},
+		{`pod(amber:printed>=2)`, nil},
+		{`pod(amber:printed)`, []string{deckB, deckA}},
+		{`sort:amber`, []string{deckA, deckB}},
+		{`sort:amber:printed`, []string{deckB, deckA}},
+		{`sort:-pod().amber`, []string{deckB, deckA}},
+		{`sort:pod().amber:printed`, []string{deckB, deckA}},
 	}
 	for _, c := range cases {
 		if got := ids(t, x, c.q); !slices.Equal(got, c.want) {
@@ -854,6 +869,11 @@ func TestHouseAndIconTerms(t *testing.T) {
 	}
 	if !slices.Contains(x.SortKeys(), "bonus:house") {
 		t.Error("no sort bonus:house")
+	}
+	for field, want := range map[string][]int{"amber": {0, 1, 1}, "amber:printed": {0, 2}} {
+		if got, ok := x.Distribution(field); !ok || !slices.Equal(got, want) {
+			t.Errorf("Distribution(%q) = %v %v, want %v", field, got, ok, want)
+		}
 	}
 }
 

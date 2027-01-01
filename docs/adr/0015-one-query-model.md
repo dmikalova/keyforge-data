@@ -107,8 +107,19 @@ an alias.
 - An empty value means "has any": `accolade:`, `my.tag:`, `my.note:`.
 - A bare word is a name and text search. If a bare word is a field name and
   finds nothing, the page shows "Did you mean accolade:?".
-- Inside `card()`, `bonus:` and `icons:` merge into one icon field. It counts
-  printed and enhanced icons.
+- The icon fields are `amber` and `bonus:`. They mean the same in a deck, in
+  `pod()` and in `card()`:
+
+  | Term                      | Counts                                    |
+  | ------------------------- | ----------------------------------------- |
+  | `amber>=3`                | printed and bonus Æmber                   |
+  | `amber:printed>=3`        | printed Æmber                             |
+  | `bonus:amber>=3`          | bonus Æmber                               |
+  | `bonus:draw>=3`           | bonus icons of one kind                   |
+  | `bonus:order:draw,damage` | a draw icon and a later damage icon       |
+
+  A comma in `bonus:draw,capture` is an "or", as in each other list.
+  `bonus:order:` is on one card, so a deck query writes it in `card()`.
 - `amber` is the canonical spelling in fields, stats and sort keys.
   `aember` and `æmber` are aliases. The page text still says Æmber.
 - `is:mine` becomes `user:me`.
@@ -219,3 +230,10 @@ A prophecy card has one prophecy on each side. `prophecy(...)` replaces the
   prophecy and the archon power are types (`cardquery.ExtraTypes`). On a
   count, `:` before a number means that number or more: `enhance:2` is
   `enhance>=2`.
+- 2026-12-31: `icons:` and `bonusorder:` are aliases. `icons:amber` is
+  `amber`, and `icons:draw` is `bonus:draw`, because a card prints only
+  Æmber. `bonusorder:"a,b"` is `bonus:order:a,b`. The old field matched only
+  the icons in the list. The new key allows other icons between them.
+- 2026-12-31: `amber` counts the bonus Æmber too. Before, it counted only the
+  printed Æmber. The snapshot keeps the printed total (`aember`). The index
+  makes the sum at the first query that needs it.

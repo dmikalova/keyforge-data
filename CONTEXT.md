@@ -146,7 +146,9 @@ not match a card with X power.
 
 **Bonus aember**:
 The printed aember icons on a card (`aember`). Other bonus icons exist only on
-enhanced cards in decks, so they are deck data, not card data.
+enhanced cards in decks, so they are deck data, not card data. In a deck
+search, `amber:printed` is this number. `amber` adds the aember icons that an
+enhancement put on the copies.
 
 **Enhance**:
 The number of bonus icons that a card gives to other cards ("Enhance …"), in

@@ -127,9 +127,12 @@ func (x *Index) deckTerm(st *stop, t *query.Term) *roaring.Bitmap {
 	case FieldKeyword, FieldTrait, FieldCounter:
 		return counted(st, x.cardCounts(st, t), keyedPred(t))
 	}
+	if t.Field == FieldAmber && t.Key == "" {
+		return x.amberTotals(st).match(st, numberPred(t))
+	}
 	for _, f := range numberFields {
 		if t.Field == f.name {
-			return x.statDecks(st, f.stat, numberPred(t))
+			return x.statDecks(st, f.stat, keyedOrNumber(t))
 		}
 	}
 	return roaring.New()
@@ -456,13 +459,13 @@ func (x *Index) slotNode(st *stop, n query.Node) *roaring.Bitmap {
 	return x.printMatch(st, n)
 }
 
-// slotTermBM matches is:legacy, is:unique, bonus:, icons:, bonusorder:, or
-// pair: on one copy.
+// slotTermBM matches is:legacy, is:unique, amber:, bonus:, or pair: on one
+// copy.
 func (x *Index) slotTermBM(st *stop, t *query.Term) *roaring.Bitmap {
 	if t.Field == FieldPair {
 		return x.pairSlots(st, t)
 	}
-	if t.Field == FieldBonusOrder {
+	if t.Field == FieldBonus && t.Key == KeyOrder {
 		return x.orderSlots(st, t)
 	}
 	if t.Field == query.FlagField {
@@ -475,11 +478,10 @@ func (x *Index) slotTermBM(st *stop, t *query.Term) *roaring.Bitmap {
 		}
 		return bm
 	}
-	pred := keyedPred(t)
-	if t.Key == "" {
-		pred = numberPred(t)
+	if t.Field == FieldAmber {
+		return x.amberSlots(st, t.Key == PartPrinted, keyedOrNumber(t))
 	}
-	return x.levelsMatch(x.iconLevels(t.Key, t.Field == FieldIcons), pred)
+	return x.levelsMatch(x.iconLevels(t.Key), keyedOrNumber(t))
 }
 
 // printMatch returns the slots of the prints that match a card query node.
@@ -537,6 +539,15 @@ func keyedPred(t *query.Term) func(int) bool {
 		return func(n int) bool { return n > 0 }
 	}
 	return numberPred(t)
+}
+
+// keyedOrNumber returns the test of a term that can have a key or only a
+// number.
+func keyedOrNumber(t *query.Term) func(int) bool {
+	if t.Key == "" {
+		return numberPred(t)
+	}
+	return keyedPred(t)
 }
 
 func compare(a int, op query.Op, b int) bool {

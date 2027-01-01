@@ -233,6 +233,9 @@ func (p *parser) term(t token, name string, at int) (Node, error) {
 		}
 	}
 	valStart := at + n
+	if keys, ok := orderedList(t, f, op, valStart); ok {
+		return ordered(t, f, keys)
+	}
 	if listable(f, op) {
 		if parts := splitList(t, valStart); len(parts) > 1 {
 			return list(t, f, op, parts)
@@ -373,6 +376,9 @@ func value(t token, f FieldInfo, op Op, text string, quoted bool) (*Term, error)
 		// term, and String quotes a value with a space.
 		term.Value = Value{Text: v}
 	case KindNumber:
+		if ok, err := partValue(t, f, op, text, term); ok || err != nil {
+			return term, err
+		}
 		v, err := numberValue(t, f, op, text)
 		if err != nil {
 			return nil, err
@@ -492,6 +498,46 @@ func list(t token, f FieldInfo, op Op, parts []listPart) (Node, error) {
 		return or.Children[0], nil
 	}
 	return or, nil
+}
+
+// orderedList returns the text after the Ordered key of a keyed field:
+// "capture,draw" of bonus:order:capture,draw.
+func orderedList(t token, f FieldInfo, op Op, start int) (string, bool) {
+	if f.Ordered == "" || op != OpHas {
+		return "", false
+	}
+	head := f.Ordered + string(OpHas)
+	text := t.text[start:]
+	if len(text) < len(head) || !strings.EqualFold(text[:len(head)], head) {
+		return "", false
+	}
+	return text[len(head):], true
+}
+
+// ordered parses the keys of an ordered list. A space after a comma and a
+// doubled comma change nothing.
+func ordered(t token, f FieldInfo, text string) (Node, error) {
+	var keys []string
+	for k := range strings.SplitSeq(text, ",") {
+		if k = strings.TrimSpace(k); k == "" {
+			continue
+		}
+		key, err := enumValue(t, f, k)
+		if err != nil {
+			return nil, err
+		}
+		keys = append(keys, key)
+	}
+	if len(keys) == 0 {
+		return nil, &Error{
+			Pos: t.pos,
+			Msg: "expected values after " + f.Name + ":" + f.Ordered + ":",
+		}
+	}
+	return &Term{
+		Field: f.Name, Key: f.Ordered, Op: OpHas, Pos: t.pos,
+		Value: Value{Text: strings.Join(keys, ","), List: true},
+	}, nil
 }
 
 // lookup finds a field by its name, its alias, or a prefix of its name
@@ -633,6 +679,18 @@ func numberValue(t token, f FieldInfo, op Op, text string) (Value, error) {
 		return Value{}, &Error{Pos: t.pos, Msg: fmt.Sprintf("%q is not a number", text)}
 	}
 	return Value{Text: text, Num: n}, nil
+}
+
+// partValue parses a part of a number field (FieldInfo.Parts), such as
+// "printed" or "printed>=8" of amber. It returns false for any other value.
+func partValue(t token, f FieldInfo, op Op, text string, term *Term) (bool, error) {
+	if len(f.Parts) == 0 || op != OpHas || text == "" || !isNameByte(text[0]) ||
+		strings.EqualFold(text, "x") {
+		return false, nil
+	}
+	parts := f
+	parts.Values = f.Parts
+	return true, keyedValue(t, parts, op, text, term)
 }
 
 func keyedValue(t token, f FieldInfo, op Op, text string, term *Term) error {

@@ -168,6 +168,12 @@ func (x *Index) sortColumn(st *stop, key string) *column {
 	if kw, ok := strings.CutPrefix(key, FieldKeyword+":"); ok {
 		return &column{wide: x.cardCounts(st, &query.Term{Field: FieldKeyword, Key: kw})}
 	}
+	switch key {
+	case FieldAmber:
+		return x.amberTotals(st)
+	case amberPrinted:
+		return x.statCol(statAember)
+	}
 	return x.statCol(statKeyOf(key))
 }
 

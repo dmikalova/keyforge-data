@@ -77,48 +77,29 @@ func bonusOrderColumns(m map[uint32]uint16) ([]uint32, []uint16) {
 	return slots, idx
 }
 
-// FieldBonusOrder is the card subquery field of the bonus icons of a copy
-// in the order that the card shows them. card(bonusorder:"capture,draw")
-// matches a copy with exactly a capture icon, then a draw icon. The value
-// lists the icon keys of bonus:, split by commas: house matches any house
-// icon. The printed Æmber does not count.
-const FieldBonusOrder = "bonusorder"
+// KeyOrder is the key of bonus: for icons in the order that the card shows
+// them: card(bonus:order:capture,draw) matches a copy with a capture icon and
+// a draw icon after it, with any other icons around them. house matches any
+// house icon. The printed Æmber does not count.
+const KeyOrder = "order"
 
-// orderKeys returns the icon keys of a bonusorder: value.
-func orderKeys(v string) []string {
-	var keys []string
-	for k := range strings.SplitSeq(v, ",") {
-		if k = strings.TrimSpace(k); k != "" {
-			keys = append(keys, k)
-		}
-	}
-	return keys
-}
+// fieldBonusOrder is the old field of an icon order: bonusorder:"a,b" is
+// bonus:order:a,b.
+const fieldBonusOrder = "bonusorder"
 
-// orderSlots returns the slots whose bonus icons are the keys of the
-// bonusorder: term t, in that order.
+// orderSlots returns the slots that have the icons of a bonus:order: term in
+// that order.
 func (x *Index) orderSlots(st *stop, t *query.Term) *roaring.Bitmap {
-	keys := orderKeys(t.Value.Text)
-	out := roaring.New()
-	if len(keys) > 0 {
-		x.orderMatch(st, keys, out)
-	}
-	if t.Op == query.OpNe {
-		return roaring.AndNot(x.allSlots, out)
-	}
-	return out
-}
-
-// orderMatch adds to out the slots whose icons are keys in order.
-func (x *Index) orderMatch(st *stop, keys []string, out *roaring.Bitmap) {
+	keys := strings.Split(t.Value.Text, ",")
 	match := make([]bool, len(x.s.BonusOrders))
 	for i, o := range x.s.BonusOrders {
-		match[i] = x.iconsMatch(strings.Split(o, ","), keys)
+		match[i] = x.inOrder(strings.Split(o, ","), keys)
 	}
 	// The slots of BonusOrder have icons of two or more kinds. Every other
 	// slot with icons has one kind, so its order is that kind n times.
-	st.tick(len(x.s.BonusOrder))
+	out := roaring.New()
 	multi := roaring.New()
+	st.tick(len(x.s.BonusOrder))
 	for slot, i := range x.s.BonusOrder {
 		multi.Add(slot)
 		if int(i) < len(match) && match[i] {
@@ -127,26 +108,23 @@ func (x *Index) orderMatch(st *stop, keys []string, out *roaring.Bitmap) {
 	}
 	n := len(keys)
 	for kind, bms := range x.s.Bonus {
-		if len(bms) < n || !x.iconsMatch(slices.Repeat([]string{kind}, n), keys) {
-			continue
+		if len(bms) >= n && x.inOrder(slices.Repeat([]string{kind}, n), keys) {
+			out.Or(roaring.AndNot(bms[n-1], multi))
 		}
-		one := roaring.AndNot(bms[n-1], multi)
-		if len(bms) > n {
-			one.AndNot(bms[n])
-		}
-		out.Or(one)
 	}
+	return out
 }
 
-// iconsMatch reports whether the icon kinds match the keys one by one.
-func (x *Index) iconsMatch(kinds, keys []string) bool {
-	if len(kinds) != len(keys) {
-		return false
-	}
-	for i, k := range kinds {
-		if !x.iconMatch(k, keys[i]) {
-			return false
+// inOrder reports whether the icon kinds have a match for each key, in the
+// order of the keys.
+func (x *Index) inOrder(kinds, keys []string) bool {
+	for _, k := range kinds {
+		if len(keys) == 0 {
+			break
+		}
+		if x.iconMatch(k, keys[0]) {
+			keys = keys[1:]
 		}
 	}
-	return true
+	return len(keys) == 0
 }

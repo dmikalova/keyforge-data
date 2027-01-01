@@ -3,6 +3,7 @@ package deckindex
 import (
 	"errors"
 	"strconv"
+	"strings"
 
 	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/query"
@@ -10,7 +11,8 @@ import (
 
 // The canonical deck fields of ADR 0015 that replace old fields.
 const (
-	// FieldAmber is the æmber total of the deck. "aember" is its old name.
+	// FieldAmber is the æmber total of the deck, printed and bonus (icons.go).
+	// "aember" is its old name.
 	FieldAmber = "amber"
 	// FieldMyTag and FieldMyNote are the tags and the notes of the reader.
 	FieldMyTag  = "my.tag"
@@ -141,9 +143,14 @@ func (c *canonizer) term(t *query.Term) (query.Node, error) {
 	case "accolades":
 		c.note(t.Field)
 		return accoladeCount(t.Op, t.Value, t.Pos), nil
-	case FieldIcons:
+	case fieldIcons:
 		c.note(t.Field)
 		t.Field = FieldBonus
+	case FieldBonus:
+		if t.Key == KeyOrder {
+			// An order is of the icons of one card.
+			return &query.Sub{Field: FieldCard, Child: t, Pos: t.Pos}, nil
+		}
 	case FieldPodBonus:
 		c.note(t.Field)
 		t.Field = FieldBonus
@@ -203,7 +210,10 @@ func (c *canonizer) sub(n *query.Sub) (query.Node, error) {
 	if n.Field == FieldPod && n.Op != "" {
 		return c.oldPod(n)
 	}
-	c.cardNames(n.Child)
+	var err error
+	if n.Child, err = c.cardNames(n.Child); err != nil {
+		return nil, err
+	}
 	if n.Field != FieldCard {
 		return n, nil
 	}
@@ -237,8 +247,11 @@ func (c *canonizer) oldPod(n *query.Sub) (query.Node, error) {
 		return n, nil
 	}
 	c.note(oldPodAlias)
-	c.cardNames(cq.Root)
-	card := &query.Sub{Field: FieldCard, Child: cq.Root, Op: n.Op, Count: n.Count, Pos: n.Pos}
+	child, err := c.cardNames(cq.Root)
+	if err != nil {
+		return nil, err
+	}
+	card := &query.Sub{Field: FieldCard, Child: child, Op: n.Op, Count: n.Count, Pos: n.Pos}
 	return &query.Sub{Field: FieldPod, Child: card, Pos: n.Pos}, nil
 }
 
@@ -268,26 +281,93 @@ func findSub(n query.Node, field string) *query.Sub {
 	return nil
 }
 
-// cardNames renames the old card field names in the child of a subquery:
-// card(aember=2) is card(amber=2).
-func (c *canonizer) cardNames(n query.Node) {
+// cardNames rewrites the old card fields in the child of a subquery:
+// card(aember=2) is card(amber=2), and card(icons:draw) is card(bonus:draw).
+func (c *canonizer) cardNames(n query.Node) (query.Node, error) {
+	var err error
 	switch n := n.(type) {
 	case *query.And:
-		for _, ch := range n.Children {
-			c.cardNames(ch)
-		}
+		err = c.allCardNames(n.Children)
 	case *query.Or:
-		for _, ch := range n.Children {
-			c.cardNames(ch)
-		}
+		err = c.allCardNames(n.Children)
+		n.List = n.List && oneField(n.Children)
 	case *query.Not:
-		c.cardNames(n.Child)
+		n.Child, err = c.cardNames(n.Child)
+	case *query.Sub:
+		n.Child, err = c.cardNames(n.Child)
 	case *query.Term:
-		if n.Field == cardquery.OldAmber {
+		switch n.Field {
+		case cardquery.OldAmber:
 			c.note(n.Field)
-			n.Field = cardquery.FieldAmber
+			n.Field = FieldAmber
+		case fieldIcons:
+			c.note(n.Field)
+			iconsTerm(n)
+		case fieldBonusOrder:
+			c.note(n.Field)
+			return c.bonusOrder(n)
 		}
 	}
+	return n, err
+}
+
+func (c *canonizer) allCardNames(nodes []query.Node) error {
+	for i, ch := range nodes {
+		n, err := c.cardNames(ch)
+		if err != nil {
+			return err
+		}
+		nodes[i] = n
+	}
+	return nil
+}
+
+// oneField reports whether the nodes are terms of one field, so a comma
+// list can write them.
+func oneField(nodes []query.Node) bool {
+	field := ""
+	for _, n := range nodes {
+		t, ok := n.(*query.Term)
+		if !ok || field != "" && t.Field != field {
+			return false
+		}
+		field = t.Field
+	}
+	return true
+}
+
+// iconsTerm rewrites a term of the old icons: field. It counted the printed
+// and the bonus icons, and only Æmber is a printed icon.
+func iconsTerm(t *query.Term) {
+	if t.Key != iconAmber {
+		t.Field = FieldBonus
+		return
+	}
+	t.Field, t.Key = FieldAmber, ""
+	if t.Value.Text == "" {
+		t.Op, t.Value = query.OpGe, query.Value{Text: "1", Num: 1}
+	}
+}
+
+// bonusOrder rewrites the old bonusorder:"a,b" to bonus:order:a,b. The old
+// field matched only these icons. The new key allows other icons too.
+func (c *canonizer) bonusOrder(t *query.Term) (query.Node, error) {
+	var keys []string
+	for k := range strings.SplitSeq(t.Value.Text, ",") {
+		if k = query.Normalize(k); k != "" {
+			keys = append(keys, amberIcon(k))
+		}
+	}
+	if len(keys) == 0 {
+		return nil, &query.Error{
+			Pos: t.Pos,
+			Msg: "expected icons after " + FieldBonus + ":" + KeyOrder + ":",
+		}
+	}
+	return negated(t.Op, &query.Term{
+		Field: FieldBonus, Key: KeyOrder, Op: query.OpHas, Pos: t.Pos,
+		Value: query.Value{Text: strings.Join(keys, ","), List: true},
+	}, t.Pos), nil
 }
 
 // lift returns the deck term of a card() with one condition, or n. Only a

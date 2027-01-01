@@ -145,9 +145,9 @@ func (c *canonizer) sortKey(d *query.Directive) error {
 	}
 	d.Key = stat
 	if d.Group != nil {
-		c.cardNames(d.Group)
+		d.Group, err = c.cardNames(d.Group)
 	}
-	return nil
+	return err
 }
 
 // withOrder applies an old order:asc or order:desc to a sort directive.

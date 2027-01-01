@@ -117,6 +117,9 @@ type Value struct {
 	// Range is true for a range "lo..hi". Num is lo and Hi is hi.
 	Range bool
 	Hi    int
+	// List is true for the keys of an ordered list (FieldInfo.Ordered).
+	// Text has them split by commas.
+	List bool
 }
 
 // Directive is a term that changes the display.
@@ -334,6 +337,8 @@ func formatValue(v Value) string {
 		return v.Text
 	case v.Range:
 		return strconv.Itoa(v.Num) + ".." + strconv.Itoa(v.Hi)
+	case v.List:
+		return v.Text
 	case v.Quoted:
 		return quote(v.Text)
 	case v.Text == "":

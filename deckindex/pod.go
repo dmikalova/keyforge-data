@@ -42,10 +42,10 @@ func (s *deckSchema) podStat(key string) (string, error) {
 		field = FieldAmber
 	}
 	if f.Kind == query.KindNumber {
-		if keyed {
-			return "", fmt.Errorf("the pod stat %s takes no key", field)
+		if keyed && !slices.Contains(f.Parts, query.Normalize(value)) {
+			return "", fmt.Errorf("%q is not a part of the pod stat %s", value, field)
 		}
-		return field, nil
+		return podKey(field, query.Normalize(value)), nil
 	}
 	if !keyed || value == "" {
 		if field == FieldBonus {
@@ -163,9 +163,9 @@ func (x *Index) pods(st *stop, n query.Node) *roaring.Bitmap {
 // podTerm matches a term inside pod(): a pod total, or a card condition.
 func (x *Index) podTerm(st *stop, t *query.Term) *roaring.Bitmap {
 	switch {
-	case t.Field == FieldAmber || t.Field == "aember" || t.Field == "power" || t.Field == "armor":
-		return x.podValues(st, t.Field).match(st, numberPred(t))
-	case t.Field == FieldBonus:
+	case t.Field == FieldAmber || t.Field == "power" || t.Field == "armor":
+		return x.podValues(st, podKey(t.Field, t.Key)).match(st, keyedOrNumber(t))
+	case t.Field == FieldBonus && t.Key != KeyOrder:
 		return x.podValues(st, podKey(t.Field, t.Key)).match(st, keyedPred(t))
 	case liftFields[t.Field] && t.Key != "":
 		return x.podValues(st, podKey(t.Field, t.Key)).match(st, keyedPred(t))
@@ -188,13 +188,34 @@ func podKey(field, key string) string {
 func (x *Index) podValues(st *stop, stat string) *column {
 	field, key, _ := strings.Cut(stat, ":")
 	switch field {
-	case FieldAmber, "aember", "power", "armor":
+	case FieldAmber:
+		if key == PartPrinted {
+			return x.podSums(st, statAember)
+		}
+		return x.podAmber(st)
+	case "power", "armor":
 		return x.podSums(st, field)
 	case FieldBonus:
 		return columnOf(x.podCounts(st, x.bonusLevels(key)))
 	}
 	t := &query.Term{Field: field, Key: key, Op: query.OpHas}
 	return columnOf(x.podCounts(st, []*roaring.Bitmap{x.slots(st, cardCond(t))}))
+}
+
+// podAmber returns the Æmber of each pod, printed and bonus.
+func (x *Index) podAmber(st *stop) *column {
+	key := "ps:" + FieldAmber + ":" + strconv.FormatInt(x.delta, 10)
+	if v, ok := x.cache.get(key); ok {
+		return v.(*column)
+	}
+	sums := x.podCounts(st, x.bonusLevels(iconAmber))
+	printed := x.podSums(st, statAember)
+	for p := range sums {
+		sums[p] += printed.at(uint32(p))
+	}
+	col := columnOf(sums)
+	x.cache.put(key, col)
+	return col
 }
 
 // podSortCol returns, for each deck, the value of a pod stat of its best
@@ -289,7 +310,8 @@ func (x *Index) podCounts(st *stop, slotSets []*roaring.Bitmap) []uint16 {
 	return pods
 }
 
-// podSums returns the total of a stat (amber, power or armor) of each pod.
+// podSums returns the total of a stat (the printed æmber, the power or the
+// armor) of each pod.
 // It counts the copies that the deck stat counts (addCardStats). A pod
 // total is almost always under 256, so the column takes 1 byte a pod.
 func (x *Index) podSums(st *stop, field string) *column {
@@ -307,7 +329,7 @@ func (x *Index) podSums(st *stop, field string) *column {
 			continue
 		}
 		switch field {
-		case FieldAmber, "aember":
+		case statAember:
 			weight[i] = c.Aember
 		case "power":
 			if c.Power != nil && !c.Power.X {

@@ -1,6 +1,8 @@
 package deckindex
 
 import (
+	"strconv"
+
 	"github.com/RoaringBitmap/roaring/v2"
 
 	"github.com/dmikalova/keyforge-data/cardquery"
@@ -11,11 +13,18 @@ import (
 // with a house enhancement of any house.
 const IconHouse = "house"
 
-// FieldIcons is the card subquery field of all icons of a copy: the printed
-// bonus icons of the card and the bonus icons of the copy.
-// card(icons:amber>=2) matches a copy with 2 or more Æmber icons, printed
-// or enhanced. Only Æmber is a printed icon in the dataset.
-const FieldIcons = "icons"
+// fieldIcons is the old field of the printed and the bonus icons together:
+// icons:amber is amber, and icons:draw is bonus:draw, because a card prints
+// only Æmber.
+const fieldIcons = "icons"
+
+// PartPrinted is the part of amber: that is printed on the cards:
+// amber:printed>=8. amber: alone counts the bonus Æmber of the copies too,
+// and bonus:amber counts only that.
+const PartPrinted = "printed"
+
+// amberPrinted is the sort key of the printed Æmber.
+const amberPrinted = FieldAmber + ":" + PartPrinted
 
 // iconAmber is the Æmber icon kind, in the spelling of Master Vault.
 // oldIconAmber is the spelling of the card data, which a query can use.
@@ -51,49 +60,86 @@ func (x *Index) iconMatch(kind, key string) bool {
 }
 
 // iconLevels returns the slots by icon count: levels[k] has the slots with
-// more than k icons that match the key. With printed set, the printed Æmber
-// of the card counts too.
-func (x *Index) iconLevels(key string, printed bool) []*roaring.Bitmap {
+// more than k icons that match the key.
+func (x *Index) iconLevels(key string) []*roaring.Bitmap {
 	var levels []*roaring.Bitmap
-	// add adds 1 icon, times times, to each slot of slots.
-	add := func(slots *roaring.Bitmap, times int) {
-		for range times {
-			if len(levels) == 0 || levels[len(levels)-1].Intersects(slots) {
-				levels = append(levels, roaring.New())
-			}
-			for k := len(levels) - 1; k > 0; k-- {
-				levels[k].Or(roaring.And(levels[k-1], slots))
-			}
-			levels[0].Or(slots)
+	for _, slots := range x.bonusLevels(key) {
+		if len(levels) == 0 || levels[len(levels)-1].Intersects(slots) {
+			levels = append(levels, roaring.New())
 		}
-	}
-	for kind, bms := range x.s.Bonus {
-		if !x.iconMatch(kind, key) {
-			continue
+		for k := len(levels) - 1; k > 0; k-- {
+			levels[k].Or(roaring.And(levels[k-1], slots))
 		}
-		for _, bm := range bms {
-			add(bm, 1)
-		}
-	}
-	if printed && x.iconMatch(iconAmber, key) {
-		// The slots of the cards with printed Æmber, by the amount.
-		byAmount := map[int]*roaring.Bitmap{}
-		for i, p := range x.s.Prints {
-			if a := x.s.Cards[p.Card].Aember; a > 0 {
-				if byAmount[a] == nil {
-					byAmount[a] = roaring.New()
-				}
-				byAmount[a].Or(x.s.PrintSlots[i])
-			}
-		}
-		for a, slots := range byAmount {
-			add(slots, a)
-		}
+		levels[0].Or(slots)
 	}
 	for len(levels) > 0 && levels[len(levels)-1].IsEmpty() {
 		levels = levels[:len(levels)-1]
 	}
 	return levels
+}
+
+// amberSlots returns the slots whose Æmber passes pred: the printed Æmber of
+// the card, and the bonus Æmber unless only the printed part counts.
+func (x *Index) amberSlots(st *stop, printedOnly bool, pred func(int) bool) *roaring.Bitmap {
+	printed := make([]int, len(x.s.Prints))
+	var prints []*roaring.Bitmap
+	for i, p := range x.s.Prints {
+		st.tick(1)
+		if int(p.Card) < len(x.s.Cards) {
+			printed[i] = x.s.Cards[p.Card].Aember
+		}
+		if pred(printed[i]) {
+			prints = append(prints, x.printBM(i))
+		}
+	}
+	out := roaring.FastOr(prints...)
+	if printedOnly {
+		return out
+	}
+	// Few copies have bonus Æmber, so a walk tests each of them.
+	levels := x.iconLevels(iconAmber)
+	if len(levels) == 0 {
+		return out
+	}
+	out.AndNot(levels[0])
+	buf := make([]uint32, 4096)
+	for k := range levels {
+		exact := levels[k]
+		if k+1 < len(levels) {
+			exact = roaring.AndNot(exact, levels[k+1])
+		}
+		it := exact.ManyIterator()
+		for n := it.NextMany(buf); n > 0; n = it.NextMany(buf) {
+			st.tick(n)
+			hits := buf[:0]
+			for _, slot := range buf[:n] {
+				if i := x.s.SlotPrint[slot]; i > 0 && pred(printed[i-1]+k+1) {
+					hits = append(hits, slot)
+				}
+			}
+			out.AddMany(hits)
+		}
+	}
+	return out
+}
+
+// amberTotals returns the Æmber of each deck, printed and bonus. The
+// snapshot has the printed stat, so the sum is made at the first query that
+// needs it, and the cache keeps it.
+func (x *Index) amberTotals(st *stop) *column {
+	key := "amber:" + strconv.FormatInt(x.delta, 10)
+	if v, ok := x.cache.get(key); ok {
+		return v.(*column)
+	}
+	sums := x.bonusCounts(st, iconAmber)
+	if printed := x.statCol(statAember); printed != nil {
+		for d := range sums {
+			sums[d] += printed.at(uint32(d))
+		}
+	}
+	col := columnOf(sums)
+	x.cache.put(key, col)
+	return col
 }
 
 // levelsMatch returns the slots whose icon count passes pred.

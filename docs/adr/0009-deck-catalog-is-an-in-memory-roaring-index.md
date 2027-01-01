@@ -83,10 +83,10 @@ user wants fast queries and correct, durable data.
   - `deckhouse:<house>`: the house that the copy is in.
   - `bonus:<icon>>=n`: the bonus icons of the copy. The key `house` matches
     a house icon of any house: `card("whirlpool" bonus:house)`.
-  - `icons:<icon>>=n`: the printed icons of the card and the bonus icons of
-    the copy together. Only Æmber is a printed icon: `card(icons:amber>=2)`
-    matches 1 printed and 1 bonus Æmber. `bonus:` keeps only the bonus
-    icons, so it still finds the enhanced copies.
+  - `amber>=n`: the printed and the bonus Æmber of the copy together.
+    `card(amber>=2)` matches 1 printed and 1 bonus Æmber. `bonus:` keeps
+    only the bonus icons, so it still finds the enhanced copies. ADR 0015
+    has the old names of this field.
   A subquery evaluates to one slot bitmap, so all of its terms apply to the
   same copy.
 - The deck fields:
@@ -99,7 +99,7 @@ user wants fast queries and correct, durable data.
     `rarity:<rarity>`.
   - Counts: `mavericks`, `legacies`, `anomalies`, `enhanced`, and
     `accolades`.
-  - Totals: `aember` (printed aember), `power`, `armor`, `icons` (all bonus
+  - Totals: `amber` (printed and bonus aember), `power`, `armor`, `icons` (all bonus
     icons), and `bonus:<icon>` (every bonus icon kind).
   - Card counts: `keyword:<keyword>` and `trait:<trait>` count the cards
     of the 36 with the keyword or trait. A card counts once, also with a

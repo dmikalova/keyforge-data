@@ -126,26 +126,89 @@ func mustID(t *testing.T, id string) [16]byte {
 	return k
 }
 
-// TestBonusOrderSearch checks bonusorder: on the copies of the fixture:
-// the icons in order and exactly, any house icon for house, and one kind
-// repeated.
+// TestBonusOrderSearch checks bonus:order: on the copies of the fixture:
+// the icons in order with others around them, any house icon for house, and
+// one kind repeated. The old bonusorder: reads as bonus:order:.
 func TestBonusOrderSearch(t *testing.T) {
 	x := bonusOrderFixture(t)
 	for q, want := range map[string][]string{
+		`card(bonus:order:power,capture,power)`:    {deckA},
+		`card(bonus:order:"power, capture,power")`: {deckA},
+		`card(bonus:order:power,capture)`:          {deckA},
+		`card(bonus:order:power,power)`:            {deckA},
+		`card(bonus:order:capture,power,power)`:    nil,
+		`card(bonus:order:power,power,power)`:      nil,
+		`card(bonus:order:draw)`:                   {deckA},
+		`card(bonus:order:draw,draw)`:              {deckA},
+		`card(bonus:order:draw,draw,draw)`:         nil,
+		`card(bonus:order:draw,capture)`:           nil,
+		`card(bonus:order:dis,amber)`:              {deckB},
+		`card(bonus:order:house,aember)`:           {deckB},
+		`card(bonus:order:amber,dis)`:              nil,
+		`card(bonus:order:dis,amber troll)`:        nil,
+		`-card(bonus:order:dis,amber)`:             {deckA},
+		`bonus:order:dis,amber`:                    {deckB},
+		`pod(bonus:order:power,capture)`:           {deckA},
 		`card(bonusorder:"power,capture,power")`:   {deckA},
-		`card(bonusorder:"power, capture, power")`: {deckA},
-		`card(bonusorder:"capture,power,power")`:   nil,
-		`card(bonusorder:"power,capture")`:         nil,
-		`card(bonusorder:"draw,draw")`:             {deckA},
-		`card(bonusorder:draw)`:                    nil,
-		`card(bonusorder:"dis,amber")`:             {deckB},
-		`card(bonusorder:"house,aember")`:          {deckB},
+		`card(bonusorder:"dis, aember")`:           {deckB},
 		`card(bonusorder:"amber,dis")`:             nil,
-		`card(bonusorder:"dis,amber" troll)`:       nil,
-		`-card(bonusorder:"dis,amber")`:            {deckA},
 	} {
 		if got := ids(t, x, q); !slices.Equal(got, want) {
 			t.Errorf("%s = %v, want %v", q, got, want)
+		}
+	}
+	for _, q := range []string{
+		`card(bonus:order:)`, `card(bonus:order:,)`, `card(bonus:order:draw,nope)`, `card(bonusorder:"")`,
+	} {
+		if _, err := x.Parse(q); err == nil {
+			t.Errorf("Parse(%q) has no error", q)
+		}
+	}
+}
+
+// TestIconCanon checks the canonical form of the icon fields, and the
+// rewrites of the old fields icons: and bonusorder:.
+func TestIconCanon(t *testing.T) {
+	x := bonusOrderFixture(t)
+	for _, c := range []struct {
+		in, want string
+		aliases  []string
+	}{
+		{`bonus:order:capture,draw`, `card(bonus:order:capture,draw)`, nil},
+		{`card(b:order:"Capture, ,aember")`, `card(bonus:order:capture,amber)`, nil},
+		{`card(bonusorder:"capture,draw")`, `card(bonus:order:capture,draw)`, []string{"bonusorder"}},
+		{`card(bonusorder!="capture,draw")`, `card(-bonus:order:capture,draw)`, []string{"bonusorder"}},
+		{`card(icons:aember>=2)`, `card(amber>=2)`, []string{"icons"}},
+		{`card(icons:amber)`, `card(amber>=1)`, []string{"icons"}},
+		{`card(icons:draw>=2 troll)`, `card(bonus:draw>=2 and troll)`, []string{"icons"}},
+		{`card(icons:draw,capture)`, `card(bonus:draw,capture)`, []string{"icons", "icons"}},
+		{`card(icons:amber,draw)`, `card(amber>=1 or bonus:draw)`, []string{"icons", "icons"}},
+		{`pod(icons:draw>=4)`, `pod(bonus:draw>=4)`, []string{"icons"}},
+		{`amber:printed>=8`, `amber:printed>=8`, nil},
+		{`a:printed:8`, `amber:printed>=8`, nil},
+		{`amber:printed >= 8`, `amber:printed>=8`, nil},
+		{`amber:printed`, `amber:printed`, nil},
+		{`amber:printed:8..10`, `amber:printed:8..10`, nil},
+		{`card(amber:printed=2)`, `card(amber:printed=2)`, nil},
+		{`sort:-amber:printed`, `sort:-amber:printed`, nil},
+		{`sort:pod().amber:printed`, `sort:pod().amber:printed`, nil},
+	} {
+		q, err := x.Parse(c.in)
+		if err != nil {
+			t.Errorf("Parse(%q): %v", c.in, err)
+			continue
+		}
+		got := q.String()
+		if got != c.want || !slices.Equal(q.Aliases, c.aliases) {
+			t.Errorf("Parse(%q) = %q %v, want %q %v", c.in, got, q.Aliases, c.want, c.aliases)
+		}
+		if again, err := x.Parse(got); err != nil || again.String() != got {
+			t.Errorf("Parse(%q) does not give the same query: %v %v", got, again, err)
+		}
+	}
+	for _, in := range []string{`amber:added>=2`, `power:printed>=8`, `sort:pod().amber:added`} {
+		if _, err := x.Parse(in); err == nil {
+			t.Errorf("Parse(%q) has no error", in)
 		}
 	}
 }

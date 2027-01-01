@@ -127,7 +127,7 @@ func (x *Index) sortValues() []string {
 	for _, icon := range x.iconKeys() {
 		keys = append(keys, FieldBonus+":"+icon, FieldPodBonus+":"+icon)
 	}
-	return append(keys, sortPod)
+	return append(keys, amberPrinted, sortPod)
 }
 
 // keywords returns the keywords of the cards in the decks, in the order of
@@ -146,8 +146,7 @@ func (x *Index) keywords() []string {
 }
 
 // iconKeys returns the icon keys of a query: the icons with the Æmber icon
-// spelled amber. Amber is always a key, because a card prints Æmber
-// icons (FieldIcons).
+// spelled amber. Amber is always a key, also in an index with no icons.
 func (x *Index) iconKeys() []string {
 	out := []string{iconAmber}
 	for _, k := range x.icons() {
@@ -236,7 +235,7 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: FieldRarity, Alias: "r", Kind: query.KindKeyed, Values: rarities},
 		{
 			Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons,
-			Canon: iconCanon,
+			Canon: iconCanon, Ordered: KeyOrder,
 		},
 		{Name: FieldKeyword, Alias: "k", Kind: query.KindKeyed, Values: derive.KeywordNames()},
 		{Name: FieldTrait, Alias: "tr", Kind: query.KindKeyed},
@@ -267,10 +266,16 @@ func newDeckSchema(x *Index) *deckSchema {
 		{Name: DirLimit, Kind: query.KindDirective},
 	}
 	for _, f := range numberFields {
-		fields = append(
-			fields,
-			query.FieldInfo{Name: f.name, Alias: f.alias, Kind: query.KindNumber, Hidden: f.hidden},
-		)
+		info := query.FieldInfo{
+			Name:   f.name,
+			Alias:  f.alias,
+			Kind:   query.KindNumber,
+			Hidden: f.hidden,
+		}
+		if f.name == FieldAmber {
+			info.Parts = []string{PartPrinted}
+		}
+		fields = append(fields, info)
 	}
 	pod := newPodSchema(fields, sub)
 	for i := range fields {
@@ -297,46 +302,51 @@ func (s *deckSchema) Fields() []query.FieldInfo { return slices.Clone(s.fields) 
 
 // subSchema is the language inside a card subquery: the card fields of
 // one Master Vault card object, and the fields of one copy in one deck
-// (is:legacy, bonus:, icons:, bonusorder:, pair:).
+// (is:legacy, amber:, bonus:, pair:).
 type subSchema struct {
 	cards query.Schema
-	is    query.FieldInfo
-	bonus query.FieldInfo
-	icons query.FieldInfo
-	order query.FieldInfo
-	pair  query.FieldInfo
+	// own are the fields of the copy. They replace the card fields of the
+	// same name.
+	own []query.FieldInfo
+	is  query.FieldInfo
 }
 
 func newSubSchema(x *Index, icons []string) *subSchema {
 	is, _ := x.cards.Field(query.FlagField)
 	is.Values = append(slices.Clone(is.Values), FlagLegacy, FlagUnique)
+	amber, _ := x.cards.Field(FieldAmber)
+	amber.Parts = []string{PartPrinted}
 	return &subSchema{
 		cards: x.cards,
 		is:    is,
-		bonus: query.FieldInfo{
-			Name: FieldBonus, Alias: "b", Kind: query.KindKeyed, Values: icons, Canon: iconCanon,
+		own: []query.FieldInfo{
+			is,
+			amber,
+			{
+				Name:    FieldBonus,
+				Alias:   "b",
+				Kind:    query.KindKeyed,
+				Values:  icons,
+				Canon:   iconCanon,
+				Ordered: KeyOrder,
+			},
+			{
+				Name: fieldIcons, Kind: query.KindKeyed, Values: icons, Canon: iconCanon,
+				Hidden: true,
+			},
+			{Name: fieldBonusOrder, Kind: query.KindText, Hidden: true},
+			{Name: FieldPair, Kind: query.KindName},
 		},
-		icons: query.FieldInfo{
-			Name: FieldIcons, Kind: query.KindKeyed, Values: icons, Canon: iconCanon,
-		},
-		order: query.FieldInfo{Name: FieldBonusOrder, Kind: query.KindText},
-		pair:  query.FieldInfo{Name: FieldPair, Kind: query.KindName},
 	}
 }
 
 func (s *subSchema) Field(name string) (query.FieldInfo, bool) {
-	switch name {
-	case query.FlagField:
-		return s.is, true
-	case s.bonus.Name, s.bonus.Alias:
-		return s.bonus, true
-	case s.icons.Name:
-		return s.icons, true
-	case s.order.Name:
-		return s.order, true
-	case s.pair.Name:
-		return s.pair, true
-	case FieldProphecy:
+	for _, f := range s.own {
+		if f.Name == name || f.Alias != "" && f.Alias == name {
+			return f, true
+		}
+	}
+	if name == FieldProphecy {
 		// prophecy() parses here only so that the canonical rewrite can
 		// say that it is a deck group (canonizer.sub).
 		return query.FieldInfo{
@@ -351,23 +361,23 @@ func (s *subSchema) Field(name string) (query.FieldInfo, bool) {
 func (s *subSchema) Fields() []query.FieldInfo {
 	var out []query.FieldInfo
 	for _, f := range s.cards.Fields() {
-		if f.Name != query.FlagField {
+		own := func(o query.FieldInfo) bool { return o.Name == f.Name }
+		if !slices.ContainsFunc(s.own, own) {
 			out = append(out, f)
 		}
 	}
-	return append(out, s.is, s.bonus, s.icons, s.order, s.pair)
+	return append(out, s.own...)
 }
 
 // slotTerm reports whether a term of a card subquery tests the copy in the
-// deck and not the card object: is:legacy, is:unique, bonus:, icons:,
-// bonusorder:, and pair:.
+// deck and not the card object: is:legacy, is:unique, amber:, bonus:, and
+// pair:.
 func slotTerm(t *query.Term) bool {
 	if t.Field == query.FlagField {
 		v := query.Normalize(t.Value.Text)
 		return v == FlagLegacy || v == FlagUnique
 	}
-	return t.Field == FieldBonus || t.Field == FieldIcons || t.Field == FieldBonusOrder ||
-		t.Field == FieldPair
+	return t.Field == FieldAmber || t.Field == FieldBonus || t.Field == FieldPair
 }
 
 // Parse parses a deck query and rewrites it to the canonical form (ADR

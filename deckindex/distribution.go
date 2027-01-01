@@ -84,6 +84,9 @@ func (x *Index) termValues(t *query.Term) ([]uint16, bool) {
 	case FieldAccolade:
 		return x.statValues(statAccolades), true
 	}
+	if t.Field == FieldAmber && t.Key == "" {
+		return x.amberTotals(nil).values(), true
+	}
 	for _, f := range numberFields {
 		if t.Field == f.name {
 			return x.statValues(f.stat), true

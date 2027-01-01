@@ -77,7 +77,10 @@ func (p *parser) needsOp(t token) bool {
 		return true
 	}
 	key, ok := strings.CutPrefix(rest, ":")
-	return ok && f.Kind == KindKeyed && key != "" && !strings.ContainsAny(key, ":=!<>")
+	if f.Kind != KindKeyed && isDigits(key) {
+		return false
+	}
+	return ok && hasKeys(f) && key != "" && !strings.ContainsAny(key, ":=!<>")
 }
 
 // needsValue reports whether the word is a term without its value: "set:",
@@ -90,7 +93,13 @@ func (p *parser) needsValue(t token) bool {
 	if _, n := readOp(rest); n > 0 && n == len(rest) {
 		return true
 	}
-	return f.Kind == KindKeyed && isOpByte(rest[len(rest)-1])
+	return hasKeys(f) && isOpByte(rest[len(rest)-1])
+}
+
+// hasKeys reports whether a term of the field can have a key: a keyed
+// field, or a number field with parts.
+func hasKeys(f FieldInfo) bool {
+	return f.Kind == KindKeyed || len(f.Parts) > 0
 }
 
 // startsTerm reports whether the token at i starts a term or a subquery,

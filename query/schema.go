@@ -61,6 +61,14 @@ type FieldInfo struct {
 	// bonus æmber: ":" before a number means that number or more, so
 	// "amber:2" is "amber>=2". A keyed field always counts this way.
 	AtLeast bool
+	// Parts are the keys of a number field that read a part of its number:
+	// amber:printed>=8 compares the printed æmber, and amber>=8 all of it.
+	// The term has the part in Key. A part alone means 1 or more.
+	Parts []string
+	// Ordered is a key of a keyed field that takes a list of the other keys
+	// in order: bonus:order:capture,draw. The term has Ordered in Key and
+	// the keys in Value.Text, split by commas.
+	Ordered string
 	// AnyValue is true for a field where a term with ":" and no value
 	// matches an item with any value: "amber:" finds the cards with bonus
 	// æmber, and "enhance:" finds the cards with an enhance icon.
