@@ -41,6 +41,13 @@ func Covers() ([]string, error) {
 //go:embed registrations/counts.csv
 var registrationCounts []byte
 
+//go:embed registrations/anchors.csv
+var registrationAnchors []byte
+
+// RegistrationAnchors returns sources/registrations/anchors.csv: the start
+// of each set in Master Vault, and other counts, each with its source.
+func RegistrationAnchors() []byte { return registrationAnchors }
+
 // RegistrationCounts returns sources/registrations/counts.csv: the deck count
 // of each set at a time, for the dates model (ADR 0017).
 func RegistrationCounts() []byte { return registrationCounts }

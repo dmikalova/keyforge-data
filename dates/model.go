@@ -18,7 +18,7 @@ import "time"
 
 // ModelVersion is the version of the model. Change it when the output of the
 // same input changes.
-const ModelVersion = 1
+const ModelVersion = 2
 
 // ShortBound is the bound that a deck can have to take its latest time.
 const ShortBound = time.Hour

@@ -46,7 +46,7 @@ type limits struct {
 func cleanAnchors(all []Anchor, set int) []Anchor {
 	var list []Anchor
 	for _, a := range all {
-		if a.Set == set && a.Count > 0 {
+		if a.Set == set {
 			list = append(list, a)
 		}
 	}
@@ -89,9 +89,14 @@ func computeLimits(in *Input, set int, seq []int32, anchors []Anchor) limits {
 	}
 	lim.latestPass(in, seq, capAt)
 	start := firstRegistration.Unix()
-	if s, ok := sets.ByExpansion(set); ok && s.Released != "" {
-		if t, ok := releaseTime(s.Released); ok {
-			start = max(start, t.Add(-startBefore).Unix())
+	// A count of 0 in the anchors file is the start of the set in Master
+	// Vault (a floor through floorAt). Without it, the start is a guess from
+	// the release date.
+	if !slices.ContainsFunc(anchors, func(a Anchor) bool { return a.Count == 0 }) {
+		if s, ok := sets.ByExpansion(set); ok && s.Released != "" {
+			if t, ok := releaseTime(s.Released); ok {
+				start = max(start, t.Add(-startBefore).Unix())
+			}
 		}
 	}
 	lim.earliestPass(floorAt, start)

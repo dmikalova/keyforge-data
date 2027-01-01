@@ -196,6 +196,41 @@ func ReadCounts(r io.Reader) ([]Anchor, error) {
 	return out, nil
 }
 
+// ReadAnchors reads sources/registrations/anchors.csv: set, at, count,
+// source, note. A count of 0 is a floor: no deck of the set is from before
+// the time. A row of an unknown set is an error.
+func ReadAnchors(r io.Reader) ([]Anchor, error) {
+	cr := csv.NewReader(r)
+	cr.FieldsPerRecord = -1
+	rows, err := cr.ReadAll()
+	if err != nil {
+		return nil, err
+	}
+	var out []Anchor
+	for n, row := range rows {
+		if n == 0 {
+			continue
+		}
+		if len(row) < 4 {
+			return nil, fmt.Errorf("dates: anchors line %d has %d fields", n+1, len(row))
+		}
+		set, ok := sets.BySlug(row[0])
+		if !ok {
+			return nil, fmt.Errorf("dates: anchors line %d: unknown set %q", n+1, row[0])
+		}
+		at, err := time.Parse(time.RFC3339, row[1])
+		if err != nil {
+			return nil, fmt.Errorf("dates: anchors line %d: %w", n+1, err)
+		}
+		count, err := strconv.Atoi(row[2])
+		if err != nil || count < 0 {
+			return nil, fmt.Errorf("dates: anchors line %d: bad count %q", n+1, row[2])
+		}
+		out = append(out, Anchor{At: at.UTC(), Set: set.Expansion, Count: count, Source: row[3]})
+	}
+	return out, nil
+}
+
 // Input returns the model input. The loader cannot be used after that.
 func (l *Loader) Input(counts []Anchor) *Input {
 	in := &Input{Decks: l.decks, Anchors: slices.Clone(counts)}

@@ -103,7 +103,11 @@ func (f *datesFlags) input(
 	if err != nil {
 		return nil, err
 	}
-	return l.Input(anchors), nil
+	starts, err := dates.ReadAnchors(bytes.NewReader(sources.RegistrationAnchors()))
+	if err != nil {
+		return nil, err
+	}
+	return l.Input(append(anchors, starts...)), nil
 }
 
 // deckDates runs the daily dates job (ADR 0017): the dates of all decks, and
@@ -324,6 +328,25 @@ func datesCheck(
 			s.P90.Round(time.Minute),
 			100*s.Inside,
 			100*s.Overlap,
+		)
+	}
+	_, _ = fmt.Fprintln(stdout, "start of each set: decks that share the earliest estimate:")
+	for _, s := range dates.CheckStarts(in) {
+		_, _ = fmt.Fprintf(
+			stdout,
+			"  set %-4d decks %-8d earliest %s shared by %d\n",
+			s.Set,
+			s.Decks,
+			time.Unix(s.First, 0).UTC().Format("2006-01-02 15:04"),
+			s.Shared,
+		)
+	}
+	if n, first := dates.FirstDay(in, 341, time.Date(2018, 11, 15, 14, 0, 0, 0, time.UTC)); n > 0 {
+		_, _ = fmt.Fprintf(
+			stdout,
+			"Call of the Archons: %d decks in the first 24 hours from 2018-11-15 14:00Z, earliest %s\n",
+			n,
+			time.Unix(first, 0).UTC().Format("2006-01-02 15:04"),
 		)
 	}
 	fd := dates.CheckFeed(in)

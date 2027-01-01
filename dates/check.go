@@ -155,3 +155,51 @@ func CheckFeed(in *Input) FeedStat {
 	}
 	return st
 }
+
+// StartStat is the start of one set in the estimates.
+type StartStat struct {
+	Set, Decks int
+	// First is the earliest estimate of the set (Unix seconds), and Shared
+	// the number of decks with that estimate: a pile-up at the start.
+	First  int64
+	Shared int
+}
+
+// CheckStarts reports, for each set, how many decks share the earliest
+// estimate.
+func CheckStarts(in *Input) []StartStat {
+	res := Run(in)
+	var out []StartStat
+	for set, seq := range res.Sets {
+		if len(seq) == 0 {
+			continue
+		}
+		st := StartStat{Set: set, Decks: len(seq), First: res.Dates[seq[0]].Estimate}
+		for _, d := range seq {
+			if res.Dates[d].Estimate != st.First {
+				break
+			}
+			st.Shared++
+		}
+		out = append(out, st)
+	}
+	slices.SortFunc(out, func(a, b StartStat) int { return a.Set - b.Set })
+	return out
+}
+
+// FirstDay returns the number of decks of a set with an estimate before
+// start+24h, and the earliest estimate, for the check of the start of a set.
+func FirstDay(in *Input, set int, start time.Time) (n int, first int64) {
+	res := Run(in)
+	seq := res.Sets[set]
+	if len(seq) == 0 {
+		return 0, 0
+	}
+	end := start.Add(24 * time.Hour).Unix()
+	for _, d := range seq {
+		if res.Dates[d].Estimate < end {
+			n++
+		}
+	}
+	return n, res.Dates[seq[0]].Estimate
+}
