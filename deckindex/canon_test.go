@@ -3,6 +3,7 @@ package deckindex
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/query"
@@ -133,22 +134,6 @@ func TestCanonUserTerms(t *testing.T) {
 		},
 		{"my.wins2:", "my.wins2:", UserTerm{Field: "my.wins2", Op: query.OpHas}},
 		{
-			"my.location.status=claimed", "my.location.status=claimed",
-			UserTerm{Field: "my.location.status", Op: query.OpEq, Value: "claimed"},
-		},
-		{
-			"My.Location.Status!=owned", "my.location.status!=owned",
-			UserTerm{Field: "my.location.status", Op: query.OpNe, Value: "owned"},
-		},
-		{
-			"my.location.status:", "my.location.status:",
-			UserTerm{Field: "my.location.status", Op: query.OpHas},
-		},
-		{
-			`my.location.status="clone"`, `my.location.status="clone"`,
-			UserTerm{Field: "my.location.status", Op: query.OpEq, Value: "clone"},
-		},
-		{
 			"my.location=B215",
 			"my.location=B215",
 			UserTerm{Field: "my.location", Op: query.OpEq, Value: "B215"},
@@ -275,19 +260,24 @@ func TestFieldKey(t *testing.T) {
 	}
 }
 
-// TestLocationStatusKey checks that only my.location has a status sub-field,
-// and that no custom field can take a key with a dot.
-func TestLocationStatusKey(t *testing.T) {
+// TestDottedKey checks that no custom field takes a key with a dot, and that
+// a my. field has no sub-field.
+func TestDottedKey(t *testing.T) {
 	x := fixture(t)
 	for _, key := range []string{"location.status", "wins.status", "a.b", "."} {
 		if CustomFieldName(key) {
 			t.Errorf("CustomFieldName(%q) = true, want false", key)
 		}
 	}
-	for _, in := range []string{"my.wins.status=1", "my.location.statusx=1", "my.location.stat=1"} {
+	for _, in := range []string{"my.wins.status=1", "my.location.status=owned"} {
 		q, err := x.Parse(in)
-		if err == nil && len(UserTerms(q)) > 0 && UserTerms(q)[0].Field == "my.location.status" {
-			t.Errorf("Parse(%q) made a my.location.status term", in)
+		if err != nil {
+			continue
+		}
+		for _, u := range UserTerms(q) {
+			if strings.Contains(strings.TrimPrefix(u.Field, MyPrefix), ".") {
+				t.Errorf("Parse(%q) made the term %q", in, u.Field)
+			}
 		}
 	}
 }

@@ -219,11 +219,6 @@ var reportKinds = []struct{ kind, about string }{
 			"cards.",
 	},
 	{
-		deckindex.OddHouselessMaverick,
-		"A card without a house that Master Vault marks as a maverick. A card without a " +
-			"house cannot be a maverick.",
-	},
-	{
 		deckindex.OddMaverickOwnHouse,
 		"A copy that Master Vault marks as a maverick in the house of its own printing.",
 	},

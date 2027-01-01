@@ -104,7 +104,9 @@ A maverick is a card in a house that is not its own. A legacy is a card from
 an older set in a newer deck. Card search ignores both: they are copies of a
 printing that the dataset already has. One exception: a printing that
 Master Vault sends only as mavericks (Exchange Officer in Vault Masters
-1) is kept in the house of the card's other printings.
+1) is kept in the house of the card's other printings. Master Vault and the
+print also mark some copies of a card without a house as mavericks (a
+Skybeast, or an anomaly). The deck index keeps that mark.
 
 **Anomaly**:
 A card with the anomaly frame and its own rarity symbol. Master Vault keeps

@@ -12,9 +12,6 @@ import (
 
 // The kinds of Master Vault data errors that the index finds in the decks.
 const (
-	// OddHouselessMaverick is a card without a house that Master Vault marks
-	// as a maverick. A card without a house cannot be a maverick.
-	OddHouselessMaverick = "houseless maverick"
 	// OddMaverickOwnHouse is a maverick copy in the house of its own
 	// printing.
 	OddMaverickOwnHouse = "maverick in its own house"
@@ -80,17 +77,10 @@ func (x *Index) printOddity(i, sample int) (Oddity, bool) {
 	if !p.Maverick || p.NonDeck {
 		return Oddity{}, false
 	}
-	c := &x.s.Cards[p.Card]
-	kind := ""
-	switch {
-	case cardquery.HouselessPrint(c, printingOf(c, p)):
-		kind = OddHouselessMaverick
-	case p.DeckHouse == x.printHouse(p):
-		kind = OddMaverickOwnHouse
-	default:
+	if p.DeckHouse != x.printHouse(p) {
 		return Oddity{}, false
 	}
-	o := x.oddity(kind, p)
+	o := x.oddity(OddMaverickOwnHouse, p)
 	o.Decks, o.Sample = x.decksOf(x.s.PrintSlots[i], sample)
 	return o, o.Decks > 0
 }
@@ -175,29 +165,48 @@ func (x *Index) outsideSlots(st *stop) *roaring.Bitmap {
 	if v, ok := x.cache.get(key); ok {
 		return v.(*roaring.Bitmap)
 	}
+	// The scan reads every slot, so the tests of a card object run once for
+	// each object and not for each copy.
+	houses := make([]int, len(x.s.Prints))
+	for i, p := range x.s.Prints {
+		houses[i] = x.mvHouseIdx(p)
+		if p.NonDeck || x.s.Cards[p.Card].HasFlag(cardquery.FlagReference) {
+			houses[i] = anyHouse
+		}
+	}
 	out := roaring.New()
 	for d := range x.s.DeckIDs {
 		st.tick(Stride)
-		houses := x.s.DeckHouses[d*3 : d*3+3]
-		for i := range Stride {
-			slot := uint32(d*Stride + i)
-			pi := x.s.SlotPrint[slot]
+		h := x.s.DeckHouses[d*3 : d*3+3]
+		a, b, c := int(h[0]), int(h[1]), int(h[2])
+		for i, pi := range x.s.SlotPrint[d*Stride : (d+1)*Stride] {
 			if pi == 0 {
 				continue
 			}
-			p := x.s.Prints[pi-1]
-			if p.NonDeck || x.s.Cards[p.Card].HasFlag(cardquery.FlagReference) ||
-				slices.ContainsFunc(
-					houses,
-					func(h uint8) bool { return x.s.Houses[h] == p.mvHouse() },
-				) {
-				continue
+			if h := houses[pi-1]; h != anyHouse && h != a && h != b && h != c {
+				out.Add(uint32(d*Stride + i))
 			}
-			out.Add(slot)
 		}
 	}
 	x.cache.put(key, out)
 	return out
+}
+
+// The results of mvHouseIdx that are not an index of a house.
+const (
+	// noHouse is a house that no deck has.
+	noHouse = -1
+	// anyHouse marks a card object that fits in each deck.
+	anyHouse = -2
+)
+
+// mvHouseIdx returns the index in Houses of the house that Master Vault
+// gives a card object, or noHouse.
+func (x *Index) mvHouseIdx(p Print) int {
+	if h, ok := x.houseIdx[p.mvHouse()]; ok {
+		return int(h)
+	}
+	return noHouse
 }
 
 // mvErrorSlots returns the slots of the copies with a Master Vault data
@@ -224,43 +233,48 @@ func (x *Index) wrongHouseSlots(st *stop) *roaring.Bitmap {
 		return v.(*roaring.Bitmap)
 	}
 	out := roaring.New()
-	for d := range x.s.DeckIDs {
+	// Only a legacy copy can be wrong, and few decks have one.
+	decks := x.slotDecks(st, x.s.Legacy).Iterator()
+	for decks.HasNext() {
 		st.tick(Stride)
-		count := map[string]int{}
-		for i := range Stride {
-			if p, ok := x.deckPrint(uint32(d*Stride + i)); ok {
-				count[p.mvHouse()]++
-			}
-		}
-		short := false
-		for _, h := range x.s.DeckHouses[d*3 : d*3+3] {
-			if n := count[x.s.Houses[h]]; n > 0 && n < deckCards {
-				short = true
-			}
-		}
-		if !short {
-			continue
-		}
-		var all, known []uint32
-		for i := range Stride {
-			slot := uint32(d*Stride + i)
-			if p, ok := x.deckPrint(slot); ok && count[p.mvHouse()] > deckCards &&
-				x.s.Legacy.Contains(slot) {
-				all = append(all, slot)
-				if legacyOldHouse[x.s.Cards[p.Card].Title] {
-					known = append(known, slot)
-				}
-			}
-		}
-		// A known card (legacyOldHouse) is the wrong copy. Without one, any
-		// legacy copy of the house can be.
-		if len(known) > 0 {
-			all = known
-		}
-		out.AddMany(all)
+		out.AddMany(x.wrongHouseCopies(int(decks.Next())))
 	}
 	x.cache.put(key, out)
 	return out
+}
+
+// wrongHouseCopies returns the slots of a deck for wrongHouseSlots.
+func (x *Index) wrongHouseCopies(d int) []uint32 {
+	count := map[string]int{}
+	for i := range Stride {
+		if p, ok := x.deckPrint(uint32(d*Stride + i)); ok {
+			count[p.mvHouse()]++
+		}
+	}
+	short := slices.ContainsFunc(x.s.DeckHouses[d*3:d*3+3], func(h uint8) bool {
+		n := count[x.s.Houses[h]]
+		return n > 0 && n < deckCards
+	})
+	if !short {
+		return nil
+	}
+	var all, known []uint32
+	for i := range Stride {
+		slot := uint32(d*Stride + i)
+		if p, ok := x.deckPrint(slot); ok && count[p.mvHouse()] > deckCards &&
+			x.s.Legacy.Contains(slot) {
+			all = append(all, slot)
+			if legacyOldHouse[x.s.Cards[p.Card].Title] {
+				known = append(known, slot)
+			}
+		}
+	}
+	// A known card (legacyOldHouse) is the wrong copy. Without one, any
+	// legacy copy of the house can be.
+	if len(known) > 0 {
+		return known
+	}
+	return all
 }
 
 // deckPrint returns the card object of a slot if the copy is one of the 36

@@ -34,12 +34,9 @@ type Item struct {
 	// Printing: the deck index sets it for a copy that Master Vault links
 	// to an old printing in another house (deckindex.correctHouses).
 	House string
-	// Maverick is true for a maverick copy. A copy that shows no house is
-	// never a maverick (HouselessPrint).
+	// Maverick is the maverick flag of Master Vault. Some copies of a card
+	// without a house have it too, such as a Skybeast, and the print shows it.
 	Maverick bool
-	// MVMaverick is the maverick flag of Master Vault, which it also sets on
-	// some houseless cards. MVError finds those.
-	MVMaverick bool
 	// Anomaly is true for an anomaly copy.
 	Anomaly bool
 	// Enhanced is true for a copy with bonus icons.
@@ -78,8 +75,8 @@ const (
 	FlagEnhanced      = "enhanced"
 	FlagToken         = "token"
 	// FlagMVError is a copy with an error of the Master Vault data: an error of
-	// its printing (card.Printing.Errors), a maverick without a house, or a
-	// maverick in the house of its own printing.
+	// its printing (card.Printing.Errors), or a maverick in the house of its
+	// own printing.
 	FlagMVError = "mverror"
 	// FlagArchitect is a copy of an Architects of the Crucible printing
 	// (card.Printing.Architect): a card featuring a community member.
@@ -447,15 +444,14 @@ func IsToken(c *card.Card) bool {
 }
 
 // Houseless reports whether a card has no house, such as a skybeast or a
-// mercenary. Such a card cannot be a maverick.
+// mercenary.
 func Houseless(c *card.Card) bool {
 	return c.House == "" || c.HasFlag(FlagHouseless)
 }
 
 // HouselessPrint reports whether a copy of printing p shows no house: a
 // houseless card, or a printing in the house of the deck, such as an anomaly
-// or Clone Home in Martian Civil War. Such a copy is never a maverick. p may
-// be nil.
+// or Clone Home in Martian Civil War. p may be nil.
 func HouselessPrint(c *card.Card, p *card.Printing) bool {
 	return Houseless(c) || p != nil && p.House == card.HouseNone
 }
@@ -464,9 +460,6 @@ func HouselessPrint(c *card.Card, p *card.Printing) bool {
 // (FlagMVError).
 func MVError(it *Item) bool {
 	if slices.ContainsFunc(it.Prints(), func(p *card.Printing) bool { return len(p.Errors) > 0 }) {
-		return true
-	}
-	if (it.Maverick || it.MVMaverick) && HouselessPrint(it.Card, it.Printing) {
 		return true
 	}
 	if !it.Maverick {

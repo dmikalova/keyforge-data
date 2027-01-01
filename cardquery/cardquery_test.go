@@ -74,7 +74,7 @@ func TestTypes(t *testing.T) {
 }
 
 // TestHouselessPrint checks that an anomaly printing of a card with a house
-// shows no house, and that MVError finds its Master Vault maverick flag.
+// shows no house, and that its maverick flag is no Master Vault error.
 func TestHouselessPrint(t *testing.T) {
 	t.Parallel()
 
@@ -87,9 +87,9 @@ func TestHouselessPrint(t *testing.T) {
 	if !HouselessPrint(&card.Card{Title: "Ghostform"}, nil) {
 		t.Error("houseless card")
 	}
-	it := &Item{Card: c, Printing: anomaly, MVMaverick: true, DeckHouse: "staralliance"}
-	if !MVError(it) {
-		t.Error("an anomaly flagged maverick is no Master Vault error")
+	it := &Item{Card: c, Printing: anomaly, Maverick: true, DeckHouse: "staralliance"}
+	if MVError(it) {
+		t.Error("an anomaly flagged maverick is a Master Vault error")
 	}
 }
 

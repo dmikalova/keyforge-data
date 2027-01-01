@@ -777,23 +777,21 @@ func TestOddities(t *testing.T) {
 		got[o.Kind] = o.Title + " " + o.MVID + " " + strings.Join(o.Sample, ",")
 	}
 	want := map[string]string{
-		OddHouselessMaverick: "Skybeast " + mvBeast + " " + deckA,
-		OddMaverickOwnHouse:  "Troll " + mvTrollOwn + " " + deckB,
-		OddOutsideHouses:     "Troll " + mvTroll + " " + deckA,
+		OddMaverickOwnHouse: "Troll " + mvTrollOwn + " " + deckB,
+		OddOutsideHouses:    "Troll " + mvTroll + " " + deckA,
 	}
 	if !maps.Equal(got, want) {
 		t.Errorf("oddities\n got %v\nwant %v", got, want)
 	}
 	for q, want := range map[string][]string{
 		`is:mverror`:               {deckB, deckA},
-		`card(is:mverror)`:         {deckB, deckA},
+		`card(is:mverror)`:         {deckB},
 		`-is:mverror`:              nil,
 		`card(n:troll is:mverror)`: {deckB},
-		// Master Vault marks the Skybeast as a maverick, but a houseless
-		// card is never one: only the Troll copies count.
-		`card(n:skybeast is:maverick)`: nil,
-		`card(n:skybeast is:mverror)`:  {deckA},
-		`mavericks>=1 -card(n:troll)`:  nil,
+		// Master Vault marks the Skybeast as a maverick, and so does the
+		// print, although the card has no house.
+		`card(n:skybeast is:maverick)`: {deckA},
+		`card(n:skybeast is:mverror)`:  nil,
 	} {
 		if got := ids(t, x, q); !slices.Equal(got, want) {
 			t.Errorf("Search(%q) = %v, want %v", q, got, want)
@@ -803,12 +801,12 @@ func TestOddities(t *testing.T) {
 	if !ok {
 		t.Fatal("no deck A")
 	}
-	if n := v.Stats[statMavericks]; n != 1 {
-		t.Errorf("deck A has %d mavericks, want 1", n)
+	if n := v.Stats[statMavericks]; n != 2 {
+		t.Errorf("deck A has %d mavericks, want 2", n)
 	}
 	for _, c := range v.Cards {
-		if c.Print.MVID == mvBeast && c.Print.Maverick {
-			t.Error("the houseless Skybeast copy is a maverick")
+		if c.Print.MVID == mvBeast && !c.Print.Maverick {
+			t.Error("the Skybeast copy lost its maverick mark")
 		}
 	}
 }

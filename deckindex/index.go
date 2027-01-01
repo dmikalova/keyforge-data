@@ -76,9 +76,8 @@ type Print struct {
 	Printing int16
 	// DeckHouse is the house slug that the copy is in.
 	DeckHouse string
-	// Maverick is the flag of Master Vault, which it also sets on some
-	// houseless cards. The items and Copy.Print drop it for those
-	// (cardquery.Houseless), and the oddities report them.
+	// Maverick is the flag of Master Vault, also for some copies of a card
+	// without a house.
 	Maverick bool
 	Anomaly  bool
 	Enhanced bool
@@ -333,16 +332,15 @@ func (x *Index) rebuildCards() error {
 	for i, p := range x.s.Prints {
 		c := &x.s.Cards[p.Card]
 		it := &cardquery.Item{
-			Card:       c,
-			FirstSet:   first[p.Card],
-			DeckHouse:  p.DeckHouse,
-			MVMaverick: p.Maverick,
-			Anomaly:    p.Anomaly,
-			Enhanced:   p.Enhanced,
-			NonDeck:    p.NonDeck,
+			Card:      c,
+			FirstSet:  first[p.Card],
+			DeckHouse: p.DeckHouse,
+			Maverick:  p.Maverick,
+			Anomaly:   p.Anomaly,
+			Enhanced:  p.Enhanced,
+			NonDeck:   p.NonDeck,
 		}
 		it.Printing = printingOf(c, p)
-		it.Maverick = p.Maverick && !cardquery.HouselessPrint(c, it.Printing)
 		if p.Moved {
 			it.House = p.DeckHouse
 		}
