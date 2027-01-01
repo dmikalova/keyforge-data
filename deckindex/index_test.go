@@ -1065,8 +1065,8 @@ func TestNameKeysSnapshot(t *testing.T) {
 		if err != nil {
 			t.Fatalf("format %d: %v", version, err)
 		}
-		if got := y.keys.keys.Len(); got != 1 {
-			t.Errorf("format %d: %d keys, want 1", version, got)
+		if got, want := y.keys.Len(), len(y.s.DeckIDs); got != want {
+			t.Errorf("format %d: %d keys, want %d", version, got, want)
 		}
 		if got := ids(t, y, q); !slices.Equal(got, []string{deckB}) {
 			t.Errorf("format %d: %s = %v", version, q, got)

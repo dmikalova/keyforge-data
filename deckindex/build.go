@@ -347,7 +347,7 @@ func (b *Builder) Build(deltaSeq int64) (*Index, error) {
 		return nil, err
 	}
 	y.markUnique()
-	y.byName = newNameOrder(nameRanks(&y.folded), len(y.s.DeckIDs))
+	y.byName = newNameOrder(nameRanks(y.folded), len(y.s.DeckIDs))
 	if len(b.ds.Packets) > 0 {
 		y.SetPackets(b.ds.Packets, b.ds.ConfirmedPackets)
 	}

@@ -20,8 +20,8 @@ import (
 // A loaded index packs the column (pack): each value then costs its bytes
 // and 1.25 bytes more. The packed values are in Data in their order. lens
 // has the length of each value, and starts the start of each 16th value.
-// The 3.6M deck names have three such columns, and their references were
-// 76 MiB.
+// The 3.6M deck names have two such columns (the names and their word
+// keys), and the references of a column were 28 MiB.
 type Strings struct {
 	Data []byte
 	Refs []uint64
@@ -53,6 +53,14 @@ func (c *Strings) Len() int {
 		return len(c.lens)
 	}
 	return len(c.lens) + c.tail.Len()
+}
+
+// bytes returns the number of bytes that the column keeps for its values.
+func (c *Strings) bytes() int {
+	if c.tail == nil {
+		return len(c.Data)
+	}
+	return len(c.Data) + len(c.tail.Data)
 }
 
 // Append adds a value at the end.
@@ -215,8 +223,6 @@ type dense []uint64
 func newDense(n int) dense { return make(dense, (n+63)/64) }
 
 func (d dense) set(i uint32) { d[i/64] |= 1 << (i % 64) }
-
-func (d dense) clear(i uint32) { d[i/64] &^= 1 << (i % 64) }
 
 func (d dense) has(i uint32) bool { return d[i/64]&(1<<(i%64)) != 0 }
 

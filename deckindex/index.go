@@ -203,10 +203,13 @@ type Index struct {
 	frozen      *frozenSlots
 	plus, minus map[uint16]*roaring.Bitmap
 
-	byID     deckLookup
-	byMVID   map[string]uint16
-	folded   Strings
-	keys     nameKeys
+	byID   deckLookup
+	byMVID map[string]uint16
+	// folded has the folded deck names. It is nil in a loaded index with
+	// name ranks: foldedName folds a name again.
+	folded *Strings
+	// keys has the word key of each deck, for the name search.
+	keys     Strings
 	items    []*cardquery.Item
 	cards    *query.Registry[*cardquery.Item]
 	schema   *deckSchema
@@ -310,11 +313,7 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	if b != nil {
 		x.frozen = b.frozen
 		x.byID = deckLookup{sorted: b.lookup, added: map[[16]byte]uint32{}}
-		x.folded = b.folded
-		x.keys = b.keys
-		if x.keys.keyed == nil {
-			x.keys = buildKeys(&x.folded)
-		}
+		x.folded = &b.folded
 		x.byName = newNameOrder(b.nameRank, len(x.s.DeckIDs))
 		x.houseBM, x.setBM, x.allSlots = b.houseBM, b.setBM, b.allSlots
 		x.all = roaring.New()
@@ -324,14 +323,15 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 			c.pack()
 		}
 		x.s.NameCol.pack()
-		x.folded.pack()
-		x.keys.keys.pack()
+		// The twins read the folded names: pair them before the names go.
 		x.findTwins()
+		x.packNames(b.keys)
 		return x, nil
 	}
 	x.byID = newDeckLookup(s.DeckIDs)
-	x.foldNames()
-	x.keys = buildKeys(&x.folded)
+	folded := foldNames(&x.s.NameCol)
+	x.folded = &folded
+	x.keys = wordKeys(x.folded, buildKeys(x.folded), false)
 	x.byName = newNameOrder(x.s.NameRank, len(x.s.DeckIDs))
 	x.s.NameRank = nil
 	x.rebuildDeckBitmaps()
@@ -485,19 +485,39 @@ func FormatID(id [16]byte) string {
 	return h[0:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:]
 }
 
+// packNames makes the word keys of a loaded index, and packs the name
+// columns. It drops the folded names when the index has the name ranks:
+// the two columns of the names and the keys were 177 MiB for 3.6M decks,
+// and the one column of the keys is 100 MiB.
+func (x *Index) packNames(k nameKeys) {
+	if k.keyed == nil {
+		k = buildKeys(x.folded)
+	}
+	if !x.byName.ok() {
+		// A search without the ranks sorts by the folded names.
+		x.keys = wordKeys(x.folded, k, false)
+		x.folded.pack()
+	} else {
+		x.keys = wordKeys(x.folded, k, true)
+		x.folded = nil
+	}
+	x.keys.pack()
+}
+
 // foldNames makes the folded deck names. A fold seldom changes the length
 // of a name, so the column gets the size of the names: a column that grows
 // by append can keep up to twice its bytes.
-func (x *Index) foldNames() {
-	n := x.s.NameCol.Len()
-	x.folded = Strings{
-		Data: make([]byte, 0, len(x.s.NameCol.Data)+len(x.s.NameCol.Data)/64),
+func foldNames(names *Strings) Strings {
+	n := names.Len()
+	folded := Strings{
+		Data: make([]byte, 0, len(names.Data)+len(names.Data)/64),
 		Refs: make([]uint64, 0, n),
 	}
 	for i := range n {
-		x.folded.Append(query.Fold(x.s.NameCol.Get(i)))
+		folded.Append(query.Fold(names.Get(i)))
 	}
-	if cap(x.folded.Data) > len(x.folded.Data)*9/8 {
-		x.folded.Data = slices.Clone(x.folded.Data)
+	if cap(folded.Data) > len(folded.Data)*9/8 {
+		folded.Data = slices.Clone(folded.Data)
 	}
+	return folded
 }

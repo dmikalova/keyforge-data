@@ -2,6 +2,7 @@ package deckindex
 
 import (
 	"bytes"
+	"math"
 	"unicode/utf8"
 
 	"github.com/RoaringBitmap/roaring/v2"
@@ -9,23 +10,18 @@ import (
 	"github.com/dmikalova/keyforge-data/query"
 )
 
-// nameKeys are the word keys of the deck names that are not their own key:
-// about half of the names have punctuation, such as a comma or a quote. A
-// name search compares the folded names of the other decks.
-//
-// keyed and keys come from the snapshot (format 6) or from the load, and
-// do not change. keys has one value for each deck of keyed, in deck order.
-// A delta that names a deck puts the deck in over: its key there wins, and
-// an empty key means that the folded name is the key.
+// nameKeys are the word keys of a snapshot (format 6): the keys of the deck
+// names that are not their own key. About half of the names have
+// punctuation, such as a comma or a quote. keys has one value for each deck
+// of keyed, in deck order.
 type nameKeys struct {
 	keyed *roaring.Bitmap
 	keys  Strings
-	over  map[uint32][]byte
 }
 
 // buildKeys makes the word keys of the folded names.
 func buildKeys(folded *Strings) nameKeys {
-	k := nameKeys{keyed: roaring.New(), over: map[uint32][]byte{}}
+	k := nameKeys{keyed: roaring.New()}
 	var buf []byte
 	for i := range folded.Len() {
 		f := folded.Bytes(i)
@@ -39,21 +35,121 @@ func buildKeys(folded *Strings) nameKeys {
 	return k
 }
 
-// set records the folded name of a deck after the load.
-func (k *nameKeys) set(d uint32, folded string) {
-	if k.over == nil {
-		k.over = map[uint32][]byte{}
-	}
-	f := []byte(folded)
-	if !isPunct(f) {
-		if k.keyed.Contains(d) {
-			k.over[d] = nil
-		} else {
-			delete(k.over, d)
+// wordKeys returns the word key of every deck: the key of k for a deck of
+// keyed, and the folded name for any other deck. A name search reads this
+// one column.
+//
+// With over, the result takes the memory of folded when it can, and the
+// caller must not read folded again. A key is not longer than its folded
+// name, so the keys fit in the bytes of the names before them.
+func wordKeys(folded *Strings, k nameKeys, over bool) Strings {
+	var out Strings
+	if over && keysFit(folded, k) {
+		out = Strings{Data: folded.Data[:0], Refs: folded.Refs[:0]}
+	} else {
+		out = Strings{
+			Data: make([]byte, 0, folded.bytes()),
+			Refs: make([]uint64, 0, folded.Len()),
 		}
-		return
 	}
-	k.over[d] = nameKey(nil, f)
+	it, keys := k.keyed.Iterator(), k.keys.reader()
+	next := uint32(math.MaxUint32)
+	if it.HasNext() {
+		next = it.Next()
+	}
+	names := folded.reader()
+	for i := range folded.Len() {
+		key := names.next()
+		if uint32(i) == next {
+			key = keys.next()
+			next = math.MaxUint32
+			if it.HasNext() {
+				next = it.Next()
+			}
+		}
+		ref := uint64(len(key))<<refStartBits | uint64(len(out.Data))
+		out.Data = append(out.Data, key...)
+		out.Refs = append(out.Refs, ref)
+	}
+	return out
+}
+
+// keysFit reports whether wordKeys can write the keys over the folded
+// names: the names are in their order, and no key is longer than its name.
+func keysFit(folded *Strings, k nameKeys) bool {
+	if folded.lens != nil {
+		return false
+	}
+	it, at := k.keyed.Iterator(), 0
+	next := uint32(math.MaxUint32)
+	if it.HasNext() {
+		next = it.Next()
+	}
+	end := uint64(0)
+	for i, r := range folded.Refs {
+		if r&refStartMask != end {
+			return false
+		}
+		n := r >> refStartBits
+		end += n
+		if uint32(i) != next {
+			continue
+		}
+		if at >= k.keys.Len() || uint64(len(k.keys.Bytes(at))) > n {
+			return false
+		}
+		at++
+		next = math.MaxUint32
+		if it.HasNext() {
+			next = it.Next()
+		}
+	}
+	return true
+}
+
+// foldedName returns the folded name of a deck. A loaded index with name
+// ranks does not keep the folded names, and folds the name again: only a
+// changed deck and a deck without a rank need it.
+func (x *Index) foldedName(d uint32) []byte {
+	if x.folded != nil {
+		return x.folded.Bytes(int(d))
+	}
+	return []byte(query.Fold(x.s.NameCol.Get(int(d))))
+}
+
+// foldedNames returns the folded name of every deck, for a writer of a
+// snapshot.
+func (x *Index) foldedNames() Strings {
+	if x.folded != nil {
+		return x.folded.unpacked()
+	}
+	return foldNames(&x.s.NameCol)
+}
+
+// growNames adds a deck without a name to the name columns.
+func (x *Index) growNames() {
+	if x.folded != nil {
+		x.folded.Append("")
+	}
+	x.keys.Append("")
+}
+
+// setName sets the name columns of a deck after its name changed from was.
+// A new deck or a new folded name has no correct rank.
+func (x *Index) setName(d uint32, was, name string) {
+	f := query.Fold(name)
+	if x.byName.ok() &&
+		(int(d) >= len(x.byName.rank) || was != name && query.Fold(was) != f) {
+		x.byName.unranked.Add(d)
+	}
+	if x.folded != nil {
+		x.folded.Set(int(d), f)
+	}
+	// A refresh seldom changes the name, and a change of a packed value
+	// stays in memory until the next snapshot.
+	if key := nameKey(nil, []byte(f)); !bytes.Equal(x.keys.Bytes(int(d)), key) {
+		x.keys.Set(int(d), string(key))
+	}
 }
 
 // names matches the deck names by their word keys, so punctuation and
@@ -62,49 +158,14 @@ func (k *nameKeys) set(d uint32, folded string) {
 func (x *Index) names(st *stop, op query.Op, text string) *roaring.Bitmap {
 	want := nameKey(nil, []byte(query.Fold(text)))
 	exact := op == query.OpEq
-	match := func(n []byte) bool {
-		if exact {
-			return bytes.Equal(n, want)
-		}
-		return bytes.Contains(n, want)
-	}
-	size := x.folded.Len()
+	size := x.keys.Len()
 	out := newDense(size)
-	k := &x.keys
-	// One pass: a deck of keyed reads its stored key, and any other deck
-	// its folded name. The iterator gives the keyed decks in deck order.
-	it := k.keyed.Iterator()
-	next := uint32(size)
-	if it.HasNext() {
-		next = it.Next()
-	}
-	names, keys := x.folded.reader(), k.keys.reader()
+	keys := x.keys.reader()
 	for i := range uint32(size) {
 		st.tick(1)
-		n := names.next()
-		if i == next {
-			n = keys.next()
-			next = uint32(size)
-			if it.HasNext() {
-				next = it.Next()
-			}
-		}
-		if match(n) {
+		n := keys.next()
+		if exact && bytes.Equal(n, want) || !exact && bytes.Contains(n, want) {
 			out.set(i)
-		}
-	}
-	// A delta changed these names after the load.
-	for d, key := range k.over {
-		if int(d) >= size {
-			continue
-		}
-		if key == nil {
-			key = x.folded.Bytes(int(d))
-		}
-		if match(key) {
-			out.set(d)
-		} else {
-			out.clear(d)
 		}
 	}
 	bm := out.bitmap()

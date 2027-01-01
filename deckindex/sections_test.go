@@ -24,17 +24,19 @@ func smallSections(t *testing.T) {
 func sameBuilt(t *testing.T, name string, got, want *Index) {
 	t.Helper()
 	n := len(want.s.DeckIDs)
-	if len(got.s.DeckIDs) != n || got.folded.Len() != n {
+	if len(got.s.DeckIDs) != n || got.keys.Len() != n {
 		t.Fatalf(
-			"%s: %d decks, %d folded names, want %d",
+			"%s: %d decks, %d name keys, want %d",
 			name,
 			len(got.s.DeckIDs),
-			got.folded.Len(),
+			got.keys.Len(),
 			n,
 		)
 	}
 	for i := range n {
-		if !bytes.Equal(got.folded.Bytes(i), want.folded.Bytes(i)) ||
+		d := uint32(i)
+		if !bytes.Equal(got.foldedName(d), want.foldedName(d)) ||
+			!bytes.Equal(got.keys.Bytes(i), want.keys.Bytes(i)) ||
 			got.s.NameCol.Get(i) != want.s.NameCol.Get(i) {
 			t.Fatalf(
 				"%s: deck %d name %q, want %q",
@@ -149,7 +151,7 @@ func TestSectionsAfterDelta(t *testing.T) {
 func TestSectionsFormat3(t *testing.T) {
 	x := buildDecks(t, nameDecks(300))
 	s := x.s
-	s.NameRank = x.writeRanks()
+	s.NameRank = x.writeRanks(x.folded)
 	var buf bytes.Buffer
 	if err := writeStream(&buf, &s); err != nil {
 		t.Fatal(err)

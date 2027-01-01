@@ -170,7 +170,7 @@ func (x *Index) matchCards(d uint32, printKey []int32) {
 
 // matchWaiting pairs a deck with the waiting twin decks of its name and set.
 func (x *Index) matchWaiting(d uint32) {
-	ws := x.twins.waiting[string(x.folded.Bytes(int(d)))]
+	ws := x.twins.waiting[string(x.foldedName(d))]
 	for _, t := range ws {
 		if x.s.Expansion[t] == x.s.Expansion[d] && t != d {
 			x.pairTwins(t, d)
@@ -190,9 +190,14 @@ func (x *Index) addTwin(d uint32) {
 		x.twins.waiting[f] = append(x.twins.waiting[f], d)
 		x.twins.all.Add(d)
 		if bm := x.setBM[exp]; bm != nil {
+			// Two names with the same fold have the same key, and the key
+			// is in memory: only a deck with the key folds its name.
+			key := nameKey(nil, []byte(f))
 			it := bm.Iterator()
 			for it.HasNext() {
-				if b := it.Next(); b != d && bytes.Equal(x.folded.Bytes(int(b)), []byte(f)) {
+				b := it.Next()
+				if b != d && bytes.Equal(x.keys.Bytes(int(b)), key) &&
+					bytes.Equal(x.foldedName(b), []byte(f)) {
 					x.pairTwins(d, b)
 				}
 			}

@@ -85,33 +85,19 @@ func nameRanks(folded *Strings) []uint32 {
 
 // writeRanks returns the name ranks for a snapshot: the loaded ranks if
 // every deck has a correct rank, or else new ranks.
-func (x *Index) writeRanks() []uint32 {
+func (x *Index) writeRanks(folded *Strings) []uint32 {
 	o := &x.byName
-	if o.ok() && o.unranked.IsEmpty() && len(o.rank) == x.folded.Len() {
+	if o.ok() && o.unranked.IsEmpty() && len(o.rank) == folded.Len() {
 		return o.rank
 	}
-	return nameRanks(&x.folded)
-}
-
-// setFolded sets the folded name of a deck. A new deck or a new name has
-// no correct rank.
-func (x *Index) setFolded(d uint32, name string) {
-	f := query.Fold(name)
-	if x.byName.ok() &&
-		(int(d) >= len(x.byName.rank) || !bytes.Equal(x.folded.Bytes(int(d)), []byte(f))) {
-		x.byName.unranked.Add(d)
-	}
-	x.folded.Set(int(d), f)
-	if x.keys.keyed != nil {
-		x.keys.set(d, f)
-	}
+	return nameRanks(folded)
 }
 
 // nameCmp compares two decks in the order of sort:name: by the folded name,
 // and a tie goes to the newer deck.
 func (x *Index) nameCmp(desc bool) func(a, b uint32) int {
 	return func(a, b uint32) int {
-		r := x.folded.Compare(int(a), int(b))
+		r := bytes.Compare(x.foldedName(a), x.foldedName(b))
 		if desc {
 			r = -r
 		}
@@ -249,13 +235,4 @@ func mergeFirst(a, b []uint32, n int, less func(a, b uint32) int) []uint32 {
 		}
 	}
 	return out
-}
-
-// writeKeys returns the name keys for a snapshot: the loaded keys if no
-// delta changed a name, or else new keys.
-func (x *Index) writeKeys() nameKeys {
-	if x.keys.keyed != nil && len(x.keys.over) == 0 {
-		return x.keys
-	}
-	return buildKeys(&x.folded)
 }

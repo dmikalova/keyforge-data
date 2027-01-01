@@ -1,6 +1,7 @@
 package deckindex
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"slices"
@@ -195,7 +196,7 @@ func (x *Index) sorted(
 	var less func(a, b uint32) int
 	switch key {
 	case "name":
-		less = func(a, b uint32) int { return x.folded.Compare(int(a), int(b)) }
+		less = func(a, b uint32) int { return bytes.Compare(x.foldedName(a), x.foldedName(b)) }
 	case "set":
 		less = func(a, b uint32) int {
 			return cmp.Compare(x.setOrder(x.s.Expansion[a]), x.setOrder(x.s.Expansion[b]))

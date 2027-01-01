@@ -292,13 +292,40 @@ user wants fast queries and correct, durable data.
     load and 20 queries with a GOMEMLIMIT of 1600MiB is 1.73 GB in place
     of 2.04 GB. Each query of the benchmark gives the same decks, and none
     is slower.
-  - Not done, with the heap that each one would save: keep one key column
-    for the name search in place of the folded names and the word keys
-    (about 77 MiB, and `sort:name` and the twins then fold a name when
-    they read it); make the print of a slot from the frozen slots and
-    drop the column of the slot prints (about 280 MiB, and each reader of
-    a slot then reads a container); compress the deck names in blocks
-    (about 50 MiB).
+  - One key column for the name search (2027-01-01). The load kept the
+    folded name of each deck (104 MiB) and the word key of each name with
+    punctuation (73 MiB). It now keeps the word key of every deck in one
+    column (100 MiB): the key of a name without punctuation is its folded
+    name. The load writes the keys over the folded names, so it makes no
+    new column. The snapshot format does not change.
+    - A name search reads one column in its order: 51 ms in place of
+      89 ms for `name:kjell` on one CPU.
+    - An index with the name ranks does not keep the folded names. These
+      paths fold a name again: the sort of the decks without a rank, a
+      deck that Apply changes or adds, and the writer of a snapshot. A
+      new twin deck compares the keys first, and folds only a name with
+      the same key. The load pairs the twins before it drops the names.
+    - An index without the name ranks (a build, or an old snapshot)
+      keeps the folded names, because `sort:name` sorts by them.
+    - Measured on 3,631,167 decks with one CPU: the heap after the load
+      is 1,052 MiB in place of 1,128 MiB. The load time (3.0 s) and the
+      peak RSS of the load (1.73 GB) do not change. Each query of the
+      benchmark gives the same decks.
+  - Not done, with the measured cost of each one on one CPU. The site
+    CPU is about 5 to 8 times slower than the test CPU.
+    - Drop the column of the slot prints, and make the print of a slot
+      from the slots of the prints (about 285 MiB). One structure in the
+      order of the containers can give both directions. A reader then
+      decodes the container of a deck (65,536 slots): 37 µs. A deck page
+      reads one container, and a result page one container for each row.
+      A walk of all the slots takes 152 ms in place of 51 ms: the pod
+      queries, the bonus copies and the oddities do such a walk. The
+      bitmap of a print costs 30 µs in place of 2 µs without a directory
+      of its containers. About 22 places read the column.
+    - Compress the deck names in blocks of 64 to 1,024 names with zstd
+      (35 to 48 MiB). One block decodes in 5 to 40 µs. The load must
+      compress the names (about 0.4 s, or a new snapshot format), and the
+      twins of the load decode most blocks.
 
 ### Live updates
 

@@ -269,14 +269,14 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 	// A loaded index has packed columns: the file has every value.
 	s.Seen = x.s.seenValues()
 	s.NameCol = x.s.NameCol.unpacked()
+	folded := x.foldedNames()
 	b := &built{
-		folded:   x.folded.unpacked(),
+		folded:   folded,
 		lookup:   x.byID.sorted,
 		houseBM:  x.houseBM,
-		nameRank: x.writeRanks(),
-		keys:     x.writeKeys(),
+		nameRank: x.writeRanks(&folded),
+		keys:     buildKeys(&folded),
 	}
-	b.keys.keys = b.keys.keys.unpacked()
 	if len(x.byID.added) > 0 {
 		b.lookup = newDeckLookup(s.DeckIDs).sorted
 	}
@@ -566,7 +566,6 @@ func (p *sectionParts) finish(m *meta4) error {
 			return errors.New("deckindex: the name keys differ in length")
 		}
 		b.keys.keyed = p.keyed[0]
-		b.keys.over = map[uint32][]byte{}
 	}
 	b.setBM = make(map[uint16]*roaring.Bitmap, len(m.SetKeys))
 	for i, k := range m.SetKeys {

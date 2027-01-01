@@ -476,3 +476,176 @@ func TestStringsReader(t *testing.T) {
 	want = append(want, "tail")
 	read("changed")
 }
+
+// TestWordKeys checks that the one column of word keys has the key of each
+// name, that it takes the memory of the folded names when the keys fit,
+// and that it is a new column when they do not.
+func TestWordKeys(t *testing.T) {
+	names := []string{
+		"alpha the bold", "wild “century” kjell", "it's", "", "a  b", "bomb-arang, the 2nd",
+		"三国 · 志", "plain", "trailing ", "o'k",
+	}
+	fold := func() *Strings {
+		var c Strings
+		for _, n := range names {
+			c.Append(n)
+		}
+		return &c
+	}
+	check := func(name string, got Strings) {
+		t.Helper()
+		if got.Len() != len(names) {
+			t.Fatalf("%s: %d keys, want %d", name, got.Len(), len(names))
+		}
+		for i, n := range names {
+			if want := string(nameKey(nil, []byte(n))); got.Get(i) != want {
+				t.Errorf("%s: key %d = %q, want %q", name, i, got.Get(i), want)
+			}
+		}
+	}
+
+	folded := fold()
+	check("copy", wordKeys(folded, buildKeys(folded), false))
+	for i, n := range names {
+		if folded.Get(i) != n {
+			t.Fatalf("a copy changed the folded name %d to %q", i, folded.Get(i))
+		}
+	}
+
+	data := &folded.Data[0]
+	over := wordKeys(folded, buildKeys(folded), true)
+	check("over", over)
+	if &over.Data[0] != data {
+		t.Error("the keys did not take the memory of the folded names")
+	}
+	over.pack()
+	check("packed", over)
+
+	// A changed name is not in its order.
+	folded = fold()
+	folded.Set(1, names[1])
+	if k := buildKeys(folded); keysFit(folded, k) {
+		t.Error("the keys fit a column with a changed value")
+	} else {
+		check("changed", wordKeys(folded, k, true))
+	}
+
+	// A key that is longer than its name does not fit.
+	folded = fold()
+	k := buildKeys(folded)
+	long := nameKeys{keyed: k.keyed}
+	for i := range k.keys.Len() {
+		long.keys.Append(k.keys.Get(i) + " and more than the name")
+	}
+	if keysFit(folded, long) {
+		t.Error("the keys fit with a key that is longer than its name")
+	}
+	got := wordKeys(folded, long, true)
+	for i, n := range names {
+		if folded.Get(i) != n {
+			t.Fatalf("the long keys changed the folded name %d to %q", i, folded.Get(i))
+		}
+	}
+	if got.Len() != len(names) || got.Get(7) != "plain" ||
+		!strings.HasSuffix(got.Get(2), "more than the name") {
+		t.Errorf("long keys = %q, %q", got.Get(2), got.Get(7))
+	}
+}
+
+// TestLoadedNames checks that a loaded index with name ranks has the word
+// keys and not the folded names, and that a delta on it gives the ranks,
+// the searches, the twins and the snapshot of a built index.
+func TestLoadedNames(t *testing.T) {
+	decks := nameDecks(400)
+	x := buildDecks(t, decks)
+	var buf bytes.Buffer
+	if err := x.Write(&buf); err != nil {
+		t.Fatal(err)
+	}
+	y, err := Load(&buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if y.folded != nil || y.keys.lens == nil || y.keys.Len() != len(decks) {
+		t.Fatalf("loaded index: folded names %v, %d keys", y.folded != nil, y.keys.Len())
+	}
+	later := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	houses, cards := []string{"Brobnar", "Dis", "Logos"}, []string{mvTroll, mvPit}
+	rows := []DeltaRow{
+		// The same name, a name that only changes the case, and a new name.
+		{Seq: 2, Deck: Deck{ID: decks[5].ID, Name: decks[5].Name, Expansion: 341, Fetched: later}},
+		{Seq: 3, Deck: Deck{
+			ID: decks[6].ID, Name: strings.ToUpper(decks[6].Name), Expansion: 341, Fetched: later,
+		}},
+		{
+			Seq:  4,
+			Deck: Deck{ID: decks[7].ID, Name: "Zeta, the “Last”", Expansion: 341, Fetched: later},
+		},
+		// A base deck, and then its twin deck.
+		{Seq: 5, Deck: Deck{
+			ID: twinBaseDeck, Name: "Pastoral Éstelle", Expansion: darkTidings,
+			Houses: houses, Cards: cards, Fetched: later,
+		}},
+		{Seq: 6, Deck: Deck{
+			ID: twinOtherSet, Name: "Pastoral, Estelle", Expansion: darkTidings,
+			Houses: houses, Cards: cards, Fetched: later,
+		}},
+	}
+	twin := []DeltaRow{{Seq: 7, Deck: Deck{
+		ID: twinEvil, Name: "Evil Twin of Pastoral Estelle", Expansion: darkTidings,
+		Houses: houses, Cards: cards, Fetched: later,
+	}}}
+	for _, z := range []*Index{x, y} {
+		if n := z.Apply(rows) + z.Apply(twin); n != len(rows)+1 {
+			t.Fatalf("applied %d rows", n)
+		}
+	}
+	if y.folded != nil {
+		t.Error("a delta made the folded names")
+	}
+	// The new name and the 3 new decks have no rank.
+	if got := y.byName.unranked.ToArray(); len(got) != 4 ||
+		!slices.Equal(got, x.byName.unranked.ToArray()) {
+		t.Errorf("unranked decks = %v, want %v", got, x.byName.unranked.ToArray())
+	}
+	if d := Diff(y, x); d != "" {
+		t.Errorf("%s differs after the delta", d)
+	}
+	for i := range y.keys.Len() {
+		if !bytes.Equal(y.keys.Bytes(i), x.keys.Bytes(i)) {
+			t.Errorf("key %d = %q, want %q", i, y.keys.Bytes(i), x.keys.Bytes(i))
+		}
+	}
+	// The name with the same fold is the base deck: the name with the same
+	// key and another fold is not.
+	for _, z := range []*Index{x, y} {
+		if got := twinIDs(z, twinEvil); !slices.Equal(got, []string{twinBaseDeck}) {
+			t.Errorf("Twins(evil) = %v", got)
+		}
+	}
+	for _, q := range []string{
+		`name:"zeta the last"`, `name="zeta the last"`, `name:zeta`, `name:pastoral`,
+		`name="pastoral estelle"`, `-name:name`, `name:name1 sort:name`, `is:twin sort:name`,
+	} {
+		if got, want := ids(t, y, q), ids(t, x, q); !slices.Equal(got, want) {
+			t.Errorf("Search(%q) = %v on the loaded index, want %v", q, head(got), head(want))
+		}
+	}
+	buf.Reset()
+	if err := y.Write(&buf); err != nil {
+		t.Fatal(err)
+	}
+	z, err := Load(&buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := Diff(z, x); d != "" {
+		t.Errorf("%s differs after a write and a load", d)
+	}
+	if !z.byName.unranked.IsEmpty() {
+		t.Errorf("unranked decks after a load = %v", z.byName.unranked.ToArray())
+	}
+	sameBuilt(t, "write of a loaded index", z, x)
+	x.byName = nameOrder{}
+	sameNamePages(t, "loaded names", y, x)
+}

@@ -82,7 +82,9 @@ func (x *Index) Apply(rows []DeltaRow) int {
 		for _, a := range r.Accolades {
 			acc[a.ID] = a
 		}
+		was := ""
 		if d, ok := x.byID.find(x.s.DeckIDs, id); ok {
+			was = x.s.NameCol.Get(int(d))
 			deck := r.Deck
 			ordered := len(deck.Prophecies) > 0
 			paired := x.s.ProphecyPairs.Contains(d)
@@ -105,14 +107,14 @@ func (x *Index) Apply(rows []DeltaRow) int {
 			x.appendDeck(id, r.Deck, r.Deck.Fetched, pb, acc)
 			x.byID.add(id, d)
 			uu.add(d)
-			x.folded.Append("")
+			x.growNames()
 			x.all.Add(d)
 			x.indexDeckColumns(d)
 			added = append(added, d)
 		}
 		d, _ := x.byID.find(x.s.DeckIDs, id)
 		changed = append(changed, d)
-		x.setFolded(d, x.s.NameCol.Get(int(d)))
+		x.setName(d, was, x.s.NameCol.Get(int(d)))
 		for i := range uint32(Stride) {
 			if x.s.SlotPrint[d*Stride+i] > 0 {
 				x.allSlots.Add(d*Stride + i)
