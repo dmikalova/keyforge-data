@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http/httptest"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -93,7 +94,7 @@ func sliceOrder(t *testing.T, store *raw.Store, c *raw.Crawl, search string) []s
 func TestParseSlices(t *testing.T) {
 	got, err := ParseSlices("341/arch,435/tion")
 	want := []OrderSlice{{Expansion: 341, Search: "arch"}, {Expansion: 435, Search: "tion"}}
-	if err != nil || !slices.Equal(got, want) {
+	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("ParseSlices = %v, %v, want %v", got, err, want)
 	}
 	if got, err := ParseSlices(""); err != nil || got != nil {

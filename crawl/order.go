@@ -37,8 +37,11 @@ const LeftFile = "left.txt"
 // OrderSlice is one planned order slice: the decks of a set whose name has
 // the text Search.
 type OrderSlice struct {
-	Expansion int    `json:"expansion"`
-	Search    string `json:"search"`
+	Expansion int `json:"expansion"`
+	// Houses filters the slice by houses: three houses, or two if Master
+	// Vault accepts that (ScoredSlices). Empty has no house filter.
+	Houses []string `json:"houses,omitempty"`
+	Search string   `json:"search"`
 	// Count is the local count of the plan (Fragment.Count).
 	Count int `json:"count"`
 }
@@ -186,7 +189,7 @@ func nextRound(
 	for _, s := range plan.Slices {
 		key := s.key()
 		st.Order = append(st.Order, key)
-		st.Slices[key] = &SliceState{Expansion: s.Expansion, Search: s.Search, Count: s.Count}
+		st.Slices[key] = s.state()
 	}
 	return c.Checkpoint(st)
 }

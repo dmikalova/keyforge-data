@@ -74,6 +74,9 @@ type Deck struct {
 	// Placed is true if the deck has a feed place. Record is true if it has a
 	// Master Vault record: not only a dump record.
 	Placed, Record bool
+	// Name is the deck name. Houses are its three houses, sorted and joined
+	// with a comma, or empty if unknown. The slice plan reads them.
+	Name, Houses string
 }
 
 // place is the place of a deck in a feed query: the rank is the number of

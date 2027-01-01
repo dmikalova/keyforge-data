@@ -54,12 +54,26 @@ func (st *OrderState) add(slices []OrderSlice) {
 			continue
 		}
 		st.Order = append(st.Order, key)
-		st.Slices[key] = &SliceState{Expansion: s.Expansion, Search: s.Search, Count: s.Count}
+		st.Slices[key] = s.state()
 	}
 }
 
-// key is the key of the slice in OrderState: "<expansion>/<search>".
-func (s OrderSlice) key() string { return fmt.Sprintf("%d/%s", s.Expansion, s.Search) }
+// state returns the start state of the slice.
+func (s OrderSlice) state() *SliceState {
+	return &SliceState{
+		Expansion: s.Expansion, Houses: s.Houses, Search: s.Search, Count: s.Count,
+	}
+}
+
+// key is the key of the slice in OrderState: "<expansion>/<search>", and
+// "/<houses>" after it for a slice with a house filter.
+func (s OrderSlice) key() string {
+	k := fmt.Sprintf("%d/%s", s.Expansion, s.Search)
+	if len(s.Houses) > 0 {
+		k += "/" + strings.Join(s.Houses, ",")
+	}
+	return k
+}
 
 // ParseSlices parses a comma-separated list of slice keys, for example
 // "341/arch,435/tion".

@@ -289,6 +289,40 @@ the DoK file of 2026-12-30 and the sheets.
   query moves 78,013 decks by more than an hour and 61,848 by more than a day
   when the model uses them. With them, 1 pair of neighbours is not in order.
 
+#### The slice list (2027-01-01)
+
+`kfdata deck-dates` also writes the list of slices,
+`gs://mklv-keyforge-data/dates/slices.tsv.zst` (`-slices`). The crawler of den
+reads it (`kfdata crawl-decks -scored <url>`, `crawl.ScoredSlices`).
+
+- The file is zstd, tab-separated, with a first line that starts with `#`:
+  `expansion`, `houses` (comma-separated, or empty), `search` (or empty),
+  `count` (our count of the decks), `open` (decks without a feed place that
+  the slice reaches after the slices before it), `priority` (of those, the
+  decks of the window 2026-11-30 to 2026-12-03, or with a DoK date in it),
+  `hours` (their bound that a place can remove), `pages`
+  (`count/10 + 1`). `crawl.ReadSliceList` reads it. The lines are in the order
+  to read.
+- The plan (`dates.PlanSlices`) has for each set the groups "the set" and
+  "the decks of three houses". A group of 20,000 decks or fewer is a
+  slice. A larger group gives name slices: the 3 to 5 letter fragments of
+  2,000 to 20,000 decks, the 150 with the most decks without a place.
+- The pick is greedy for each set: the most hours of bound for each page, then
+  the most decks without a place for each page. A deck that an earlier slice
+  reaches gives nothing to a later slice. A deck from before 2019-06-01 has
+  no hours, so only the second key orders it. A deck of the priority window
+  has a weight of 10 years of hours. The sets are joined by the same score.
+  The list has 4,000 slices at most.
+- Master Vault answers to a query of two houses: the crawler sends one query
+  (Call of the Archons, the first two houses) once, and writes the answer to
+  `crawls/scored/houses-probe.json`. If the count is the local count of the
+  decks that have both houses (5% or 5 decks of margin), the job adds the
+  groups of two houses to the plan, and the name slices of them.
+- The crawler reads the first slice of the list that it did not read. It
+  reads it in both orders with its linked cards, and finishes it before it
+  takes the next, also if a new list has another slice first. It reads the
+  list again each hour while it has a slice to read.
+
 ### den
 
 - The goal of den is a feed place and a Master Vault record for every

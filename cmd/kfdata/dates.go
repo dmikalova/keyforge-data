@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/dmikalova/keyforge-data/crawl"
 	"github.com/dmikalova/keyforge-data/dates"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/rawpush"
@@ -24,6 +25,8 @@ const (
 	defaultDates = "gs://mklv-keyforge-data/dates/deck-dates.tsv.zst"
 	// defaultProgress is progress.csv, one row for each day.
 	defaultProgress = "gs://mklv-keyforge-data/dates/progress.csv"
+	// defaultSlices is the scored slice list for the deck crawler of den.
+	defaultSlices = "gs://mklv-keyforge-data/dates/slices.tsv.zst"
 	// datesAt is the time of day (UTC) when the daily job runs, so that the
 	// row of the day before is complete.
 	datesAt = 30 * time.Minute
@@ -111,6 +114,16 @@ func deckDates(ctx context.Context, log *slog.Logger, store *raw.Store, args []s
 	f.register(fs)
 	out := fs.String("out", defaultDates, "file or gs:// URL of the dates")
 	progress := fs.String("progress", defaultProgress, "file or gs:// URL of progress.csv")
+	slices := fs.String(
+		"slices",
+		defaultSlices,
+		"file or gs:// URL of the scored slice list; empty turns it off",
+	)
+	probe := fs.String(
+		"probe-crawl",
+		"scored",
+		"crawl of the deck crawler whose houses probe the list reads",
+	)
 	daily := fs.Bool(
 		"daily",
 		false,
@@ -120,7 +133,7 @@ func deckDates(ctx context.Context, log *slog.Logger, store *raw.Store, args []s
 		return err
 	}
 	once := func(day string) error {
-		return datesOnce(ctx, log, store, &f, *out, *progress, day)
+		return datesOnce(ctx, log, store, &f, datesOut{*out, *progress, *slices, *probe}, day)
 	}
 	if !*daily {
 		return once(time.Now().UTC().Format(time.DateOnly))
@@ -156,7 +169,8 @@ func datesOnce(
 	log *slog.Logger,
 	store *raw.Store,
 	f *datesFlags,
-	out, progress, day string,
+	o datesOut,
+	day string,
 ) error {
 	start := time.Now()
 	in, err := f.input(ctx, log, store)
@@ -168,8 +182,13 @@ func datesOnce(
 	if err := dates.Write(&buf, in, res); err != nil {
 		return err
 	}
-	if err := writeObject(ctx, out, buf.Bytes()); err != nil {
+	if err := writeObject(ctx, o.dates, buf.Bytes()); err != nil {
 		return err
+	}
+	if o.slices != "" {
+		if err := writeSlices(ctx, log, store, in, res, o); err != nil {
+			return err
+		}
 	}
 	row := dates.Summarize(in, res, day)
 	// The crawler of den and data.keyforge.cards each count their own requests.
@@ -184,7 +203,7 @@ func datesOnce(
 			}
 		}
 	}
-	rows, err := readProgress(ctx, progress)
+	rows, err := readProgress(ctx, o.progress)
 	if err != nil {
 		return err
 	}
@@ -192,7 +211,7 @@ func datesOnce(
 	if err := dates.WriteProgress(&pb, dates.AddProgress(rows, row)); err != nil {
 		return err
 	}
-	if err := writeObjectType(ctx, progress, pb.Bytes(), "text/csv"); err != nil {
+	if err := writeObjectType(ctx, o.progress, pb.Bytes(), "text/csv"); err != nil {
 		return err
 	}
 	log.Info("deck-dates", "decks", row.Decks, "feed places", row.FeedPlaces,
@@ -310,5 +329,52 @@ func datesCheck(
 		fd.Moved,
 		fd.Moved24,
 	)
+	return nil
+}
+
+// datesOut are the files that the daily job writes.
+type datesOut struct {
+	dates, progress, slices string
+	// probe is the crawl of the deck crawler that has the answer of Master
+	// Vault to a query of two houses.
+	probe string
+}
+
+// writeSlices plans the scored slice list for the deck crawler of den, and
+// writes it (ADR 0017, "den"). It plans slices of two houses if the crawler
+// probed Master Vault and Master Vault accepted the query.
+func writeSlices(
+	ctx context.Context,
+	log *slog.Logger,
+	store *raw.Store,
+	in *dates.Input,
+	res *dates.Result,
+	o datesOut,
+) error {
+	cfg := dates.DefaultSliceConfig()
+	probe, err := crawl.ReadProbe(filepath.Join(store.Root, "crawls", o.probe))
+	if err != nil {
+		return err
+	}
+	if probe != nil {
+		ok, local := dates.PairsAccepted(in, probe)
+		cfg.Pairs = ok
+		log.Info("houses probe", "houses", probe.Houses, "count", probe.Count,
+			"ours", local, "error", probe.Error, "pairs", ok)
+	}
+	list := dates.PlanSlices(in, res, cfg)
+	var buf bytes.Buffer
+	if err := crawl.WriteSliceList(&buf, list); err != nil {
+		return err
+	}
+	if err := writeObject(ctx, o.slices, buf.Bytes()); err != nil {
+		return err
+	}
+	log.Info("slice list", "slices", len(list), "bytes", buf.Len())
+	for i, s := range list[:min(5, len(list))] {
+		log.Info("slice list", "rank", i+1, "expansion", s.Expansion, "houses", s.Houses,
+			"search", s.Search, "count", s.Count, "open", s.Open, "priority", s.Priority,
+			"hours", s.Hours, "pages", s.Pages)
+	}
 	return nil
 }

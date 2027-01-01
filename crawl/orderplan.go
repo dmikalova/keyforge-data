@@ -208,3 +208,18 @@ func (h *fragmentHeap) pop() fragmentItem {
 		i = best
 	}
 }
+
+// NameFragments returns the distinct fragments of a deck name that an order
+// slice can use (PlanFragments), in no order.
+func NameFragments(name string) []string {
+	m := fragments(name)
+	out := make([]string, 0, len(m))
+	for f := range m {
+		out = append(out, f)
+	}
+	return out
+}
+
+// FragmentPages is the number of feed pages that reading a slice of count
+// decks costs, in both orders.
+func FragmentPages(count int) int { return fragmentPages(count) }

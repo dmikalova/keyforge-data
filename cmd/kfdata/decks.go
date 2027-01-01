@@ -60,6 +60,12 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 		"",
 		"name slices to read before the feed backfill, for example 341/arch,435/tion",
 	)
+	scored := fs.String(
+		"scored",
+		"",
+		"file or gs:// URL of the scored slice list that the dates job writes; it replaces the feed backfill and -order",
+	)
+	scoredID := fs.String("scored-crawl", "scored", "crawl ID of the -scored slices")
 	firstID := fs.String("slices-crawl", "slices", "crawl ID of the -slices")
 	langs := fs.String(
 		"locales",
@@ -150,11 +156,15 @@ func crawlDecks(ctx context.Context, log *slog.Logger, store *raw.Store, args []
 			Between: sched.Between, Known: crawl.KnownMap(scan.known),
 		})
 	}
-	if err == nil {
+	if err == nil && *scored != "" {
+		err = runScored(
+			ctx, log, store, client, *scoredID, *scored, scan.known, scan.houses, sched.Between,
+		)
+	} else if err == nil {
 		cfg := crawl.DecksConfig{Houses: scan.houses, Seed: seeds, Between: sched.Between}
 		err = crawl.Decks(ctx, log, client, c, cfg)
 	}
-	if err == nil && *order != "" {
+	if err == nil && *scored == "" && *order != "" {
 		err = runOrder(ctx, log, store, client, *order, scan.known, sched.Between)
 	}
 	if err == nil {

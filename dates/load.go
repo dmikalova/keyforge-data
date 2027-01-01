@@ -28,6 +28,7 @@ type Loader struct {
 	queries map[string]int32
 	places  []place
 	feed    map[[2]int64]Anchor
+	houses  map[string]string
 }
 
 // NewLoader returns an empty loader.
@@ -36,6 +37,7 @@ func NewLoader() *Loader {
 		idx:     map[string]int32{},
 		queries: map[string]int32{},
 		feed:    map[[2]int64]Anchor{},
+		houses:  map[string]string{},
 	}
 }
 
@@ -72,7 +74,11 @@ func (l *Loader) AddStore(s *raw.Store) error {
 func (l *Loader) addRecord(rec raw.Record) error {
 	var d struct {
 		ID        string `json:"id"`
+		Name      string `json:"name"`
 		Expansion int    `json:"expansion"`
+		Links     struct {
+			Houses []string `json:"houses"`
+		} `json:"_links"`
 	}
 	if err := json.Unmarshal(rec.Deck, &d); err != nil {
 		return fmt.Errorf("dates: deck record: %w", err)
@@ -85,6 +91,12 @@ func (l *Loader) addRecord(rec raw.Record) error {
 		l.decks = append(l.decks, Deck{ID: id, Set: d.Expansion, Fetch: rec.Fetched})
 	}
 	deck := &l.decks[i]
+	if deck.Name == "" {
+		deck.Name = d.Name
+	}
+	if deck.Houses == "" && len(d.Links.Houses) == 3 {
+		deck.Houses = l.house(d.Links.Houses)
+	}
 	if rec.Fetched.Before(deck.Fetch) {
 		deck.Fetch = rec.Fetched
 	}
@@ -210,4 +222,17 @@ func (l *Loader) groupPlaces() [][]int32 {
 		out[p.Query] = append(out[p.Query], p.Deck)
 	}
 	return out
+}
+
+// house returns the sorted and joined houses of a deck. Equal houses share
+// one string.
+func (l *Loader) house(houses []string) string {
+	h := slices.Clone(houses)
+	slices.Sort(h)
+	k := strings.Join(h, ",")
+	if s, ok := l.houses[k]; ok {
+		return s
+	}
+	l.houses[k] = k
+	return k
 }
