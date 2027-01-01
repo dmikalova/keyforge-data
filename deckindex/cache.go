@@ -47,7 +47,7 @@ func sizeOf(v any) int {
 	case []uint32:
 		return 4 * len(v)
 	case *column:
-		return len(v.narrow) + 2*len(v.wide)
+		return len(v.narrow) + 2*len(v.wide) + len(v.small)
 	}
 	return 0
 }

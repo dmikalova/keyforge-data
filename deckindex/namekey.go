@@ -74,16 +74,16 @@ func (x *Index) names(st *stop, op query.Op, text string) *roaring.Bitmap {
 	// One pass: a deck of keyed reads its stored key, and any other deck
 	// its folded name. The iterator gives the keyed decks in deck order.
 	it := k.keyed.Iterator()
-	next, j := uint32(size), 0
+	next := uint32(size)
 	if it.HasNext() {
 		next = it.Next()
 	}
+	names, keys := x.folded.reader(), k.keys.reader()
 	for i := range uint32(size) {
 		st.tick(1)
-		n := x.folded.Bytes(int(i))
+		n := names.next()
 		if i == next {
-			n = k.keys.Bytes(j)
-			j++
+			n = keys.next()
 			next = uint32(size)
 			if it.HasNext() {
 				next = it.Next()

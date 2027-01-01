@@ -252,6 +252,54 @@ user wants fast queries and correct, durable data.
     607 MB in place of 576 MB. The heap after the load is about the same
     (1,130 to 1,150 MiB).
 
+- Memory cuts (2027-01-01), with the same snapshot format:
+  - Snapshot format 9 put the decks in the order of their registration
+    time. The sets then mix in each range of decks, and the slot bitmaps
+    of the prints went from 1.05 million roaring containers to 4.89
+    million. A container is two heap objects with pointers, about 80 bytes
+    past its values. The heap after the load went from 1,312 MiB to
+    1,535 MiB, and from 2.4 million objects to 9.5 million. With the two
+    caches the live heap was over the GOMEMLIMIT of 1600MiB, and Cloud Run
+    stopped the site at 2Gi several times a day.
+  - The load keeps the slot bitmaps of the prints in one byte slice
+    (`frozenSlots`). Each print has its bitmap there in the roaring
+    portable format, and a query reads it as a view without a copy. The
+    slice has 8 bytes for each container and no pointers: 288 MiB in place
+    of about 610 MiB. Apply does not change the slice. It keeps the slots
+    that it adds to a print and takes from it in two small bitmaps. A
+    print with more than 4,096 slots in one container stays a bitmap.
+  - A query that matches many prints (`card(type:creature)`) sets their
+    frozen slots in one bitset of all the slots, and makes no bitmap of a
+    print. Such a join takes 0.3 to 0.6 s in place of 1.2 to 1.9 s on one
+    CPU.
+  - The load packs the three string columns of the deck names: the length
+    of each value (1 byte) and the start of each 16th value, in place of
+    a reference of 8 bytes. 12 MiB in place of 76 MiB. A value that Apply
+    changes or adds goes in a small map and a tail.
+  - The registration time is the start of its hour: the query language
+    and the sites have no smaller unit (ADR 0017). The decks are in the
+    order of that time, so the load keeps the first deck of each hour
+    (`hourTable`): 0.3 MiB in place of 14 MiB. A registration filter tests
+    each hour one time, not each deck.
+  - The load packs a stat column without a value over 15 to two values in
+    each byte. 9 of the 20 stat columns are such columns: 16 MiB less.
+  - The column of the slot prints gets room for 65,536 new decks, as the
+    deck columns have. It had room for 1,638, and a full column grows by a
+    copy of 280 MiB.
+  - Measured on 3,631,167 decks with one CPU: the heap after the load is
+    1,128 MiB in place of 1,535 MiB, with 0.34 million objects in place of
+    9.5 million. The load takes 3.0 s in place of 5.7 s. The peak RSS of a
+    load and 20 queries with a GOMEMLIMIT of 1600MiB is 1.73 GB in place
+    of 2.04 GB. Each query of the benchmark gives the same decks, and none
+    is slower.
+  - Not done, with the heap that each one would save: keep one key column
+    for the name search in place of the folded names and the word keys
+    (about 77 MiB, and `sort:name` and the twins then fold a name when
+    they read it); make the print of a slot from the frozen slots and
+    drop the column of the slot prints (about 280 MiB, and each reader of
+    a slot then reads a container); compress the deck names in blocks
+    (about 50 MiB).
+
 ### Live updates
 
 - Every writer puts compact deck rows in the `deck_delta` table. Each row

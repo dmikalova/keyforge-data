@@ -305,7 +305,7 @@ func (x *Index) summary(d uint32) Summary {
 	s := Summary{
 		ID:         FormatID(x.s.DeckIDs[d]),
 		Name:       x.s.NameCol.Get(int(d)),
-		Registered: time.Unix(int64(x.s.Seen[d]), 0).UTC(),
+		Registered: time.Unix(int64(x.s.registered(d)), 0).UTC(),
 		Fetched:    time.Unix(int64(x.s.Fetched[d]), 0).UTC(),
 		Stats:      map[string]int{},
 	}

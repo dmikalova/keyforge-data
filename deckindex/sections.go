@@ -122,6 +122,9 @@ type built struct {
 	nameRank []uint32
 	// keys is empty before keysFormat: the load makes the keys.
 	keys nameKeys
+	// frozen has the print slots from slotsFormat: the load makes them from
+	// the slot prints.
+	frozen *frozenSlots
 }
 
 // field is a column and the slice that holds it: a *[]uint8, *[]uint16,
@@ -254,19 +257,26 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 	m.Packets = x.packetRows()
 	m.Header.Format = version
 	m.PrintSlots = len(s.PrintSlots)
+	if version < slotsFormat {
+		s.PrintSlots = x.printBitmaps()
+	}
 	for _, k := range slices.Sorted(maps.Keys(x.s.stats)) {
 		c := x.s.stats[k]
 		// A copy of the column, so fields does not change the index.
-		s.stats[k] = &column{narrow: c.narrow, wide: c.wide}
+		s.stats[k] = &column{narrow: c.bytes(), wide: c.wide}
 		m.Stats = append(m.Stats, statMeta{Name: k, Wide: c.wide != nil})
 	}
+	// A loaded index has packed columns: the file has every value.
+	s.Seen = x.s.seenValues()
+	s.NameCol = x.s.NameCol.unpacked()
 	b := &built{
-		folded:   x.folded,
+		folded:   x.folded.unpacked(),
 		lookup:   x.byID.sorted,
 		houseBM:  x.houseBM,
 		nameRank: x.writeRanks(),
 		keys:     x.writeKeys(),
 	}
+	b.keys.keys = b.keys.keys.unpacked()
 	if len(x.byID.added) > 0 {
 		b.lookup = newDeckLookup(s.DeckIDs).sorted
 	}
@@ -485,24 +495,25 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 				f.name,
 			)
 		}
-		alloc(f.ref, c.Len)
-	}
-	var slots *slotRebuild
-	if m.Header.Format >= slotsFormat {
-		slots = newSlotRebuild(&s.SlotPrint, slices.IndexFunc(fs, func(f field) bool {
-			return f.name == "slotprint"
-		}), m.PrintSlots)
-		go slots.run()
-	}
-	err = decodeSections(sr, m, fs, slots)
-	if slots != nil {
-		if serr := slots.wait(); err == nil {
-			err = serr
+		spare := allocSpare
+		if f.name == "slotprint" {
+			// A deck has Stride slots: room for as many new decks as the
+			// deck columns have. A full column grows by a copy, and this
+			// column is the largest part of the heap.
+			spare *= Stride
 		}
-		s.PrintSlots = slots.bms
+		alloc(f.ref, c.Len, spare)
 	}
-	if err != nil {
+	if err := decodeSections(sr, m, fs); err != nil {
 		return snapshot{}, nil, fmt.Errorf("deckindex: decode: %w", err)
+	}
+	if m.Header.Format >= slotsFormat {
+		// The snapshot leaves the print slots out: they are 40% of its
+		// bytes, and the slot prints hold the same facts.
+		b.frozen, s.PrintSlots, err = freezeSlots(s.SlotPrint, m.PrintSlots)
+		if err != nil {
+			return snapshot{}, nil, fmt.Errorf("deckindex: decode: %w", err)
+		}
 	}
 	// The bonus lists are values in the map: fields read them into its
 	// own slices.
@@ -574,10 +585,10 @@ func (p *sectionParts) finish(m *meta4) error {
 }
 
 // alloc makes the slice of a column of n values.
-func alloc(ref any, n int) {
+func alloc(ref any, n, spare int) {
 	// Leave room to grow: without it the first delta Apply after a load
 	// copies every column, which is most of the heap.
-	c := n + min(n/16, allocSpare)
+	c := n + min(n/16, spare)
 	switch r := ref.(type) {
 	case *[]uint8:
 		*r = make([]uint8, n, c)
@@ -606,7 +617,7 @@ type job struct {
 // decodeSections reads the sections and decodes them on several
 // goroutines. Each section fills its own range of a column. A non-nil
 // slots gets each decoded section of the slot prints.
-func decodeSections(sr sectionReader, m *meta4, fs []field, slots *slotRebuild) error {
+func decodeSections(sr sectionReader, m *meta4, fs []field) error {
 	workers := max(2, runtime.GOMAXPROCS(0))
 	jobs := make(chan job, workers)
 	var (
@@ -646,9 +657,6 @@ func decodeSections(sr sectionReader, m *meta4, fs []field, slots *slotRebuild) 
 				); err != nil {
 					fail(fmt.Errorf("%s: %w", fs[j.sec.Col].name, err))
 					continue
-				}
-				if slots != nil && j.sec.Col == slots.col {
-					slots.done(j.sec)
 				}
 			}
 		})
@@ -751,7 +759,7 @@ func loadIDsSections(br *bufio.Reader) (Header, [][16]byte, error) {
 	if len(m.Columns) == 0 || m.Columns[0].Name != "ids" {
 		return Header{}, nil, errors.New("deckindex: no deck IDs")
 	}
-	alloc(&ids, m.Columns[0].Len)
+	alloc(&ids, m.Columns[0].Len, 0)
 	for _, sec := range m.Sections {
 		if sec.Col != 0 {
 			break

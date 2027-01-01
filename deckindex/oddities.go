@@ -81,7 +81,7 @@ func (x *Index) printOddity(i, sample int) (Oddity, bool) {
 		return Oddity{}, false
 	}
 	o := x.oddity(OddMaverickOwnHouse, p)
-	o.Decks, o.Sample = x.decksOf(x.s.PrintSlots[i], sample)
+	o.Decks, o.Sample = x.decksOf(x.printBM(i), sample)
 	return o, o.Decks > 0
 }
 
@@ -123,7 +123,7 @@ func (x *Index) CardDecks(mvid string, sample int) (int, []string) {
 	if !ok {
 		return 0, nil
 	}
-	return x.decksOf(x.s.PrintSlots[pi], sample)
+	return x.decksOf(x.printBM(int(pi)), sample)
 }
 
 func (x *Index) oddity(kind string, p Print) Oddity {
@@ -299,7 +299,7 @@ func (x *Index) missingSlots() *roaring.Bitmap {
 	for i, p := range x.s.Prints {
 		if c := &x.s.Cards[p.Card]; c.Title == unknownTitle &&
 			strings.HasPrefix(c.ID, synthPrefix) {
-			out.Or(x.s.PrintSlots[i])
+			out.Or(x.printBM(i))
 		}
 	}
 	return out

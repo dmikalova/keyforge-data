@@ -264,7 +264,21 @@ func (c *column) match(st *stop, pred func(int) bool) *roaring.Bitmap {
 	if c.wide != nil {
 		return matching(st, c.wide, pred)
 	}
-	return matching(st, c.narrow, pred)
+	if c.small == nil {
+		return matching(st, c.narrow, pred)
+	}
+	var table [smallMax + 1]bool
+	for v := range table {
+		table[v] = pred(v)
+	}
+	out := newDense(c.n)
+	for d := range uint32(c.n) {
+		st.tick(1)
+		if table[c.small[d/2]>>(4*(d%2))&smallMax] {
+			out.set(d)
+		}
+	}
+	return out.bitmap()
 }
 
 func (x *Index) statCol(key string) *column {
@@ -487,21 +501,14 @@ func (x *Index) slotTermBM(st *stop, t *query.Term) *roaring.Bitmap {
 // printMatch returns the slots of the prints that match a card query node.
 func (x *Index) printMatch(st *stop, n query.Node) *roaring.Bitmap {
 	match := x.cards.Match(&query.Query{Root: n})
-	var bms []*roaring.Bitmap
+	var prints []int
 	for i, it := range x.items {
 		st.tick(unitsItem)
 		if match(it) {
-			bms = append(bms, x.printBM(i))
+			prints = append(prints, i)
 		}
 	}
-	return roaring.FastOr(bms...)
-}
-
-func (x *Index) printBM(i int) *roaring.Bitmap {
-	if i < len(x.s.PrintSlots) {
-		return x.s.PrintSlots[i]
-	}
-	return roaring.New()
+	return x.printsOr(st, prints)
 }
 
 // hasSlotTerm reports whether a card subquery node has a term on the copy.
@@ -608,16 +615,4 @@ func hasSub(flag string) *query.Sub {
 		Field: FieldCard,
 		Child: &query.Term{Field: query.FlagField, Op: query.OpHas, Value: query.Value{Text: flag}},
 	}
-}
-
-// registeredDecks returns the decks whose registration time meets a date
-// term. The column is in Unix seconds.
-func (x *Index) registeredDecks(t *query.Term) *roaring.Bitmap {
-	out := roaring.New()
-	for d, n := range x.s.Seen {
-		if query.DateMatch(int64(n), t) {
-			out.Add(uint32(d))
-		}
-	}
-	return out
 }

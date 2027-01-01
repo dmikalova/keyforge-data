@@ -147,7 +147,7 @@ func (x *Index) clearDeck(d uint32) {
 	for i := range uint32(Stride) {
 		slot := d*Stride + i
 		if p := x.s.SlotPrint[slot]; p > 0 {
-			x.printSlots(p - 1).Remove(slot)
+			x.removeSlot(p-1, slot)
 		}
 		x.s.SlotPrint[slot] = 0
 		x.allSlots.Remove(slot)

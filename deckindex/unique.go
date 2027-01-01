@@ -251,7 +251,7 @@ func (vc *variantCounter) plain(anyIcon *roaring.Bitmap) {
 			if pi >= len(vc.x.s.PrintSlots) {
 				continue
 			}
-			bm := vc.x.s.PrintSlots[pi]
+			bm := vc.x.printBM(pi)
 			k := bm.GetCardinality() - bm.AndCardinality(anyIcon)
 			if n == 0 && k == 1 {
 				one = roaring.AndNot(bm, anyIcon).Minimum()
@@ -456,7 +456,7 @@ func (x *Index) find(t *variantIDs, id variantID) (uint32, bool) {
 		if pi >= len(x.s.PrintSlots) {
 			continue
 		}
-		it := x.s.PrintSlots[pi].Iterator()
+		it := x.printBM(pi).Iterator()
 		for it.HasNext() {
 			slot := it.Next()
 			if v, ok := x.slotVariant(t, slot, true); ok && v == id {

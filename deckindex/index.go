@@ -138,9 +138,13 @@ type snapshot struct {
 	// DeckHouses has 3 house indexes per deck.
 	DeckHouses []uint8
 	// Seen is the registration time of each deck, in Unix seconds: the
-	// estimate of the deck-dates file, or the first fetch (format 8 and
-	// before: always the first fetch). The query calls it registered.
+	// start of the hour of the estimate of the deck-dates file, or of the
+	// first fetch (format 8 and before: always the first fetch). The query
+	// calls it registered. A loaded snapshot has the decks of hours here
+	// only after them: read a deck with registered.
 	Seen []uint32
+	// hours has the registration hours of a loaded snapshot (packSeen).
+	hours *hourTable
 	// Fetched is the newest fetch of each deck, in Unix seconds.
 	Fetched []uint32
 	// Stats are the stat columns of format 1 and 2. readGob moves them to
@@ -152,7 +156,8 @@ type snapshot struct {
 
 	// SlotPrint is the print of each slot, plus 1. 0 is an empty slot.
 	SlotPrint []uint16
-	// PrintSlots is the slot bitmap of each print.
+	// PrintSlots is the slot bitmap of each print. A loaded snapshot has
+	// nil here for the prints of Index.frozen: read a print with printBM.
 	PrintSlots []*roaring.Bitmap
 	// Legacy is the slot bitmap of the legacy copies.
 	Legacy *roaring.Bitmap
@@ -191,6 +196,12 @@ type snapshot struct {
 type Index struct {
 	mu sync.RWMutex
 	s  snapshot
+
+	// frozen has the slot bitmaps of the prints of a loaded snapshot: the
+	// prints with a nil entry in s.PrintSlots. plus and minus are the slots
+	// that Apply added to such a print and took from it.
+	frozen      *frozenSlots
+	plus, minus map[uint16]*roaring.Bitmap
 
 	byID     deckLookup
 	byMVID   map[string]uint16
@@ -297,6 +308,7 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	}
 	x.loadVariants()
 	if b != nil {
+		x.frozen = b.frozen
 		x.byID = deckLookup{sorted: b.lookup, added: map[[16]byte]uint32{}}
 		x.folded = b.folded
 		x.keys = b.keys
@@ -307,6 +319,13 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 		x.houseBM, x.setBM, x.allSlots = b.houseBM, b.setBM, b.allSlots
 		x.all = roaring.New()
 		x.all.AddRange(0, uint64(len(x.s.DeckIDs)))
+		x.s.packSeen()
+		for _, c := range x.s.stats {
+			c.pack()
+		}
+		x.s.NameCol.pack()
+		x.folded.pack()
+		x.keys.keys.pack()
 		x.findTwins()
 		return x, nil
 	}
@@ -368,10 +387,13 @@ func (x *Index) rebuildDeckBitmaps() {
 	for d := range n {
 		x.indexDeckColumns(uint32(d))
 	}
-	x.allSlots = roaring.New()
-	for _, bm := range x.s.PrintSlots {
-		x.allSlots.Or(bm)
+	slots := newDense(len(x.s.SlotPrint))
+	for slot, p := range x.s.SlotPrint {
+		if p > 0 {
+			slots.set(uint32(slot))
+		}
 	}
+	x.allSlots = slots.bitmap()
 }
 
 func (x *Index) indexDeckColumns(d uint32) {

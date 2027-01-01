@@ -61,8 +61,9 @@ func TestRegisteredOrderAndFilter(t *testing.T) {
 			t.Errorf("Search(%q) = %v, want %v", c.q, got, c.want)
 		}
 	}
+	// The index keeps the hour of the registration time.
 	v, _ := x.Deck(deckA)
-	if want := time.Date(2019, 6, 15, 8, 30, 0, 0, time.UTC); !v.Registered.Equal(want) {
+	if want := time.Date(2019, 6, 15, 8, 0, 0, 0, time.UTC); !v.Registered.Equal(want) {
 		t.Errorf("registered = %s, want %s", v.Registered, want)
 	}
 }

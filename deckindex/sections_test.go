@@ -63,7 +63,7 @@ func sameBuilt(t *testing.T, name string, got, want *Index) {
 		t.Errorf("%s: all slots or all decks differ", name)
 	}
 	if !slices.Equal(got.s.SlotPrint, want.s.SlotPrint) ||
-		!slices.EqualFunc(got.s.PrintSlots, want.s.PrintSlots, sameBitmap) ||
+		!slices.EqualFunc(got.printBitmaps(), want.printBitmaps(), sameBitmap) ||
 		!got.s.Legacy.Equals(want.s.Legacy) {
 		t.Errorf("%s: the slots differ", name)
 	}

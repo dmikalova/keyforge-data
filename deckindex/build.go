@@ -600,7 +600,7 @@ func (x *Index) appendDeck(
 	x.s.NameCol.Append("")
 	x.s.Expansion = append(x.s.Expansion, uint16(d.Expansion))
 	x.s.DeckHouses = append(x.s.DeckHouses, 0, 0, 0)
-	x.s.Seen = append(x.s.Seen, unix(seen))
+	x.s.Seen = append(x.s.Seen, hourOf(unix(seen)))
 	x.s.Fetched = append(x.s.Fetched, unix(d.Fetched))
 	x.s.SlotPrint = append(x.s.SlotPrint, make([]uint16, Stride)...)
 	for _, col := range x.s.stats {
@@ -677,7 +677,7 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 	for i, c := range copies {
 		slot := di*Stride + uint32(i)
 		x.s.SlotPrint[slot] = c.print + 1
-		x.printSlots(c.print).Add(slot)
+		x.addSlot(c.print, slot)
 		p := pb.prints[c.print]
 		if legacy[p.MVID] > 0 {
 			legacy[p.MVID]--
@@ -778,13 +778,6 @@ func (x *Index) addBonus(slot uint32, icons []string) int {
 		}
 	}
 	return total
-}
-
-func (x *Index) printSlots(pi uint16) *roaring.Bitmap {
-	for int(pi) >= len(x.s.PrintSlots) {
-		x.s.PrintSlots = append(x.s.PrintSlots, roaring.New())
-	}
-	return x.s.PrintSlots[pi]
 }
 
 // stat returns the column of a stat key, and adds it when it is new.

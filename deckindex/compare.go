@@ -38,7 +38,7 @@ func Diff(a, b *Index) string {
 		{"names", names(sa), names(sb)},
 		{"expansions", sa.Expansion, sb.Expansion},
 		{"deck houses", sa.DeckHouses, sb.DeckHouses},
-		{"registered", sa.Seen, sb.Seen},
+		{"registered", sa.seenValues(), sb.seenValues()},
 		{"fetched", sa.Fetched, sb.Fetched},
 		{"stats", statValues(sa), statValues(sb)},
 		{"slot prints", sa.SlotPrint, sb.SlotPrint},
@@ -47,7 +47,7 @@ func Diff(a, b *Index) string {
 			return c.name
 		}
 	}
-	if !sameBitmaps(sa.PrintSlots, sb.PrintSlots) {
+	if !samePrintSlots(a, b) {
 		return "print slots"
 	}
 	if !legacyOf(sa).Equals(legacyOf(sb)) {
@@ -87,6 +87,20 @@ func statValues(s *snapshot) map[string][]uint16 {
 		out[k] = c.values()
 	}
 	return out
+}
+
+// samePrintSlots compares the slot bitmaps of the prints, one print at a
+// time: a frozen print makes its bitmap for each read.
+func samePrintSlots(a, b *Index) bool {
+	if len(a.s.PrintSlots) != len(b.s.PrintSlots) {
+		return false
+	}
+	for i := range a.s.PrintSlots {
+		if !a.printBM(i).Equals(b.printBM(i)) {
+			return false
+		}
+	}
+	return true
 }
 
 func sameBitmaps(a, b []*roaring.Bitmap) bool {
