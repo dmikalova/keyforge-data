@@ -1,5 +1,7 @@
 # keyforge-data
 
+Part of [keyforge.cards](https://github.com/dmikalova/keyforge.cards).
+
 The shared KeyForge card data for the keyforge.cards sites, vex, and other
 projects.
 
