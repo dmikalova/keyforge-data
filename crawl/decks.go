@@ -98,6 +98,8 @@ type SliceState struct {
 	// further split, so the crawl cannot read all of it.
 	Short bool `json:"short,omitempty"`
 	Done  bool `json:"done,omitempty"`
+	// Error is the error that made the scored crawl give up the slice.
+	Error string `json:"error,omitempty"`
 }
 
 // Decks reads every deck of the feed into the raw store (ADR 0003). It

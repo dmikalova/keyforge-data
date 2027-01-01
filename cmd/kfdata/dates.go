@@ -186,8 +186,9 @@ func datesOnce(
 		return err
 	}
 	if o.slices != "" {
+		// A failed list does not stop the dates and the progress row.
 		if err := writeSlices(ctx, log, store, in, res, o); err != nil {
-			return err
+			log.Error("slice list", "err", err)
 		}
 	}
 	row := dates.Summarize(in, res, day)
@@ -354,7 +355,7 @@ func writeSlices(
 	cfg := dates.DefaultSliceConfig()
 	probe, err := crawl.ReadProbe(filepath.Join(store.Root, "crawls", o.probe))
 	if err != nil {
-		return err
+		log.Warn("houses probe unreadable, no slices of two houses", "err", err)
 	}
 	if probe != nil {
 		ok, local := dates.PairsAccepted(in, probe)

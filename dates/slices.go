@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/dmikalova/keyforge-data/crawl"
-	"github.com/dmikalova/keyforge-data/mv"
 )
 
 // SliceConfig sets the plan of the scored slice list (ADR 0017, "den").
@@ -38,7 +37,9 @@ type SliceConfig struct {
 // DefaultSliceConfig is the plan of the daily job.
 func DefaultSliceConfig() SliceConfig {
 	return SliceConfig{
-		Limit:    2 * 1000 * mv.PageSize,
+		// Master Vault has more decks than we do, and two queries read
+		// 2*(MaxFeedPages-1) pages with the overlap page: keep a margin.
+		Limit:    18000,
 		MinCount: 2000,
 		PerGroup: 150,
 		PerSet:   1500,

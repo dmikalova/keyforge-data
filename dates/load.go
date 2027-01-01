@@ -5,6 +5,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"io"
+	"iter"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -57,14 +58,21 @@ func (l *Loader) AddStore(s *raw.Store) error {
 				return err
 			}
 		}
-		path := filepath.Join(s.Root, "crawls", id, crawl.FeedOrderFile)
-		for row, err := range crawl.ReadFeedOrder(path) {
-			if err != nil {
-				return err
-			}
-			if i, ok := l.idx[row.Deck]; ok {
-				l.addPlace(i, &row.Feed, row.Fetched)
-				l.decks[i].Placed = true
+		dir := filepath.Join(s.Root, "crawls", id)
+		// The order rows are the places that the order and the scored slice
+		// crawls give to decks that they already had.
+		for _, rows := range []iter.Seq2[crawl.FeedOrder, error]{
+			crawl.ReadFeedOrder(filepath.Join(dir, crawl.FeedOrderFile)),
+			crawl.OrderRows(dir),
+		} {
+			for row, err := range rows {
+				if err != nil {
+					return err
+				}
+				if i, ok := l.idx[row.Deck]; ok {
+					l.addPlace(i, &row.Feed, row.Fetched)
+					l.decks[i].Placed = true
+				}
 			}
 		}
 	}

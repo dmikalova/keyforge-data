@@ -24,6 +24,8 @@ const ProbeFile = "houses-probe.json"
 const (
 	listEvery = time.Hour
 	listRetry = 5 * time.Minute
+	// maxFails is the number of slices in a row that may fail.
+	maxFails = 3
 )
 
 // HousesProbe is the answer to the query of two houses.
@@ -62,8 +64,9 @@ func ProbeHouses(
 	expansion int,
 	houses []string,
 ) error {
-	if p, err := ReadProbe(c.Dir()); err != nil || p != nil {
-		return err
+	// An unreadable file is a probe that did not finish: ask again.
+	if p, err := ReadProbe(c.Dir()); err == nil && p != nil {
+		return nil
 	}
 	p := HousesProbe{Expansion: expansion, Houses: houses}
 	page, err := client.Feed(ctx, mv.FeedQuery{
@@ -84,7 +87,11 @@ func ProbeHouses(
 	}
 	log.Info("houses probe", "expansion", expansion, "houses", houses,
 		"count", p.Count, "error", p.Error)
-	return os.WriteFile(filepath.Join(c.Dir(), ProbeFile), b, 0o640)
+	path := filepath.Join(c.Dir(), ProbeFile)
+	if err := os.WriteFile(path+".tmp", b, 0o640); err != nil {
+		return err
+	}
+	return os.Rename(path+".tmp", path)
 }
 
 // ScoredConfig sets ScoredSlices.
@@ -126,24 +133,12 @@ func ScoredSlices(
 		Between:  cfg.Between,
 		Write:    orderWriter(cfg.OrderConfig),
 	}
-	var list []ListedSlice
-	var listed time.Time
+	var ls listState
+	fails := 0
 	for {
 		key := unfinished(st)
 		if key == "" {
-			if listed.IsZero() || time.Since(listed) >= listEvery {
-				l, err := cfg.List(ctx)
-				if err != nil {
-					// The last list stays in use, and the read tries again
-					// in 5 minutes. The job writes a new list each day.
-					log.Warn("slice list", "err", err)
-					listed = time.Now().Add(listRetry - listEvery)
-				} else {
-					list, listed = l, time.Now()
-					log.Info("slice list", "slices", len(l))
-				}
-			}
-			next, rank := nextListed(st, list)
+			next, rank := ls.next(ctx, log, cfg, st)
 			if next == nil {
 				if err := idle(ctx, cfg); err != nil {
 					return err
@@ -160,9 +155,26 @@ func ScoredSlices(
 				return err
 			}
 		}
-		if err := readScored(ctx, log, client, c, st, key, dcfg); err != nil {
-			return fmt.Errorf("scored slice %s: %w", key, err)
+		err := readScored(ctx, log, client, c, st, key, dcfg)
+		if ctx.Err() != nil {
+			return ctx.Err()
 		}
+		if err != nil {
+			// The client retries what can pass. An error here is a refusal of
+			// the query or a failed write: give up the slice, so a restart does
+			// not send the same request again. Three in a row stop the crawl.
+			fails++
+			if fails >= maxFails {
+				return fmt.Errorf("scored slice %s: %w", key, err)
+			}
+			log.Error("scored slice failed", "slice", key, "err", err)
+			st.Slices[key].Done, st.Slices[key].Error = true, err.Error()
+			if err := c.Checkpoint(st); err != nil {
+				return err
+			}
+			continue
+		}
+		fails = 0
 	}
 }
 
@@ -235,4 +247,33 @@ func readScored(
 	}
 	log.Info("scored slice done", "slice", key, "count", sl.Count, "stored", sl.Stored)
 	return nil
+}
+
+// listState is the last list that the crawl read, and when.
+type listState struct {
+	list   []ListedSlice
+	listed time.Time
+}
+
+// next reads the list again if it is an hour old, and returns the first
+// slice of it that the state does not have, and its rank.
+func (l *listState) next(
+	ctx context.Context,
+	log *slog.Logger,
+	cfg ScoredConfig,
+	st *OrderState,
+) (*ListedSlice, int) {
+	if l.listed.IsZero() || time.Since(l.listed) >= listEvery {
+		list, err := cfg.List(ctx)
+		if err != nil {
+			// The last list stays in use, and the read tries again in 5
+			// minutes. The job writes a new list each day.
+			log.Warn("slice list", "err", err)
+			l.listed = time.Now().Add(listRetry - listEvery)
+		} else {
+			l.list, l.listed = list, time.Now()
+			log.Info("slice list", "slices", len(list))
+		}
+	}
+	return nextListed(st, l.list)
 }
