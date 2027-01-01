@@ -161,7 +161,7 @@ user wants fast queries and correct, durable data.
     rule by age can delete the current snapshot, so the bucket has none.
   - The build changes `manifest.json` only after the upload is complete.
   - The build uploads only if the content changed.
-- The build runs every hour on den, from a systemd timer. Later it becomes
+- The build runs every hour on den (every 24 hours since 2026-12-31, see the amendment of that date), from a systemd timer. Later it becomes
   a daily build in a GitHub Actions workflow (amended 2026-12-04). The
   `deck_delta` rows keep the sites current between two builds. The full
   Master Vault crawl stays on den.

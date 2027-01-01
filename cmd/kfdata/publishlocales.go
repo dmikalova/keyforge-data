@@ -60,7 +60,7 @@ type localeSink interface {
 // each language, and publishes the list of the languages. It uses the
 // published English dataset, so the card IDs match the dataset of the
 // sites. It publishes only the files that changed. With -fill-images=false
-// it does not fill images: den fills them every hour. With -every it runs
+// it does not fill images: den fills them every day. With -every it runs
 // again after that time, until the process stops.
 func publishLocales(ctx context.Context, log *slog.Logger, store *raw.Store, args []string) error {
 	fs := flag.NewFlagSet("publish-locales", flag.ContinueOnError)
@@ -75,7 +75,7 @@ func publishLocales(ctx context.Context, log *slog.Logger, store *raw.Store, arg
 	fillImages := fs.Bool(
 		"fill-images",
 		true,
-		"fill the card images of each language from Master Vault (den does it every hour)",
+		"fill the card images of each language from Master Vault (den does it every day)",
 	)
 	if err := fs.Parse(args); err != nil {
 		return err

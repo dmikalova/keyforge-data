@@ -108,7 +108,7 @@ The 9-minute slices did not give the full deck crawl enough time. A Cloud
 Run instance that runs all the time costs about $50 a month. So the full
 crawl does not run in the service.
 
-- den runs the full crawl, the locale crawl and the hourly index build as
+- den runs the full crawl, the locale crawl and the daily index build (since 2026-12-31) as
   rootless quadlets in the den repository. They write to the same buckets.
 - The service keeps the API, the publisher and the newest-deck tail on the
   warm requests.
