@@ -74,6 +74,16 @@ type compactCrawl struct {
 	manifest Manifest
 	settled  bool
 	files    []string // the shard file names, sorted
+	// lock is the exclusive lock of a settled crawl (lockCrawl).
+	lock *os.File
+}
+
+// release unlocks the crawl.
+func (c *compactCrawl) release() {
+	if c.lock != nil {
+		_ = c.lock.Close()
+		c.lock = nil
+	}
 }
 
 // patch is the metadata that a kept record takes from the repeats that the
@@ -110,6 +120,11 @@ func (s *Store) Compact(opt CompactOptions) (CompactStats, error) {
 	if err != nil {
 		return st, err
 	}
+	defer func() {
+		for _, c := range crawls {
+			c.release()
+		}
+	}()
 	st.Crawls = len(crawls)
 	for _, c := range crawls {
 		if c.settled {
@@ -137,6 +152,12 @@ func (s *Store) Compact(opt CompactOptions) (CompactStats, error) {
 	}
 	patchData, err := readPatches(crawls, patches)
 	if err != nil {
+		return st, err
+	}
+	// First the shards that take data from a removed record, with nothing
+	// removed: a run that stops later still has the records that give the
+	// data.
+	if err := applyPatches(crawls, patches, patchData); err != nil {
 		return st, err
 	}
 	for ci, c := range crawls {
@@ -171,10 +192,47 @@ func (s *Store) compactCrawls(opt CompactOptions) ([]*compactCrawl, error) {
 	slices.Sort(ids)
 	var out []*compactCrawl
 	for _, id := range ids {
-		dir := filepath.Join(s.Root, "crawls", id)
+		c, err := openCompactCrawl(filepath.Join(s.Root, "crawls", id), id, opt)
+		if err != nil {
+			for _, o := range out {
+				o.release()
+			}
+			return nil, err
+		}
+		if c == nil {
+			continue
+		}
+		dir := c.dir
+		entries, err := os.ReadDir(filepath.Join(dir, "decks"))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return nil, err
+		}
+		names := map[string]bool{}
+		for _, e := range entries {
+			names[e.Name()] = true
+		}
+		for n := range names {
+			if strings.HasSuffix(n, ".jsonl.zst") || strings.HasSuffix(n, ".jsonl") &&
+				// A crash between the compression and the remove of the open
+				// shard leaves both files: the closed shard has the records.
+				!names[n+".zst"] {
+				c.files = append(c.files, n)
+			}
+		}
+		slices.Sort(c.files)
+		out = append(out, c)
+	}
+	return out, nil
+}
+
+// openCompactCrawl reads the manifest of a crawl. A crawl that looks settled
+// is locked exclusively: if a crawler holds the crawl, it is not settled.
+// It returns nil for a directory without a manifest.
+func openCompactCrawl(dir, id string, opt CompactOptions) (*compactCrawl, error) {
+	read := func() (*compactCrawl, error) {
 		b, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
 		if errors.Is(err, fs.ErrNotExist) {
-			continue
+			return nil, nil
 		}
 		if err != nil {
 			return nil, err
@@ -184,20 +242,30 @@ func (s *Store) compactCrawls(opt CompactOptions) ([]*compactCrawl, error) {
 			return nil, fmt.Errorf("raw: decode manifest of %s: %w", id, err)
 		}
 		c.settled = c.manifest.Done || opt.Now.Sub(c.manifest.Updated) >= opt.Settle
-		entries, err := os.ReadDir(filepath.Join(dir, "decks"))
-		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return nil, err
-		}
-		for _, e := range entries {
-			n := e.Name()
-			if strings.HasSuffix(n, ".jsonl.zst") || strings.HasSuffix(n, ".jsonl") {
-				c.files = append(c.files, n)
-			}
-		}
-		slices.Sort(c.files)
-		out = append(out, c)
+		return c, nil
 	}
-	return out, nil
+	c, err := read()
+	if err != nil || c == nil || !c.settled {
+		return c, err
+	}
+	lock, err := lockCrawl(dir, true, false)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if errLocked(err) {
+		c.settled = false
+		return c, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	// The crawler can have written the crawl before the lock.
+	if c, err = read(); err != nil || c == nil || !c.settled {
+		_ = lock.Close()
+		return c, err
+	}
+	c.lock = lock
+	return c, nil
 }
 
 // crawlBytes returns the bytes of the shards and the places files of a crawl.
@@ -273,6 +341,9 @@ func eachLine(path string, fn func(no int, line []byte) error) error {
 	}
 }
 
+// errStopLines stops eachLine before the end of a shard.
+var errStopLines = errors.New("raw: stop")
+
 // lineRecord is the part of a record line that the compaction reads.
 type lineRecord struct {
 	Fetched    time.Time      `json:"fetched"`
@@ -306,33 +377,26 @@ func readEntries(crawls []*compactCrawl, log *slog.Logger) ([]entry, error) {
 	for ci, c := range crawls {
 		for fi, name := range c.files {
 			path := filepath.Join(c.dir, "decks", name)
+			// The crawler can have written lines of the open shard of its crawl
+			// that the manifest does not count yet, and a restart cuts them. They
+			// are not records until the manifest counts them.
+			limit := -1
+			if !c.settled && strings.HasSuffix(name, ".jsonl") {
+				limit = c.manifest.Open
+			}
 			err := eachLine(path, func(no int, line []byte) error {
-				var rec lineRecord
-				if err := json.Unmarshal(line, &rec); err != nil {
-					return fmt.Errorf("%s line %d: %w", path, no+1, err)
+				if limit >= 0 && no >= limit {
+					return errStopLines
 				}
-				id, err := deckID(rec.Deck)
+				e, err := parseEntry(line, locales)
 				if err != nil {
 					return fmt.Errorf("%s line %d: %w", path, no+1, err)
 				}
-				loc, ok := locales[rec.Locale]
-				if !ok {
-					if len(locales) >= 255 {
-						return errors.New("raw: more than 255 locales")
-					}
-					loc = uint8(len(locales))
-					locales[rec.Locale] = loc
-				}
-				h := sha256.Sum256(rec.Deck)
-				out = append(out, entry{
-					id: idKey(id), hash: [16]byte(h[:16]), fetched: rec.Fetched.UnixNano(),
-					recKey: recKey{int32(ci), int32(fi), int32(no)}, loc: loc,
-					dump: rec.Source == SourceDump, acc: len(rec.Accolades) > 0,
-					prophecy: len(rec.Prophecies) > 0,
-				})
+				e.recKey = recKey{int32(ci), int32(fi), int32(no)}
+				out = append(out, e)
 				return nil
 			})
-			if err != nil {
+			if err != nil && !errors.Is(err, errStopLines) {
 				return nil, err
 			}
 		}
@@ -341,6 +405,32 @@ func readEntries(crawls []*compactCrawl, log *slog.Logger) ([]entry, error) {
 		}
 	}
 	return out, nil
+}
+
+// parseEntry reads what the first pass keeps of a record line.
+func parseEntry(line []byte, locales map[string]uint8) (entry, error) {
+	var rec lineRecord
+	if err := json.Unmarshal(line, &rec); err != nil {
+		return entry{}, err
+	}
+	id, err := deckID(rec.Deck)
+	if err != nil {
+		return entry{}, err
+	}
+	loc, ok := locales[rec.Locale]
+	if !ok {
+		if len(locales) >= 255 {
+			return entry{}, errors.New("raw: more than 255 locales")
+		}
+		loc = uint8(len(locales))
+		locales[rec.Locale] = loc
+	}
+	h := sha256.Sum256(rec.Deck)
+	return entry{
+		id: idKey(id), hash: [16]byte(h[:16]), fetched: rec.Fetched.UnixNano(), loc: loc,
+		dump: rec.Source == SourceDump, acc: len(rec.Accolades) > 0,
+		prophecy: len(rec.Prophecies) > 0,
+	}, nil
 }
 
 func cmpKey(a, b recKey) int {
@@ -697,19 +787,30 @@ func rewriteShard(
 ) error {
 	name := c.files[fi]
 	path := filepath.Join(c.dir, "decks", name)
+	// The patch pass (remove is nil) keeps the name and the format of an open
+	// shard, so the manifest stays right. The removal pass closes it.
 	dst := path
-	if !strings.HasSuffix(name, ".zst") {
-		dst = path + ".zst"
+	closed := strings.HasSuffix(name, ".zst")
+	if !closed && remove != nil {
+		dst, closed = path+".zst", true
+	}
+	if dst != path && fileExists(dst) {
+		return fmt.Errorf("raw: %s is in the way of %s", dst, path)
 	}
 	tmp := dst + ".tmp"
 	out, err := os.Create(tmp)
 	if err != nil {
 		return err
 	}
-	enc, err := zstd.NewWriter(out, zstd.WithEncoderLevel(zstd.SpeedBetterCompression))
-	if err != nil {
-		_ = out.Close()
-		return err
+	var w io.Writer = out
+	var enc *zstd.Encoder
+	if closed {
+		enc, err = zstd.NewWriter(out, zstd.WithEncoderLevel(zstd.SpeedBetterCompression))
+		if err != nil {
+			_ = out.Close()
+			return err
+		}
+		w = enc
 	}
 	err = eachLine(path, func(no int, line []byte) error {
 		k := recKey{ci, fi, int32(no)}
@@ -722,13 +823,13 @@ func rewriteShard(
 				return err
 			}
 		}
-		if _, err := enc.Write(line); err != nil {
+		if _, err := w.Write(line); err != nil {
 			return err
 		}
-		_, err := io.WriteString(enc, "\n")
+		_, err := io.WriteString(w, "\n")
 		return err
 	})
-	if err == nil {
+	if err == nil && enc != nil {
 		err = enc.Close()
 	}
 	if err == nil {
@@ -745,6 +846,7 @@ func rewriteShard(
 		return err
 	}
 	if dst != path {
+		c.files[fi] = name + ".zst"
 		return os.Remove(path)
 	}
 	return nil
@@ -810,4 +912,25 @@ func syncManifest(c *compactCrawl) (Manifest, error) {
 		}
 	}
 	return m, nil
+}
+
+// applyPatches rewrites each shard that has a kept record with a patch, and
+// removes nothing.
+func applyPatches(
+	crawls []*compactCrawl,
+	from map[recKey]patchFrom,
+	data map[recKey]patch,
+) error {
+	type shardKey struct{ crawl, file int32 }
+	shards := map[shardKey]bool{}
+	for k := range from {
+		shards[shardKey{k.crawl, k.file}] = true
+	}
+	for sk := range shards {
+		err := rewriteShard(sk.crawl, sk.file, crawls[sk.crawl], nil, data)
+		if err != nil {
+			return fmt.Errorf("raw: patch %s: %w", crawls[sk.crawl].id, err)
+		}
+	}
+	return nil
 }

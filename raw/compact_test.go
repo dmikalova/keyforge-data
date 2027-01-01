@@ -2,6 +2,7 @@ package raw
 
 import (
 	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -268,5 +269,86 @@ func TestCompactRewritesAnOpenShardOfASettledCrawl(t *testing.T) {
 	}
 	if c.Manifest.Decks != 1 || c.Manifest.Open != 0 || len(c.Manifest.Shards) != 1 {
 		t.Errorf("manifest = %+v", c.Manifest)
+	}
+}
+
+func TestCompactKeepsTheRecordsOfAClosedShardWithALeftoverOpenShard(t *testing.T) {
+	s, _ := Open(t.TempDir())
+	putCrawl(t, s, "x", true, rec("d1", "a", 1, "feed"))
+	dir := filepath.Join(s.Root, "crawls", "x", "decks")
+	// A crash after the compression and before the remove of the open shard.
+	line, err := os.ReadFile(filepath.Join(dir, "00000.jsonl"))
+	if err != nil {
+		// Close(done) moved the open shard into 00000.jsonl.zst.
+		line = nil
+	}
+	if line == nil {
+		b, _ := json.Marshal(rec("d1", "a", 1, "feed"))
+		line = make([]byte, len(append(b, '\n')))
+		copy(line, append(b, '\n'))
+	}
+	if err := os.WriteFile(filepath.Join(dir, "00000.jsonl"), line, 0o640); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Compact(CompactOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	count := func(int, []byte) error { n++; return nil }
+	if err := eachLine(filepath.Join(dir, "00000.jsonl.zst"), count); err != nil || n != 1 {
+		t.Errorf("the closed shard has %d records, %v; want 1", n, err)
+	}
+}
+
+func TestCompactIgnoresLinesThatTheManifestDoesNotCount(t *testing.T) {
+	s, _ := Open(t.TempDir())
+	putCrawl(t, s, "a", true, rec("d1", "a", 1, "feed"))
+	putCrawl(t, s, "b", false)
+	// The crawler wrote a line after its last checkpoint.
+	b, _ := json.Marshal(rec("d1", "a", 2, "feed"))
+	path := filepath.Join(s.Root, "crawls", "b", "decks", "00000.jsonl")
+	if err := os.WriteFile(path, append(b, '\n'), 0o640); err != nil {
+		t.Fatal(err)
+	}
+	st, err := s.Compact(CompactOptions{Settle: time.Hour, Now: time.Now()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Repeats != 0 || len(records(t, s, "a")) != 1 {
+		t.Errorf("stats = %+v", st)
+	}
+}
+
+func TestCompactLeavesACrawlThatACrawlerHoldsOpen(t *testing.T) {
+	s, _ := Open(t.TempDir())
+	c, err := s.OpenCrawl("x", "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, h := range []int{1, 2} {
+		if err := c.WriteRecord(rec("d1", "a", h, "feed")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := c.Checkpoint(nil); err != nil {
+		t.Fatal(err)
+	}
+	// A manifest as old as you like: the crawler still holds the crawl.
+	st, err := s.Compact(CompactOptions{Settle: 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Repeats != 0 || st.Settled != 0 {
+		t.Errorf("stats with the crawl open = %+v", st)
+	}
+	if err := c.Close(nil, false); err != nil {
+		t.Fatal(err)
+	}
+	st, err = s.Compact(CompactOptions{Settle: 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Repeats != 1 {
+		t.Errorf("stats after the close = %+v", st)
 	}
 }

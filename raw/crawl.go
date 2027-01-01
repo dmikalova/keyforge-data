@@ -54,6 +54,8 @@ type Crawl struct {
 
 	open *os.File
 	buf  *bufio.Writer
+	// lock is the shared lock of the crawl directory (lockCrawl).
+	lock *os.File
 
 	// Sink gets the decks of each checkpoint, after the checkpoint saved
 	// them. The deck crawl uses it to write the deck_delta rows (ADR 0009).
@@ -69,18 +71,26 @@ func (s *Store) OpenCrawl(id, mode string) (*Crawl, error) {
 		return nil, err
 	}
 	c := &Crawl{store: s, dir: dir}
+	lock, err := lockCrawl(dir, false, true)
+	if err != nil {
+		return nil, err
+	}
+	c.lock = lock
 	b, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		now := time.Now().UTC()
 		c.Manifest = Manifest{ID: id, Mode: mode, Started: now, Updated: now}
 	case err != nil:
+		_ = lock.Close()
 		return nil, err
 	default:
 		if err := json.Unmarshal(b, &c.Manifest); err != nil {
+			_ = lock.Close()
 			return nil, fmt.Errorf("raw: decode manifest of %s: %w", id, err)
 		}
 		if c.Manifest.Mode != mode {
+			_ = lock.Close()
 			return nil, fmt.Errorf(
 				"raw: crawl %s has mode %q, not %q",
 				id, c.Manifest.Mode, mode,
@@ -88,6 +98,7 @@ func (s *Store) OpenCrawl(id, mode string) (*Crawl, error) {
 		}
 	}
 	if err := c.openShard(); err != nil {
+		_ = lock.Close()
 		return nil, err
 	}
 	return c, nil
@@ -298,7 +309,8 @@ func (c *Crawl) Close(state any, done bool) error {
 	if err := c.Checkpoint(state); err != nil {
 		return err
 	}
-	return c.open.Close()
+	err := c.open.Close()
+	return errors.Join(err, c.lock.Close())
 }
 
 func compressFile(src, dst string) error {
