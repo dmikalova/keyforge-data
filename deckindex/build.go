@@ -961,3 +961,24 @@ func (b *Builder) SetRegistered(id string, t time.Time) bool {
 	b.decks[key] = p
 	return true
 }
+
+// SeeFetch tells the builder about a fetch of a deck whose record the
+// compaction removed (raw.Place.Removed). It lowers the first fetch of the
+// deck, like Add does for a record, and it reports whether the builder has
+// the deck. Call it after the Add of all records. It does not change the
+// newest fetch: the compaction keeps the newest record of a deck.
+func (b *Builder) SeeFetch(id string, t time.Time) bool {
+	key, ok := ParseID(id)
+	if !ok {
+		return false
+	}
+	p, ok := b.decks[key]
+	if !ok {
+		return false
+	}
+	if t.Before(p.seenTime()) {
+		p.setSeen(t)
+		b.decks[key] = p
+	}
+	return true
+}

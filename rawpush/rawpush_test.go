@@ -116,3 +116,28 @@ func TestState(t *testing.T) {
 		t.Error("a pusher without State loaded a state")
 	}
 }
+
+func TestIsStale(t *testing.T) {
+	cases := map[string]bool{
+		"crawls/decks/decks/00004.jsonl":         true,
+		"crawls/decks/decks/00003.jsonl.zst":     false,
+		"crawls/decks/feed-order.jsonl":          true,
+		"crawls/slices/order/2026-12-31.jsonl":   true,
+		"crawls/slices/places.jsonl":             false,
+		"crawls/slices/manifest.json":            false,
+		"linked/cards/en/x/order/abc.jsonl":      false,
+		"crawls/decks/decks/x/feed-order.jsonl":  false,
+		"crawls/decks/order/2026-12-31.json.bak": false,
+	}
+	for rel, want := range cases {
+		if got := isStale(rel); got != want {
+			t.Errorf("isStale(%q) = %v, want %v", rel, got, want)
+		}
+	}
+}
+
+func TestIsStoreFileSkipsADotDirectory(t *testing.T) {
+	if isStoreFile(".fold/crawls/x/manifest.json") || !isStoreFile("crawls/x/manifest.json") {
+		t.Error("a dot directory is not part of the store")
+	}
+}

@@ -310,11 +310,13 @@ func SliceOrder(store *raw.Store, id string, sl OrderSlice) ([]string, error) {
 			}
 		}
 	}
-	for r, err := range OrderRows(filepath.Join(store.Root, "crawls", id)) {
+	for r, err := range raw.ReadPlaces(filepath.Join(store.Root, "crawls", id)) {
 		if err != nil {
 			return nil, err
 		}
-		see(r.Deck, r.Feed)
+		if r.Placed() {
+			see(r.Deck, r.Feed)
+		}
 	}
 	for rec, err := range store.Records(id) {
 		if err != nil {

@@ -35,6 +35,8 @@ import (
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
+
+	"github.com/dmikalova/keyforge-data/raw"
 )
 
 // CredentialsEnv is the environment variable with the JSON key of a service
@@ -122,12 +124,15 @@ type stored struct {
 
 // isStoreFile reports whether a store path is a file that the push copies:
 // a record, a manifest, or a shard. It leaves out temporary files, backups,
-// dot files, and the Go files of a store root in the repository.
+// dot files and the files in a dot directory (the staging of a fold of
+// the records of data.keyforge.cards), and the Go files of a store root in the repository.
 func isStoreFile(rel string) bool {
-	base := path.Base(rel)
-	if strings.HasPrefix(base, ".") {
-		return false
+	for part := range strings.SplitSeq(rel, "/") {
+		if strings.HasPrefix(part, ".") {
+			return false
+		}
 	}
+	base := path.Base(rel)
 	for _, ext := range []string{".json", ".jsonl", ".jsonl.zst"} {
 		if strings.HasSuffix(base, ext) {
 			return true
@@ -422,7 +427,9 @@ func isPreconditionFailed(err error) bool {
 	return errors.As(err, &e) && e.Code == http.StatusPreconditionFailed
 }
 
-// deleteStale deletes the open shards in the bucket that the crawl closed. It
+// deleteStale deletes the open shards in the bucket that the crawl closed, and
+// the feed-order.jsonl and order files that the compaction folded into the
+// places log. It
 // deletes only the shards of the crawls that the local store has: another
 // writer of the prefix, such as another Cloud Run instance, keeps its own.
 func (p *Pusher) deleteStale(
@@ -431,7 +438,7 @@ func (p *Pusher) deleteStale(
 	local map[string]bool,
 ) error {
 	for name := range objects {
-		if local[name] || !isOpenShard(name) || !p.hasCrawl(name) {
+		if local[name] || !isStale(p.rel(name)) || !p.hasCrawl(name) {
 			continue
 		}
 		if err := p.Bucket.Object(name).Delete(ctx); err != nil &&
@@ -442,6 +449,35 @@ func (p *Pusher) deleteStale(
 		p.Log.Info("deleted closed open shard", "object", name)
 	}
 	return nil
+}
+
+// isStale reports whether an object of a crawl is one that a local store
+// can leave out for good: an open shard, or a file that the places log
+// replaced (raw.PlacesFile).
+func isStale(rel string) bool {
+	if isOpenShard(rel) {
+		return true
+	}
+	parts := strings.Split(rel, "/")
+	if len(parts) == 3 && parts[0] == "crawls" && parts[2] == raw.LegacyPlacesFile {
+		return true
+	}
+	return len(parts) == 4 && parts[0] == "crawls" && parts[2] == raw.LegacyOrderDir &&
+		strings.HasSuffix(parts[3], ".jsonl")
+}
+
+// Delete deletes objects of the prefix, by their path under it. An object
+// that is not there is not an error. It returns the number deleted.
+func (p *Pusher) Delete(ctx context.Context, rels []string) (int, error) {
+	n := 0
+	for _, rel := range rels {
+		err := p.Bucket.Object(p.object(rel)).Delete(ctx)
+		if err != nil && !errors.Is(err, storage.ErrObjectNotExist) {
+			return n, fmt.Errorf("rawpush: delete %s: %w", rel, err)
+		}
+		n++
+	}
+	return n, nil
 }
 
 // isOpenShard reports whether an object is the open shard of a crawl:

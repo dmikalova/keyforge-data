@@ -16,7 +16,7 @@ Conventions for this repository. The vocabulary is in
 | ------------------------- | ----------------------------------------------------------- |
 | `sets`                    | The set table with the Master Vault expansion IDs           |
 | `mv`                      | The paced Master Vault client and the response parser       |
-| `raw`                     | The raw store: deck shards, linked objects, crawl manifests |
+| `raw`                     | The raw store: shards, objects, manifests, places log       |
 | `crawl`                   | The crawl modes (feed scan, refresh) and the greedy cover   |
 | `cmd/kfdata`              | The CLI that the `raw:*` mage targets run                   |
 | `sources/mv`              | Committed crawl outputs, for example the cover deck lists   |

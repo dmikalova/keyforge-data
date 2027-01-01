@@ -186,12 +186,12 @@ func orderDecks(store *raw.Store) (map[int][]crawl.OrderDeck, error) {
 	if err != nil {
 		return nil, err
 	}
-	place := func(rows iter.Seq2[crawl.FeedOrder, error]) error {
+	place := func(rows iter.Seq2[raw.Place, error]) error {
 		for r, err := range rows {
 			if err != nil {
 				return err
 			}
-			if in := decks[r.Deck]; in != nil {
+			if in := decks[r.Deck]; in != nil && r.Placed() {
 				in.placed = true
 			}
 		}
@@ -203,10 +203,7 @@ func orderDecks(store *raw.Store) (map[int][]crawl.OrderDeck, error) {
 	}
 	for _, id := range ids {
 		dir := filepath.Join(store.Root, "crawls", id)
-		if err := place(crawl.ReadFeedOrder(filepath.Join(dir, crawl.FeedOrderFile))); err != nil {
-			return nil, err
-		}
-		if err := place(crawl.OrderRows(dir)); err != nil {
+		if err := place(raw.ReadPlaces(dir)); err != nil {
 			return nil, err
 		}
 	}

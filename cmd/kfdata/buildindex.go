@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
 	"runtime"
 	"runtime/debug"
 	"strings"
@@ -213,6 +214,9 @@ func buildOnce(
 		err = nil
 	}
 	if err != nil {
+		return err
+	}
+	if err := applyPlaces(src.stores(), b, &total); err != nil {
 		return err
 	}
 	log.Info("records read", "records", records, "decks", b.Len(), "heapMiB", liveHeapMiB(),
@@ -481,14 +485,22 @@ type mvTotal struct {
 	at    time.Time
 }
 
-func (t *mvTotal) see(rec raw.Record) {
-	f := rec.Feed
+func (t *mvTotal) see(rec raw.Record) { t.seeAt(rec.Feed, rec.Fetched) }
+
+// seePlace counts the feed place of a fetch that the compaction removed.
+func (t *mvTotal) seePlace(p raw.Place) {
+	if p.Placed() {
+		t.seeAt(&p.Feed, p.Fetched)
+	}
+}
+
+func (t *mvTotal) seeAt(f *raw.FeedPos, fetched time.Time) {
 	// Only an unfiltered feed query counts every deck.
 	if f == nil || f.Expansion != 0 || len(f.Houses) > 0 || f.Search != "" {
 		return
 	}
-	if rec.Fetched.After(t.at) {
-		t.count, t.at = f.Count, rec.Fetched
+	if fetched.After(t.at) {
+		t.count, t.at = f.Count, fetched
 	}
 }
 
@@ -522,4 +534,35 @@ func applyDates(ctx context.Context, log *slog.Logger, b *deckindex.Builder, src
 	log.Info("registration dates applied", "src", src, "rows", rows, "decks", set,
 		"without", b.Len()-set)
 	return nil
+}
+
+// eachPlaceIn calls fn with every row of the places logs of the stores.
+func eachPlaceIn(stores []*raw.Store, fn func(raw.Place)) error {
+	for _, s := range stores {
+		ids, err := s.Crawls()
+		if err != nil {
+			return err
+		}
+		for _, id := range ids {
+			for p, err := range raw.ReadPlaces(filepath.Join(s.Root, "crawls", id)) {
+				if err != nil {
+					return err
+				}
+				fn(p)
+			}
+		}
+	}
+	return nil
+}
+
+// applyPlaces tells the builder about the fetches that the compaction
+// removed. The places come after the records: the compaction writes a place
+// before it removes the record.
+func applyPlaces(stores []*raw.Store, b *deckindex.Builder, total *mvTotal) error {
+	return eachPlaceIn(stores, func(p raw.Place) {
+		if p.Removed {
+			b.SeeFetch(p.Deck, p.Fetched)
+			total.seePlace(p)
+		}
+	})
 }

@@ -85,3 +85,38 @@ compaction on den removes the repeats.**
 - This changes the rule "keep raw data raw" in AGENTS.md: the deck
   object stays as received, and the compaction can change the other
   fields of a record.
+
+## Amendment (2027-01-01): how the compaction works (T-109)
+
+`kfdata compact` and `kfdata tidy` (package `raw`, `Store.Compact`) do the
+amendment of 2026-12-31:
+
+- **A repeat is a record with the same deck object, byte for byte, as the
+  record of the same deck and language before it** (in the time order of the
+  fetch). The newest record of such a run stays, so the newest fetch of a deck
+  stays as it is, and a deck object that comes back after another one (A, B,
+  A) stays. This keeps the deck that `build-index` shows the same. The
+  accolades and the prophecy order of a removed record go to the record that
+  stays, if it has none.
+- **The places log** is `crawls/<id>/places.jsonl`: one row for each removed
+  record, `{deck, fetched, feed, removed: true}`, and the rows that the
+  compaction folds in from `feed-order.jsonl` and `order/*.jsonl`. Read it with
+  `raw.ReadPlaces`. A row with `removed` keeps the fetch time of a deck for
+  the first fetch (`deckindex.Builder.SeeFetch`, `dates.Loader`). A feed place
+  has a page of 1 or more. The set crawls have an empty `ordering`, so the
+  page tells.
+- **A dump record goes** when the deck has a record that is not from a dump.
+- **The compaction rewrites only a settled crawl**: a crawl that is done, or
+  that has had no change for 72 hours. The crawler keeps the manifest and the
+  open shard of its crawl, so no other crawl is safe to rewrite. A removed
+  record goes only if the record that stays is in a settled crawl, or does
+  not need the data of the removed one.
+- The places log is written before the shards. A reader that reads the
+  records before the places never loses a fetch time or a place.
+- `kfdata fold-live` copies the settled crawls of `raw/mv-live` into the raw
+  store, checks the size and the CRC32C of each file, and only then deletes
+  the objects of the crawl from the bucket. A crawl that changed in the last
+  72 hours stays, because data.keyforge.cards pulls the crawls of the last day
+  before its snapshot.
+- `rawpush` deletes `feed-order.jsonl` and the order files of a crawl from the
+  bucket when the local store has folded them.

@@ -61,6 +61,9 @@ const usage = `usage: kfdata [-root dir] <command> [flags] [args]
 commands:
   crawl-sets [-crawl id] <set...|all>   scan the deck feed of each set
   push gs://bucket/prefix               copy the raw store to a bucket
+  compact [-settle D] [-dry-run]        remove repeats and dump records (ADR 0002)
+  fold-live [-delete] [-live-dir DIR]   copy the crawls of data.keyforge.cards into the store
+  tidy [-every D] [-delete] [-compact]  the fold and the compaction, each day
   crawl-decks [-crawl id] [-seed id] [-tail d]
   build-index -out gs://bucket/prefix|file [-dataset url|file]
                                         read every deck of the feed, then the new decks
@@ -208,6 +211,12 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return crawlSets(ctx, log, store, rest)
 	case "push":
 		return pushCmd(ctx, log, store, rest)
+	case "compact":
+		return compactCmd(ctx, log, store, rest)
+	case "fold-live":
+		return foldLiveCmd(ctx, log, store, rest)
+	case "tidy":
+		return tidyCmd(ctx, log, store, rest)
 	case "crawl-decks":
 		return crawlDecks(ctx, log, store, rest)
 	case "mv-report":

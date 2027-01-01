@@ -603,7 +603,7 @@ func (s *dataService) takeUnplaced(id string) bool {
 
 // ownDecks returns the decks of the stored crawls. The value is true when
 // the deck has a feed place: a record with raw.Record.Feed, or a row of
-// crawl.FeedOrderFile.
+// the places log (raw.ReadPlaces).
 func ownDecks(store *raw.Store) (map[string]bool, error) {
 	out := map[string]bool{}
 	err := eachDeck(store, true, func(rec raw.Record) error {
@@ -624,12 +624,11 @@ func ownDecks(store *raw.Store) (map[string]bool, error) {
 		return nil, err
 	}
 	for _, id := range ids {
-		path := filepath.Join(store.Root, "crawls", id, crawl.FeedOrderFile)
-		for row, err := range crawl.ReadFeedOrder(path) {
+		for row, err := range raw.ReadPlaces(filepath.Join(store.Root, "crawls", id)) {
 			if err != nil {
 				return nil, err
 			}
-			if _, ok := out[row.Deck]; ok {
+			if _, ok := out[row.Deck]; ok && row.Placed() {
 				out[row.Deck] = true
 			}
 		}

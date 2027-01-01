@@ -5,14 +5,12 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"io"
-	"iter"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/dmikalova/keyforge-data/crawl"
 	"github.com/dmikalova/keyforge-data/dok"
 	"github.com/dmikalova/keyforge-data/raw"
 	"github.com/dmikalova/keyforge-data/sets"
@@ -49,6 +47,9 @@ func (l *Loader) AddStore(s *raw.Store) error {
 	if err != nil {
 		return err
 	}
+	// The records come first: a place of a deck can be in a crawl before the
+	// crawl of its record (the compaction moves the place of a removed record
+	// to its crawl).
 	for _, id := range ids {
 		for rec, err := range s.Records(id) {
 			if err != nil {
@@ -58,21 +59,25 @@ func (l *Loader) AddStore(s *raw.Store) error {
 				return err
 			}
 		}
-		dir := filepath.Join(s.Root, "crawls", id)
-		// The order rows are the places that the order and the scored slice
-		// crawls give to decks that they already had.
-		for _, rows := range []iter.Seq2[crawl.FeedOrder, error]{
-			crawl.ReadFeedOrder(filepath.Join(dir, crawl.FeedOrderFile)),
-			crawl.OrderRows(dir),
-		} {
-			for row, err := range rows {
-				if err != nil {
-					return err
-				}
-				if i, ok := l.idx[row.Deck]; ok {
-					l.addPlace(i, &row.Feed, row.Fetched)
-					l.decks[i].Placed = true
-				}
+	}
+	for _, id := range ids {
+		// The places log also reads the feed places and the order rows that
+		// the crawlers still append (the order and the scored slice crawls
+		// give a place to decks that they already had).
+		for row, err := range raw.ReadPlaces(filepath.Join(s.Root, "crawls", id)) {
+			if err != nil {
+				return err
+			}
+			i, ok := l.idx[strings.ToLower(row.Deck)]
+			if !ok {
+				continue
+			}
+			if row.Removed && row.Fetched.Before(l.decks[i].Fetch) {
+				l.decks[i].Fetch = row.Fetched
+			}
+			if row.Placed() {
+				l.addPlace(i, &row.Feed, row.Fetched)
+				l.decks[i].Placed = true
 			}
 		}
 	}
