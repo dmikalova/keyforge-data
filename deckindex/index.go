@@ -52,7 +52,7 @@ const (
 	minFormat = 1
 	// writeFormat is the format that Write writes. It is not over the format
 	// that each site reads: deploy the readers before it changes.
-	writeFormat = 9
+	writeFormat = 10
 )
 
 // Header describes a snapshot.

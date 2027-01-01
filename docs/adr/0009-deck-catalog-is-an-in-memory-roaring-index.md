@@ -808,3 +808,6 @@ The order of the rollout:
 1. Deploy the readers (the decks site and data.keyforge.cards) with the code
    that reads format 10 and writes format 9 (`writeFormat`).
 2. Set `writeFormat` to 10, and deploy the build on den.
+
+1.293.1 is the first version that reads format 10. To go back, set
+`writeFormat` to 9 and run a build: the readers load each format.
