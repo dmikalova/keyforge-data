@@ -103,24 +103,38 @@ type chunkEncoder struct {
 // newChunkSlots makes the chunk slots of the slot prints. No print is at
 // or over limit.
 func newChunkSlots(slotPrint []uint16, limit int) (*chunkSlots, error) {
-	chunks := (len(slotPrint) + chunkSize - 1) / chunkSize
+	c := emptyChunkSlots(len(slotPrint), limit)
+	for k := range c.chunks {
+		table := slotPrint[k*chunkSize : min((k+1)*chunkSize, len(slotPrint))]
+		if err := c.load(k, table); err != nil {
+			return nil, err
+		}
+	}
+	return c, nil
+}
+
+// emptyChunkSlots returns the chunk slots of n slots, before load.
+func emptyChunkSlots(n, limit int) *chunkSlots {
+	chunks := (n + chunkSize - 1) / chunkSize
 	c := &chunkSlots{
-		slots:     len(slotPrint),
+		slots:     n,
 		chunks:    make([]slotChunk, chunks),
 		width:     (chunks + spareChunks + 63) / 64,
 		scratchOf: -1,
 	}
 	c.addPrints(limit)
-	for k := range chunks {
-		table := slotPrint[k*chunkSize : min((k+1)*chunkSize, len(slotPrint))]
-		for _, p := range table {
-			if int(p) > limit {
-				return nil, errors.New("deckindex: a slot print is outside the prints")
-			}
+	return c
+}
+
+// load makes chunk k from the prints of its slots.
+func (c *chunkSlots) load(k int, table []uint16) error {
+	for _, p := range table {
+		if int(p) > c.prints {
+			return errors.New("deckindex: a slot print is outside the prints")
 		}
-		c.chunks[k] = c.encode(k, table)
 	}
-	return c, nil
+	c.chunks[k] = c.encode(k, table)
+	return nil
 }
 
 // addPrints makes room for n prints.
@@ -609,22 +623,13 @@ func (x *Index) deckPrints(d uint32) (out [Stride]uint16) {
 }
 
 // setSlots sets the prints of the slots of deck d: a print plus 1 for
-// each slot, or 0. It keeps allSlots, the slots with a print.
+// each slot, or 0.
 func (x *Index) setSlots(d uint32, prints []uint16) {
 	if x.chunks == nil {
 		copy(x.s.SlotPrint[d*Stride:], prints)
 		return
 	}
-	first := d * Stride
-	if x.chunks.set(first, prints) {
-		for i, p := range prints {
-			if p != 0 {
-				x.allSlots.Add(first + uint32(i))
-			} else {
-				x.allSlots.Remove(first + uint32(i))
-			}
-		}
-	}
+	x.chunks.set(d*Stride, prints)
 	if x.layout != nil {
 		x.layout.set(x, d, prints)
 	}

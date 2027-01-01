@@ -3,6 +3,7 @@ package deckindex
 import (
 	"bytes"
 	"hash/maphash"
+	"maps"
 	"slices"
 	"strings"
 
@@ -106,7 +107,7 @@ func (x *Index) findTwins() {
 		it := bm.Iterator()
 		for it.HasNext() {
 			d := it.Next()
-			if base, ok := twinBase(exp, x.s.NameCol.Get(int(d))); ok {
+			if base, ok := twinBase(exp, x.name(d)); ok {
 				f := query.Fold(base)
 				x.twins.waiting[f] = append(x.twins.waiting[f], d)
 				x.twins.all.Add(d)
@@ -124,19 +125,60 @@ func (x *Index) findTwins() {
 	x.pairByCards()
 }
 
+// loadTwins takes the twins of a snapshot: the twin decks, and a deck and
+// its other deck for each entry of the pairs, in their order.
+func (x *Index) loadTwins(all *roaring.Bitmap, pairs []uint32) {
+	x.twins = twinState{
+		of:      make(map[uint32][]uint32, len(pairs)/2),
+		all:     all,
+		waiting: map[string][]uint32{},
+		byCards: map[uint64][]uint32{},
+		seed:    maphash.MakeSeed(),
+	}
+	for i := 0; i+1 < len(pairs); i += 2 {
+		x.twins.of[pairs[i]] = append(x.twins.of[pairs[i]], pairs[i+1])
+	}
+	// The order of the decks of a name is the order of findTwins: the decks
+	// of one set in their order.
+	for it := all.Iterator(); it.HasNext(); {
+		d := it.Next()
+		if base, ok := twinBase(x.s.Expansion[d], x.name(d)); ok {
+			f := query.Fold(base)
+			x.twins.waiting[f] = append(x.twins.waiting[f], d)
+		}
+	}
+	x.hashUnpaired(x.printKeys(NormalCardKey))
+}
+
+// twinPairs returns the pairs for loadTwins.
+func (x *Index) twinPairs() []uint32 {
+	var out []uint32
+	for _, d := range slices.Sorted(maps.Keys(x.twins.of)) {
+		for _, t := range x.twins.of[d] {
+			out = append(out, d, t)
+		}
+	}
+	return out
+}
+
+// hashUnpaired puts the twin decks without a pair in byCards.
+func (x *Index) hashUnpaired(printKey []int32) {
+	r := x.reader()
+	for it := x.twins.all.Iterator(); it.HasNext(); {
+		if d := it.Next(); len(x.twins.of[d]) == 0 {
+			h := hashKeys(x.twins.seed, x.deckKeys(r, d, printKey, nil))
+			x.twins.byCards[h] = append(x.twins.byCards[h], d)
+		}
+	}
+}
+
 // pairByCards pairs the twin decks that the names do not pair with the
 // deck of the same set that has the same cards, with each evil twin as its
 // normal card. A Russian twin name has the base name in another grammatical
 // case, so only the cards pair it.
 func (x *Index) pairByCards() {
-	printKey := x.printKeys(NormalCardKey)
-	it := x.twins.all.Iterator()
-	for it.HasNext() {
-		if d := it.Next(); len(x.twins.of[d]) == 0 {
-			h := hashKeys(x.twins.seed, x.deckKeys(d, printKey, nil))
-			x.twins.byCards[h] = append(x.twins.byCards[h], d)
-		}
-	}
+	printKey, r := x.printKeys(NormalCardKey), x.reader()
+	x.hashUnpaired(printKey)
 	if len(x.twins.byCards) == 0 {
 		return
 	}
@@ -144,7 +186,7 @@ func (x *Index) pairByCards() {
 		if bm := x.setBM[exp]; bm != nil {
 			it := bm.Iterator()
 			for it.HasNext() {
-				x.matchCards(it.Next(), printKey)
+				x.matchCards(r, it.Next(), printKey)
 			}
 		}
 	}
@@ -152,17 +194,17 @@ func (x *Index) pairByCards() {
 
 // matchCards pairs a deck that is not a twin deck with the unpaired twin
 // decks that have its cards.
-func (x *Index) matchCards(d uint32, printKey []int32) {
+func (x *Index) matchCards(r *slotReader, d uint32, printKey []int32) {
 	if x.twins.all.Contains(d) {
 		return
 	}
-	keys := x.deckKeys(d, printKey, nil)
+	keys := x.deckKeys(r, d, printKey, nil)
 	if len(keys) == 0 {
 		return
 	}
 	for _, t := range x.twins.byCards[hashKeys(x.twins.seed, keys)] {
 		if x.s.Expansion[t] == x.s.Expansion[d] &&
-			slices.Equal(x.deckKeys(t, printKey, nil), keys) {
+			slices.Equal(x.deckKeys(nil, t, printKey, nil), keys) {
 			x.pairTwins(t, d)
 		}
 	}
@@ -185,7 +227,7 @@ func (x *Index) addTwin(d uint32) {
 	if _, ok := twinPatterns[exp]; !ok || x.twins.of == nil {
 		return
 	}
-	if base, ok := twinBase(exp, x.s.NameCol.Get(int(d))); ok {
+	if base, ok := twinBase(exp, x.name(d)); ok {
 		f := query.Fold(base)
 		x.twins.waiting[f] = append(x.twins.waiting[f], d)
 		x.twins.all.Add(d)
@@ -196,7 +238,7 @@ func (x *Index) addTwin(d uint32) {
 			it := bm.Iterator()
 			for it.HasNext() {
 				b := it.Next()
-				if b != d && bytes.Equal(x.keys.Bytes(int(b)), key) &&
+				if b != d && x.keyIs(b, key) &&
 					bytes.Equal(x.foldedName(b), []byte(f)) {
 					x.pairTwins(d, b)
 				}
@@ -204,19 +246,19 @@ func (x *Index) addTwin(d uint32) {
 		}
 	}
 	x.matchWaiting(d)
-	printKey := x.printKeys(NormalCardKey)
+	printKey, r := x.printKeys(NormalCardKey), x.reader()
 	if x.twins.all.Contains(d) && len(x.twins.of[d]) == 0 {
-		h := hashKeys(x.twins.seed, x.deckKeys(d, printKey, nil))
+		h := hashKeys(x.twins.seed, x.deckKeys(r, d, printKey, nil))
 		x.twins.byCards[h] = append(x.twins.byCards[h], d)
 		if bm := x.setBM[exp]; bm != nil {
 			it := bm.Iterator()
 			for it.HasNext() {
-				x.matchCards(it.Next(), printKey)
+				x.matchCards(r, it.Next(), printKey)
 			}
 		}
 		return
 	}
-	x.matchCards(d, printKey)
+	x.matchCards(r, d, printKey)
 }
 
 func (x *Index) pairTwins(a, b uint32) {

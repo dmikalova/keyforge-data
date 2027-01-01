@@ -597,7 +597,11 @@ func (x *Index) appendDeck(
 ) {
 	di := uint32(len(x.s.DeckIDs))
 	x.s.DeckIDs = append(x.s.DeckIDs, id)
-	x.s.NameCol.Append("")
+	if x.words != nil {
+		x.words.grow()
+	} else {
+		x.s.NameCol.Append("")
+	}
 	x.s.Expansion = append(x.s.Expansion, uint16(d.Expansion))
 	x.s.DeckHouses = append(x.s.DeckHouses, 0, 0, 0)
 	x.s.Seen = append(x.s.Seen, hourOf(unix(seen)))
@@ -655,7 +659,11 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 		}
 		x.s.DeckHouses[di*3+uint32(i)] = x.house(h)
 	}
-	x.s.NameCol.Set(int(di), d.Name)
+	if x.words != nil {
+		x.words.set(di, d.Name)
+	} else {
+		x.s.NameCol.Set(int(di), d.Name)
+	}
 	x.s.Expansion[di] = uint16(d.Expansion)
 	x.s.Fetched[di] = unix(d.Fetched)
 

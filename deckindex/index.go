@@ -44,9 +44,15 @@ const Stride = 40
 // Format 9 has the same layout. The Seen column holds the estimated
 // registration time of ADR 0017 and not the first fetch, and the decks are
 // in the order of that time.
+// Format 10 has the deck names as numbers of words (nameWords), and the parts
+// that the load made from the slots: the name order, the pod layouts, the
+// copy sets and the twins. It has no bitmap of all the slots.
 const (
-	format    = 9
+	format    = 10
 	minFormat = 1
+	// writeFormat is the format that Write writes. It is not over the format
+	// that each site reads: deploy the readers before it changes.
+	writeFormat = 9
 )
 
 // Header describes a snapshot.
@@ -204,7 +210,9 @@ type Index struct {
 	chunks *chunkSlots
 	// layout has the pod layout of each deck.
 	layout *podLayout
-	amber  amberCopies
+	// copies has the copies that a query would find in a pass over the
+	// decks.
+	copies copySets
 
 	byID   deckLookup
 	byMVID map[string]uint16
@@ -212,12 +220,14 @@ type Index struct {
 	// name ranks: foldedName folds a name again.
 	folded *Strings
 	// keys has the word key of each deck, for the name search.
-	keys     Strings
+	keys Strings
+	// words has the deck names of an index from a snapshot with words. The
+	// name column and the keys are then empty.
+	words    *nameWords
 	items    []*cardquery.Item
 	cards    *query.Registry[*cardquery.Item]
 	schema   *deckSchema
 	all      *roaring.Bitmap
-	allSlots *roaring.Bitmap
 	houseBM  []*roaring.Bitmap
 	setBM    map[uint16]*roaring.Bitmap
 	houseIdx map[string]uint8
@@ -249,7 +259,7 @@ var ErrFormat = errors.New("deckindex: unknown snapshot format")
 func (x *Index) Write(w io.Writer) error {
 	x.mu.RLock()
 	defer x.mu.RUnlock()
-	return x.writeSections(w, format)
+	return x.writeSections(w, writeFormat)
 }
 
 // Load reads a snapshot that Write wrote, or a snapshot of an older format.
@@ -306,13 +316,10 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 		}
 	}
 	x.s.Names = nil
-	x.s.Header.Format = format
+	x.s.Header.Format = writeFormat
 	if err := x.makeChunks(b); err != nil {
 		return nil, err
 	}
-	// The rest of the load reads the column of the slot prints, and the
-	// index then keeps only the chunks.
-	defer func() { x.s.SlotPrint, x.s.PrintSlots = nil, nil }()
 	// The packets come first: rebuildCards makes the schema with their names.
 	x.loadPackets()
 	if err := x.rebuildCards(); err != nil {
@@ -321,19 +328,26 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	x.loadVariants()
 	if b != nil {
 		x.byID = deckLookup{sorted: b.lookup, added: map[[16]byte]uint32{}}
-		x.folded = &b.folded
-		x.byName = newNameOrder(b.nameRank, len(x.s.DeckIDs))
-		x.houseBM, x.setBM, x.allSlots = b.houseBM, b.setBM, b.allSlots
+		x.houseBM, x.setBM = b.houseBM, b.setBM
 		x.all = roaring.New()
 		x.all.AddRange(0, uint64(len(x.s.DeckIDs)))
 		x.s.packSeen()
 		for _, c := range x.s.stats {
 			c.pack()
 		}
+		if b.words != nil {
+			x.words, x.copies = b.words, b.copies
+			x.byName = orderOf(b.perm, b.same, len(x.s.DeckIDs))
+			x.loadTwins(b.twins, b.twinPairs)
+			return x, nil
+		}
+		x.folded = &b.folded
+		x.byName = newNameOrder(b.nameRank, len(x.s.DeckIDs))
 		x.s.NameCol.pack()
 		// The twins read the folded names: pair them before the names go.
 		x.findTwins()
 		x.packNames(b.keys)
+		x.makeCopySets()
 		return x, nil
 	}
 	x.byID = newDeckLookup(s.DeckIDs)
@@ -344,28 +358,32 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	x.s.NameRank = nil
 	x.rebuildDeckBitmaps()
 	x.findTwins()
+	x.makeCopySets()
 	return x, nil
 }
 
-// makeChunks makes the chunk slots from the column of the slot prints. A
-// snapshot with the built parts has the number of its prints with slots,
-// and a slot print outside them is an error.
+// makeChunks makes the chunk slots and the pod layouts. A load of sections
+// has the chunks, and any other snapshot has the column of the slot prints.
 func (x *Index) makeChunks(b *built) error {
-	limit := len(x.s.PrintSlots)
-	switch {
-	case b != nil:
-		limit = b.prints
-	case limit == 0:
-		for _, p := range x.s.SlotPrint {
-			limit = max(limit, int(p))
+	if b != nil {
+		x.chunks, x.layout = b.chunks, b.layout
+	} else {
+		limit := len(x.s.PrintSlots)
+		if limit == 0 {
+			for _, p := range x.s.SlotPrint {
+				limit = max(limit, int(p))
+			}
 		}
+		c, err := newChunkSlots(x.s.SlotPrint, limit)
+		if err != nil {
+			return err
+		}
+		x.chunks = c
 	}
-	c, err := newChunkSlots(x.s.SlotPrint, limit)
-	if err != nil {
-		return err
+	x.s.SlotPrint, x.s.PrintSlots = nil, nil
+	if x.layout == nil {
+		x.layout = x.newPodLayout()
 	}
-	x.chunks = c
-	x.layout = x.newPodLayout()
 	return nil
 }
 
@@ -417,13 +435,6 @@ func (x *Index) rebuildDeckBitmaps() {
 	for d := range n {
 		x.indexDeckColumns(uint32(d))
 	}
-	slots := newDense(len(x.s.SlotPrint))
-	for slot, p := range x.s.SlotPrint {
-		if p > 0 {
-			slots.set(uint32(slot))
-		}
-	}
-	x.allSlots = slots.bitmap()
 }
 
 func (x *Index) indexDeckColumns(d uint32) {

@@ -107,6 +107,35 @@ func keysFit(folded *Strings, k nameKeys) bool {
 	return true
 }
 
+// name returns the name of a deck.
+func (x *Index) name(d uint32) string {
+	if x.words != nil {
+		return x.words.get(d)
+	}
+	return x.s.NameCol.Get(int(d))
+}
+
+// nameStrings returns the names as a column, for a writer of a snapshot
+// before wordsFormat.
+func (x *Index) nameStrings() Strings {
+	if x.words == nil {
+		return x.s.NameCol.unpacked()
+	}
+	var out Strings
+	for d := range x.words.n {
+		out.Append(x.words.get(uint32(d)))
+	}
+	return out
+}
+
+// keyIs reports whether the word key of a deck is key.
+func (x *Index) keyIs(d uint32, key []byte) bool {
+	if x.words == nil {
+		return bytes.Equal(x.keys.Bytes(int(d)), key)
+	}
+	return bytes.Equal(nameKey(nil, x.foldedName(d)), key)
+}
+
 // foldedName returns the folded name of a deck. A loaded index with name
 // ranks does not keep the folded names, and folds the name again: only a
 // changed deck and a deck without a rank need it.
@@ -114,7 +143,7 @@ func (x *Index) foldedName(d uint32) []byte {
 	if x.folded != nil {
 		return x.folded.Bytes(int(d))
 	}
-	return []byte(query.Fold(x.s.NameCol.Get(int(d))))
+	return []byte(query.Fold(x.name(d)))
 }
 
 // foldedNames returns the folded name of every deck, for a writer of a
@@ -123,7 +152,8 @@ func (x *Index) foldedNames() Strings {
 	if x.folded != nil {
 		return x.folded.unpacked()
 	}
-	return foldNames(&x.s.NameCol)
+	names := x.nameStrings()
+	return foldNames(&names)
 }
 
 // growNames adds a deck without a name to the name columns.
@@ -131,7 +161,9 @@ func (x *Index) growNames() {
 	if x.folded != nil {
 		x.folded.Append("")
 	}
-	x.keys.Append("")
+	if x.words == nil {
+		x.keys.Append("")
+	}
 }
 
 // setName sets the name columns of a deck after its name changed from was.
@@ -139,11 +171,14 @@ func (x *Index) growNames() {
 func (x *Index) setName(d uint32, was, name string) {
 	f := query.Fold(name)
 	if x.byName.ok() &&
-		(int(d) >= len(x.byName.rank) || was != name && query.Fold(was) != f) {
+		(int(d) >= len(x.byName.perm) || was != name && query.Fold(was) != f) {
 		x.byName.unranked.Add(d)
 	}
 	if x.folded != nil {
 		x.folded.Set(int(d), f)
+	}
+	if x.words != nil {
+		return
 	}
 	// A refresh seldom changes the name, and a change of a packed value
 	// stays in memory until the next snapshot.
@@ -158,6 +193,13 @@ func (x *Index) setName(d uint32, was, name string) {
 func (x *Index) names(st *stop, op query.Op, text string) *roaring.Bitmap {
 	want := nameKey(nil, []byte(query.Fold(text)))
 	exact := op == query.OpEq
+	if x.words != nil {
+		bm := x.words.search(st, want, exact).bitmap()
+		if op == query.OpNe {
+			return roaring.AndNot(x.all, bm)
+		}
+		return bm
+	}
 	size := x.keys.Len()
 	out := newDense(size)
 	keys := x.keys.reader()

@@ -43,7 +43,12 @@ func (x *Index) prophecy(st *stop, n *query.Sub) *roaring.Bitmap {
 func (x *Index) prophecyCards(st *stop, n query.Node) *roaring.Bitmap {
 	switch n := n.(type) {
 	case *query.And:
-		return x.and(st, n.Children, x.prophecyAll(st), x.prophecyCards)
+		return x.and(
+			st,
+			n.Children,
+			func() *roaring.Bitmap { return x.prophecyAll(st).Clone() },
+			x.prophecyCards,
+		)
 	case *query.Or:
 		out := roaring.New()
 		for _, c := range n.Children {

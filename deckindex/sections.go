@@ -11,6 +11,7 @@ import (
 	"maps"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/RoaringBitmap/roaring/v2"
@@ -46,6 +47,10 @@ const uniqueFormat = 7
 // slotsFormat is the first format without the print slot bitmaps: the load
 // makes them from the slot prints (chunkslots.go).
 const slotsFormat = 8
+
+// wordsFormat is the first format with the deck names as numbers of words,
+// and with the parts that the load made from the slots.
+const wordsFormat = 10
 
 // sectionBytes is about the raw size of one section. A variable, so that
 // a test can make many sections.
@@ -110,6 +115,10 @@ type meta4 struct {
 	Packets *packetRows
 	// PrintSlots is the number of print slot bitmaps, from slotsFormat.
 	PrintSlots int
+	// Forms are the word forms of the deck names (nameWords.forms), and
+	// Layouts the pod layouts (podLayout.ends), from wordsFormat.
+	Forms   []wordForm
+	Layouts [][4]uint8
 }
 
 // built is the part of an index that a load of format 4 does not make.
@@ -118,16 +127,24 @@ type built struct {
 	lookup   []uint32
 	houseBM  []*roaring.Bitmap
 	setBM    map[uint16]*roaring.Bitmap
-	allSlots *roaring.Bitmap
 	nameRank []uint32
 	// keys is empty before keysFormat: the load makes the keys.
 	keys nameKeys
-	// prints is the number of prints with slots.
-	prints int
+	// chunks has the slots of a load.
+	chunks *chunkSlots
+	// The other parts are in a snapshot from wordsFormat.
+	words     *nameWords
+	perm      []uint32
+	same      dense
+	layout    *podLayout
+	copies    copySets
+	twins     *roaring.Bitmap
+	twinPairs []uint32
 }
 
 // field is a column and the slice that holds it: a *[]uint8, *[]uint16,
-// *[]uint32, *[]uint64, *[][16]byte, or *[]*roaring.Bitmap.
+// *[]uint32, *[]uint64, *[][16]byte, or *[]*roaring.Bitmap. The slot prints
+// of a load go to a *slotLoader.
 type field struct {
 	name string
 	ref  any
@@ -146,33 +163,26 @@ type sectionParts struct {
 	bonusSlot []uint32
 	bonusIdx  []uint16
 	keyed     []*roaring.Bitmap
+	slots     *slotLoader
+	// sets has the outside copies, the wrong copies and the twins.
+	sets []*roaring.Bitmap
 }
 
 // fields returns the columns in file order. The deck IDs come first, so
 // that LoadIDs can stop after them.
 func (p *sectionParts) fields(m *meta4) []field {
 	s, b := p.s, p.b
+	slotPrint := field{"slotprint", &s.SlotPrint}
+	if p.slots != nil {
+		slotPrint.ref = p.slots
+	}
 	fs := []field{{"ids", &s.DeckIDs}}
 	if m.Header.Format >= slotsFormat {
 		// The slot prints come early, so that the load makes the print
 		// slots while the rest downloads.
-		fs = append(fs, field{"slotprint", &s.SlotPrint})
+		fs = append(fs, slotPrint)
 	}
-	fs = append(fs, []field{
-		{"name.data", &s.NameCol.Data},
-		{"name.refs", &s.NameCol.Refs},
-		{"fold.data", &b.folded.Data},
-		{"fold.refs", &b.folded.Refs},
-		{"lookup", &b.lookup},
-		{"namerank", &b.nameRank},
-	}...)
-	if m.Header.Format >= keysFormat {
-		fs = append(fs,
-			field{"keyed", &p.keyed},
-			field{"key.data", &b.keys.keys.Data},
-			field{"key.refs", &b.keys.keys.Refs},
-		)
-	}
+	fs = append(fs, p.nameFields(m)...)
 	fs = append(fs, []field{
 		{"expansion", &s.Expansion},
 		{"deckhouses", &s.DeckHouses},
@@ -189,7 +199,7 @@ func (p *sectionParts) fields(m *meta4) []field {
 	}
 	if m.Header.Format < slotsFormat {
 		fs = append(fs,
-			field{"slotprint", &s.SlotPrint},
+			slotPrint,
 			field{"printslots", &s.PrintSlots},
 		)
 	}
@@ -205,20 +215,67 @@ func (p *sectionParts) fields(m *meta4) []field {
 		fs = append(fs, field{"bonus." + k, &bms})
 		s.Bonus[k] = bms
 	}
-	return append(fs,
+	if m.Header.Format >= wordsFormat {
+		fs = append(fs,
+			field{"layout", &b.layout.code},
+			field{"copies.amber", &b.copies.amber},
+			field{"copies.sets", &p.sets},
+			field{"twins.pairs", &b.twinPairs},
+		)
+	}
+	fs = append(fs,
 		field{"accolades", &s.AccoladeDecks},
 		field{"bonusorder.slots", &p.bonusSlot},
 		field{"bonusorder.idx", &p.bonusIdx},
 		field{"housebm", &b.houseBM},
 		field{"setbm", &p.setBMs},
-		field{"allslots", &p.allSlots},
 	)
+	if m.Header.Format < wordsFormat {
+		fs = append(fs, field{"allslots", &p.allSlots})
+	}
+	return fs
+}
+
+// nameFields returns the columns of the deck names, and the deck lookup.
+func (p *sectionParts) nameFields(m *meta4) []field {
+	s, b := p.s, p.b
+	if m.Header.Format >= wordsFormat {
+		return []field{
+			{"word.key.data", &b.words.keys.Data},
+			{"word.key.refs", &b.words.keys.Refs},
+			{"word.raw.data", &b.words.raw.Data},
+			{"word.raw.refs", &b.words.raw.Refs},
+			{"word.form", &b.words.form},
+			{"name.words", &b.words.tokens},
+			{"lookup", &b.lookup},
+			{"name.order", &b.perm},
+			{"name.same", (*[]uint64)(&b.same)},
+		}
+	}
+	fs := []field{
+		{"name.data", &s.NameCol.Data},
+		{"name.refs", &s.NameCol.Refs},
+		{"fold.data", &b.folded.Data},
+		{"fold.refs", &b.folded.Refs},
+		{"lookup", &b.lookup},
+		{"namerank", &b.nameRank},
+	}
+	if m.Header.Format >= keysFormat {
+		fs = append(fs,
+			field{"keyed", &p.keyed},
+			field{"key.data", &b.keys.keys.Data},
+			field{"key.refs", &b.keys.keys.Refs},
+		)
+	}
+	return fs
 }
 
 // kindOf returns the kind and the length of a column, and the raw size of
 // one value (0 for bitmaps).
 func kindOf(ref any) (kind, n, size int) {
 	switch r := ref.(type) {
+	case *slotLoader:
+		return kindU16, r.c.slots, 2
 	case *[]uint8:
 		return kindU8, len(*r), 1
 	case *[]uint16:
@@ -235,8 +292,7 @@ func kindOf(ref any) (kind, n, size int) {
 	panic(fmt.Sprintf("deckindex: no kind for %T", ref))
 }
 
-// writeSections writes the index in format version, 4 or 5. A test writes
-// format 4 to check the readers of format 5.
+// writeSections writes the index in format version, from sectionsFormat.
 func (x *Index) writeSections(w io.Writer, version int) error {
 	s := x.s
 	s.stats = map[string]*column{}
@@ -268,23 +324,25 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 	}
 	// A loaded index has packed columns: the file has every value.
 	s.Seen = x.s.seenValues()
-	s.NameCol = x.s.NameCol.unpacked()
-	folded := x.foldedNames()
-	b := &built{
-		folded:   folded,
-		lookup:   x.byID.sorted,
-		houseBM:  x.houseBM,
-		nameRank: x.writeRanks(&folded),
-		keys:     buildKeys(&folded),
-	}
+	b := &built{lookup: x.byID.sorted, houseBM: x.houseBM}
 	if len(x.byID.added) > 0 {
 		b.lookup = newDeckLookup(s.DeckIDs).sorted
 	}
 	p := &sectionParts{s: &s, b: b, legacy: []*roaring.Bitmap{legacyOf(&s)}}
 	p.pairs = []*roaring.Bitmap{pairsOf(&s)}
 	p.unique = []*roaring.Bitmap{uniqueOf(&s)}
-	p.keyed = []*roaring.Bitmap{b.keys.keyed}
-	p.allSlots = []*roaring.Bitmap{x.allSlots}
+	if version >= wordsFormat {
+		if err := x.writeWords(p, &m); err != nil {
+			return err
+		}
+	} else {
+		s.NameCol = x.nameStrings()
+		b.folded = x.foldedNames()
+		b.nameRank = x.writeRanks(&b.folded)
+		b.keys = buildKeys(&b.folded)
+		p.keyed = []*roaring.Bitmap{b.keys.keyed}
+		p.allSlots = []*roaring.Bitmap{x.copySlots()}
+	}
 	for _, k := range m.SetKeys {
 		p.setBMs = append(p.setBMs, x.setBM[k])
 	}
@@ -318,6 +376,28 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 			return err
 		}
 	}
+	return nil
+}
+
+// writeWords makes the parts of wordsFormat.
+func (x *Index) writeWords(p *sectionParts, m *meta4) error {
+	b := p.b
+	words, err := newNameWords(len(x.s.DeckIDs), func(d int) string { return x.name(uint32(d)) })
+	if err != nil {
+		return err
+	}
+	words.keys, words.raw = words.keys.unpacked(), words.raw.unpacked()
+	b.words, m.Forms = words, words.forms
+	order := x.byName
+	if !order.ok() || !order.unranked.IsEmpty() {
+		folded := x.foldedNames()
+		order = newNameOrder(nameRanks(&folded), len(x.s.DeckIDs))
+	}
+	b.perm, b.same = order.perm, order.same
+	b.layout, m.Layouts = x.layout, x.layout.ends
+	b.copies = x.copies
+	p.sets = []*roaring.Bitmap{x.copies.outside, x.copies.wrong, x.twins.all}
+	b.twinPairs = x.twinPairs()
 	return nil
 }
 
@@ -481,6 +561,15 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 	}
 	b := &built{}
 	p := &sectionParts{s: &s, b: b}
+	if m.Header.Format >= wordsFormat {
+		b.words = &nameWords{forms: m.Forms}
+		b.layout = &podLayout{ends: m.Layouts}
+	}
+	for _, c := range m.Columns {
+		if c.Name == "slotprint" {
+			p.slots = newSlotLoader(c.Len, printLimit(m))
+		}
+	}
 	fs := p.fields(m)
 	if len(fs) != len(m.Columns) {
 		return snapshot{}, nil, errors.New("deckindex: the columns differ from the meta")
@@ -496,9 +585,8 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 			)
 		}
 		spare := allocSpare
-		if f.name == "slotprint" {
-			// The load makes the chunk slots from this column, and then
-			// drops it.
+		if strings.HasPrefix(f.name, "word.") || strings.HasPrefix(f.name, "name.") {
+			// A new name does not go in these columns.
 			spare = 0
 		}
 		alloc(f.ref, c.Len, spare)
@@ -506,11 +594,11 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 	if err := decodeSections(sr, m, fs); err != nil {
 		return snapshot{}, nil, fmt.Errorf("deckindex: decode: %w", err)
 	}
-	// A snapshot from slotsFormat leaves the print slots out: they are
-	// 40% of its bytes, and the slot prints hold the same facts.
-	b.prints = len(s.PrintSlots)
-	if m.Header.Format >= slotsFormat {
-		b.prints = m.PrintSlots
+	if p.slots == nil {
+		return snapshot{}, nil, errors.New("deckindex: no slot prints")
+	}
+	if b.chunks, err = p.slots.slots(); err != nil {
+		return snapshot{}, nil, err
 	}
 	// The bonus lists are values in the map: fields read them into its
 	// own slices.
@@ -521,6 +609,21 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 		return snapshot{}, nil, err
 	}
 	return s, b, nil
+}
+
+// printLimit returns the number of prints that can have slots. A snapshot
+// from slotsFormat leaves the print slots out: they are 40% of its bytes, and
+// the slot prints hold the same facts.
+func printLimit(m *meta4) int {
+	if m.Header.Format >= slotsFormat {
+		return m.PrintSlots
+	}
+	for _, c := range m.Columns {
+		if c.Name == "printslots" {
+			return c.Len
+		}
+	}
+	return 0
 }
 
 // bitmapsField returns the bitmaps of a named field.
@@ -538,7 +641,7 @@ func bitmapsField(fs []field, name string) []*roaring.Bitmap {
 // finish moves the read columns to their places in the snapshot.
 func (p *sectionParts) finish(m *meta4) error {
 	s, b := p.s, p.b
-	if len(p.legacy) != 1 || len(p.allSlots) != 1 || len(p.setBMs) != len(m.SetKeys) ||
+	if len(p.legacy) != 1 || len(p.setBMs) != len(m.SetKeys) ||
 		len(p.bonusSlot) != len(p.bonusIdx) {
 		return errors.New("deckindex: bad bitmap counts")
 	}
@@ -557,8 +660,7 @@ func (p *sectionParts) finish(m *meta4) error {
 		}
 		s.Unique = p.unique[0]
 	}
-	b.allSlots = p.allSlots[0]
-	if m.Header.Format >= keysFormat {
+	if m.Header.Format >= keysFormat && m.Header.Format < wordsFormat {
 		if len(p.keyed) != 1 || int(p.keyed[0].GetCardinality()) != b.keys.keys.Len() {
 			return errors.New("deckindex: the name keys differ in length")
 		}
@@ -573,11 +675,38 @@ func (p *sectionParts) finish(m *meta4) error {
 		s.BonusOrder[slot] = p.bonusIdx[i]
 	}
 	n := len(s.DeckIDs)
-	if s.NameCol.Len() != n || b.folded.Len() != n || len(b.lookup) != n ||
-		len(b.houseBM) != len(s.Houses) {
+	if len(b.lookup) != n || len(b.houseBM) != len(s.Houses) {
+		return errors.New("deckindex: the built columns differ in length")
+	}
+	if m.Header.Format >= wordsFormat {
+		return p.finishWords(n)
+	}
+	if s.NameCol.Len() != n || b.folded.Len() != n {
 		return errors.New("deckindex: the built columns differ in length")
 	}
 	return nil
+}
+
+// finishWords moves the columns of wordsFormat to their places.
+func (p *sectionParts) finishWords(n int) error {
+	b := p.b
+	if len(p.sets) != 3 || len(b.perm) != n || len(b.same) != (n+63)/64 ||
+		len(b.layout.code) != n || len(b.twinPairs)%2 != 0 {
+		return errors.New("deckindex: the built columns differ in length")
+	}
+	for _, c := range b.layout.code {
+		if c != podMixed && int(c) >= len(b.layout.ends) {
+			return errors.New("deckindex: a pod layout is outside the layouts")
+		}
+	}
+	// A search reads these decks without a check.
+	outside := func(d uint32) bool { return int(d) >= n }
+	if slices.ContainsFunc(b.perm, outside) || slices.ContainsFunc(b.twinPairs, outside) {
+		return errors.New("deckindex: a deck of a built column is outside the decks")
+	}
+	b.copies.outside, b.copies.wrong, b.twins = p.sets[0], p.sets[1], p.sets[2]
+	b.words.base, b.words.n = n, n
+	return b.words.finish()
 }
 
 // alloc makes the slice of a column of n values.
@@ -586,6 +715,8 @@ func alloc(ref any, n, spare int) {
 	// copies every column, which is most of the heap.
 	c := n + min(n/16, spare)
 	switch r := ref.(type) {
+	case *slotLoader:
+		// The loader has its chunks.
 	case *[]uint8:
 		*r = make([]uint8, n, c)
 	case *[]uint16:
@@ -611,8 +742,7 @@ type job struct {
 }
 
 // decodeSections reads the sections and decodes them on several
-// goroutines. Each section fills its own range of a column. A non-nil
-// slots gets each decoded section of the slot prints.
+// goroutines. Each section fills its own range of a column.
 func decodeSections(sr sectionReader, m *meta4, fs []field) error {
 	workers := max(2, runtime.GOMAXPROCS(0))
 	jobs := make(chan job, workers)
@@ -695,6 +825,8 @@ func decodeValues(raw []byte, ref any, start, count int) error {
 		return fmt.Errorf("section of %d bytes, want %d", len(raw), count*size)
 	}
 	switch r := ref.(type) {
+	case *slotLoader:
+		return r.add(raw, start)
 	case *[]uint8:
 		copy((*r)[start:start+count], raw)
 	case *[]uint16:

@@ -430,7 +430,7 @@ func TestLoadFormat1(t *testing.T) {
 	if v, _ := y.Deck(deckB); v.Name != "Beta of the “Vault”" {
 		t.Errorf("deck B name %q", v.Name)
 	}
-	if y.Header().Format != format {
+	if y.Header().Format != writeFormat {
 		t.Errorf("format %d", y.Header().Format)
 	}
 }
@@ -1056,7 +1056,7 @@ func TestNameKeysSnapshot(t *testing.T) {
 	t.Parallel()
 
 	q := `name:"beta of the vault"`
-	for _, version := range []int{format, pairsFormat} {
+	for _, version := range []int{format, slotsFormat, pairsFormat} {
 		var buf bytes.Buffer
 		if err := fixture(t).writeSections(&buf, version); err != nil {
 			t.Fatal(err)
@@ -1065,7 +1065,7 @@ func TestNameKeysSnapshot(t *testing.T) {
 		if err != nil {
 			t.Fatalf("format %d: %v", version, err)
 		}
-		if got, want := y.keys.Len(), len(y.s.DeckIDs); got != want {
+		if got, want := y.keys.Len(), len(y.s.DeckIDs); y.words == nil && got != want {
 			t.Errorf("format %d: %d keys, want %d", version, got, want)
 		}
 		if got := ids(t, y, q); !slices.Equal(got, []string{deckB}) {
@@ -1148,13 +1148,9 @@ func TestAmberCopiesChange(t *testing.T) {
 	if want := slices.Sorted(slices.Values([]string{deckA, deckB})); !slices.Equal(got, want) {
 		t.Errorf("Search(%q) after RefreshCards = %v, want %v", q, got, want)
 	}
-	// After many changed decks, the next query makes the bitmaps again.
-	x.amberChanged(make([]uint32, amberChangedMax+1))
-	if x.amber.printed != nil {
-		t.Error("the bitmaps stay after more changed decks than amberChangedMax")
-	}
-	x.cache.clear()
-	if got := ids(t, x, q); len(got) != 2 {
-		t.Errorf("Search(%q) with new bitmaps = %v, want 2 decks", q, got)
-	}
+	// The sets that the delta and the refresh keep are the sets of a pass
+	// over the decks.
+	kept := &Index{copies: x.copies}
+	x.makeCopySets()
+	sameCopies(t, "delta and refresh", kept, x)
 }

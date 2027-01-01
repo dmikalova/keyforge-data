@@ -65,7 +65,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 	// set, number, and title.
 	pb.dsCards = slices.Clone(x.s.Cards)
 	pb.indexCards()
-	nPrints := len(x.s.Prints)
+	nPrints, nHouses := len(x.s.Prints), len(x.s.Houses)
 	uu := x.newUniqueUpdate()
 	applied := 0
 	var changed, added []uint32
@@ -86,7 +86,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 		was := ""
 		if d, ok := x.byID.find(x.s.DeckIDs, id); ok {
 			x.chunks.pin(d)
-			was = x.s.NameCol.Get(int(d))
+			was = x.name(d)
 			deck := r.Deck
 			ordered := len(deck.Prophecies) > 0
 			paired := x.s.ProphecyPairs.Contains(d)
@@ -116,12 +116,17 @@ func (x *Index) Apply(rows []DeltaRow) int {
 		}
 		d, _ := x.byID.find(x.s.DeckIDs, id)
 		changed = append(changed, d)
-		x.setName(d, was, x.s.NameCol.Get(int(d)))
+		x.setName(d, was, x.name(d))
 		applied++
 	}
 	x.s.Cards, x.s.Prints = pb.cards, pb.prints
 	x.chunks.flush()
-	x.amberChanged(changed)
+	if len(x.s.Houses) != nHouses {
+		// A house that no deck had can take copies of any deck.
+		x.makeCopySets()
+	} else {
+		x.updateCopySets(changed)
+	}
 	if applied > 0 {
 		x.cache.clear()
 		x.sortCache.clear()

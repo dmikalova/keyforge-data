@@ -97,20 +97,25 @@ func head(s []string) []string { return s[:min(len(s), 5)] }
 // TestNameOrder checks that the name ranks give the same order as the sort
 // of the names: after a build, a load, new decks, and new names.
 func TestNameOrder(t *testing.T) {
+	// A broad result sorts by a walk, and a narrow one by its names.
+	for _, most := range []int{nameSortMax, 100} {
+		for _, version := range nameFormats {
+			nameOrders(t, version, most)
+		}
+	}
+}
+
+func nameOrders(t *testing.T, version, most int) {
+	t.Helper()
+	old := nameSortMax
+	nameSortMax = most
+	defer func() { nameSortMax = old }()
 	decks := nameDecks(2000)
 	x := buildDecks(t, decks)
 	ref := buildDecks(t, decks)
 	ref.byName = nameOrder{}
 	sameNamePages(t, "build", x, ref)
-
-	var buf bytes.Buffer
-	if err := x.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	y, err := Load(&buf)
-	if err != nil {
-		t.Fatal(err)
-	}
+	y := reload(t, x, version)
 	sameNamePages(t, "load", y, ref)
 
 	// New decks, a new name, and a new name that only changes the case.
@@ -142,14 +147,7 @@ func TestNameOrder(t *testing.T) {
 	sameNamePages(t, "loaded delta", y, ref)
 
 	// A snapshot of an index with new decks has new ranks.
-	buf.Reset()
-	if err := x.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	z, err := Load(&buf)
-	if err != nil {
-		t.Fatal(err)
-	}
+	z := reload(t, x, version)
 	if !z.byName.unranked.IsEmpty() {
 		t.Errorf("unranked decks after a load = %d", z.byName.unranked.GetCardinality())
 	}

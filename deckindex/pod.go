@@ -136,7 +136,7 @@ func (x *Index) pods(st *stop, n query.Node) *roaring.Bitmap {
 	var bm *roaring.Bitmap
 	switch n := n.(type) {
 	case *query.And:
-		bm = x.and(st, n.Children, x.allPods(), x.pods)
+		bm = x.and(st, n.Children, x.allPods, x.pods)
 	case *query.Or:
 		bm = roaring.New()
 		for _, c := range n.Children {
@@ -265,12 +265,12 @@ func (x *Index) printPod(pi uint16) int16 {
 //
 // The copies of a deck are in the order of its three houses, and the
 // copies outside the houses come last. So a deck has a layout: the slot
-// after the last copy of each pod. The full catalog has 7 layouts, for
-// example 12, 24 and 36.
+// after the last copy of each pod, and the slot after the last copy of the
+// deck. The full catalog has few layouts, for example 12, 24, 36 and 37.
 type podLayout struct {
 	// code is the layout of each deck in ends, or podMixed.
 	code []uint8
-	ends [][3]uint8
+	ends [][4]uint8
 	// house is the house index of the deck house of each print, or -1.
 	house []int16
 }
@@ -323,7 +323,8 @@ func (l *podLayout) set(x *Index, d uint32, prints []uint16) {
 		last = pod
 		n[pod]++
 	}
-	ends := [3]uint8{n[0], n[0] + n[1], n[0] + n[1] + n[2]}
+	pods := n[0] + n[1] + n[2]
+	ends := [4]uint8{n[0], n[0] + n[1], pods, pods + n[3]}
 	// Most decks have the layout of the deck before them.
 	if d > 0 {
 		if c := l.code[d-1]; c != podMixed && l.ends[c] == ends {

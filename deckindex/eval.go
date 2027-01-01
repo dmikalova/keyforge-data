@@ -35,7 +35,7 @@ func (x *Index) match(st *stop, n query.Node) *roaring.Bitmap {
 func (x *Index) deckNode(st *stop, n query.Node) *roaring.Bitmap {
 	switch n := n.(type) {
 	case *query.And:
-		return x.and(st, n.Children, x.all, x.match)
+		return x.and(st, n.Children, x.all.Clone, x.match)
 	case *query.Or:
 		out := roaring.New()
 		for _, c := range n.Children {
@@ -60,11 +60,12 @@ func (x *Index) deckNode(st *stop, n query.Node) *roaring.Bitmap {
 	return roaring.New()
 }
 
-// and intersects the children. A NOT child removes its child's bitmap.
+// and intersects the children. A NOT child removes its child's bitmap. all
+// gives a new bitmap of everything, for a list of only NOT children.
 func (x *Index) and(
 	st *stop,
 	children []query.Node,
-	all *roaring.Bitmap,
+	all func() *roaring.Bitmap,
 	eval func(*stop, query.Node) *roaring.Bitmap,
 ) *roaring.Bitmap {
 	var out *roaring.Bitmap
@@ -81,7 +82,7 @@ func (x *Index) and(
 		out.And(eval(st, c))
 	}
 	if out == nil {
-		out = all.Clone()
+		out = all()
 	}
 	for _, c := range nots {
 		out.AndNot(eval(st, c))
@@ -458,7 +459,7 @@ func (x *Index) slots(st *stop, n query.Node) *roaring.Bitmap {
 func (x *Index) slotNode(st *stop, n query.Node) *roaring.Bitmap {
 	switch n := n.(type) {
 	case *query.And:
-		return x.and(st, n.Children, x.allSlots, x.slots)
+		return x.and(st, n.Children, x.copySlots, x.slots)
 	case *query.Or:
 		out := roaring.New()
 		for _, c := range n.Children {
@@ -466,7 +467,7 @@ func (x *Index) slotNode(st *stop, n query.Node) *roaring.Bitmap {
 		}
 		return out
 	case *query.Not:
-		return roaring.AndNot(x.allSlots, x.slots(st, n.Child))
+		return x.otherSlots(x.slots(st, n.Child))
 	case *query.Term:
 		if slotTerm(n) {
 			return x.slotTermBM(st, n)
@@ -490,7 +491,7 @@ func (x *Index) slotTermBM(st *stop, t *query.Term) *roaring.Bitmap {
 			bm = x.s.Unique
 		}
 		if t.Op == query.OpNe {
-			return roaring.AndNot(x.allSlots, bm)
+			return x.otherSlots(bm)
 		}
 		return bm
 	}

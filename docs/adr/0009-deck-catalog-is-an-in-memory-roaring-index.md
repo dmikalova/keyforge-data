@@ -328,7 +328,8 @@ user wants fast queries and correct, durable data.
       The load keeps one byte for each deck.
     - A query on the Æmber of a copy needs the printed Æmber of the copies
       with bonus Æmber. The first such query makes their bitmaps (60 ms),
-      and a later query reads only the decks that Apply changed.
+      and a later query reads only the decks that Apply changed. Snapshot
+      format 10 replaces this rule (amendment of 2027-01-01).
     - Apply reads the slots of a known deck one time (`pin`). It changes
       the decoded chunk of a deck with other cards, and makes the entries
       of each changed chunk one time, after the last row.
@@ -356,14 +357,6 @@ user wants fast queries and correct, durable data.
       are in 5% of their time before, 16 are faster, and 2 are slower
       (`card(house:logos t:action)` and `card(n:troll)`). The first query
       on the Æmber of a copy is 60 ms slower one time for each process.
-  - Not done, with the measured cost on one CPU. The site CPU is about 5
-    to 8 times slower than the test CPU.
-    - Compress the deck names in blocks of 64 to 1,024 names with zstd
-      (35 to 48 MiB in place of 112 MiB). One block decodes in 5 to
-      40 µs. The CPU cost is the compression, about 0.4 s for all the
-      names. With the blocks in a new snapshot format, the build
-      compresses them and the load copies them. Deploy the readers before
-      the build writes a new format.
 
 ### Live updates
 
@@ -735,3 +728,83 @@ day.**
   of the source of truth.
 - The build reads only the raw store of den after den copies the records
   of data.keyforge.cards into it (amendment of 2026-12-31 in ADR 0002).
+
+## Amendment (2027-01-01): snapshot format 10
+
+The user asked why the first query of some types is slow, and why the
+snapshot does not have the parts that such a query makes. The user also
+approved three more memory cuts.
+
+**The snapshot has each part that the load or the first query made from a
+pass over all the decks. A delta keeps these parts current. The deck names
+are numbers of words.**
+
+- **The name words** (`nameWords`). The 3.63M names have 14.9M words, and only
+  1.26M different words. The snapshot has the word key and the form of each
+  word, and 3 bytes for each word of a name. A name comes back byte for
+  byte.
+  - The form is the text before and after the key, and the uppercase first
+    letter. 87 forms make 75% of the words. The other words are complete in
+    the snapshot.
+  - The names and their keys use about 70 MiB in place of 212 MiB.
+  - A name search finds the words that have the text, and then reads the
+    numbers of the words of all the names. A phrase reads the names with its
+    longest part. If these are more than 1/16 of the decks, one pass over the
+    numbers finds the words in a row.
+  - A name that Apply changes or adds is in a map until the next snapshot.
+- **The slot loader** (`slotLoader`). The load makes the chunk slots from each
+  section of the slot prints. It does not make the column of all the slot
+  prints (282 MiB).
+- **The copy sets** (`copySets`). The snapshot has the copies with printed and
+  bonus Æmber, the copies outside the houses of their deck, and the copies of
+  `is:mverror`. Apply reads only the decks that it changed. A new house, or a
+  card whose facts change, makes the sets again.
+- **The name order, the pod layouts and the twins** are in the snapshot too.
+- **No bitmap of all the slots** (17 MiB). Only a query with NOT needs the
+  slots with a copy, and the pod layouts give them in about 1 ms.
+- **No second copy of the name order** (14 MiB). The rank of a deck was the
+  inverse of the order. A result of 4,096 decks or less sorts by its names,
+  and a larger result reads the order.
+
+Measured on 3,631,167 decks with one CPU:
+
+| Measure                              | Format 9 | Format 10 |
+| ------------------------------------ | -------- | --------- |
+| Snapshot file                        | 395 MB   | 292 MB    |
+| Heap after the load                  | 781 MiB  | 602 MiB   |
+| Load                                 | 2.7 s    | 1.6 s     |
+| Peak RSS of the load (limit 1600MiB) | 1.62 GB  | 0.93 GB   |
+| `is:mverror`                         | 278 ms   | 2.5 ms    |
+| `card(amber>=2)`, the first query    | 91 ms    | 25 ms     |
+| `name:kjell`                         | 50 ms    | 38 ms     |
+| `name:the`                           | 110 ms   | 38 ms     |
+| `name:"of the"`                      | 131 ms   | 109 ms    |
+| `name="kjell"`                       | 12 ms    | 38 ms     |
+| `name="the"`                         | 12 ms    | 99 ms     |
+| Apply, a new deck                    | 611 µs   | 652 µs    |
+| Apply, a known deck, the same cards  | 113 µs   | 118 µs    |
+| Apply, a known deck, other cards     | 860 µs   | 884 µs    |
+
+- The Apply times of format 9 are from the new code on a snapshot of format 9.
+- Each of the 41 queries of the benchmark gives the same decks. The queries
+  that are not in the table do not change.
+- An exact name search (`name=`) is slower: the keys of the names were one
+  column, and a comparison of the lengths skipped most of them. The time is
+  now the time of each other name search.
+- The new code loads a snapshot of format 9 in 3.4 s. It makes the new parts
+  at the load.
+
+These results are still made again after each delta, because a delta clears
+the query cache:
+
+- The sums of a pod (`pod(amber)`, `pod(power)`): 450 to 670 ms.
+- The Æmber of a deck (`amber>=30`): about 20 ms.
+
+A column for each pod sum costs about 11 MiB. Add one if the use of the site
+shows that people need it.
+
+The order of the rollout:
+
+1. Deploy the readers (the decks site and data.keyforge.cards) with the code
+   that reads format 10 and writes format 9 (`writeFormat`).
+2. Set `writeFormat` to 10, and deploy the build on den.

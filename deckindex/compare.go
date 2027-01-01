@@ -35,7 +35,7 @@ func Diff(a, b *Index) string {
 		{"houses", sa.Houses, sb.Houses},
 		{"accolades", sa.Accolades, sb.Accolades},
 		{"deck IDs", sa.DeckIDs, sb.DeckIDs},
-		{"names", names(sa), names(sb)},
+		{"names", names(a), names(b)},
 		{"expansions", sa.Expansion, sb.Expansion},
 		{"deck houses", sa.DeckHouses, sb.DeckHouses},
 		{"registered", sa.seenValues(), sb.seenValues()},
@@ -75,10 +75,10 @@ func Diff(a, b *Index) string {
 	return ""
 }
 
-func names(s *snapshot) []string {
-	out := make([]string, s.NameCol.Len())
+func names(x *Index) []string {
+	out := make([]string, len(x.s.DeckIDs))
 	for i := range out {
-		out[i] = s.NameCol.Get(i)
+		out[i] = x.name(uint32(i))
 	}
 	return out
 }

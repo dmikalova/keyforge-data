@@ -167,16 +167,16 @@ func TestApplyOnLoaded(t *testing.T) {
 			Cards:  []string{mvAccess, mvPit}, Fetched: later,
 		}},
 	}
+	for _, version := range nameFormats {
+		applyOnLoaded(t, rows, version)
+	}
+}
+
+func applyOnLoaded(t *testing.T, rows []DeltaRow, version int) {
+	t.Helper()
 	x := fixture(t)
-	var buf bytes.Buffer
-	if err := x.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	y, err := Load(&buf)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if y.chunks == nil || y.s.SlotPrint != nil || y.s.NameCol.lens == nil {
+	y := reload(t, x, version)
+	if y.chunks == nil || y.s.SlotPrint != nil || y.words == nil && y.s.NameCol.lens == nil {
 		t.Fatal("the loaded index does not have the chunks and the packed columns")
 	}
 	if n, m := x.Apply(rows), y.Apply(rows); n != 2 || m != 2 {
@@ -185,6 +185,7 @@ func TestApplyOnLoaded(t *testing.T) {
 	if d := Diff(y, x); d != "" {
 		t.Errorf("%s differs after the delta", d)
 	}
+	sameCopies(t, "the delta", y, x)
 	for _, q := range []string{
 		``, `card(n:troll)`, `card(n:pitlord)`, `card(n:unknown)`, `-card(n:troll)`,
 		`name:"gamma the new"`, `name:alpha`, `name:"alpha the bold"`, `sort:name`,
@@ -197,14 +198,8 @@ func TestApplyOnLoaded(t *testing.T) {
 		t.Errorf("deck A = %q with %d cards", v.Name, len(v.Cards))
 	}
 	// The changed index writes a snapshot that loads to the same index.
-	buf.Reset()
-	if err := y.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	z, err := Load(&buf)
-	if err != nil {
-		t.Fatal(err)
-	}
+	z := reload(t, y, version)
+	sameCopies(t, "a write and a load", z, x)
 	if d := Diff(z, x); d != "" {
 		t.Errorf("%s differs after a write and a load", d)
 	}
@@ -594,17 +589,17 @@ func TestWordKeys(t *testing.T) {
 // keys and not the folded names, and that a delta on it gives the ranks,
 // the searches, the twins and the snapshot of a built index.
 func TestLoadedNames(t *testing.T) {
+	for _, version := range nameFormats {
+		loadedNames(t, version)
+	}
+}
+
+func loadedNames(t *testing.T, version int) {
+	t.Helper()
 	decks := nameDecks(400)
 	x := buildDecks(t, decks)
-	var buf bytes.Buffer
-	if err := x.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	y, err := Load(&buf)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if y.folded != nil || y.keys.lens == nil || y.keys.Len() != len(decks) {
+	y := reload(t, x, version)
+	if y.folded != nil || y.words == nil && (y.keys.lens == nil || y.keys.Len() != len(decks)) {
 		t.Fatalf("loaded index: folded names %v, %d keys", y.folded != nil, y.keys.Len())
 	}
 	later := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
@@ -649,11 +644,12 @@ func TestLoadedNames(t *testing.T) {
 	if d := Diff(y, x); d != "" {
 		t.Errorf("%s differs after the delta", d)
 	}
-	for i := range y.keys.Len() {
-		if !bytes.Equal(y.keys.Bytes(i), x.keys.Bytes(i)) {
-			t.Errorf("key %d = %q, want %q", i, y.keys.Bytes(i), x.keys.Bytes(i))
+	for d := range uint32(len(y.s.DeckIDs)) {
+		if !y.keyIs(d, x.keys.Bytes(int(d))) {
+			t.Errorf("the key of deck %d is not %q", d, x.keys.Bytes(int(d)))
 		}
 	}
+
 	// The name with the same fold is the base deck: the name with the same
 	// key and another fold is not.
 	for _, z := range []*Index{x, y} {
@@ -669,14 +665,7 @@ func TestLoadedNames(t *testing.T) {
 			t.Errorf("Search(%q) = %v on the loaded index, want %v", q, head(got), head(want))
 		}
 	}
-	buf.Reset()
-	if err := y.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	z, err := Load(&buf)
-	if err != nil {
-		t.Fatal(err)
-	}
+	z := reload(t, y, version)
 	if d := Diff(z, x); d != "" {
 		t.Errorf("%s differs after a write and a load", d)
 	}

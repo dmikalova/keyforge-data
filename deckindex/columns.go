@@ -3,6 +3,7 @@ package deckindex
 import (
 	"bytes"
 	"math"
+	"math/bits"
 	"slices"
 
 	"github.com/RoaringBitmap/roaring/v2"
@@ -225,6 +226,15 @@ func newDense(n int) dense { return make(dense, (n+63)/64) }
 func (d dense) set(i uint32) { d[i/64] |= 1 << (i % 64) }
 
 func (d dense) has(i uint32) bool { return d[i/64]&(1<<(i%64)) != 0 }
+
+// count returns the number of set bits.
+func (d dense) count() int {
+	n := 0
+	for _, w := range d {
+		n += bits.OnesCount64(w)
+	}
+	return n
+}
 
 func (d dense) bitmap() *roaring.Bitmap { return roaring.FromDense(d, false) }
 

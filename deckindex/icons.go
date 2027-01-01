@@ -1,9 +1,7 @@
 package deckindex
 
 import (
-	"slices"
 	"strconv"
-	"sync"
 
 	"github.com/RoaringBitmap/roaring/v2"
 
@@ -83,14 +81,10 @@ func (x *Index) iconLevels(key string) []*roaring.Bitmap {
 // amberSlots returns the slots whose Æmber passes pred: the printed Æmber of
 // the card, and the bonus Æmber unless only the printed part counts.
 func (x *Index) amberSlots(st *stop, printedOnly bool, pred func(int) bool) *roaring.Bitmap {
-	printed := make([]int, len(x.s.Prints))
 	var prints []int
-	for i, p := range x.s.Prints {
+	for i := range x.s.Prints {
 		st.tick(1)
-		if int(p.Card) < len(x.s.Cards) {
-			printed[i] = x.s.Cards[p.Card].Aember
-		}
-		if pred(printed[i]) {
+		if pred(x.printedAmber(i)) {
 			prints = append(prints, i)
 		}
 	}
@@ -104,7 +98,7 @@ func (x *Index) amberSlots(st *stop, printedOnly bool, pred func(int) bool) *roa
 		return out
 	}
 	out.AndNot(levels[0])
-	byPrinted := x.bonusPrinted(st, levels[0], printed)
+	byPrinted := x.copies.amber
 	for k := range levels {
 		exact := levels[k]
 		if k+1 < len(levels) {
@@ -127,94 +121,6 @@ func (x *Index) amberSlots(st *stop, printedOnly bool, pred func(int) bool) *roa
 		}
 	}
 	return out
-}
-
-// amberCopies has the copies with bonus Æmber by the printed Æmber of
-// their card. The chunk slots give the print of a slot only with the
-// decode of its chunk, and a query on the Æmber of a copy would decode
-// most chunks.
-type amberCopies struct {
-	mu sync.Mutex
-	// byPrinted has at a-1 the copies of a card with a or more printed
-	// Æmber. It is nil before the first query.
-	byPrinted []*roaring.Bitmap
-	// printed is the printed Æmber of each print at the last query.
-	printed []int
-	// changed has the decks that Apply changed after the last query.
-	changed []uint32
-}
-
-// amberChangedMax is the largest number of changed decks that bonusPrinted
-// reads one by one: about 40 µs for each deck.
-const amberChangedMax = 1000
-
-// bonusPrinted returns the copies of bonus by the printed Æmber of their
-// card (amberCopies.byPrinted). The first call makes the bitmaps, and a
-// later call reads only the decks that Apply changed. The caller must not
-// change the bitmaps.
-func (x *Index) bonusPrinted(st *stop, bonus *roaring.Bitmap, printed []int) []*roaring.Bitmap {
-	c := &x.amber
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	most := 0
-	for _, n := range printed {
-		most = max(most, n)
-	}
-	// Apply adds prints, and their copies are in the decks that it changed.
-	// Other card data makes the bitmaps again.
-	same := c.printed != nil && len(c.byPrinted) == most && len(c.printed) <= len(printed) &&
-		slices.Equal(c.printed, printed[:len(c.printed)])
-	if !same {
-		// A query that stops here leaves no bitmaps.
-		c.printed = nil
-		byPrinted := make([]*roaring.Bitmap, most)
-		for a := range byPrinted {
-			var prints []int
-			for i, n := range printed {
-				if n > a {
-					prints = append(prints, i)
-				}
-			}
-			byPrinted[a] = x.printsOr(st, prints)
-			byPrinted[a].And(bonus)
-		}
-		c.byPrinted, c.printed, c.changed = byPrinted, printed, c.changed[:0]
-		return c.byPrinted
-	}
-	c.printed = printed
-	// No other query reads the bitmaps now: a query after Apply waits here.
-	for _, d := range c.changed {
-		first := uint64(d) * Stride
-		for _, bm := range c.byPrinted {
-			bm.RemoveRange(first, first+Stride)
-		}
-		for i, p := range x.deckPrints(d) {
-			slot := uint32(first) + uint32(i)
-			if p == 0 || int(p) > len(printed) || !bonus.Contains(slot) {
-				continue
-			}
-			for a := range min(printed[p-1], most) {
-				c.byPrinted[a].Add(slot)
-			}
-		}
-	}
-	c.changed = c.changed[:0]
-	return c.byPrinted
-}
-
-// amberChanged records the decks that Apply changed, for bonusPrinted.
-func (x *Index) amberChanged(decks []uint32) {
-	c := &x.amber
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.printed == nil {
-		return
-	}
-	c.changed = append(c.changed, decks...)
-	if len(c.changed) > amberChangedMax {
-		// A read of that many decks takes longer than new bitmaps.
-		c.printed, c.changed = nil, nil
-	}
 }
 
 // amberTotals returns the Æmber of each deck, printed and bonus. The
@@ -241,9 +147,9 @@ func (x *Index) levelsMatch(levels []*roaring.Bitmap, pred func(int) bool) *roar
 	out := roaring.New()
 	if pred(0) {
 		if len(levels) == 0 {
-			return x.allSlots.Clone()
+			return x.copySlots()
 		}
-		out = roaring.AndNot(x.allSlots, levels[0])
+		out = x.otherSlots(levels[0])
 	}
 	for k, bm := range levels {
 		if !pred(k + 1) {

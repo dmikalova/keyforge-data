@@ -82,10 +82,19 @@ func (x *Index) printKeys(key func(*card.Card) string) []int32 {
 	return out
 }
 
-// deckKeys appends the sorted print keys of the cards of a deck to dst.
-func (x *Index) deckKeys(d uint32, printKey []int32, dst []int32) []int32 {
-	for i := range uint32(Stride) {
-		if p := x.slotPrint(d*Stride + i); p > 0 {
+// deckKeys appends the sorted print keys of the cards of a deck to dst. r
+// reads the decks of a pass in their order, and is nil for one deck.
+func (x *Index) deckKeys(r *slotReader, d uint32, printKey []int32, dst []int32) []int32 {
+	var prints [Stride]uint16
+	if r == nil {
+		prints = x.deckPrints(d)
+	} else {
+		for i := range prints {
+			prints[i] = r.print(d*Stride + uint32(i))
+		}
+	}
+	for _, p := range prints {
+		if p > 0 {
 			dst = append(dst, printKey[p-1])
 		}
 	}
@@ -113,7 +122,7 @@ func (x *Index) splitSame(ds []uint32, printKey []int32) [][]uint32 {
 	}
 	var groups []keyed
 	for _, d := range ds {
-		k := x.deckKeys(d, printKey, nil)
+		k := x.deckKeys(nil, d, printKey, nil)
 		i := slices.IndexFunc(groups, func(g keyed) bool { return slices.Equal(g.keys, k) })
 		if i < 0 {
 			groups = append(groups, keyed{keys: k})

@@ -305,7 +305,7 @@ func (x *Index) facets(bm *roaring.Bitmap) ([]Count, []Count) {
 func (x *Index) summary(d uint32) Summary {
 	s := Summary{
 		ID:         FormatID(x.s.DeckIDs[d]),
-		Name:       x.s.NameCol.Get(int(d)),
+		Name:       x.name(d),
 		Registered: time.Unix(int64(x.s.registered(d)), 0).UTC(),
 		Fetched:    time.Unix(int64(x.s.Fetched[d]), 0).UTC(),
 		Stats:      map[string]int{},

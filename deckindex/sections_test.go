@@ -24,28 +24,20 @@ func smallSections(t *testing.T) {
 func sameBuilt(t *testing.T, name string, got, want *Index) {
 	t.Helper()
 	n := len(want.s.DeckIDs)
-	if len(got.s.DeckIDs) != n || got.keys.Len() != n {
-		t.Fatalf(
-			"%s: %d decks, %d name keys, want %d",
-			name,
-			len(got.s.DeckIDs),
-			got.keys.Len(),
-			n,
-		)
+	if len(got.s.DeckIDs) != n || got.words == nil && got.keys.Len() != n ||
+		got.words != nil && got.words.n != n {
+		t.Fatalf("%s: %d decks, want %d with a name", name, len(got.s.DeckIDs), n)
 	}
-	for i := range n {
-		d := uint32(i)
+	for d := range uint32(n) {
 		if !bytes.Equal(got.foldedName(d), want.foldedName(d)) ||
-			!bytes.Equal(got.keys.Bytes(i), want.keys.Bytes(i)) ||
-			got.s.NameCol.Get(i) != want.s.NameCol.Get(i) {
-			t.Fatalf(
-				"%s: deck %d name %q, want %q",
-				name,
-				i,
-				got.s.NameCol.Get(i),
-				want.s.NameCol.Get(i),
-			)
+			!got.keyIs(d, nameKey(nil, want.foldedName(d))) ||
+			got.name(d) != want.name(d) {
+			t.Fatalf("%s: deck %d name %q, want %q", name, d, got.name(d), want.name(d))
 		}
+	}
+	sameCopies(t, name, got, want)
+	if !got.twins.all.Equals(want.twins.all) || !slices.Equal(got.twinPairs(), want.twinPairs()) {
+		t.Errorf("%s: the twins differ", name)
 	}
 	if !slices.Equal(got.byID.sorted, newDeckLookup(want.s.DeckIDs).sorted) {
 		t.Errorf("%s: the deck lookup differs", name)
@@ -61,7 +53,7 @@ func sameBuilt(t *testing.T, name string, got, want *Index) {
 			t.Errorf("%s: set %d bitmap differs", name, k)
 		}
 	}
-	if !got.allSlots.Equals(want.allSlots) || !got.all.Equals(want.all) {
+	if !got.copySlots().Equals(want.copySlots()) || !got.all.Equals(want.all) {
 		t.Errorf("%s: all slots or all decks differ", name)
 	}
 	if !slices.Equal(got.slotPrints(), want.slotPrints()) ||
@@ -76,30 +68,71 @@ func sameBuilt(t *testing.T, name string, got, want *Index) {
 	}
 }
 
+// sameCopies checks that two indexes have the same copy sets.
+func sameCopies(t *testing.T, name string, got, want *Index) {
+	t.Helper()
+	// Apply can leave an empty bitmap after the last Æmber level.
+	g, w := got.copies, want.copies
+	for a := range max(len(g.amber), len(w.amber)) {
+		gb, wb := roaring.New(), roaring.New()
+		if a < len(g.amber) {
+			gb = g.amber[a]
+		}
+		if a < len(w.amber) {
+			wb = w.amber[a]
+		}
+		if !gb.Equals(wb) {
+			t.Errorf("%s: the copies with %d printed Æmber differ", name, a+1)
+		}
+	}
+	if !g.outside.Equals(w.outside) || !g.wrong.Equals(w.wrong) {
+		t.Errorf("%s: the copies outside their house differ", name)
+	}
+}
+
+// reload writes an index in a format and loads it.
+func reload(t *testing.T, x *Index, version int) *Index {
+	t.Helper()
+	var buf bytes.Buffer
+	if err := x.writeSections(&buf, version); err != nil {
+		t.Fatal(err)
+	}
+	y, err := Load(&buf)
+	if err != nil {
+		t.Fatalf("format %d: %v", version, err)
+	}
+	if (y.words != nil) != (version >= wordsFormat) {
+		t.Fatalf("format %d: name words %v", version, y.words != nil)
+	}
+	return y
+}
+
+// nameFormats are a format with the name columns, and the format with the
+// name words.
+var nameFormats = []int{slotsFormat, wordsFormat}
+
 // TestSectionsRoundTrip checks that format 4 keeps the built index in many
 // small sections, and that the searches give the same decks.
 func TestSectionsRoundTrip(t *testing.T) {
 	smallSections(t)
 	x := bonusOrderFixture(t)
-	var buf bytes.Buffer
-	if err := x.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	y, err := Load(bytes.NewReader(buf.Bytes()))
-	if err != nil {
-		t.Fatal(err)
-	}
-	sameBuilt(t, "load", y, x)
-	if y.Header() != x.Header() {
-		t.Errorf("header %+v, want %+v", y.Header(), x.Header())
-	}
-	if len(y.s.BonusOrder) != len(x.s.BonusOrder) ||
-		!slices.Equal(y.s.BonusOrders, x.s.BonusOrders) {
-		t.Errorf("bonus orders %v, want %v", y.s.BonusOrder, x.s.BonusOrder)
-	}
-	for _, q := range []string{``, `card(n:troll)`, `card(bonus:capture)`, `set:cota`, `h:brobnar`, `sort:name`} {
-		if got, want := ids(t, y, q), ids(t, x, q); !slices.Equal(got, want) {
-			t.Errorf("Search(%q) = %v, want %v", q, got, want)
+	for _, version := range nameFormats {
+		y := reload(t, x, version)
+		sameBuilt(t, fmt.Sprintf("format %d", version), y, x)
+		if y.Header() != x.Header() {
+			t.Errorf("header %+v, want %+v", y.Header(), x.Header())
+		}
+		if len(y.s.BonusOrder) != len(x.s.BonusOrder) ||
+			!slices.Equal(y.s.BonusOrders, x.s.BonusOrders) {
+			t.Errorf("bonus orders %v, want %v", y.s.BonusOrder, x.s.BonusOrder)
+		}
+		for _, q := range []string{
+			``, `card(n:troll)`, `card(bonus:capture)`, `set:cota`, `h:brobnar`, `sort:name`,
+			`-card(n:troll)`, `is:mverror`,
+		} {
+			if got, want := ids(t, y, q), ids(t, x, q); !slices.Equal(got, want) {
+				t.Errorf("format %d: Search(%q) = %v, want %v", version, q, got, want)
+			}
 		}
 	}
 }
@@ -125,24 +158,21 @@ func TestSectionsAfterDelta(t *testing.T) {
 		}})
 	}
 	x.Apply(rows)
-	var buf bytes.Buffer
-	if err := x.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	y, err := Load(&buf)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sameBuilt(t, "after delta", y, x)
-	if !y.byName.unranked.IsEmpty() {
-		t.Errorf("unranked decks after a load = %v", y.byName.unranked.ToArray())
-	}
 	ref := buildDecks(t, decks)
 	ref.Apply(rows)
 	ref.byName = nameOrder{}
-	sameNamePages(t, "sections", y, ref)
-	if _, ok := y.byID.find(y.s.DeckIDs, mustID(t, "eeeeeeee-0000-0000-0000-000000000007")); !ok {
-		t.Error("a new deck is not in the lookup")
+	for _, version := range nameFormats {
+		name := fmt.Sprintf("format %d after a delta", version)
+		y := reload(t, x, version)
+		sameBuilt(t, name, y, x)
+		if !y.byName.unranked.IsEmpty() {
+			t.Errorf("%s: unranked decks = %v", name, y.byName.unranked.ToArray())
+		}
+		sameNamePages(t, name, y, ref)
+		late := mustID(t, "eeeeeeee-0000-0000-0000-000000000007")
+		if _, ok := y.byID.find(y.s.DeckIDs, late); !ok {
+			t.Errorf("%s: a new deck is not in the lookup", name)
+		}
 	}
 }
 
@@ -171,23 +201,25 @@ func TestSectionsFormat3(t *testing.T) {
 func TestSectionsBad(t *testing.T) {
 	smallSections(t)
 	x := fixture(t)
-	var buf bytes.Buffer
-	if err := x.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	b := buf.Bytes()
-	for _, n := range []int{len(sectionMagic) + 3, len(b) / 2, len(b) - 1} {
-		if _, err := Load(bytes.NewReader(b[:n])); err == nil {
-			t.Errorf("a snapshot cut at %d of %d loads", n, len(b))
+	for _, version := range nameFormats {
+		var buf bytes.Buffer
+		if err := x.writeSections(&buf, version); err != nil {
+			t.Fatal(err)
 		}
-	}
-	bad := slices.Clone(b)
-	bad[len(bad)-3] ^= 0xff
-	if _, err := Load(bytes.NewReader(bad)); err == nil {
-		t.Error("a changed snapshot loads")
-	}
-	if _, _, err := LoadIDs(bytes.NewReader(b[:len(sectionMagic)+3])); err == nil {
-		t.Error("LoadIDs read a cut snapshot")
+		b := buf.Bytes()
+		for _, n := range []int{len(sectionMagic) + 3, len(b) / 2, len(b) - 1} {
+			if _, err := Load(bytes.NewReader(b[:n])); err == nil {
+				t.Errorf("format %d: a snapshot cut at %d of %d loads", version, n, len(b))
+			}
+		}
+		bad := slices.Clone(b)
+		bad[len(bad)-3] ^= 0xff
+		if _, err := Load(bytes.NewReader(bad)); err == nil {
+			t.Errorf("format %d: a changed snapshot loads", version)
+		}
+		if _, _, err := LoadIDs(bytes.NewReader(b[:len(sectionMagic)+3])); err == nil {
+			t.Errorf("format %d: LoadIDs read a cut snapshot", version)
+		}
 	}
 }
 
@@ -196,17 +228,12 @@ func TestSectionsBad(t *testing.T) {
 func TestSectionsParallel(t *testing.T) {
 	smallSections(t)
 	x := bigFixture(t)
-	var buf bytes.Buffer
-	if err := x.Write(&buf); err != nil {
-		t.Fatal(err)
-	}
-	y, err := Load(&buf)
-	if err != nil {
-		t.Fatal(err)
-	}
-	r, err := y.Search(context.Background(), `"deck 66000"`, 0, 10)
-	if err != nil || r.Total != 1 {
-		t.Fatalf("search after load: %v %v", r, err)
+	for _, version := range nameFormats {
+		y := reload(t, x, version)
+		r, err := y.Search(context.Background(), `"deck 66000"`, 0, 10)
+		if err != nil || r.Total != 1 {
+			t.Fatalf("format %d: search after load: %v %v", version, r, err)
+		}
 	}
 }
 
@@ -218,7 +245,7 @@ func TestPrintSlotsRebuild(t *testing.T) {
 	smallSections(t)
 	x := bonusOrderFixture(t)
 	sizes := map[int]int{}
-	for _, version := range []int{uniqueFormat, slotsFormat} {
+	for _, version := range []int{uniqueFormat, slotsFormat, wordsFormat} {
 		var buf bytes.Buffer
 		if err := x.writeSections(&buf, version); err != nil {
 			t.Fatal(err)
