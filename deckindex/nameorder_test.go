@@ -163,7 +163,7 @@ func TestNameOrderOldSnapshot(t *testing.T) {
 	var buf bytes.Buffer
 	// newIndex moved the ranks out of the snapshot, so writeStream writes
 	// none, as a writer from before them did.
-	if err := writeStream(&buf, &x.s); err != nil {
+	if err := writeStream(&buf, flatSnapshot(x)); err != nil {
 		t.Fatal(err)
 	}
 	y, err := Load(&buf)

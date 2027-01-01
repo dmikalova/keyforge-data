@@ -261,17 +261,9 @@ user wants fast queries and correct, durable data.
     1,535 MiB, and from 2.4 million objects to 9.5 million. With the two
     caches the live heap was over the GOMEMLIMIT of 1600MiB, and Cloud Run
     stopped the site at 2Gi several times a day.
-  - The load keeps the slot bitmaps of the prints in one byte slice
-    (`frozenSlots`). Each print has its bitmap there in the roaring
-    portable format, and a query reads it as a view without a copy. The
-    slice has 8 bytes for each container and no pointers: 288 MiB in place
-    of about 610 MiB. Apply does not change the slice. It keeps the slots
-    that it adds to a print and takes from it in two small bitmaps. A
-    print with more than 4,096 slots in one container stays a bitmap.
-  - A query that matches many prints (`card(type:creature)`) sets their
-    frozen slots in one bitset of all the slots, and makes no bitmap of a
-    print. Such a join takes 0.3 to 0.6 s in place of 1.2 to 1.9 s on one
-    CPU.
+  - The load kept the slot bitmaps of the prints in one byte slice, in
+    the roaring portable format: 288 MiB in place of about 610 MiB. The
+    chunk slots (below) replace that slice.
   - The load packs the three string columns of the deck names: the length
     of each value (1 byte) and the start of each 16th value, in place of
     a reference of 8 bytes. 12 MiB in place of 76 MiB. A value that Apply
@@ -311,21 +303,67 @@ user wants fast queries and correct, durable data.
       is 1,052 MiB in place of 1,128 MiB. The load time (3.0 s) and the
       peak RSS of the load (1.73 GB) do not change. Each query of the
       benchmark gives the same decks.
-  - Not done, with the measured cost of each one on one CPU. The site
-    CPU is about 5 to 8 times slower than the test CPU.
-    - Drop the column of the slot prints, and make the print of a slot
-      from the slots of the prints (about 285 MiB). One structure in the
-      order of the containers can give both directions. A reader then
-      decodes the container of a deck (65,536 slots): 37 µs. A deck page
-      reads one container, and a result page one container for each row.
-      A walk of all the slots takes 152 ms in place of 51 ms: the pod
-      queries, the bonus copies and the oddities do such a walk. The
-      bitmap of a print costs 30 µs in place of 2 µs without a directory
-      of its containers. About 22 places read the column.
+  - One structure for the slots (2027-01-01). The index had the same
+    facts twice: the print of each slot (a column of 282 MiB) and the
+    slots of each print (288 MiB). The chunk slots (`chunkSlots`) hold
+    them one time, in 288 MiB. The snapshot format does not change: the
+    load makes the chunk slots from the column, and drops the column.
+    - A chunk is 65,536 slots, the range of one roaring container: 1,638
+      decks. An entry is the slots of one print in one chunk, as the low
+      16 bits of each slot. A chunk has its entries in the order of their
+      prints. The 3.63M decks have 2,217 chunks and 4.89 million entries.
+    - The slots of prints: a bit matrix says which chunks have a print. A
+      join of prints (`slotJoin`) reads one chunk after the other and
+      writes one container of the result for each chunk. The entries and
+      the values of a chunk are together in the memory. A join of few
+      prints finds their entries with a search, and a join of many prints
+      reads every entry. The join makes no bitmap of a print.
+    - The print of a slot: a reader decodes the chunk of the slot to one
+      value for each slot (40 µs). The index keeps the last 8 decoded
+      chunks. A pass over many decks decodes each chunk one time. A deck
+      page decodes to a table of a pool and keeps nothing.
+    - The pod of a slot needs no print. The copies of a deck are in the
+      order of its houses, so a deck has a layout (`podLayout`): the slot
+      after the last copy of each pod. The 3.63M decks have 7 layouts.
+      The load keeps one byte for each deck.
+    - A query on the Æmber of a copy needs the printed Æmber of the copies
+      with bonus Æmber. The first such query makes their bitmaps (60 ms),
+      and a later query reads only the decks that Apply changed.
+    - Apply reads the slots of a known deck one time (`pin`). It changes
+      the decoded chunk of a deck with other cards, and makes the entries
+      of each changed chunk one time, after the last row.
+    - Measured on 3,631,167 decks with one CPU:
+
+      | Measure                              | Before    | After   |
+      | ------------------------------------ | --------- | ------- |
+      | Heap after the load                  | 1,052 MiB | 781 MiB |
+      | Load                                 | 3.0 s     | 2.6 s   |
+      | Peak RSS of the load (limit 1600MiB) | 1.73 GB   | 1.61 GB |
+      | `pod(amber>=10)`                     | 1,352 ms  | 436 ms  |
+      | `pod(power>=30)`                     | 1,599 ms  | 667 ms  |
+      | `card(n:a)`                          | 445 ms    | 375 ms  |
+      | `card(t:creature power>=3)`          | 254 ms    | 222 ms  |
+      | `keyword:elusive>=5`                 | 53 ms     | 46 ms   |
+      | `is:mverror`                         | 294 ms    | 273 ms  |
+      | `card(house:logos t:action)`         | 55.5 ms   | 59.5 ms |
+      | `card(n:troll)`                      | 14.4 ms   | 15.8 ms |
+      | A deck page, each deck in its chunk  | 42 µs     | 90 µs   |
+      | Apply, a new deck                    | 581 µs    | 580 µs  |
+      | Apply, a known deck, the same cards  | 86 µs     | 115 µs  |
+      | Apply, a known deck, other cards     | 537 µs    | 831 µs  |
+
+      Each of the 41 queries of the benchmark gives the same decks. 21
+      are in 5% of their time before, 16 are faster, and 2 are slower
+      (`card(house:logos t:action)` and `card(n:troll)`). The first query
+      on the Æmber of a copy is 60 ms slower one time for each process.
+  - Not done, with the measured cost on one CPU. The site CPU is about 5
+    to 8 times slower than the test CPU.
     - Compress the deck names in blocks of 64 to 1,024 names with zstd
-      (35 to 48 MiB). One block decodes in 5 to 40 µs. The load must
-      compress the names (about 0.4 s, or a new snapshot format), and the
-      twins of the load decode most blocks.
+      (35 to 48 MiB in place of 112 MiB). One block decodes in 5 to
+      40 µs. The CPU cost is the compression, about 0.4 s for all the
+      names. With the blocks in a new snapshot format, the build
+      compresses them and the load copies them. Deploy the readers before
+      the build writes a new format.
 
 ### Live updates
 

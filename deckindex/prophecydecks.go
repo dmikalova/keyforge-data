@@ -23,10 +23,11 @@ func (x *Index) ProphecyDecks() iter.Seq[ProphecyDeck] {
 		x.mu.RLock()
 		defer x.mu.RUnlock()
 		prophecy := x.prophecyPrints()
+		r := x.reader()
 		for d := range uint32(len(x.s.DeckIDs)) {
 			var cards []*card.Card
-			for _, p := range x.s.SlotPrint[d*Stride : (d+1)*Stride] {
-				if p > 0 && prophecy[p-1] {
+			for i := range uint32(Stride) {
+				if p := r.print(d*Stride + i); p > 0 && prophecy[p-1] {
 					cards = append(cards, x.items[p-1].Card)
 				}
 			}

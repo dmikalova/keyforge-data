@@ -419,7 +419,7 @@ func TestLoadFormat1(t *testing.T) {
 	}
 	x.s.NameCol = Strings{}
 	x.s.Header.Format = 1
-	buf := writeGob(t, &x.s)
+	buf := writeGob(t, flatSnapshot(x))
 	y, err := Load(buf)
 	if err != nil {
 		t.Fatal(err)
@@ -463,7 +463,7 @@ func writeGob(t *testing.T, s *snapshot) *bytes.Buffer {
 func TestLoadFormat2(t *testing.T) {
 	x := fixture(t)
 	x.s.Header.Format = 2
-	y, err := Load(writeGob(t, &x.s))
+	y, err := Load(writeGob(t, flatSnapshot(x)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -493,7 +493,7 @@ func TestStreamRoundTrip(t *testing.T) {
 	x.s.stats["big"] = columnOf(big)
 	x.s.stats["small"] = columnOf([]uint16{1, 255, 0})
 	var buf bytes.Buffer
-	if err := writeStream(&buf, &x.s); err != nil {
+	if err := writeStream(&buf, flatSnapshot(x)); err != nil {
 		t.Fatal(err)
 	}
 	s, _, err := readSnapshot(&buf)
@@ -504,14 +504,14 @@ func TestStreamRoundTrip(t *testing.T) {
 		!slices.Equal(
 			s.stats["small"].values(),
 			[]uint16{1, 255, 0},
-		) || !slices.Equal(s.SlotPrint, x.s.SlotPrint) ||
+		) || !slices.Equal(s.SlotPrint, x.slotPrints()) ||
 		!slices.Equal(s.DeckIDs, x.s.DeckIDs) || s.NameCol.Get(1) != x.s.NameCol.Get(1) ||
-		len(s.PrintSlots) != len(x.s.PrintSlots) || !s.Legacy.Equals(x.s.Legacy) ||
+		len(s.PrintSlots) != x.printCount() || !s.Legacy.Equals(x.s.Legacy) ||
 		len(s.Bonus) != len(x.s.Bonus) || len(s.AccoladeDecks) != len(x.s.AccoladeDecks) ||
 		len(s.Cards) != len(x.s.Cards) || s.Header.Version != x.s.Header.Version {
 		t.Errorf("the snapshot changed in format 3")
 	}
-	for i, bm := range x.s.PrintSlots {
+	for i, bm := range x.printBitmaps() {
 		if !s.PrintSlots[i].Equals(bm) {
 			t.Errorf("print %d slots changed", i)
 		}
@@ -890,7 +890,7 @@ func TestLoadIDs(t *testing.T) {
 		t.Errorf("format 4: %+v %v %v", h, ids, err)
 	}
 	buf.Reset()
-	if err := writeStream(&buf, &x.s); err != nil {
+	if err := writeStream(&buf, flatSnapshot(x)); err != nil {
 		t.Fatal(err)
 	}
 	h, ids, err = LoadIDs(&buf)
@@ -898,7 +898,7 @@ func TestLoadIDs(t *testing.T) {
 		t.Errorf("format 3: %+v %v %v", h, ids, err)
 	}
 	x.s.Header.Format = 2
-	h, ids, err = LoadIDs(writeGob(t, &x.s))
+	h, ids, err = LoadIDs(writeGob(t, flatSnapshot(x)))
 	if err != nil || h.Decks != 2 || !slices.Equal(ids, x.s.DeckIDs) {
 		t.Errorf("format 2: %+v %v %v", h, ids, err)
 	}
@@ -1100,5 +1100,61 @@ func TestNameKeysSnapshot(t *testing.T) {
 				t.Errorf("format %d after a rename: %s = %v, want %v", version, query, got, want)
 			}
 		}
+	}
+}
+
+// TestAmberCopiesChange checks that a query on the Æmber of a copy sees a
+// deck that Apply changed, and card data that RefreshCards changed, after
+// an earlier query made the bitmaps of the copies with bonus Æmber.
+func TestAmberCopiesChange(t *testing.T) {
+	b := NewBuilder(fixtureDataset(), fixtureMVCards(), nil)
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	deck := func(id string, bonus ...Bonus) Deck {
+		return Deck{ID: id, Name: id, Expansion: 435, Fetched: day,
+			Houses: []string{"Brobnar", "Dis", "Logos"},
+			Cards:  []string{mvAccess, mvTroll}, Bonus: bonus}
+	}
+	amber := func(id string) Bonus { return Bonus{CardID: id, Icons: []string{"amber"}} }
+	// Library Access prints 1 Æmber, and Troll prints none.
+	b.Add(deck(deckA, amber(mvTroll)))
+	b.Add(deck(deckB))
+	x, err := b.Build(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const q = `card(amber>=2)`
+	if got := ids(t, x, q); len(got) != 0 {
+		t.Fatalf("Search(%q) = %v, want no deck", q, got)
+	}
+	if n := x.Apply([]DeltaRow{{Seq: 1, Deck: deck(deckB, amber(mvAccess))}}); n != 1 {
+		t.Fatalf("Apply = %d, want 1", n)
+	}
+	if got := ids(t, x, q); !slices.Equal(got, []string{deckB}) {
+		t.Errorf("Search(%q) after Apply = %v, want deck B", q, got)
+	}
+	// Troll now prints 1 Æmber, as Library Access does: the largest printed
+	// Æmber stays the same.
+	cards := slices.Clone(fixtureDataset().Cards)
+	for i := range cards {
+		if cards[i].ID == "troll" {
+			cards[i].Aember = 1
+		}
+	}
+	if n := x.RefreshCards(cards); n != 1 {
+		t.Fatalf("RefreshCards = %d, want 1", n)
+	}
+	got := ids(t, x, q)
+	slices.Sort(got)
+	if want := slices.Sorted(slices.Values([]string{deckA, deckB})); !slices.Equal(got, want) {
+		t.Errorf("Search(%q) after RefreshCards = %v, want %v", q, got, want)
+	}
+	// After many changed decks, the next query makes the bitmaps again.
+	x.amberChanged(make([]uint32, amberChangedMax+1))
+	if x.amber.printed != nil {
+		t.Error("the bitmaps stay after more changed decks than amberChangedMax")
+	}
+	x.cache.clear()
+	if got := ids(t, x, q); len(got) != 2 {
+		t.Errorf("Search(%q) with new bitmaps = %v, want 2 decks", q, got)
 	}
 }

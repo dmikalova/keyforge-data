@@ -250,40 +250,174 @@ func (x *Index) allPods() *roaring.Bitmap {
 	return out
 }
 
-// printPods returns the house index of the deck house of each print, or -1
-// for a print outside the houses.
-func (x *Index) printPods() []int16 {
-	out := make([]int16, len(x.s.Prints))
-	for i, p := range x.s.Prints {
-		out[i] = -1
-		if h, ok := x.houseIdx[p.DeckHouse]; ok {
-			out[i] = int16(h)
+// printPod returns the house index of the deck house of a print, or -1.
+func (x *Index) printPod(pi uint16) int16 {
+	if int(pi) < len(x.s.Prints) {
+		if h, ok := x.houseIdx[x.s.Prints[pi].DeckHouse]; ok {
+			return int16(h)
 		}
 	}
-	return out
+	return -1
+}
+
+// podLayout has the pod of each slot of each deck, without a read of the
+// print of the slot.
+//
+// The copies of a deck are in the order of its three houses, and the
+// copies outside the houses come last. So a deck has a layout: the slot
+// after the last copy of each pod. The full catalog has 7 layouts, for
+// example 12, 24 and 36.
+type podLayout struct {
+	// code is the layout of each deck in ends, or podMixed.
+	code []uint8
+	ends [][3]uint8
+	// house is the house index of the deck house of each print, or -1.
+	house []int16
+}
+
+// podMixed marks a deck whose copies are not in the order of its houses:
+// the pod of a slot comes from its print.
+const podMixed = 0xff
+
+// newPodLayout makes the pod layout of the decks from their slot prints.
+func (x *Index) newPodLayout() *podLayout {
+	n := len(x.s.DeckIDs)
+	l := &podLayout{code: make([]uint8, n, n+n/16)}
+	x.eachDeck(func(d uint32, prints []uint16) { l.set(x, d, prints) })
+	return l
+}
+
+// set sets the layout of deck d from its slot prints: a print plus 1 for
+// each slot, or 0.
+func (l *podLayout) set(x *Index, d uint32, prints []uint16) {
+	for len(l.house) < len(x.s.Prints) {
+		l.house = append(l.house, x.printPod(uint16(len(l.house))))
+	}
+	for int(d) >= len(l.code) {
+		l.code = append(l.code, podMixed)
+	}
+	l.code[d] = podMixed
+	h := x.s.DeckHouses[d*3 : d*3+3]
+	var n [4]uint8
+	last, gap := 0, false
+	for _, p := range prints {
+		if p == 0 {
+			gap = true
+			continue
+		}
+		pod := 3
+		if int(p) <= len(l.house) {
+			switch hp := l.house[p-1]; {
+			case hp < 0:
+			case uint8(hp) == h[0]:
+				pod = 0
+			case uint8(hp) == h[1]:
+				pod = 1
+			case uint8(hp) == h[2]:
+				pod = 2
+			}
+		}
+		if gap || pod < last {
+			return
+		}
+		last = pod
+		n[pod]++
+	}
+	ends := [3]uint8{n[0], n[0] + n[1], n[0] + n[1] + n[2]}
+	// Most decks have the layout of the deck before them.
+	if d > 0 {
+		if c := l.code[d-1]; c != podMixed && l.ends[c] == ends {
+			l.code[d] = c
+			return
+		}
+	}
+	i := slices.Index(l.ends, ends)
+	if i < 0 && len(l.ends) < podMixed {
+		i = len(l.ends)
+		l.ends = append(l.ends, ends)
+	}
+	if i >= 0 {
+		l.code[d] = uint8(i)
+	}
+}
+
+// slotPod returns the pod of a slot. ok is false for a slot without a
+// print and for a copy outside the three houses, such as a token.
+func (x *Index) slotPod(slot uint32) (pod uint32, ok bool) {
+	l := x.layout
+	d := slot / Stride
+	if l == nil || int(d) >= len(l.code) {
+		return x.mixedPod(slot)
+	}
+	code := l.code[d]
+	if code == podMixed {
+		return x.mixedPod(slot)
+	}
+	e := &l.ends[code]
+	switch i := uint8(slot - d*Stride); {
+	case i < e[0]:
+		return d * 3, true
+	case i < e[1]:
+		return d*3 + 1, true
+	case i < e[2]:
+		return d*3 + 2, true
+	}
+	return 0, false
+}
+
+// mixedPod returns the pod of a slot from its print.
+func (x *Index) mixedPod(slot uint32) (pod uint32, ok bool) {
+	p := x.slotPrint(slot)
+	if p == 0 {
+		return 0, false
+	}
+	h := x.printPod(p - 1)
+	d := slot / Stride
+	for i := range uint32(3) {
+		if h >= 0 && x.s.DeckHouses[d*3+i] == uint8(h) {
+			return d*3 + i, true
+		}
+	}
+	return 0, false
+}
+
+// eachDeck calls f with the slot prints of each deck (a print plus 1), in
+// the order of the decks. f must not keep the prints.
+func (x *Index) eachDeck(f func(d uint32, prints []uint16)) {
+	n := uint32(len(x.s.DeckIDs))
+	if sp := x.s.SlotPrint; sp != nil {
+		for d := range n {
+			f(d, sp[d*Stride:(d+1)*Stride])
+		}
+		return
+	}
+	if x.chunks == nil {
+		return
+	}
+	// A deck can start in one chunk and end in the next: buf keeps the
+	// slots of the last chunk that no deck had yet.
+	buf := make([]uint16, chunkSize+Stride)
+	d, kept := uint32(0), 0
+	for k := range x.chunks.chunks {
+		x.chunks.decodeTo(k, buf[kept:kept+chunkSize])
+		have, at := kept+chunkSize, 0
+		for ; at+Stride <= have && d < n; at, d = at+Stride, d+1 {
+			f(d, buf[at:at+Stride])
+		}
+		kept = copy(buf, buf[at:have])
+	}
 }
 
 // eachPod calls f with the pod of each slot of slots. A copy outside the
 // three houses, such as a token, is in no pod.
 func (x *Index) eachPod(st *stop, slots *roaring.Bitmap, f func(slot, pod uint32)) {
-	n := uint32(len(x.s.DeckIDs))
-	house := x.printPods()
 	buf := make([]uint32, 4096)
 	it := slots.ManyIterator()
 	for k := it.NextMany(buf); k > 0; k = it.NextMany(buf) {
 		st.tick(k)
 		for _, s := range buf[:k] {
-			d := s / Stride
-			p := x.s.SlotPrint[s]
-			if d >= n || p == 0 || house[p-1] < 0 {
-				continue
-			}
-			h := uint8(house[p-1])
-			for i := range uint32(3) {
-				if x.s.DeckHouses[d*3+i] == h {
-					f(s, d*3+i)
-					break
-				}
+			if pod, ok := x.slotPod(s); ok {
+				f(s, pod)
 			}
 		}
 	}
@@ -342,9 +476,17 @@ func (x *Index) podSums(st *stop, field string) *column {
 		}
 	}
 	pods := newColumn(3 * len(x.s.DeckIDs))
-	x.eachPod(st, x.allSlots, func(slot, pod uint32) {
-		if w := weight[x.s.SlotPrint[slot]-1]; w != 0 {
-			pods.set(pod, uint16(min(int(pods.at(pod))+w, 1<<16-1)))
+	// The entries of a print have the same weight, so the pass reads no
+	// slot of a print without a weight.
+	x.chunks.walk(func(p uint16, base uint32, vals []uint16) {
+		if int(p) >= len(weight) || weight[p] == 0 {
+			return
+		}
+		st.tick(len(vals))
+		for _, v := range vals {
+			if pod, ok := x.slotPod(base | uint32(v)); ok {
+				pods.set(pod, uint16(min(int(pods.at(pod))+weight[p], 1<<16-1)))
+			}
 		}
 	})
 	x.cache.put(key, pods)

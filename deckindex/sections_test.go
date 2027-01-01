@@ -64,7 +64,7 @@ func sameBuilt(t *testing.T, name string, got, want *Index) {
 	if !got.allSlots.Equals(want.allSlots) || !got.all.Equals(want.all) {
 		t.Errorf("%s: all slots or all decks differ", name)
 	}
-	if !slices.Equal(got.s.SlotPrint, want.s.SlotPrint) ||
+	if !slices.Equal(got.slotPrints(), want.slotPrints()) ||
 		!slices.EqualFunc(got.printBitmaps(), want.printBitmaps(), sameBitmap) ||
 		!got.s.Legacy.Equals(want.s.Legacy) {
 		t.Errorf("%s: the slots differ", name)
@@ -150,7 +150,7 @@ func TestSectionsAfterDelta(t *testing.T) {
 // ranks loads with the ranks, and makes the other built parts.
 func TestSectionsFormat3(t *testing.T) {
 	x := buildDecks(t, nameDecks(300))
-	s := x.s
+	s := *flatSnapshot(x)
 	s.NameRank = x.writeRanks(x.folded)
 	var buf bytes.Buffer
 	if err := writeStream(&buf, &s); err != nil {
@@ -243,7 +243,10 @@ func TestPrintSlotsRebuild(t *testing.T) {
 // fails the load.
 func TestPrintSlotsOutside(t *testing.T) {
 	x := bonusOrderFixture(t)
-	x.s.SlotPrint[0] = uint16(len(x.s.PrintSlots) + 1)
+	// The snapshot then has one print less than its slots name.
+	n := x.printCount()
+	x.chunks.set(0, []uint16{uint16(n + 1)})
+	x.chunks.prints = n
 	var buf bytes.Buffer
 	if err := x.Write(&buf); err != nil {
 		t.Fatal(err)

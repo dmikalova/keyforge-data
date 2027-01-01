@@ -41,13 +41,15 @@ func Diff(a, b *Index) string {
 		{"registered", sa.seenValues(), sb.seenValues()},
 		{"fetched", sa.Fetched, sb.Fetched},
 		{"stats", statValues(sa), statValues(sb)},
-		{"slot prints", sa.SlotPrint, sb.SlotPrint},
 	} {
 		if !reflect.DeepEqual(c.a, c.b) {
 			return c.name
 		}
 	}
-	if !samePrintSlots(a, b) {
+	if !sameSlots(a, b) {
+		return "slot prints"
+	}
+	if a.printCount() != b.printCount() {
 		return "print slots"
 	}
 	if !legacyOf(sa).Equals(legacyOf(sb)) {
@@ -89,14 +91,19 @@ func statValues(s *snapshot) map[string][]uint16 {
 	return out
 }
 
-// samePrintSlots compares the slot bitmaps of the prints, one print at a
-// time: a frozen print makes its bitmap for each read.
-func samePrintSlots(a, b *Index) bool {
-	if len(a.s.PrintSlots) != len(b.s.PrintSlots) {
+// sameSlots compares the print of each slot, one chunk at a time.
+func sameSlots(a, b *Index) bool {
+	if a.slotCount() != b.slotCount() {
 		return false
 	}
-	for i := range a.s.PrintSlots {
-		if !a.printBM(i).Equals(b.printBM(i)) {
+	if a.chunks == nil || b.chunks == nil {
+		return slices.Equal(a.slotPrints(), b.slotPrints())
+	}
+	ta, tb := make([]uint16, chunkSize), make([]uint16, chunkSize)
+	for k := range a.chunks.chunks {
+		a.chunks.decodeTo(k, ta)
+		b.chunks.decodeTo(k, tb)
+		if !slices.Equal(ta, tb) {
 			return false
 		}
 	}

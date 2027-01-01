@@ -208,14 +208,14 @@ func (x *Index) flagDecks(st *stop, flag string) *roaring.Bitmap {
 	case FlagTwin:
 		return x.twins.all.Clone()
 	case FlagToken:
-		slots := roaring.New()
+		var prints []int
 		for i, it := range x.items {
 			st.tick(unitsItem)
 			if cardquery.IsToken(it.Card) {
-				slots.Or(x.printBM(i))
+				prints = append(prints, i)
 			}
 		}
-		return x.slotDecks(st, slots)
+		return x.slotDecks(st, x.printsOr(st, prints))
 	}
 	return roaring.New()
 }
@@ -340,15 +340,17 @@ func (x *Index) bonusCounts(st *stop, icon string) []uint16 {
 func (x *Index) cardCounts(st *stop, t *query.Term) []uint16 {
 	counts := make([]uint16, len(x.s.DeckIDs))
 	want := query.Normalize(t.Key)
+	var prints []int
 	for i, it := range x.items {
 		st.tick(unitsItem)
 		if it.NonDeck || it.Card.HasFlag(cardquery.FlagReference) {
 			continue
 		}
 		if cardHas(it.Card, t.Field, want) {
-			addSlots(st, counts, x.printBM(i), 1)
+			prints = append(prints, i)
 		}
 	}
+	x.addPrintCounts(st, counts, prints)
 	return counts
 }
 

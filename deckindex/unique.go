@@ -101,7 +101,12 @@ func (x *Index) printBase(pi int) (variants.Key, bool) {
 // slotVariant returns the variant of the copy in a slot. icons is false
 // when the caller knows that the copy has no bonus icons.
 func (x *Index) slotVariant(t *variantIDs, slot uint32, icons bool) (variantID, bool) {
-	sp := x.s.SlotPrint[slot]
+	return x.copyVariant(t, slot, x.slotPrint(slot), icons)
+}
+
+// copyVariant is slotVariant for a caller that has the print of the slot,
+// plus 1.
+func (x *Index) copyVariant(t *variantIDs, slot uint32, sp uint16, icons bool) (variantID, bool) {
 	if sp == 0 || int(sp) > len(t.base) || t.base[sp-1] < 0 {
 		return 0, false
 	}
@@ -248,7 +253,7 @@ func (vc *variantCounter) plain(anyIcon *roaring.Bitmap) {
 		var n uint64
 		var one uint32
 		for _, pi := range prints {
-			if pi >= len(vc.x.s.PrintSlots) {
+			if pi >= vc.x.printCount() {
 				continue
 			}
 			bm := vc.x.printBM(pi)
@@ -293,7 +298,7 @@ func (vc *variantCounter) runs(mixed *roaring.Bitmap) {
 // add counts the copy in a slot with an icon number.
 func (vc *variantCounter) add(slot, icon uint32) {
 	t := vc.t
-	sp := vc.x.s.SlotPrint[slot]
+	sp := vc.x.slotPrint(slot)
 	if sp == 0 || int(sp) > len(t.base) || t.base[sp-1] < 0 {
 		return
 	}
@@ -453,13 +458,15 @@ func (u *uniqueUpdate) finish() {
 // copies to one.
 func (x *Index) find(t *variantIDs, id variantID) (uint32, bool) {
 	for _, pi := range t.basePrints[id>>32] {
-		if pi >= len(x.s.PrintSlots) {
+		if pi >= x.printCount() {
 			continue
 		}
 		it := x.printBM(pi).Iterator()
 		for it.HasNext() {
 			slot := it.Next()
-			if v, ok := x.slotVariant(t, slot, true); ok && v == id {
+			// The copies of a print are in many chunks: the print is known,
+			// and a read of it would decode each of them.
+			if v, ok := x.copyVariant(t, slot, uint16(pi)+1, true); ok && v == id {
 				return slot, true
 			}
 		}

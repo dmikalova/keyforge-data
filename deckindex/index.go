@@ -154,10 +154,12 @@ type snapshot struct {
 	// writes them as uint16 columns.
 	stats map[string]*column
 
-	// SlotPrint is the print of each slot, plus 1. 0 is an empty slot.
+	// SlotPrint is the print of each slot, plus 1. 0 is an empty slot. An
+	// index has it only in the build and in the load: Index.chunks then
+	// has the slots (slotPrint, printBM).
 	SlotPrint []uint16
-	// PrintSlots is the slot bitmap of each print. A loaded snapshot has
-	// nil here for the prints of Index.frozen: read a print with printBM.
+	// PrintSlots is the slot bitmap of each print in a snapshot before
+	// slotsFormat.
 	PrintSlots []*roaring.Bitmap
 	// Legacy is the slot bitmap of the legacy copies.
 	Legacy *roaring.Bitmap
@@ -197,11 +199,12 @@ type Index struct {
 	mu sync.RWMutex
 	s  snapshot
 
-	// frozen has the slot bitmaps of the prints of a loaded snapshot: the
-	// prints with a nil entry in s.PrintSlots. plus and minus are the slots
-	// that Apply added to such a print and took from it.
-	frozen      *frozenSlots
-	plus, minus map[uint16]*roaring.Bitmap
+	// chunks has the print of each slot and the slots of each print. It
+	// is nil in the build, before newIndex.
+	chunks *chunkSlots
+	// layout has the pod layout of each deck.
+	layout *podLayout
+	amber  amberCopies
 
 	byID   deckLookup
 	byMVID map[string]uint16
@@ -304,6 +307,12 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	}
 	x.s.Names = nil
 	x.s.Header.Format = format
+	if err := x.makeChunks(b); err != nil {
+		return nil, err
+	}
+	// The rest of the load reads the column of the slot prints, and the
+	// index then keeps only the chunks.
+	defer func() { x.s.SlotPrint, x.s.PrintSlots = nil, nil }()
 	// The packets come first: rebuildCards makes the schema with their names.
 	x.loadPackets()
 	if err := x.rebuildCards(); err != nil {
@@ -311,7 +320,6 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	}
 	x.loadVariants()
 	if b != nil {
-		x.frozen = b.frozen
 		x.byID = deckLookup{sorted: b.lookup, added: map[[16]byte]uint32{}}
 		x.folded = &b.folded
 		x.byName = newNameOrder(b.nameRank, len(x.s.DeckIDs))
@@ -337,6 +345,28 @@ func newIndex(s snapshot, b *built) (*Index, error) {
 	x.rebuildDeckBitmaps()
 	x.findTwins()
 	return x, nil
+}
+
+// makeChunks makes the chunk slots from the column of the slot prints. A
+// snapshot with the built parts has the number of its prints with slots,
+// and a slot print outside them is an error.
+func (x *Index) makeChunks(b *built) error {
+	limit := len(x.s.PrintSlots)
+	switch {
+	case b != nil:
+		limit = b.prints
+	case limit == 0:
+		for _, p := range x.s.SlotPrint {
+			limit = max(limit, int(p))
+		}
+	}
+	c, err := newChunkSlots(x.s.SlotPrint, limit)
+	if err != nil {
+		return err
+	}
+	x.chunks = c
+	x.layout = x.newPodLayout()
+	return nil
 }
 
 // rebuildCards makes the card query items and registry from the prints.

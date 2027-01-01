@@ -77,7 +77,7 @@ func (x *Index) CardMatches(
 
 		for i := range uint32(Stride) {
 			slot := d*Stride + i
-			if x.s.SlotPrint[slot] == 0 {
+			if x.slotPrint(slot) == 0 {
 				continue
 			}
 
@@ -104,7 +104,7 @@ func (x *Index) pairPartners(d uint32, paired []*roaring.Bitmap) map[uint32]bool
 	var sides []uint32
 
 	for i := range uint32(Stride) {
-		p := x.s.SlotPrint[d*Stride+i]
+		p := x.slotPrint(d*Stride + i)
 		if p > 0 && int(x.s.Prints[p-1].Card) < len(x.s.Cards) &&
 			x.s.Cards[x.s.Prints[p-1].Card].Group == groupProphecy {
 			sides = append(sides, i)

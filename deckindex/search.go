@@ -359,9 +359,8 @@ func (x *Index) Deck(id string) (*View, bool) {
 		return nil, false
 	}
 	v := &View{Summary: x.summary(d)}
-	for i := range uint32(Stride) {
-		slot := d*Stride + i
-		p := x.s.SlotPrint[slot]
+	for i, p := range x.deckPrints(d) {
+		slot := d*Stride + uint32(i)
 		if p == 0 {
 			continue
 		}
@@ -374,7 +373,7 @@ func (x *Index) Deck(id string) (*View, bool) {
 			Print:    pr,
 			Legacy:   x.s.Legacy.Contains(slot),
 			Unique:   x.s.Unique.Contains(slot),
-			Slot:     int(i),
+			Slot:     i,
 		}
 		c.Bonus = x.slotBonus(slot)
 		v.Cards = append(v.Cards, c)

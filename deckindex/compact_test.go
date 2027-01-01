@@ -14,15 +14,15 @@ import (
 )
 
 // slotFixture returns slot prints over several containers: print 1 is
-// sparse, print 2 fills one container past an array container, print 3
-// has no slot, and the other prints are random.
+// sparse, print 2 has more slots in one container than a join writes as an
+// array container, print 3 has no slot, and the other prints are random.
 func slotFixture() ([]uint16, int) {
 	const prints = 64
 	r := rand.New(rand.NewPCG(1, 2))
 	slots := make([]uint16, 5<<chunkBits)
 	for i := range slots {
 		switch {
-		case i>>chunkBits == 2 && i&0xffff < arrayMax+10:
+		case i>>chunkBits == 2 && i&0xffff < arrayMost+10:
 			slots[i] = 2
 		case r.IntN(4) == 0:
 			slots[i] = 0
@@ -35,97 +35,124 @@ func slotFixture() ([]uint16, int) {
 	return slots, prints
 }
 
-// TestFreezeSlots checks that the frozen print slots give the bitmap of
-// each print, and that a print with a full container stays a bitmap.
-func TestFreezeSlots(t *testing.T) {
-	slots, prints := slotFixture()
-	want := make([]*roaring.Bitmap, prints)
+// flatSnapshot returns the snapshot of an index with the slot columns, as
+// a writer of an old format reads them.
+func flatSnapshot(x *Index) *snapshot {
+	s := x.s
+	s.SlotPrint = x.slotPrints()
+	s.PrintSlots = x.printBitmaps()
+	return &s
+}
+
+// slotModel is the plain form of the chunk slots in a test: the print of
+// each slot, plus 1.
+type slotModel []uint16
+
+// check compares the chunk slots with the model: the print of each slot,
+// the column, and the bitmap of each print.
+func (m slotModel) check(t *testing.T, name string, c *chunkSlots) {
+	t.Helper()
+	if c.slots != len(m) || !slices.Equal(c.flat(0), []uint16(m)) {
+		t.Fatalf("%s: the column of %d slots differs from the %d slots", name, c.slots, len(m))
+	}
+	want := make([]*roaring.Bitmap, c.prints+1)
 	for i := range want {
 		want[i] = roaring.New()
 	}
-	for slot, p := range slots {
+	for slot, p := range m {
+		if got := c.print(uint32(slot)); got != p {
+			t.Fatalf("%s: slot %d has print %d, want %d", name, slot, got, p)
+		}
 		if p > 0 {
 			want[p-1].Add(uint32(slot))
 		}
 	}
-	f, live, err := freezeSlots(slots, prints)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if live[1] == nil || !live[1].Equals(want[1]) {
-		t.Errorf("the print with a full container is not a bitmap")
-	}
-	x := &Index{frozen: f}
-	x.s.PrintSlots = live
-	for i := range prints {
-		if i != 1 && live[i] != nil {
-			t.Errorf("print %d is not frozen", i)
-		}
-		if got := x.printBM(i); !got.Equals(want[i]) {
-			t.Errorf("print %d has %d slots, want %d", i, got.GetCardinality(),
-				want[i].GetCardinality())
+	for i, w := range want {
+		if got := c.bitmap(i); !got.Equals(w) {
+			t.Errorf("%s: print %d has %d slots, want %d", name, i, got.GetCardinality(),
+				w.GetCardinality())
 		}
 	}
-	if got := f.view(2); !got.IsEmpty() {
-		t.Errorf("the print without slots has %d slots", got.GetCardinality())
-	}
-	if got := x.printBM(prints); !got.IsEmpty() {
-		t.Errorf("a print past the prints has slots")
-	}
-	if _, _, err := freezeSlots(slots, 3); err == nil {
-		t.Error("freezeSlots of a slot print outside the prints: no error")
+	if got := c.print(uint32(len(m)) + 5); got != 0 {
+		t.Errorf("%s: a slot past the slots has print %d", name, got)
 	}
 }
 
-// TestFrozenChanges checks that a change of a frozen print leaves the
-// frozen bytes and shows in the bitmap of the print.
-func TestFrozenChanges(t *testing.T) {
+// TestChunkSlots checks that the chunk slots give the print of each slot
+// and the bitmap of each print, also for a print with a full container
+// and for a print without slots.
+func TestChunkSlots(t *testing.T) {
 	slots, prints := slotFixture()
-	f, live, err := freezeSlots(slots, prints)
+	c, err := newChunkSlots(slots, prints)
 	if err != nil {
 		t.Fatal(err)
 	}
-	before := slices.Clone(f.data)
-	x := &Index{frozen: f}
-	x.s.PrintSlots = live
-	const pi = 4
-	want := x.printBM(pi).Clone()
-	base := want.Minimum()
-	free := uint32(len(slots)) + 7
+	slotModel(slots).check(t, "new", c)
+	if n := c.rows(1); n != 1 {
+		t.Errorf("the print of one chunk is in %d chunks", n)
+	}
+	if got := c.bitmap(2); !got.IsEmpty() {
+		t.Errorf("the print without slots has %d slots", got.GetCardinality())
+	}
+	if _, err := newChunkSlots(slots, 3); err == nil {
+		t.Error("newChunkSlots of a slot print outside the prints: no error")
+	}
+	empty, err := newChunkSlots(nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	slotModel(nil).check(t, "empty", empty)
+}
 
-	x.removeSlot(pi, base)
-	want.Remove(base)
-	if !x.printBM(pi).Equals(want) {
-		t.Errorf("a removed slot is in the print")
+// TestChunkSlotsSet checks that a change of the prints of slots shows in
+// the print of each slot and in the bitmap of each print: in one chunk,
+// over the end of a chunk, past the last slot, and with a new print.
+func TestChunkSlotsSet(t *testing.T) {
+	slots, prints := slotFixture()
+	c, err := newChunkSlots(slots, prints)
+	if err != nil {
+		t.Fatal(err)
 	}
-	x.addSlot(pi, free)
-	want.Add(free)
-	if !x.printBM(pi).Equals(want) {
-		t.Errorf("an added slot is not in the print")
+	m := slotModel(slices.Clone(slots))
+	set := func(name string, slot int, vals ...uint16) {
+		t.Helper()
+		for len(m) < slot+len(vals) {
+			m = append(m, 0)
+		}
+		copy(m[slot:], vals)
+		c.set(uint32(slot), vals)
+		m.check(t, name, c)
 	}
-	x.addSlot(pi, base)
-	want.Add(base)
-	x.removeSlot(pi, free)
-	want.Remove(free)
-	if !x.printBM(pi).Equals(want) {
-		t.Errorf("the print differs after the slots went back")
+	gen := c.chunks[0].gen
+	set("the same prints", 80, m[80:120]...)
+	if c.chunks[0].gen != gen {
+		t.Error("a set of the same prints wrote the chunk again")
 	}
-	if !x.minus[pi].IsEmpty() || !x.plus[pi].IsEmpty() {
-		t.Errorf("the changes that went back left %d and %d slots",
-			x.minus[pi].GetCardinality(), x.plus[pi].GetCardinality())
+	set("one chunk", 40, 5, 5, 0, 9, 64, 1)
+	set("over the end of a chunk", chunkSize-3, 7, 8, 0, 7, 7, 12)
+	set("no prints", 3*chunkSize+100, make([]uint16, 40)...)
+	set("past the last slot", len(m)+chunkSize+17, 4, 0, 6)
+	newPrint := uint16(prints + 3)
+	set("a new print", 200, newPrint, newPrint, 2)
+	if c.prints != prints+3 {
+		t.Errorf("%d prints after a new print, want %d", c.prints, prints+3)
 	}
-	// A new print is a bitmap.
-	x.addSlot(uint16(prints), free)
-	if got := x.printBM(prints); got.GetCardinality() != 1 || !got.Contains(free) {
-		t.Errorf("the new print has %d slots", got.GetCardinality())
+	// A print that left a chunk has no slots there.
+	last := uint32(len(m) - 1)
+	set("the only slot of a chunk goes", int(last)-2, 0, 0, 0)
+	if got := c.bitmap(5).Contains(last); got {
+		t.Error("the print has a slot that it left")
 	}
-	if !bytes.Equal(before, f.data) {
-		t.Error("a change wrote to the frozen bytes")
+	// More chunks than a row of the chunk bits has room for.
+	far := (c.width*64 + 2) * chunkSize
+	set("a new row width", far, 3, 3, 3)
+	if n := c.rows(2); n != 1 {
+		t.Errorf("print 2 is in %d chunks, want 1", n)
 	}
 }
 
 // TestApplyOnLoaded checks that the rows of a delta change a loaded index,
-// with its frozen and packed columns, as they change a built index.
+// with its chunk slots and packed columns, as they change a built index.
 func TestApplyOnLoaded(t *testing.T) {
 	later := time.Date(2026, 11, 2, 5, 0, 0, 0, time.UTC)
 	rows := []DeltaRow{
@@ -149,8 +176,8 @@ func TestApplyOnLoaded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if y.frozen == nil || y.s.NameCol.lens == nil {
-		t.Fatal("the loaded index is not frozen and packed")
+	if y.chunks == nil || y.s.SlotPrint != nil || y.s.NameCol.lens == nil {
+		t.Fatal("the loaded index does not have the chunks and the packed columns")
 	}
 	if n, m := x.Apply(rows), y.Apply(rows); n != 2 || m != 2 {
 		t.Fatalf("applied %d and %d rows", n, m)
@@ -417,36 +444,47 @@ func TestColumnPack(t *testing.T) {
 	}
 }
 
-// TestPrintsOr checks that the join of the prints in a bitset gives the
-// slots of their bitmaps, also after changes of the frozen prints.
+// TestPrintsOr checks that the join of the prints gives the slots of their
+// bitmaps, with a search of the entries and with a pass over them, also
+// after changes of the slots.
 func TestPrintsOr(t *testing.T) {
 	slots, prints := slotFixture()
-	f, live, err := freezeSlots(slots, prints)
+	c, err := newChunkSlots(slots, prints)
 	if err != nil {
 		t.Fatal(err)
 	}
-	x := &Index{frozen: f}
-	x.s.PrintSlots, x.s.SlotPrint = live, slots
+	x := &Index{chunks: c}
 	// A slot moves from print 4 to print 5, and print 6 loses a slot.
-	moved := x.printBM(4).Minimum()
-	x.removeSlot(4, moved)
-	x.addSlot(5, moved)
-	x.removeSlot(6, x.printBM(6).Maximum())
+	c.set(x.printBM(4).Minimum(), []uint16{6})
+	c.set(x.printBM(6).Maximum(), []uint16{0})
 	st := newStop(context.Background())
+	defer func(rows int) { walkRows = rows }(walkRows)
 	for _, join := range [][]int{{4, 5, 6, 7}, {4, 7}, {1, 2, 3, 9, prints}, {0}, nil} {
 		want := roaring.New()
 		for _, i := range join {
 			want.Or(x.printBM(i))
 		}
-		for _, limit := range []uint64{0, 1 << 40} {
-			denseOrBytes = limit
+		for _, limit := range []int{0, 1 << 40} {
+			walkRows = limit
 			if got := x.printsOr(st, join); !got.Equals(want) {
-				t.Errorf("printsOr(%v) from %d bytes has %d slots, want %d", join, limit,
+				t.Errorf("printsOr(%v) from %d rows has %d slots, want %d", join, limit,
 					got.GetCardinality(), want.GetCardinality())
 			}
 		}
 	}
-	denseOrBytes = 1 << 20
+	// The join reads its array containers itself if roaring does not. The
+	// sparse print has an array container in each chunk.
+	want := roaring.New()
+	for slot, p := range slots {
+		if p == 1 {
+			want.Add(uint32(slot))
+		}
+	}
+	j := c.join([]int{0})
+	if got := j.arrays(j.buf[portableHead+portableEntry*len(c.chunks):]); !got.Equals(want) {
+		t.Errorf("the array containers have %d slots, want %d", got.GetCardinality(),
+			want.GetCardinality())
+	}
 }
 
 // TestStringsReader checks that a reader gives the values of a packed and
@@ -648,4 +686,116 @@ func TestLoadedNames(t *testing.T) {
 	sameBuilt(t, "write of a loaded index", z, x)
 	x.byName = nameOrder{}
 	sameNamePages(t, "loaded names", y, x)
+}
+
+// TestChunkSlotsApply checks the slots in an apply: a pin gives the prints
+// of a deck, a set shows in the prints at once, and the entries of a
+// changed chunk are made one time, at the end.
+func TestChunkSlotsApply(t *testing.T) {
+	slots, prints := slotFixture()
+	c, err := newChunkSlots(slots, prints)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := slotModel(slices.Clone(slots))
+	read := func(slot int) []uint16 {
+		out := make([]uint16, Stride)
+		c.read(uint32(slot), out)
+		return out
+	}
+	// Deck 1638 starts in the first chunk and ends in the second chunk.
+	for _, d := range []int{3, 1638} {
+		if got := read(d * Stride); !slices.Equal(got, m[d*Stride:(d+1)*Stride]) {
+			t.Errorf("read of deck %d = %v, want %v", d, got, m[d*Stride:(d+1)*Stride])
+		}
+	}
+	if got := read(len(m) - 10); !slices.Equal(got[:10], m[len(m)-10:]) ||
+		slices.ContainsFunc(got[10:], func(p uint16) bool { return p != 0 }) {
+		t.Errorf("read over the last slot = %v", got)
+	}
+
+	gen := c.chunks[0].gen
+	c.pin(3)
+	c.pin(5)
+	if c.set(3*Stride, m[3*Stride:4*Stride]) {
+		t.Error("a set of the prints of a pinned deck reports a change")
+	}
+	next := slices.Repeat([]uint16{9, 0, 64, 5}, Stride/4)
+	copy(m[3*Stride:], next)
+	copy(m[5*Stride:], next)
+	if !c.set(3*Stride, next) || !c.set(5*Stride, next) {
+		t.Error("a set of other prints reports no change")
+	}
+	if c.chunks[0].gen != gen {
+		t.Error("a set made the entries of the chunk before the end of the apply")
+	}
+	for _, d := range []int{3, 4, 5} {
+		for i := range Stride {
+			slot := d*Stride + i
+			if got := c.print(uint32(slot)); got != m[slot] {
+				t.Fatalf(
+					"slot %d has print %d before the end of the apply, want %d",
+					slot,
+					got,
+					m[slot],
+				)
+			}
+		}
+		if got := read(d * Stride); !slices.Equal(got, m[d*Stride:(d+1)*Stride]) {
+			t.Errorf("read of deck %d before the end of the apply = %v", d, got)
+		}
+	}
+	// A pass over the entries makes the entries of the changed chunks.
+	m.check(t, "before the end of the apply", c)
+	if c.chunks[0].gen != gen+1 {
+		t.Errorf("the chunk has %d changes after 2 sets, want 1", c.chunks[0].gen-gen)
+	}
+	c.done()
+	if len(c.pins) != 0 || len(c.dirty) != 0 {
+		t.Errorf("%d pins and %d changed chunks after the apply", len(c.pins), len(c.dirty))
+	}
+	m.check(t, "after the apply", c)
+
+	// An apply keeps only dirtyMax changed chunks: set then makes their
+	// entries.
+	many, err := newChunkSlots(make([]uint16, (dirtyMax+2)<<chunkBits), 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k := range dirtyMax + 2 {
+		many.set(uint32(k<<chunkBits+7), []uint16{3})
+		if len(many.dirty) > dirtyMax {
+			t.Fatalf("%d changed chunks wait, want %d or fewer", len(many.dirty), dirtyMax)
+		}
+	}
+	many.done()
+	if n := many.bitmap(2).GetCardinality(); n != dirtyMax+2 {
+		t.Errorf("the print has %d slots after %d sets", n, dirtyMax+2)
+	}
+}
+
+// TestSlotJoinSparse checks the join of prints with few slots in one
+// chunk, which puts their values in one order without a test of each word.
+func TestSlotJoinSparse(t *testing.T) {
+	slots := make([]uint16, 2<<chunkBits)
+	want := roaring.New()
+	for i := 0; i < len(slots); i += 997 {
+		slots[i] = uint16(1 + i/997%3)
+		if slots[i] != 2 {
+			want.Add(uint32(i))
+		}
+	}
+	c, err := newChunkSlots(slots, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func(rows int) { walkRows = rows }(walkRows)
+	for _, limit := range []int{0, 1 << 40} {
+		walkRows = limit
+		// The prints are not in their order, and one is there twice.
+		if got := c.join([]int{2, 0, 2}).bitmap(); !got.Equals(want) {
+			t.Errorf("join from %d rows has %d slots, want %d", limit, got.GetCardinality(),
+				want.GetCardinality())
+		}
+	}
 }

@@ -602,7 +602,9 @@ func (x *Index) appendDeck(
 	x.s.DeckHouses = append(x.s.DeckHouses, 0, 0, 0)
 	x.s.Seen = append(x.s.Seen, hourOf(unix(seen)))
 	x.s.Fetched = append(x.s.Fetched, unix(d.Fetched))
-	x.s.SlotPrint = append(x.s.SlotPrint, make([]uint16, Stride)...)
+	if x.chunks == nil {
+		x.s.SlotPrint = append(x.s.SlotPrint, make([]uint16, Stride)...)
+	}
 	for _, col := range x.s.stats {
 		col.grow()
 	}
@@ -674,10 +676,10 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 		bonus[b.CardID] = append(bonus[b.CardID], strings.Join(b.Icons, ","))
 	}
 	stats := map[string]int{}
+	var prints [Stride]uint16
 	for i, c := range copies {
 		slot := di*Stride + uint32(i)
-		x.s.SlotPrint[slot] = c.print + 1
-		x.addSlot(c.print, slot)
+		prints[i] = c.print + 1
 		p := pb.prints[c.print]
 		if legacy[p.MVID] > 0 {
 			legacy[p.MVID]--
@@ -696,6 +698,7 @@ func (x *Index) fillDeck(di uint32, d Deck, pb *printBuilder, acc map[string]Acc
 		}
 		addCardStats(stats, &pb.cards[p.Card], p)
 	}
+	x.setSlots(di, prints[:])
 	accolades := d.Accolades
 	if len(d.AccoladeNames) > 0 {
 		accolades = d.AccoladeNames

@@ -103,7 +103,7 @@ func TestDeltaClearsTheBonusOrder(t *testing.T) {
 func TestStreamWithoutBonusOrder(t *testing.T) {
 	x := bonusOrderFixture(t)
 	var buf bytes.Buffer
-	if err := writeStreamParts(&buf, &x.s, false); err != nil {
+	if err := writeStreamParts(&buf, flatSnapshot(x), false); err != nil {
 		t.Fatal(err)
 	}
 	y, err := Load(&buf)

@@ -49,6 +49,7 @@ func (x *Index) Fetched(id string) (time.Time, bool) {
 func (x *Index) Apply(rows []DeltaRow) int {
 	x.mu.Lock()
 	defer x.mu.Unlock()
+	defer x.chunks.done()
 	pb := &printBuilder{
 		mvCards:  map[string]MVCard{},
 		byMVID:   map[string]printRef{},
@@ -84,6 +85,7 @@ func (x *Index) Apply(rows []DeltaRow) int {
 		}
 		was := ""
 		if d, ok := x.byID.find(x.s.DeckIDs, id); ok {
+			x.chunks.pin(d)
 			was = x.s.NameCol.Get(int(d))
 			deck := r.Deck
 			ordered := len(deck.Prophecies) > 0
@@ -115,14 +117,11 @@ func (x *Index) Apply(rows []DeltaRow) int {
 		d, _ := x.byID.find(x.s.DeckIDs, id)
 		changed = append(changed, d)
 		x.setName(d, was, x.s.NameCol.Get(int(d)))
-		for i := range uint32(Stride) {
-			if x.s.SlotPrint[d*Stride+i] > 0 {
-				x.allSlots.Add(d*Stride + i)
-			}
-		}
 		applied++
 	}
 	x.s.Cards, x.s.Prints = pb.cards, pb.prints
+	x.chunks.flush()
+	x.amberChanged(changed)
 	if applied > 0 {
 		x.cache.clear()
 		x.sortCache.clear()
@@ -144,15 +143,10 @@ func (x *Index) Apply(rows []DeltaRow) int {
 }
 
 // clearDeck removes a deck from every slot bitmap, column, and deck
-// bitmap.
+// bitmap. It keeps the prints of its slots, which fillDeck replaces.
 func (x *Index) clearDeck(d uint32) {
 	for i := range uint32(Stride) {
 		slot := d*Stride + i
-		if p := x.s.SlotPrint[slot]; p > 0 {
-			x.removeSlot(p-1, slot)
-		}
-		x.s.SlotPrint[slot] = 0
-		x.allSlots.Remove(slot)
 		x.s.Legacy.Remove(slot)
 		x.s.Unique.Remove(slot)
 		delete(x.s.BonusOrder, slot)
@@ -182,7 +176,7 @@ func (x *Index) clearDeck(d uint32) {
 func (x *Index) slotProphecies(d uint32, pb *printBuilder) []string {
 	var out []string
 	for i := range uint32(Stride) {
-		p := x.s.SlotPrint[d*Stride+i]
+		p := x.slotPrint(d*Stride + i)
 		if p == 0 {
 			continue
 		}

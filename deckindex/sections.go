@@ -44,7 +44,7 @@ const keysFormat = 6
 const uniqueFormat = 7
 
 // slotsFormat is the first format without the print slot bitmaps: the load
-// makes them from the slot prints (printslots.go).
+// makes them from the slot prints (chunkslots.go).
 const slotsFormat = 8
 
 // sectionBytes is about the raw size of one section. A variable, so that
@@ -122,9 +122,8 @@ type built struct {
 	nameRank []uint32
 	// keys is empty before keysFormat: the load makes the keys.
 	keys nameKeys
-	// frozen has the print slots from slotsFormat: the load makes them from
-	// the slot prints.
-	frozen *frozenSlots
+	// prints is the number of prints with slots.
+	prints int
 }
 
 // field is a column and the slice that holds it: a *[]uint8, *[]uint16,
@@ -256,7 +255,8 @@ func (x *Index) writeSections(w io.Writer, version int) error {
 	m.Variants, m.IconOrders = x.variantRows()
 	m.Packets = x.packetRows()
 	m.Header.Format = version
-	m.PrintSlots = len(s.PrintSlots)
+	s.SlotPrint = x.slotPrints()
+	m.PrintSlots = x.printCount()
 	if version < slotsFormat {
 		s.PrintSlots = x.printBitmaps()
 	}
@@ -497,23 +497,20 @@ func readSections(br *bufio.Reader) (snapshot, *built, error) {
 		}
 		spare := allocSpare
 		if f.name == "slotprint" {
-			// A deck has Stride slots: room for as many new decks as the
-			// deck columns have. A full column grows by a copy, and this
-			// column is the largest part of the heap.
-			spare *= Stride
+			// The load makes the chunk slots from this column, and then
+			// drops it.
+			spare = 0
 		}
 		alloc(f.ref, c.Len, spare)
 	}
 	if err := decodeSections(sr, m, fs); err != nil {
 		return snapshot{}, nil, fmt.Errorf("deckindex: decode: %w", err)
 	}
+	// A snapshot from slotsFormat leaves the print slots out: they are
+	// 40% of its bytes, and the slot prints hold the same facts.
+	b.prints = len(s.PrintSlots)
 	if m.Header.Format >= slotsFormat {
-		// The snapshot leaves the print slots out: they are 40% of its
-		// bytes, and the slot prints hold the same facts.
-		b.frozen, s.PrintSlots, err = freezeSlots(s.SlotPrint, m.PrintSlots)
-		if err != nil {
-			return snapshot{}, nil, fmt.Errorf("deckindex: decode: %w", err)
-		}
+		b.prints = m.PrintSlots
 	}
 	// The bonus lists are values in the map: fields read them into its
 	// own slices.

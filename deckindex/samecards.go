@@ -29,14 +29,20 @@ func (x *Index) SameCards(key func(*card.Card) string) []SameCardsGroup {
 	seed := maphash.MakeSeed()
 	byHash := map[uint64][]uint32{}
 	cards := make([]int32, 0, Stride)
-	for d := range uint32(len(x.s.DeckIDs)) {
-		cards = x.deckKeys(d, printKey, cards[:0])
-		if len(cards) == 0 {
-			continue
+	x.eachDeck(func(d uint32, prints []uint16) {
+		cards = cards[:0]
+		for _, p := range prints {
+			if p > 0 {
+				cards = append(cards, printKey[p-1])
+			}
 		}
+		if len(cards) == 0 {
+			return
+		}
+		slices.Sort(cards)
 		h := hashKeys(seed, cards)
 		byHash[h] = append(byHash[h], d)
-	}
+	})
 	var out []SameCardsGroup
 	for _, ds := range byHash {
 		if len(ds) < 2 {
@@ -79,7 +85,7 @@ func (x *Index) printKeys(key func(*card.Card) string) []int32 {
 // deckKeys appends the sorted print keys of the cards of a deck to dst.
 func (x *Index) deckKeys(d uint32, printKey []int32, dst []int32) []int32 {
 	for i := range uint32(Stride) {
-		if p := x.s.SlotPrint[d*Stride+i]; p > 0 {
+		if p := x.slotPrint(d*Stride + i); p > 0 {
 			dst = append(dst, printKey[p-1])
 		}
 	}

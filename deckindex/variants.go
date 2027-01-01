@@ -108,7 +108,7 @@ func (vx *variantReader) slotKey(slot uint32, set string) (k variants.Key, ok, s
 	if !ok {
 		return variants.Key{}, false, false
 	}
-	it := x.items[x.s.SlotPrint[slot]-1]
+	it := x.items[x.slotPrint(slot)-1]
 	if it.Printing == nil {
 		return variants.Key{}, false, true
 	}

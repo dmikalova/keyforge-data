@@ -223,7 +223,7 @@ func (x *Index) removePacketDeck(name string, d uint32) {
 func (x *Index) packetDeck(d uint32) card.PacketDeck {
 	var pd card.PacketDeck
 	for i := range uint32(Stride) {
-		p := x.s.SlotPrint[d*Stride+i]
+		p := x.slotPrint(d*Stride + i)
 		if p == 0 {
 			continue
 		}

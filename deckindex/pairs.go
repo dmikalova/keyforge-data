@@ -38,6 +38,7 @@ func (x *Index) pairSlots(st *stop, t *query.Term) *roaring.Bitmap {
 func (x *Index) eachPair(st *stop, f func(a, b uint32)) {
 	prophecy := x.prophecyPrints()
 	var slots [Stride]uint32
+	r := x.reader()
 	it := x.s.ProphecyPairs.Iterator()
 	for it.HasNext() {
 		d := it.Next()
@@ -48,7 +49,7 @@ func (x *Index) eachPair(st *stop, f func(a, b uint32)) {
 		n := 0
 		for i := range uint32(Stride) {
 			slot := d*Stride + i
-			if p := x.s.SlotPrint[slot]; p > 0 && prophecy[p-1] {
+			if p := r.print(slot); p > 0 && prophecy[p-1] {
 				slots[n] = slot
 				n++
 			}
