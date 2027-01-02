@@ -260,8 +260,8 @@ answers of Master Vault in `requests.json` in the raw store root, and the
 job reads the day from it. Rows before the first release of the crawler with
 the counter have 0.
 
-`sources/registrations/anchors.csv` is for the start model (later work). It
-has the header `set,at,count,source,note` and no rows. The dates job does not
+`sources/registrations/anchors.csv` is for the start model (model 2). In model 1 it
+had the header `set,at,count,source,note` and no rows. The dates job did not
 read it.
 
 #### The check of model 1 (2026-12-31)
@@ -288,6 +288,56 @@ the DoK file of 2026-12-30 and the sheets.
   neighbour pairs of the feed queries in order. The place of a deck in a
   query moves 78,013 decks by more than an hour and 61,848 by more than a day
   when the model uses them. With them, 1 pair of neighbours is not in order.
+
+#### The dates file, model 2 (2027-01-02)
+
+The file format is the one of model 1. The `model` field is 2.
+`sources/registrations/anchors.csv` is read by the job (`dates.ReadAnchors`,
+embedded with `sources.RegistrationAnchors`). Its header is
+`set,at,count,source,note`. Each row has a source link or a name.
+
+- A row with a count of 0 is the start of the set in Master Vault: a floor,
+  and no deck is earlier. A set with such a row does not use the 14 days
+  before its release any more. A set without one keeps model 1.
+- A row with a count above 0 is an anchor like a row of `counts.csv`: the
+  decks up to the count are from before the time. A DoK date still wins
+  against an anchor, and the rules of order and time do not change.
+- The rows now: Call of the Archons `2018-11-15T14:00Z` count 0 (9am EST,
+  the user) and `2018-11-16T14:00Z` count 30000 (about 30,000 decks on the
+  first day, the user); Winds of Exchange `2023-06-05T00:00Z` count 0
+  (Ghost Galaxy updated Master Vault on that Monday to scan the set; the
+  source has no hour, so the floor is the start of the day in UTC).
+- Only an earliest time is a row. Posts that say that decks "were already
+  scannable by" a date give a latest start and are not rows. The research
+  (2027-01-02) found no other exact start. Unchained 2022 is not a row:
+  DoK has decks of it from 2022-10-28, before the update of 2023-06-05.
+  Other sets with a known upper bound only: Mass Mutation (decks scanned
+  by 2020-05-30, Asian release 2020-05-29), Æmber Skies (by 2024-09-09),
+  Draconian Measures (preview decks by 2026-02-15), Dark Tidings (not
+  scannable on 2021-03-21, so from April 2021). Add a row when a post gives
+  the start.
+
+Check of model 2 on the real data (DoK 2026-12-30, 3,631,221 decks; model 1
+in brackets):
+
+- Call of the Archons: the earliest estimate is 2018-11-15 14:00 UTC
+  (2018-11-01 00:00). The first 24 hours from 2018-11-15 14:00Z have 30,000
+  decks (66,077).
+- Winds of Exchange: the decks that share the earliest estimate are 1
+  (6,401 at 2023-06-11 08:00); the earliest estimate is 2023-06-05 00:00.
+- The other sets are the same as in model 1. Still a pile-up at the start
+  of a set with no start row: Draconian Measures 384 decks at 2026-04-28
+  15:57, Grim Reminders 227 and Menagerie 161 at 2023-11-19 09:00. Their
+  DoK dates are before the 14 days before the release, so the decks
+  exist early (events or backers) and the dates are a latest time: they
+  need a start row, not a rule.
+- The sum of the bounds is 160M hours (188M) and 68.0% of the decks have a
+  bound of one hour or less (68.2%). The sheets, with every second row held
+  out: Call of the Archons 36.6% inside (36.8%), p90 25h54m (27h36m);
+  Winds of Exchange 54.6% inside (58.1%), p90 99h (77h). The start row moves
+  the first week of Winds of Exchange, and the sheets of that week do not
+  agree with it as well as with the DoK pile-up. The feed checks are the
+  same (1 neighbour pair out of order).
 
 #### The slice list (2027-01-01)
 

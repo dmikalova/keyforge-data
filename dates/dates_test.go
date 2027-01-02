@@ -274,3 +274,31 @@ func TestACountAboveOurDecksCapsNothing(t *testing.T) {
 		}
 	}
 }
+
+func TestReadAnchors(t *testing.T) {
+	a, err := ReadAnchors(strings.NewReader(
+		"set,at,count,source,note\n" +
+			"callofthearchons,2018-11-15T14:00:00Z,0,user,\"floor, 9am\"\n" +
+			"callofthearchons,2018-11-16T14:00:00Z,30000,user,about\n"))
+	if err != nil || len(a) != 2 || a[0].Count != 0 || a[1].Count != 30000 || a[0].Set != 341 {
+		t.Fatalf("anchors = %+v, %v", a, err)
+	}
+	if _, err := ReadAnchors(
+		strings.NewReader("set,at,count,source,note\nnosuchset,2018-11-15T14:00:00Z,0,x,\n"),
+	); err == nil {
+		t.Fatal("an unknown set must be an error")
+	}
+}
+
+func TestStartAnchorIsAFloor(t *testing.T) {
+	in := &Input{Decks: []Deck{deck("a", 1, -1), deck("b", 2, 600)}}
+	// Without a start row the set starts 14 days before its release.
+	base := Run(in).Dates[0].Earliest
+	floor := t0.Add(-time.Hour)
+	in.Anchors = []Anchor{{At: floor, Set: 341, Count: 0}}
+	got := Run(in).Dates[0].Earliest
+	if got != floor.Unix() || got <= base {
+		t.Fatalf("earliest = %v, want the start row %v (model 1 gave %v)",
+			time.Unix(got, 0).UTC(), floor, time.Unix(base, 0).UTC())
+	}
+}
