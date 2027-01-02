@@ -32,7 +32,7 @@ func CheckSheets(in *Input) []SheetStat {
 	rows := map[int][]row{}
 	var kept []Anchor
 	for _, a := range in.Anchors {
-		if a.Source == FeedCountSource {
+		if a.Source == FeedCountSource || a.Start {
 			kept = append(kept, a)
 			continue
 		}

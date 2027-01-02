@@ -295,7 +295,7 @@ func TestStartAnchorIsAFloor(t *testing.T) {
 	// Without a start row the set starts 14 days before its release.
 	base := Run(in).Dates[0].Earliest
 	floor := t0.Add(-time.Hour)
-	in.Anchors = []Anchor{{At: floor, Set: 341, Count: 0}}
+	in.Anchors = []Anchor{{At: floor, Set: 341, Count: 0, Start: true}}
 	got := Run(in).Dates[0].Earliest
 	if got != floor.Unix() || got <= base {
 		t.Fatalf("earliest = %v, want the start row %v (model 1 gave %v)",

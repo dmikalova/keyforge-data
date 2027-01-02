@@ -92,6 +92,9 @@ type Anchor struct {
 	Set    int
 	Count  int
 	Source string
+	// Start marks a row of anchors.csv: a count of 0 is the start of the set.
+	// The check of the sheets never holds these rows out.
+	Start bool
 }
 
 // Input is what the model reads.

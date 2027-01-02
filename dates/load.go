@@ -226,7 +226,10 @@ func ReadAnchors(r io.Reader) ([]Anchor, error) {
 		if err != nil || count < 0 {
 			return nil, fmt.Errorf("dates: anchors line %d: bad count %q", n+1, row[2])
 		}
-		out = append(out, Anchor{At: at.UTC(), Set: set.Expansion, Count: count, Source: row[3]})
+		out = append(
+			out,
+			Anchor{At: at.UTC(), Set: set.Expansion, Count: count, Source: row[3], Start: true},
+		)
 	}
 	return out, nil
 }

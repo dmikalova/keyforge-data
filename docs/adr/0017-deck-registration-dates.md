@@ -317,12 +317,17 @@ embedded with `sources.RegistrationAnchors`). Its header is
   scannable on 2021-03-21, so from April 2021). Add a row when a post gives
   the start.
 
+Only rows of `anchors.csv` are start rows: a count of 0 in `counts.csv` (a
+daily sheet with no decks yet) stays dropped, as in model 1. The sheet check
+never holds out a row of `anchors.csv`.
+
 Check of model 2 on the real data (DoK 2026-12-30, 3,631,221 decks; model 1
-in brackets):
+in brackets). Only Call of the Archons and Winds of Exchange change:
 
 - Call of the Archons: the earliest estimate is 2018-11-15 14:00 UTC
   (2018-11-01 00:00). The first 24 hours from 2018-11-15 14:00Z have 30,000
-  decks (66,077).
+  decks (66,077). The 30,000 is the count of the approximate row, so it
+  shows that the row is applied, not that the model is right.
 - Winds of Exchange: the decks that share the earliest estimate are 1
   (6,401 at 2023-06-11 08:00); the earliest estimate is 2023-06-05 00:00.
 - The other sets are the same as in model 1. Still a pile-up at the start
@@ -332,12 +337,9 @@ in brackets):
   exist early (events or backers) and the dates are a latest time: they
   need a start row, not a rule.
 - The sum of the bounds is 160M hours (188M) and 68.0% of the decks have a
-  bound of one hour or less (68.2%). The sheets, with every second row held
-  out: Call of the Archons 36.6% inside (36.8%), p90 25h54m (27h36m);
-  Winds of Exchange 54.6% inside (58.1%), p90 99h (77h). The start row moves
-  the first week of Winds of Exchange, and the sheets of that week do not
-  agree with it as well as with the DoK pile-up. The feed checks are the
-  same (1 neighbour pair out of order).
+  bound of one hour or less (68.2%). The sheet check (every second row held
+  out) gives the same numbers as model 1 for every set, and the feed check
+  has 1 neighbour pair out of order as before.
 
 #### The slice list (2027-01-01)
 
