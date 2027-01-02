@@ -64,6 +64,9 @@ type Ruling struct {
 	// Mentions are the cards that the question or the answer names, by the
 	// title as the plain text has it. A file without them is still valid.
 	Mentions []Mention `json:"mentions,omitempty"`
+	// Codex is the ID of the record of the ruling in the Codex: the anchor of
+	// https://codex.keyforge.cards/#<codex>. A file without it is still valid.
+	Codex string `json:"codex,omitempty"`
 }
 
 // Source is one source of a ruling: a title, and a URL for a link.
